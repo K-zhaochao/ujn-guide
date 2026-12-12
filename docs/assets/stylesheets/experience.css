@@ -122,10 +122,16 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-home-extra { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .4rem; padding: 1.2rem .5rem .5rem; border-top: 1px solid var(--ujn-border); }
 .ujn-home-hero__copy .ujn-home-extra__actions { margin-top: 1.15rem; }
 .ujn-home-extra__actions, .ujn-home-extra nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
-.ujn-home-extra__actions button { padding: .55rem .8rem; min-height: 2.2rem; border: 1px solid var(--ujn-border); border-radius: .6rem; background: var(--ujn-soft); color: var(--ujn-ink); font: inherit; font-size: .72rem; cursor: pointer; transition: border-color .18s, transform .18s; }
+.ujn-home-extra__actions :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: .18rem; padding: .55rem .8rem; min-height: 2.2rem; border: 1px solid var(--ujn-border); border-radius: .6rem; background: var(--ujn-soft); color: var(--ujn-ink); font: inherit; font-size: .72rem; cursor: pointer; transition: border-color .18s, transform .18s; }
+.ujn-home-extra__actions a[href] { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+@media (max-width: 475px), (min-width: 741px) and (max-width: 990px) {
+  .ujn-home-extra__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .ujn-home-extra__actions a { grid-column: 1 / -1; }
+  .ujn-home-extra__actions button { padding-inline: .25rem; }
+}
 .ujn-home-extra nav { font-size: .66rem; }
 .ujn-home-extra nav a { display: inline-flex; align-items: center; min-height: 2.2rem; }
-@media (hover: hover) { .ujn-home-extra__actions button:hover { transform: translateY(-2px); border-color: var(--md-typeset-a-color); } }
+@media (hover: hover) { .ujn-home-extra__actions :is(button, a):hover { transform: translateY(-2px); border-color: var(--md-typeset-a-color); } }
 @keyframes ujn-cloud-drift { from { transform: translateX(-4px); } to { transform: translateX(5px); } }
 @keyframes ujn-plane-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(2deg); } }
 @media (max-width: 76.234375em) {
@@ -153,7 +159,7 @@ html:has(body[data-md-color-scheme="slate"]) {
 }
 @media (prefers-reduced-motion: reduce) {
   .ujn-home-campus__cloud, .ujn-home-campus__plane { animation: none; }
-  .ujn-home-extra__actions button { transition: none; }
+  .ujn-home-extra__actions :is(button, a) { transition: none; }
 }
 
 /* Wide tables scroll inside their own region; never shrink policy text to fit. */

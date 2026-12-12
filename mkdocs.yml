@@ -131,7 +131,7 @@ extra_css:
   # 改动这个文件后要递增 ?v=，否则访客会继续用缓存里的旧样式。
   - assets/stylesheets/ujn.css?v=20261009-5
   - assets/stylesheets/ujn-contributors.css?v=20261009-1
-  - assets/stylesheets/experience.css?v=20261009-9
+  - assets/stylesheets/experience.css?v=20261212-1
 
 extra_javascript:
   - javascripts/directory.js?v=20261009-2
@@ -208,6 +208,7 @@ nav:
     - 实用工具:
       - 实用工具: tools/index.md
       - 综测计算器: green-book/scholarship/zongce-calculator.md
+      - 济大资料库: tools/library.md
     - 学业管理:
       - 成绩规则: green-book/academic/score-rules.md
       - 推免保送须知: green-book/academic/postgraduate-recommendation.md

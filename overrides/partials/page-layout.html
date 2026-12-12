@@ -18,7 +18,7 @@
 {% set kind = section[2] %}
 {% if src == 'index.md' %}{% set kind = 'home' %}
 {% elif src == 'changelog.md' %}{% set kind = 'updates' %}
-{% elif src == 'green-book/scholarship/zongce-calculator.md' %}{% set kind = 'tool' %}
+{% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md'] %}{% set kind = 'tool' %}
 {% elif group in ['site-guide', 'green-book', 'phone-book', 'clubs', 'rules'] and src.endswith('/index.md') %}{% set kind = 'hub' %}
 {% endif %}
 <div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}">

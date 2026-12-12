@@ -15,6 +15,7 @@ hide: [navigation, toc]
     <p class="ujn-home-hero__description">把散落的经验整理在一起，把陌生的校园变得熟悉。<br class="ujn-home-desktop-break">从初来乍到，到从容日常，我们陪你慢慢找到答案。</p>
     <div class="ujn-home-hero__signature" aria-label="由同学共同维护"><span aria-hidden="true">✦</span> 来自同学，写给同学。</div>
     <div class="ujn-home-extra__actions">
+      <a href="tools/library/"><span aria-hidden="true">📚</span> 济大资料库</a>
       <button type="button" data-ujn-modal="flea">🛒 校园跳蚤市场</button>
       <button type="button" data-ujn-modal="donate">☕ 支持站长</button>
     </div>
