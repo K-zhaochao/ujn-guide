@@ -1,8 +1,8 @@
-# 精确锁定（2026-08-09 构建验证通过）；升级请先跑 mkdocs build 验证
+# 精确锁定（2026-12-12 构建验证通过）；升级请先跑 mkdocs build 验证
 mkdocs-material==9.7.7
 mkdocs-mermaid2-plugin==1.2.3
 mkdocs-glightbox==0.5.2
 pymdown-extensions==11.0.1
 # 图片工具脚本用（scripts/images/：压缩大图、生成卡牌缩略图）。
 # 站点构建本身不需要它——缩略图是提交进仓库的产物。
-Pillow==12.3.0
+Pillow==13.0.0
