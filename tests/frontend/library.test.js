@@ -12,6 +12,17 @@ const response = (body = data) => ({ ok: true, json: async () => body });
 const select = selector => document.querySelector(selector);
 const cards = () => document.querySelectorAll('.ujn-library__course');
 const status = () => select('[role=status]').textContent;
+function search(value) {
+  const input = select('input');
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+}
+function catalogue(size) {
+  const courses = Array.from({ length: size }, (_, i) => ({
+    ...course, id: 'course-' + i, name: '课程 ' + i, aliases: i % 2 ? ['OS'] : ['数学'],
+  }));
+  return { version: 1, courses };
+}
 const run = async () => {
   window.eval(source);
   await vi.waitFor(() => expect(status()).not.toContain('正在加载'), { interval: 1 });
@@ -30,6 +41,7 @@ afterEach(() => {
 describe('济大资料库', () => {
   it('无脚本可加群，其他页面不请求目录', () => {
     expect(select('[role=search]').hidden).toBe(true);
+    expect(select('.ujn-library__more').hidden).toBe(true);
     expect(select('a').href).toBe('https://qm.qq.com/q/ur1KpvaqT6');
     expect(document.body.textContent).toContain('1135593460');
     expect(cards()).toHaveLength(0);
@@ -42,10 +54,7 @@ describe('济大资料库', () => {
     await run();
     expect(status()).toContain('2 门课程');
     const input = select('input');
-    function search(value) {
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
+    expect(select('.ujn-library__more').hidden).toBe(true);
     search('高等');
     expect(cards()[0].textContent).toContain('高等数学');
     for (const query of ['计算机操作系统', 'oS', ' Ｏ Ｓ ', '操作 系统']) {
@@ -69,6 +78,66 @@ describe('济大资料库', () => {
     }));
   });
 
+  it('分批创建卡片，加载后从新增的第一门课程继续键盘浏览', async () => {
+    const catalogueData = catalogue(51);
+    fetch.mockResolvedValueOnce(response(catalogueData));
+    const create = vi.spyOn(document, 'createElement');
+    await run();
+    const more = select('.ujn-library__more');
+    expect(more.type).toBe('button');
+    expect(more.getAttribute('aria-controls')).toBe(select('.ujn-library__results').id);
+    expect(more.hidden).toBe(false);
+    expect(status()).toContain('共收录 51 门课程，已显示 24 门');
+    expect(cards()).toHaveLength(24);
+    expect(create.mock.calls.filter(([tag]) => tag === 'a')).toHaveLength(24);
+    const first = cards()[0];
+    more.focus();
+    more.click();
+    expect(cards()[0]).toBe(first);
+    expect(cards()).toHaveLength(48);
+    expect(document.activeElement).toBe(cards()[24]);
+    expect(status()).toContain('已显示 48 门');
+    expect(more.textContent).toContain('3 门');
+    more.focus();
+    more.click();
+    expect(document.activeElement).toBe(cards()[48]);
+    expect(more.hidden).toBe(true);
+    expect([...cards()].map(link => link.querySelector('strong').textContent))
+      .toEqual(catalogueData.courses.map(item => item.name));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('筛选整个目录，等价输入不重绘或折叠已展开的结果，切换查询复用卡片', async () => {
+    fetch.mockResolvedValueOnce(response(catalogue(102)));
+    await run();
+    const more = select('.ujn-library__more');
+    const firstOS = cards()[1];
+    search('OS');
+    expect(status()).toContain('找到 51 门课程，已显示 24 门');
+    expect(cards()[0]).toBe(firstOS);
+    more.click();
+    const list = select('.ujn-library__results');
+    const replace = vi.spyOn(list, 'replaceChildren');
+    const append = vi.spyOn(list, 'append');
+    search(' Ｏ ｓ ');
+    expect(replace).not.toHaveBeenCalled();
+    expect(append).not.toHaveBeenCalled();
+    expect(cards()).toHaveLength(48);
+    search('课程 101');
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0].href).toContain('course=course-101');
+    expect(more.hidden).toBe(true);
+    search('无结果');
+    expect(cards()).toHaveLength(0);
+    expect(more.hidden).toBe(true);
+    select('[role=search] button').click();
+    expect(document.activeElement).toBe(select('input'));
+    expect(cards()).toHaveLength(24);
+    expect(cards()[1]).toBe(firstOS);
+    expect(more.hidden).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     { version: 2, courses: [course] },
     { version: 1, courses: [] },
@@ -82,8 +151,11 @@ describe('济大资料库', () => {
     expect(status()).toContain('暂时无法');
     expect(cards()).toHaveLength(0);
     expect(select('.ujn-library__retry').hidden).toBe(false);
+    expect(select('.ujn-library__more').hidden).toBe(true);
+    select('.ujn-library__retry').focus();
     select('.ujn-library__retry').click();
     await vi.waitFor(() => expect(cards()).toHaveLength(2), { interval: 1 });
+    expect(document.activeElement).toBe(select('input'));
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 

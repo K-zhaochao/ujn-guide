@@ -70,6 +70,7 @@ markdown_extensions:
 
 # 构建钩子 — auto Pagefind
 hooks:
+  - hooks/place_media.py
   - hooks/pagefind.py
 
 # 这些页面由摘要页、详情卡片或正文链接进入，不放入一级导航，避免主导航被原文附录淹没。
@@ -120,31 +121,25 @@ extra:
   #   - icon: fontawesome/brands/git-alt
   #     link: https://gitee.com/Draven323/ujn-guide
   #     name: Gitee
-  flea_market:
-    name: 跳蚤市场
-    link: #flea-market
 
 extra_css:
   - assets/stylesheets/community.css?v=20261009-1
-  - assets/zongce-calculator/calculator.css?v=20260907-1
   # 站点自定义样式（原先内联在 overrides/main.html 的 <style> 里）。
   # 改动这个文件后要递增 ?v=，否则访客会继续用缓存里的旧样式。
-  - assets/stylesheets/ujn.css?v=20261009-5
+  - assets/stylesheets/ujn.css?v=20261215-1
+  - assets/stylesheets/search.css?v=20261215-1
   - assets/stylesheets/ujn-contributors.css?v=20261009-1
   - assets/stylesheets/experience.css?v=20261212-1
 
 extra_javascript:
   - javascripts/directory.js?v=20261009-2
-  - javascripts/changelog.js?v=20261008-6
   - javascripts/mathjax.js?v=20260907-1
-  - javascripts/github-issues.js?v=20261008-1
   # 窄屏的「本页目录」：桌面端目录栏在 1220px 以下会被 Material 隐藏，这个脚本补上
   - javascripts/mobile-toc.js?v=20261009-1
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）
   - javascripts/hot-search.js?v=20261007-2
-  - assets/zongce-calculator/calculator-core.js?v=20260907-1
-  - assets/zongce-calculator/calculator.js?v=20260907-1
-  - pets/gallery.js?v=20261009-4
+  # 根据正文标记加载计算器、图鉴、更新记录、留言和地图脚本
+  - javascripts/page-assets.js?v=20261215-1
 
 nav:
   - 首页: index.md

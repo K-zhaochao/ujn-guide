@@ -21,7 +21,11 @@
 {% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md'] %}{% set kind = 'tool' %}
 {% elif group in ['site-guide', 'green-book', 'phone-book', 'clubs', 'rules'] and src.endswith('/index.md') %}{% set kind = 'hub' %}
 {% endif %}
-<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}">
+{# 放在正文中，Material 即时导航替换正文时也会加载对应样式。 #}
+{% if src == 'green-book/scholarship/zongce-calculator.md' %}
+<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20260907-1' | url }}">
+{% endif %}
+<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body>
   {% if kind != 'home' %}
   <nav class="ujn-context" aria-label="页面位置">
     <a href="{{ section[1] | url }}">{{ section[0] }}</a>

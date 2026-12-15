@@ -1,16 +1,4 @@
-/**
- * 济南大学校园通 — 站点交互脚本
- * =====================================
- *
- * 原先内联在 overrides/main.html 的 {% block scripts %} 里，现改为独立文件：
- *
- *   - 公告栏关闭、页脚按钮注入、跳蚤市场与赞助弹窗、即时导航滚动修复；
- *   - 站点根路径由脚本自身地址反推，不再依赖模板里的 {{ base_url }}；
- *   - 跳蚤市场配置从页面上的 <script type="application/json" id="ujn-flea-config"> 读取，
- *     模板只提供数据，不再拼接代码。
- *
- * 由模板以 <script src="{{ base_url }}/javascripts/ujn-ui.js"></script> 引入（每个页面都有）。
- */
+/* 页脚签名、即时导航滚动和首页弹窗。二维码只在对应面板首次打开时请求。 */
 
 /* ===== 站点根路径 =====
    支持部署在子路径下（例如 GitHub Pages 项目站点 /ujn-guide/）。
@@ -34,9 +22,11 @@ document.addEventListener("DOMContentLoaded", function () {
   if (typeof document$ !== "undefined") {
     document$.subscribe(function () {
       setTimeout(function () {
-        var hash = location.hash;
-        if (hash && document.querySelector(hash)) {
-          document.querySelector(hash).scrollIntoView();
+        var id = location.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch (error) { /* 保留原始片段 */ }
+        var anchor = id && document.getElementById(id);
+        if (anchor) {
+          anchor.scrollIntoView();
         } else {
           window.scrollTo(0, 0);
         }
@@ -46,6 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // ==================== 弹窗创建（仅执行一次）====================
   var MODALS_CREATED = false;
+  var openDonateModal;
   var openFleaModal;
   var closeFleaModal;
 
@@ -87,9 +78,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var img = document.createElement("img");
     img.className = "donate-qrcode";
-    img.src = UJN_SITE_ROOT + "assets/images/\u6536\u6B3E\u7801/\u6536\u6B3E\u7801.webp";
+    openDonateModal = function () {
+      if (!img.hasAttribute("src")) img.src = UJN_SITE_ROOT + "assets/images/收款码/收款码.webp";
+      overlay.classList.add("donate-overlay--open");
+    };
     img.alt = "\u6536\u6B3E\u7801";
-    img.loading = "lazy";
     card.appendChild(img);
 
     var tip = document.createElement("div");
@@ -131,14 +124,16 @@ document.addEventListener("DOMContentLoaded", function () {
       </div>
       <p class="flea-tip">闲置流转，让校园生活轻一点。</p>`;
     var images = fleaCard.querySelectorAll(".flea-qr-frame img");
-    images[0].src = UJN_SITE_ROOT + "assets/images/跳蚤市场/跳蚤市场-微信小程序版.webp";
-    images[1].src = UJN_SITE_ROOT + "assets/images/跳蚤市场/跳蚤市场-QQ频道.webp";
+    var codes = ["跳蚤市场-微信小程序版.webp", "跳蚤市场-QQ频道.webp"];
     var tabs = Array.prototype.slice.call(fleaCard.querySelectorAll('[role="tab"]'));
     var panels = Array.prototype.slice.call(fleaCard.querySelectorAll('[role="tabpanel"]'));
     var fleaClose = fleaCard.querySelector(".flea-close");
     var opener = null;
     var previousOverflow = "";
     function selectPlatform(index, focus) {
+      if (!images[index].hasAttribute("src")) {
+        images[index].src = UJN_SITE_ROOT + "assets/images/跳蚤市场/" + codes[index];
+      }
       tabs.forEach(function (tab, i) {
         tab.setAttribute("aria-selected", String(i === index));
         tab.tabIndex = i === index ? 0 : -1;
@@ -195,16 +190,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // ==================== 页脚签名（每次导航重新执行）====================
   // 跳蚤市场与赞助不再挂在页脚：它们是"站点级入口"，放在首页的卡片里更好找
   // （点击由下面的 [data-ujn-modal] 代理处理）。页脚只留一行居中签名。
-  var marketName = (function () {
-      var node = document.getElementById("ujn-flea-config");
-      if (!node) return "";
-      try {
-        return (JSON.parse(node.textContent) || {}).name || "";
-      } catch (error) {
-        return "";
-      }
-    })();
-
 function injectFooterSignature() {
   var footerMetaInner = document.querySelector(".md-footer-meta__inner");
   if (!footerMetaInner) return;
@@ -225,13 +210,10 @@ function injectFooterSignature() {
 
 /** 打开首页卡片对应的弹窗：任何带 data-ujn-modal 的元素都能触发。 */
 function openModalByName(name) {
-  if (name === "flea" && openFleaModal) { openFleaModal(); return true; }
-  if (name !== "donate") return false;
-  var overlayId = name === "donate" ? "donate-modal-overlay" : "flea-modal-overlay";
-  var openClass = name === "donate" ? "donate-overlay--open" : "flea-overlay--open";
-  var overlay = document.getElementById(overlayId);
-  if (!overlay) return false;
-  overlay.classList.add(openClass);
+  if (name !== "flea" && name !== "donate") return false;
+  createModals();
+  if (name === "flea") openFleaModal();
+  else openDonateModal();
   return true;
 }
 
@@ -245,8 +227,7 @@ function onModalTriggerClick(event) {
   }
 }
 
-// 初始化：创建弹窗 + 页脚签名；首页卡片上的入口用事件代理，只绑一次
-createModals();
+// 用事件代理处理即时导航后的新入口，首次点击时才创建弹窗。
 injectFooterSignature();
 document.addEventListener("click", onModalTriggerClick);
 

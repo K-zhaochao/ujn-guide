@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const source = readFileSync(resolve(process.cwd(), 'docs/javascripts/github-issues.js'), 'utf8');
 const pageSource = readFileSync(resolve(process.cwd(), 'docs/contribute/index.md'), 'utf8');
-const mkdocsSource = readFileSync(resolve(process.cwd(), 'mkdocs.yml'), 'utf8');
+const loader = readFileSync(resolve(process.cwd(), 'docs/javascripts/page-assets.js'), 'utf8');
 
 const handlers = [];
 globalThis.document$ = { subscribe: fn => handlers.push(fn) };
@@ -151,8 +151,9 @@ describe('页面与脚本的契约', () => {
       .forEach(selector => expect(pageSource).toContain(selector.slice(1)));
   });
 
-  it('脚本已登记在 mkdocs.yml 的 extra_javascript 中', () => {
-    expect(mkdocsSource).toContain('javascripts/github-issues.js');
+  it('仅在带有留言区的页面加载脚本', () => {
+    expect(loader).toContain("querySelector('#gh-issues')");
+    expect(loader).toContain("import('./github-issues.js?");
   });
 });
 

@@ -27,19 +27,7 @@
     STREAM_FLUSH_INTERVAL: 50,
   };
 
-  // ==================== 状态管理 ====================
-  const State = {
-    // 上次 Pagefind 原始搜索结果（供 AI 上下文使用）
-    lastRawResults: null,
-    // AI 是否正在回答
-    isAnswering: false,
-    // 当前 AI 回答的 AbortController
-    abortController: null,
-    // 免费共享模式是否可用（Worker 返回非 429 即可用）
-    freeModeAvailable: true,
-    // 开关关闭前记忆的非 off 模式（恢复时用）
-    lastNonOffMode: 'free',
-  };
+  let lastNonOffMode = 'free';
 
   // ==================== 配置持久化 ====================
   const Settings = {
@@ -112,9 +100,10 @@
   };
 
   // ==================== Free AI（Level 1）：调 Worker ====================
-  async function askFreeAI(question, context) {
+  async function askFreeAI(question, context, signal) {
     const response = await fetch(CONFIG.WORKER_URL + '/api/chat', {
       method: 'POST',
+      signal,
       headers: {
         'Content-Type': 'application/json',
         'X-Access-Token': CONFIG.ACCESS_TOKEN,
@@ -135,12 +124,12 @@
   }
 
   // ==================== BYOK（Level 2）：调用户自己的 API ====================
-  async function askBYOK(question, context, settings) {
+  async function askBYOK(question, context, settings, signal) {
     const provider = PROVIDERS[settings.provider] || PROVIDERS.deepseek;
     const systemPrompt = `你是"济南大学校园通"的 AI 助手，专门回答关于济南大学校园生活、学业、制度的问题。
 
 核心原则：
-1. **必须基于以下"参考资料"来回答问题**。这些资料已经包含了你需要的全部信息，请直接从中提取答案。
+1. 根据参考资料回答问题。若资料不完整或条款冲突，请明确说明并引导读者核实。
 2. 回答结尾用 📚 来源: 《文档标题》的格式标注信息来源。
 3. 回答简洁明了，使用中文口语化表达，像学长学姐在说话。
 4. 如果用户的问题与济南大学无关，礼貌地说明你只回答校园相关问题。
@@ -151,6 +140,7 @@ ${context}`;
 
     const response = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: 'POST',
+      signal,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${settings.apiKey}`,
@@ -233,305 +223,217 @@ ${context}`;
   }
 
   // ==================== 流式渲染 ====================
-  function renderStream(reader, outputEl, onComplete) {
+  async function renderStream(reader, outputEl, signal) {
     const decoder = new TextDecoder();
     let buffer = '';
-    let isDone = false;
-    // 累积纯文本用于最终 markdown 渲染
-    var rawText = '';
-    var timedOut = false;
+    let rawText = '';
+    let timedOut = false;
+    let timer;
+    let flushTimer;
 
-    // 60 秒无新 chunk 超时 — 防止 Worker 卡死
-    var timeoutTimer;
+    function stop() {
+      clearTimeout(timer);
+      clearTimeout(flushTimer);
+      // fetch 被中止后，流也可能已经处于错误状态。
+      reader.cancel().catch(() => {});
+    }
     function resetTimeout() {
-      if (timeoutTimer) clearTimeout(timeoutTimer);
-      timeoutTimer = setTimeout(function () {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
         timedOut = true;
-        isDone = true;
-        reader.cancel();
-        if (typeof onComplete === 'function') onComplete('timeout');
+        stop();
       }, 60000);
     }
+    function flush() {
+      flushTimer = null;
+      if (!signal.aborted) outputEl.innerHTML = renderMarkdown(rawText);
+    }
+
+    signal.addEventListener('abort', stop, { once: true });
     resetTimeout();
-
-    function processChunk(chunk) {
-      buffer += chunk;
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || ''; // 保留未完成的行
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed === 'data: [DONE]') {
-          if (trimmed === 'data: [DONE]') isDone = true;
-          continue;
-        }
-        if (trimmed.startsWith('data: ')) {
+    try {
+      let finished = false;
+      while (!finished) {
+        const { done, value } = await reader.read();
+        if (signal.aborted || timedOut) break;
+        buffer += done ? decoder.decode() + '\n' : decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (payload === '[DONE]') {
+            finished = true;
+            break;
+          }
+          let choice;
           try {
-            const data = JSON.parse(trimmed.slice(6));
-            const delta = data.choices?.[0]?.delta || {};
-            // 仅使用 delta.content，跳过 reasoning_content（DeepSeek 的思考过程）
-            const content = delta.content || '';
-            if (content) {
-              rawText += content;
-              // 实时渲染 markdown
-              outputEl.innerHTML = renderMarkdown(rawText);
-              // 收到新内容就重置超时计时器
-              resetTimeout();
-            }
-            if (data.choices?.[0]?.finish_reason === 'stop') {
-              isDone = true;
-            }
-          } catch (e) { /* 忽略解析错误 */ }
+            choice = JSON.parse(payload).choices?.[0];
+          } catch {
+            continue;
+          }
+          if (choice?.delta?.content) {
+            rawText += choice.delta.content;
+            resetTimeout();
+            // 连续读取响应，只对重新渲染整段 Markdown 限频。
+            if (!flushTimer) flushTimer = setTimeout(flush, CONFIG.STREAM_FLUSH_INTERVAL);
+          }
+          if (choice?.finish_reason === 'stop') finished = true;
         }
+        if (done) break;
       }
+      clearTimeout(flushTimer);
+      flush();
+      return timedOut;
+    } finally {
+      clearTimeout(timer);
+      clearTimeout(flushTimer);
+      signal.removeEventListener('abort', stop);
     }
-
-    function readNext() {
-      if (timedOut) return;
-      reader.read().then(({ done, value }) => {
-        if (done) {
-          isDone = true;
-          clearTimeout(timeoutTimer);
-          // 最终渲染一次
-          outputEl.innerHTML = renderMarkdown(rawText);
-          if (typeof onComplete === 'function') onComplete(null);
-          return;
-        }
-        processChunk(decoder.decode(value, { stream: true }));
-        if (timedOut) return;
-        if (!isDone) {
-          setTimeout(readNext, CONFIG.STREAM_FLUSH_INTERVAL);
-        } else {
-          clearTimeout(timeoutTimer);
-          outputEl.innerHTML = renderMarkdown(rawText);
-          if (typeof onComplete === 'function') onComplete(null);
-        }
-      }).catch(function () {
-        clearTimeout(timeoutTimer);
-        outputEl.innerHTML = renderMarkdown(rawText);
-        if (typeof onComplete === 'function') onComplete(null);
-      });
-    }
-
-    readNext();
   }
 
-  // ==================== 搜索入口 ====================
-  async function handleSearch(question) {
-    if (State.isAnswering) {
-      // 如果正在回答中，先中止之前的请求
-      if (State.abortController) {
-        State.abortController.abort();
+  async function findSources(question, pagefindMod, signal) {
+    // 常见中文疑问词，去除后得到核心关键词
+    var stopWords = ['怎么', '如何', '什么是', '哪个', '哪些', '哪里', '什么', '为什么',
+      '怎么办', '怎么做', '咋', '咋样', '怎样', '怎么样', '有没有', '能否', '是否', '多少',
+      '怎么查', '怎么找', '怎么去'];
+    // 常见语气词/助词 — 完全去掉
+    var particles = ['了', '的', '吗', '吧', '呢', '啊', '呀', '哦', '嘛', '哈'];
+    // 同义词映射 — 将用户说的词替换为文档中实际使用的词
+    var synonyms = {
+      '挂科': '补考 重修',
+      '挂科了': '补考 重修',
+      '学费': '收费 缴费',
+      '宿舍': '公寓',
+      '寝室': '公寓',
+      '毕业': '毕业 结业',
+      '考研': '研究生 推免',
+      '保研': '推免',
+    };
+
+    var keywords = question;
+    for (var w = 0; w < stopWords.length; w++) {
+      keywords = keywords.replace(stopWords[w], ' ');
+    }
+    // 去掉语气词/助词
+    for (var p = 0; p < particles.length; p++) {
+      keywords = keywords.replace(particles[p], ' ');
+    }
+    // 同义词替换（替换原词，不是追加 — Pagefind 要求所有词都匹配）
+    for (var syn in synonyms) {
+      if (keywords.indexOf(syn) !== -1) {
+        keywords = keywords.replace(syn, synonyms[syn]);
       }
-      // 等一小段时间重置状态
-      await new Promise(function (r) { setTimeout(r, 100); });
-      State.isAnswering = false;
+    }
+    keywords = keywords.replace(/\s+/g, ' ').trim();
+    // 如果关键词为空，保留原问题
+    if (!keywords) keywords = question;
+
+    // 补搜关键词和单个词时，跳过已经查过的词。
+    const original = await pagefindMod.search(question, {});
+    if (signal.aborted) return [];
+    const results = original.results.slice(0, 5);
+    const matches = [];
+    if (keywords !== question) {
+      const filtered = await pagefindMod.search(keywords, {});
+      if (signal.aborted) return [];
+      matches.push(...filtered.results.slice(0, 5));
+    }
+    if (results.length + matches.length < 4) {
+      for (const term of new Set(keywords.split(/\s+/))) {
+        if (term.length < 2 || term === question || term === keywords) continue;
+        const extra = await pagefindMod.search(term, {});
+        if (signal.aborted) return [];
+        matches.push(...extra.results.slice(0, 4));
+      }
     }
 
-    if (!question || !question.trim()) return;
+    // 最多并行取两组各 5 个摘要，关键词优先，再按 URL 去重。
+    const hits = [...matches.slice(0, 5), ...results];
+    const fragments = await Promise.allSettled(hits.map(async hit => hit.data()));
+    const sources = new Map();
+    for (const fragment of fragments) {
+      if (fragment.status !== 'fulfilled' || !fragment.value) continue;
+      const data = fragment.value;
+      if (!sources.has(data.url)) sources.set(data.url, data);
+      if (sources.size === 7) break;
+    }
+    return [...sources.values()];
+  }
 
+  // search.js 为每次搜索创建控制器。换词、清空或切换模式会同步取消上一次请求。
+  async function handleSearch(question, pagefindMod, controller) {
+    const { signal } = controller;
     const settings = Settings.get();
     const mode = settings.mode;
     const searchResultArea = document.getElementById('pagefind-search-list');
-    if (!searchResultArea) return;
+    if (signal.aborted || mode === 'off' || !searchResultArea) return;
 
-    // 清空旧结果
-    searchResultArea.innerHTML = '';
-
-    if (mode === 'off') {
-      // 纯本地搜索 — 交给 Pagefind 处理（通过触发 input 事件）
-      return;
-    }
-
-    // AI 模式：先搜索，再用 AI 回答
-    State.isAnswering = true;
-    State.abortController = new AbortController();
-
+    let container;
     try {
-      // 1. 用 Pagefind 检索 — 关键词提取 + 双重搜索，避免"怎么"/"如何"等词淹没结果
-      let pagefindResults = [];
-      const pagefindMod = window.__pagefindMod;
-      if (pagefindMod && window.__pagefindReady) {
-        // 常见中文疑问词，去除后得到核心关键词
-        var stopWords = ['怎么', '如何', '什么是', '什么是', '哪个', '哪些', '哪里', '什么', '为什么',
-          '怎么办', '怎么做', '咋', '咋样', '怎样', '怎么样', '有没有', '能否', '是否', '多少',
-          '怎么查', '怎么找', '怎么去'];
-        // 常见语气词/助词 — 完全去掉
-        var particles = ['了', '的', '吗', '吧', '呢', '啊', '呀', '哦', '嘛', '哈'];
-        // 同义词映射 — 将用户说的词替换为文档中实际使用的词
-        var synonyms = {
-          '挂科': '补考 重修',
-          '挂科了': '补考 重修',
-          '学费': '收费 缴费',
-          '宿舍': '公寓',
-          '寝室': '公寓',
-          '毕业': '毕业 结业',
-          '考研': '研究生 推免',
-          '保研': '推免',
-        };
-
-        var keywords = question;
-        for (var w = 0; w < stopWords.length; w++) {
-          keywords = keywords.replace(stopWords[w], ' ');
-        }
-        // 去掉语气词/助词
-        for (var p = 0; p < particles.length; p++) {
-          keywords = keywords.replace(particles[p], ' ');
-        }
-        // 同义词替换（替换原词，不是追加 — Pagefind 要求所有词都匹配）
-        for (var syn in synonyms) {
-          if (keywords.indexOf(syn) !== -1) {
-            keywords = keywords.replace(syn, synonyms[syn]);
-          }
-        }
-        keywords = keywords.replace(/\s+/g, ' ').trim();
-        // 如果关键词为空，保留原问题
-        if (!keywords) keywords = question;
-
-        // 第一轮搜索：原始问题
-        var search1 = await pagefindMod.search(question, {});
-        var results1 = (search1.results || []).slice(0, 5);
-
-        // 第二轮搜索：关键词（如果和原始问题不同）
-        var results2 = [];
-        if (keywords !== question) {
-          var search2 = await pagefindMod.search(keywords, {});
-          results2 = (search2.results || []).slice(0, 5);
-        }
-
-        // 兜底：如果关键词搜索结果太少，对每个词单独搜索
-        if ((results1.length + results2.length) < 4) {
-          var extraTerms = keywords.split(/\s+/);
-          for (var et = 0; et < extraTerms.length; et++) {
-            var term = extraTerms[et].trim();
-            if (term.length < 2) continue;
-            var extraSearch = await pagefindMod.search(term, {});
-            var extraResults = (extraSearch.results || []).slice(0, 4);
-            for (var er = 0; er < extraResults.length; er++) {
-              results2.push(extraResults[er]);
-            }
-          }
-        }
-
-        // 合并去重 — 关键词结果优先（排在前面），原始结果作为补充
-        var seenUrls = {};
-        var uniqueArr = [];
-
-        // 先 resolve 所有结果再统一去重
-        async function resolveAndAdd(arr, maxCount) {
-          for (var i = 0; i < arr.length && uniqueArr.length < maxCount; i++) {
-            try {
-              var d = await arr[i].data();
-              if (!seenUrls[d.url]) {
-                seenUrls[d.url] = true;
-                uniqueArr.push(d);
-              }
-            } catch (e) { /* skip */ }
-          }
-        }
-
-        // 先加关键词结果（更相关）
-        await resolveAndAdd(results2, 5);
-        // 再加原始结果（补充）
-        await resolveAndAdd(results1, 7);
-        pagefindResults = uniqueArr;
-      }
-
-      if (pagefindResults.length === 0) {
+      const pagefindResults = await findSources(question, pagefindMod, signal);
+      if (signal.aborted) return;
+      if (!pagefindResults.length) {
         showAIResult(searchResultArea, '未找到相关文档，请换个关键词试试。', []);
-        State.isAnswering = false;
         return;
       }
 
-      // 2. 构建上下文 — 包含强引导指令 + 多条目的标题/摘要/内容
-      var contextIntro = '以下是校园通知识库中与问题相关的文档内容。请基于这些文档内容回答问题，不要说自己不知道或查不到——信息就在下面的资料中。\n\n';
+      // 只将本次检索到的文档传给 AI。
+      var contextIntro = '以下为校园通检索到的文档摘录。若资料不足或条款冲突，请说明需要核实的内容。\n\n';
       const context = contextIntro + pagefindResults.map(function (r, i) {
         var title = r.meta.title || '无标题';
-        var excerpt = r.excerpt || '';
+        var excerpt = (r.excerpt || '').replace(/<\/?mark>/gi, '');
         var content = (r.content || '').slice(0, 2000);
         return '【来源' + (i + 1) + '：《' + title + '》】\n' + (excerpt || content);
       }).join('\n\n---\n\n');
 
-      // 3. 创建结果容器
-      const container = createResultContainer(searchResultArea, question);
+      container = createResultContainer(searchResultArea, question, pagefindResults);
       const aiOutput = container.querySelector('.ai-answer-content');
       const stopBtn = container.querySelector('#ai-stop-btn');
+      const status = container.querySelector('.ai-answer-status-text');
+      stopBtn.onclick = function () {
+        controller.abort();
+        status.textContent = '⏹ 已停止生成';
+        status.style.animation = 'none';
+        stopBtn.style.display = 'none';
+      };
 
-      // 绑定停止按钮
-      if (stopBtn) {
-        stopBtn.style.display = '';
-        stopBtn.onclick = function () {
-          if (State.abortController) {
-            State.abortController.abort();
-          }
-          State.isAnswering = false;
-          var statusText = container.querySelector('.ai-answer-status-text');
-          if (statusText) statusText.textContent = '⏹ 已停止生成';
-          if (stopBtn) stopBtn.style.display = 'none';
-        };
-      }
-
-      // 4. 调用 AI
-      let result;
-      if (mode === 'free') {
-        result = await askFreeAI(question, context);
-      } else if (mode === 'byok') {
-        if (!settings.apiKey) {
-          showAPIKeyPrompt(container);
-          State.isAnswering = false;
-          return;
-        }
-        result = await askBYOK(question, context, settings);
-      } else {
-        State.isAnswering = false;
+      if (mode === 'byok' && !settings.apiKey) {
+        showAPIKeyPrompt(container);
         return;
       }
-
-      // 5. 处理结果
+      const result = mode === 'free'
+        ? await askFreeAI(question, context, signal)
+        : await askBYOK(question, context, settings, signal);
+      if (signal.aborted) return;
       if (result.type === 'error') {
-        // 存原始结果（AI 失败时用户仍可看相关文档）
-        State.lastRawResults = pagefindResults;
-        handleAIError(container, result, question, context);
-        State.isAnswering = false;
-        // AI 失败时自动切到"相关文档"标签
+        handleAIError(container, result, question);
         switchTab(container, 'pages');
         return;
       }
 
-      // 存原始结果供"全文检索"标签页使用 — 必须在 AI 调用之前设置
-      State.lastRawResults = pagefindResults;
-
-      if (result.type === 'stream') {
-        aiOutput.innerHTML = '';
-        renderStream(result.body.getReader(), aiOutput, function (err) {
-          State.isAnswering = false;
-          // 隐藏停止按钮
-          var sb = container.querySelector('#ai-stop-btn');
-          if (sb) sb.style.display = 'none';
-          var st = container.querySelector('.ai-answer-status-text');
-          if (st) {
-            st.textContent = err === 'timeout' ? '⏱ AI 回答超时' : '✅ 回答完成';
-            st.style.animation = 'none';
-          }
-          // 显示来源
-          showSources(container, pagefindResults);
-          // 超时或内容为空时，自动切到"相关文档"标签
-          if (err === 'timeout' || !aiOutput.textContent.trim()) {
-            switchTab(container, 'pages');
-          }
-        });
-      }
-
+      const timedOut = await renderStream(result.body.getReader(), aiOutput, signal);
+      if (signal.aborted) return;
+      stopBtn.style.display = 'none';
+      status.textContent = timedOut ? '⏱ AI 回答超时' : '✅ 回答完成';
+      status.style.animation = 'none';
+      showSources(container, pagefindResults);
+      if (timedOut || !aiOutput.textContent.trim()) switchTab(container, 'pages');
     } catch (err) {
+      if (signal.aborted) return;
       console.error('AI 搜索失败:', err);
-      showAIResult(searchResultArea, 'AI 回答出错，请稍后重试。', []);
-      State.isAnswering = false;
+      if (container) {
+        handleAIError(container, { message: 'AI 回答出错，请稍后重试。' }, question);
+        switchTab(container, 'pages');
+      } else {
+        showAIResult(searchResultArea, 'AI 回答出错，请稍后重试。', []);
+      }
     }
   }
 
   // ==================== UI 工具函数 ====================
 
-  function createResultContainer(parent, question) {
+  function createResultContainer(parent, question, results = []) {
     // 创建标签页容器
     const container = document.createElement('li');
     container.className = 'md-search-result__item ai-result-container';
@@ -572,8 +474,8 @@ ${context}`;
           el.style.display = el.classList.contains('ai-tab-content--' + target) ? '' : 'none';
         });
         // 切换到"相关文档"时填充内容
-        if (target === 'pages' && State.lastRawResults) {
-          fillPagesTab(container, State.lastRawResults);
+        if (target === 'pages') {
+          fillPagesTab(container, results);
         }
       });
     });
@@ -583,18 +485,7 @@ ${context}`;
 
   // ==================== 标签页切换（供自动降级调用） ====================
   function switchTab(container, tabName) {
-    var tabs = container.querySelectorAll('.ai-tab');
-    var contents = container.querySelectorAll('.ai-tab-content');
-    tabs.forEach(function (t) {
-      t.classList.toggle('ai-tab--active', t.dataset.tab === tabName);
-    });
-    contents.forEach(function (c) {
-      c.style.display = c.classList.contains('ai-tab-content--' + tabName) ? '' : 'none';
-    });
-    // 切到 pages 时如果还没渲染就渲染
-    if (tabName === 'pages' && State.lastRawResults) {
-      fillPagesTab(container, State.lastRawResults);
-    }
+    container.querySelector('.ai-tab[data-tab="' + tabName + '"]').click();
   }
 
   function fillPagesTab(container, results) {
@@ -603,7 +494,7 @@ ${context}`;
 
     list.innerHTML = results.map(r => {
       var title = r.meta.title || '无标题';
-      var excerpt = r.excerpt || '';
+      var excerpt = (r.excerpt || '').replace(/<\/?mark>/gi, '');
       var contentSnippet = (r.content || '').slice(0, 150);
       var displayText = excerpt || contentSnippet || '暂无摘要';
       return '<a href="' + escapeHtml(r.url) + '" class="ai-page-item">' +
@@ -638,7 +529,7 @@ ${context}`;
     if (sources.length > 0) showSources(container, sources);
   }
 
-  function handleAIError(container, result, question, context) {
+  function handleAIError(container, result, question) {
     const status = container.querySelector('.ai-answer-status');
     const content = container.querySelector('.ai-answer-content');
 
@@ -822,39 +713,42 @@ ${context}`;
     Settings.save({ mode, provider, apiKey });
     window.__closeAISettings();
 
-    // 更新搜索框上的模式指示
-    updateModeIndicator();
+    refreshSearch();
 
     // 提示用户
     const modeNames = { off: '📖 本地搜索', free: '✨ 免费 AI', byok: '🔑 自带 Key' };
     showToast(`已切换为 ${modeNames[mode] || mode} 模式`);
   };
 
+  function refreshSearch() {
+    const toggle = document.getElementById('ai-toggle-switch');
+    if (toggle) toggle.checked = Settings.get().mode !== 'off';
+    updateModeIndicator();
+    // 切换模式时取消仍在执行的请求，保留输入并只查本地。
+    document.getElementById('pagefind-search-input')?.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   window.__turnOffAI = function () {
     Settings.setMode('off');
-    updateModeIndicator();
-    // 清空搜索结果重新搜索
-    const input = document.getElementById('pagefind-search-input');
-    if (input) {
-      const event = new KeyboardEvent('keydown', { key: 'Enter' });
-      input.dispatchEvent(event);
-    }
+    refreshSearch();
   };
 
-  window.__retryWithBYOK = async function (question) {
+  function submitQuestion(question) {
+    const input = document.getElementById('pagefind-search-input');
+    if (!input) return;
+    input.value = question;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  window.__retryWithBYOK = function (question) {
     Settings.setMode('byok');
-    const settings = Settings.get();
-    if (!settings.apiKey) {
+    refreshSearch();
+    if (!Settings.hasApiKey()) {
       window.__openAISettings();
       return;
     }
-    // 触发重新搜索
-    const input = document.getElementById('pagefind-search-input');
-    if (input) {
-      input.value = question;
-      const event = new KeyboardEvent('keydown', { key: 'Enter' });
-      input.dispatchEvent(event);
-    }
+    submitQuestion(question);
   };
 
   // ==================== 模式指示器 ====================
@@ -930,18 +824,7 @@ ${context}`;
       btn.style.cssText = 'font-size:0.68rem;padding:0.25rem 0.6rem;background:var(--md-accent-fg-color--transparent);border:1px solid var(--md-accent-fg-color--transparent);border-radius:6px;cursor:pointer;color:var(--md-accent-fg-color);font-weight:600;transition:all 0.15s;';
       btn.onmouseover = function () { btn.style.background = 'var(--md-accent-fg-color)'; btn.style.color = '#fff'; };
       btn.onmouseout = function () { btn.style.background = 'var(--md-accent-fg-color--transparent)'; btn.style.color = 'var(--md-accent-fg-color)'; };
-      btn.onclick = function () {
-        var inp = document.getElementById('pagefind-search-input');
-        if (!inp) return;
-        inp.value = q;
-        var settings = Settings.get();
-        if (settings.mode !== 'off') {
-          handleSearch(q);
-        } else {
-          var evt = new Event('input', { bubbles: true });
-          inp.dispatchEvent(evt);
-        }
-      };
+      btn.onclick = function () { submitQuestion(q); };
       qRow.appendChild(btn);
     });
     qDiv.appendChild(qRow);
@@ -989,37 +872,14 @@ ${context}`;
       searchOutput.insertBefore(controlBar, searchOutput.firstChild);
     }
 
-    // ——— AI 开关事件（同时支持 click + touchend） ———
-    var toggle = document.getElementById('ai-toggle-switch');
-    if (toggle) {
-      var toggleHandler = function () {
-        // 延迟执行让 checkbox 状态先更新
-        setTimeout(function () {
-          if (toggle.checked) {
-            // 开 → 恢复上次非 off 模式
-            var s = Settings.get();
-            if (s.mode === 'off') {
-              Settings.setMode(State.lastNonOffMode || 'free');
-            }
-          } else {
-            // 关 → 记忆当前模式，切为 off
-            var s = Settings.get();
-            if (s.mode !== 'off') {
-              State.lastNonOffMode = s.mode;
-              Settings.setMode('off');
-            }
-          }
-          updateModeIndicator();
-        }, 50);
-      };
-      // 桌面端用 change，手机端用 click（touch 设备 click 也会触发）
-      toggle.addEventListener('change', toggleHandler);
-      // 兼容某些移动浏览器 change 不触发的情况
-      toggle.addEventListener('click', function (e) {
-        // 部分 Android WebView 需要手动 stopPropagation
-        e.stopPropagation();
-      });
-    }
+    const toggle = document.getElementById('ai-toggle-switch');
+    if (!toggle) return;
+    toggle.addEventListener('change', function () {
+      const mode = Settings.get().mode;
+      if (mode !== 'off') lastNonOffMode = mode;
+      Settings.setMode(toggle.checked ? lastNonOffMode : 'off');
+      refreshSearch();
+    });
 
     // ——— 设置按钮绑定（不用 onclick 属性，更可靠的移动端兼容） ———
     var settingsBtn = document.getElementById('ai-settings-btn');
@@ -1036,31 +896,6 @@ ${context}`;
         window.__openAISettings();
       }, { passive: false });
     }
-
-    // ——— 拦截 Enter 键（keydown 级别，在 MkDocs 导航之前拦截） ———
-    // MkDocs Material 在 keydown 时就会导航到第一个结果，
-    // 等到 form submit 事件就太晚了。
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        var settings = Settings.get();
-        if (settings.mode !== 'off') {
-          e.preventDefault();
-          e.stopPropagation();
-          handleSearch(input.value);
-          return false;
-        }
-      }
-    }, true);
-
-    // ——— 拦截表单提交（备选拦截，兼容非 Enter 触发的提交） ———
-    form.addEventListener('submit', function (e) {
-      var settings = Settings.get();
-      if (settings.mode !== 'off') {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    }, true);
 
     // ——— 快捷提问 ———
     createQuickQuestions();
@@ -1090,92 +925,16 @@ ${context}`;
     updateModeIndicator();
   }
 
-  // ==================== 移动端搜索 ====================
-
-  function setupMobileSearch() {
-    var input = document.getElementById('pagefind-search-input');
-    if (!input) return;
-
-    // 移动端键盘"搜索"按钮触发 search 事件
-    input.addEventListener('search', function (e) {
-      var settings = Settings.get();
-      if (settings.mode !== 'off' && input.value.trim()) {
-        handleSearch(input.value);
-      }
-    });
-
-    // 移动端失焦时自动触发（用户点键盘"前往"后输入框失焦）
-    // 只在有内容且 mode 非 off 时触发，避免干扰普通点击
-    var lastVal = '';
-    input.addEventListener('blur', function () {
-      var val = input.value.trim();
-      if (val && val !== lastVal) {
-        lastVal = val;
-        var settings = Settings.get();
-        if (settings.mode !== 'off') {
-          handleSearch(val);
-        }
-      }
-    });
-  }
-
-  // ==================== 启动 ====================
-
-  // 等待 DOM 加载
+  // 搜索面板在即时导航时保留，事件只绑定一次。失焦只隐藏快捷问题。
+  window.UJNAI = {
+    enabled: () => Settings.get().mode !== 'off',
+    answer: handleSearch,
+    updateModeIndicator,
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      setupAISearch();
-      setupMobileSearch();
-    });
+    document.addEventListener('DOMContentLoaded', setupAISearch);
   } else {
     setupAISearch();
-    setupMobileSearch();
-  }
-
-  // 兼容 MkDocs navigation.instant 重新绑定
-  if (typeof document$ !== 'undefined') {
-    document$.subscribe(function () {
-      // 重新绑定设置按钮
-      var oldBtn = document.getElementById('ai-settings-btn');
-      if (oldBtn) {
-        oldBtn.onclick = null;
-        oldBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.__openAISettings();
-        });
-      }
-
-      // 重新同步开关状态
-      var toggle = document.getElementById('ai-toggle-switch');
-      if (toggle) {
-        var s = Settings.get();
-        toggle.checked = s.mode !== 'off';
-      }
-
-      // 重新创建快捷提问
-      createQuickQuestions();
-
-      // 重新绑定快捷提问的显示逻辑
-      var input = document.getElementById('pagefind-search-input');
-      if (input) {
-        // 移除旧监听器（通过克隆替换来清除所有事件）
-        // 使用已有的事件监听 — 因为 DOM 节点保留，旧监听器还在
-        // 重新触发一次状态同步
-        var qDiv = document.getElementById('ai-quick-questions');
-        if (qDiv && !input.value.trim()) {
-          // 如果搜索对话框是打开的，则显示
-          var dialog = input.closest('[data-md-component="search"]');
-          if (dialog && dialog.hasAttribute('open')) {
-            qDiv.style.display = '';
-          } else {
-            qDiv.style.display = 'none';
-          }
-        }
-      }
-
-      updateModeIndicator();
-    });
   }
 
   // ==================== 调试入口（?ai-debug=1） ====================

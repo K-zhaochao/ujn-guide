@@ -28,6 +28,8 @@ class PageLayoutTests(unittest.TestCase):
             with self.subTest(src=src):
                 html = self.render(src)
                 self.assertIn(f'data-page-kind="{kind}"', html)
+                self.assertIn('data-pagefind-body', html)
+                self.assertEqual('calculator.css?' in html, src.endswith('/zongce-calculator.md'))
                 self.assertIn('<h1>原始标题</h1><p>原始正文</p>', html)
                 self.assertNotIn('<script', html)
 
@@ -159,6 +161,7 @@ class PageLayoutTests(unittest.TestCase):
         env.filters['url'] = lambda path: '/ujn-guide/' + path
         html = env.get_template('error').render()
         self.assertIn('data-page-kind="error"', html)
+        self.assertNotIn('data-pagefind-body', html)
         self.assertIn('href="/ujn-guide/"', html)
         self.assertIn('href="/ujn-guide/site-guide/"', html)
 

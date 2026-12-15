@@ -33,6 +33,18 @@ beforeEach(async () => {
 afterEach(() => dom.window.close());
 
 describe('responsive flea-market dialog', () => {
+  it('only requests each QR when its panel is opened', () => {
+    expect(doc.querySelector('.ujn-overlay')).toBeNull();
+    open();
+    expect(doc.querySelector('#flea-panel-wechat img').hasAttribute('src')).toBe(true);
+    expect(doc.querySelector('#flea-panel-qq img').hasAttribute('src')).toBe(false);
+    expect(doc.querySelector('.donate-qrcode').hasAttribute('src')).toBe(false);
+    doc.querySelector('.flea-close').click();
+    doc.querySelector('#donate').click();
+    expect(decodeURI(doc.querySelector('.donate-qrcode').src)).toContain('/ujn-guide/assets/images/收款码/收款码.webp');
+    expect(doc.querySelector('#flea-panel-qq img').hasAttribute('src')).toBe(false);
+  });
+
   it('opens an accessible dialog with only the default platform visible', () => {
     open();
     const dialog = doc.querySelector('[role="dialog"]');

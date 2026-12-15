@@ -17,7 +17,7 @@ title: 济大资料库
 .ujn-library__controls input, .ujn-library .md-button { min-height: 2.35rem; }
 .ujn-library button { cursor: pointer; font-family: inherit; }
 .ujn-library__status { margin-top: .45rem; }
-.ujn-library__retry { margin-top: .65rem; }
+.ujn-library__retry, .ujn-library__more { margin-top: .65rem; }
 .ujn-library__results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; }
 .ujn-library__results:not(:empty) { margin-top: .75rem; }
 .ujn-library__course { display: grid; gap: .15rem .6rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: .8rem .9rem; border: 1px solid var(--ujn-border); border-radius: .65rem; background: var(--ujn-surface); }
@@ -40,7 +40,8 @@ title: 济大资料库
     </div>
     <div class="ujn-library__status" id="library-status" role="status" aria-live="polite">请启用 JavaScript 查看课程目录，或加入下方的 QQ 群查找资料。</div>
     <button type="button" class="md-button ujn-library__retry" hidden>重新加载目录</button>
-    <div class="ujn-library__results"></div>
+    <div class="ujn-library__results" id="library-results"></div>
+    <button type="button" class="md-button ujn-library__more" aria-controls="library-results" hidden>加载更多课程</button>
   </section>
   <div class="ujn-library__group">
     <div>
@@ -52,4 +53,4 @@ title: 济大资料库
   </div>
 </div>
 
-<script src="../../javascripts/library.js?v=20261212-2" defer></script>
+<script src="../../javascripts/library.js?v=20261212-3" defer></script>
