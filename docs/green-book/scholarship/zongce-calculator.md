@@ -9,27 +9,15 @@ hide:
   - toc
 ---
 
-# 🧮 综合测评成绩计算器
+# :material-calculator-variant-outline: 综合测评成绩计算器
 
 <!-- Adapted from WHHWWHHWWHHWWHHW/zongce-calculator (Apache-2.0).
      Modified by 济南大学校园通, 2026-09-07: native MkDocs interface,
      accessible forms, scoped styles, validation and instant navigation.
      See ../../assets/zongce-calculator/NOTICE.txt and LICENSE.txt. -->
 
-<div class="zc-calculator" markdown>
-
-<div class="zc-intro" markdown>
-
-填入绩点与综合素质成绩，实时查看综测结果。由济大校友 **WHHWWHHWWHHWWHHW** 开源贡献，本站适配展示。
-
-[:fontawesome-brands-github: 原作者开源仓库 ↗](https://github.com/WHHWWHHWWHHWWHHW/zongce-calculator){ .md-button .zc-repo-button target="_blank" rel="noopener noreferrer" }
-
-<div class="zc-badges"><span>浏览器本地计算</span><span>成绩不上传</span><span>无需登录</span></div>
-
-</div>
-
-<p class="zc-note">依据《济南大学本科学生综合测评办法》第九～十一条规则计算，并参考原作者实现进行试算。能力分请填写按本学院细则审核后的得分，最终成绩以学院、教务处公布结果为准。</p>
-
+<div class="zc-calculator">
+  <div class="zc-badges"><span>本地试算</span><span>成绩不上传</span><span>离开后清除</span></div>
 </div>
 
 <!-- Keep the form in its own raw HTML block: nested md_in_html blocks can
@@ -37,14 +25,19 @@ hide:
 <div class="zc-calculator" data-zc-calculator markdown="0">
 
 <p data-zc-loading role="status">正在准备计算器…</p>
-<noscript><p>请开启浏览器 JavaScript 后使用计算功能。也可先查阅上方综测办法和原作者仓库。</p></noscript>
+<noscript><p>请开启浏览器 JavaScript 后使用计算功能。也可以查阅下方的综测办法和原作者仓库。</p></noscript>
 
 <!-- zc:form:start -->
 <form class="zc-form" data-zc-form aria-label="综合测评计算" novalidate hidden markdown="0">
   <div class="zc-layout">
     <div class="zc-fields">
+      <fieldset class="zc-mode">
+        <legend class="zc-sr-only">综合素质填写方式</legend>
+        <label><input type="radio" name="zc-quality-mode" value="detail" checked><span>按细则计算</span></label>
+        <label><input type="radio" name="zc-quality-mode" value="direct"><span>直接填素质总分</span></label>
+      </fieldset>
       <details class="zc-disclosure zc-import">
-        <summary>从表格导入 <span class="zc-summary-hint">可选 · Excel / WPS</span></summary>
+        <summary>从表格导入 <span class="zc-summary-hint">Excel / WPS</span></summary>
         <div class="zc-disclosure-content">
           <p class="zc-help">从 Excel / WPS 复制表格粘贴到下方，或读取 CSV、TXT、TSV 文件。读取会替换当前成绩，表格缺失的项目会清空并提示补填。</p>
           <label for="zc-import-text">粘贴表格内容</label>
@@ -73,7 +66,7 @@ hide:
         <div class="zc-field">
           <label for="zc-gpa">平均学分绩点（GPA）</label>
           <input type="number" id="zc-gpa" data-zc-field="gpa" min="0" max="5" step="any" inputmode="decimal" placeholder="例如 3.6524" aria-describedby="zc-gpa-help zc-error-gpa">
-          <p class="zc-help" id="zc-gpa-help">请填写教务处提供的平均学分绩点，范围为 0–5。</p>
+          <p class="zc-help" id="zc-gpa-help">填写教务系统中的绩点，范围为 0–5。</p>
           <p class="zc-error" id="zc-error-gpa" hidden></p>
         </div>
         <details class="zc-disclosure">
@@ -91,12 +84,6 @@ hide:
 
       <section class="zc-card" aria-labelledby="zc-quality-title">
         <div class="zc-section-heading"><h2 id="zc-quality-title"><span class="zc-step">02</span> 综合素质</h2><span class="zc-weight">折算后占 25%</span></div>
-        <fieldset class="zc-mode">
-          <legend class="zc-sr-only">综合素质填写方式</legend>
-          <label><input type="radio" name="zc-quality-mode" value="detail" checked><span>按细则计算</span></label>
-          <label><input type="radio" name="zc-quality-mode" value="direct"><span>直接输入总分</span></label>
-        </fieldset>
-
         <div data-zc-quality-direct hidden>
           <div class="zc-field">
             <label for="zc-quality">综合素质评价总分</label>
@@ -146,9 +133,13 @@ hide:
           </div>
         </div>
       </section>
+      <div class="zc-summary" data-zc-summary hidden>
+        <div><span data-zc-summary-label>当前试算</span><strong data-zc-summary-total>—</strong></div>
+        <button class="zc-button zc-button-primary" type="button" data-zc-view>查看明细</button>
+      </div>
     </div>
 
-    <aside class="zc-result" aria-labelledby="zc-result-title">
+    <aside class="zc-result" id="zc-result" aria-labelledby="zc-result-title" tabindex="-1">
       <p class="zc-result-eyebrow" id="zc-result-title">综合测评试算结果</p>
       <div class="zc-total" role="status" aria-live="polite" aria-atomic="true"><span class="zc-sr-only">综合测评成绩：</span><output data-zc-total>—</output></div>
       <p class="zc-result-state" data-zc-result-state>填写成绩后自动计算</p>
@@ -160,7 +151,7 @@ hide:
         <div data-zc-detail-result><dt>综合能力表现</dt><dd><span data-zc-ability-total>—</span> <small>/ 70</small></dd></div>
       </dl>
       <p class="zc-formula">GPA × 75%<br>＋ 综合素质评价 ÷ 20 × 25%</p>
-      <p class="zc-help">请先填写 GPA。其余未填写的项目按 0 分试算，结果保留 4 位小数。</p>
+      <p class="zc-help">结果保留 4 位小数，以学院、教务处公布的成绩为准。</p>
       <button type="button" class="zc-button zc-reset" data-zc-action="reset">清空重填</button>
     </aside>
   </div>
@@ -171,6 +162,16 @@ hide:
 
 <div class="zc-calculator" markdown>
 
+<div class="zc-intro" markdown>
+
+<p class="zc-note" markdown>试算依据[《济南大学本科生综合测评实施办法（试行）》第九至十一条](appendix/荣誉评选&奖金/济南大学本科生综合测评实施办法(试行).md)。能力分请按本学院细则填写，最终成绩以学院、教务处公布的结果为准。</p>
+
+计算器由济大校友 **WHHWWHHWWHHWWHHW** 开源贡献，本站适配了布局、输入校验和导航。
+
+[:fontawesome-brands-github: 原作者开源仓库 ↗](https://github.com/WHHWWHHWWHHWWHHW/zongce-calculator){ .md-button .zc-repo-button target="_blank" rel="noopener noreferrer" }
+
+</div>
+
 <details class="zc-disclosure zc-support" markdown>
 <summary>支持工具原作者</summary>
 <div class="zc-disclosure-content" markdown>
@@ -179,13 +180,11 @@ hide:
 
 ![计算器原作者提供的赞赏码](../../assets/zongce-calculator/author-support.jpg){ .zc-support-image loading="lazy" width="240" }
 
-[访问原作者仓库](https://github.com/WHHWWHHWWHHWWHHW/zongce-calculator){ target="_blank" rel="noopener noreferrer" }
-
 </div>
 </details>
 
 <p class="zc-license" markdown>
-原作以 [Apache-2.0](../../assets/zongce-calculator/LICENSE.txt) 开源。本站适配了布局、主题、输入校验与导航；详见[来源与修改说明](../../assets/zongce-calculator/NOTICE.txt)。刷新或离开页面会清除本次输入。
+原作采用 [Apache-2.0](../../assets/zongce-calculator/LICENSE.txt) 许可，详见[来源与修改说明](../../assets/zongce-calculator/NOTICE.txt)。
 </p>
 
 </div>

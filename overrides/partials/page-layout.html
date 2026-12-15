@@ -19,14 +19,19 @@
 {% if src == 'index.md' %}{% set kind = 'home' %}
 {% elif src == 'changelog.md' %}{% set kind = 'updates' %}
 {% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md'] %}{% set kind = 'tool' %}
+{% elif src == 'campus-life/getting-started.md' %}{% set kind = 'reading' %}
 {% elif group in ['site-guide', 'green-book', 'phone-book', 'clubs', 'rules'] and src.endswith('/index.md') %}{% set kind = 'hub' %}
 {% endif %}
 {# 放在正文中，Material 即时导航替换正文时也会加载对应样式。 #}
 {% if src == 'green-book/scholarship/zongce-calculator.md' %}
-<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20260907-1' | url }}">
+<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261215-2' | url }}">
 {% endif %}
 <div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body>
-  {% if kind != 'home' %}
+  {% if kind == 'tool' %}
+  <nav class="ujn-context" aria-label="页面位置">
+    <a href="{{ 'tools/' | url }}">← 实用工具</a>
+  </nav>
+  {% elif kind != 'home' %}
   <nav class="ujn-context" aria-label="页面位置">
     <a href="{{ section[1] | url }}">{{ section[0] }}</a>
     <span aria-hidden="true">/</span>

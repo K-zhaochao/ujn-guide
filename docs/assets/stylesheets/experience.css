@@ -41,8 +41,8 @@
 .md-search, .ai-settings-card, .md-tabs, .md-nav, .md-tags, .ujn-page--tool,
 .ujn-page :is(button, input, select, textarea) { font-family: var(--ujn-ui-font); }
 .ujn-page :is(h1, h2, h3) { font-family: var(--md-text-font-family); }
-.ujn-page--tool > .md-tags { display: none; }
-.ujn-page--tool > h1 { margin-block: .55rem .75rem; }
+.md-typeset .ujn-page--tool > .md-tags { display: none; }
+.md-typeset .ujn-page--tool > h1 { margin-block: .55rem .75rem; }
 .ujn-page--tool [type="number"] { font-variant-numeric: tabular-nums; }
 .ujn-page--tool a:not(.md-button):not(.headerlink) { color: var(--ujn-action); }
 .ujn-page > h1 { margin: .65rem 0 1.2rem; font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 750; line-height: 1.4; letter-spacing: -.025em; color: var(--ujn-ink); }

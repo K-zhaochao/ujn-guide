@@ -124,6 +124,39 @@ describe('综测页面实际表单与即时导航', () => {
     query('[data-zc-action="import"]').click();
   }
 
+  it('手机成绩栏与明细同步，区分空白、零分和错误，操作按钮定位到对应位置', () => {
+    const bar = query('[data-zc-summary]');
+    const view = query('[data-zc-view]');
+    const total = query('[data-zc-summary-total]');
+    const destinations = ['#zc-gpa', '#zc-quality', '#zc-result'];
+    for (const selector of destinations) query(selector).scrollIntoView = vi.fn();
+    expect(bar.hidden).toBe(true);
+    query('[name="zc-quality-mode"][value="direct"]').click();
+    fill('#zc-quality', '70');
+    view.click();
+    expect(document.activeElement).toBe(query('#zc-gpa'));
+    expect(total.textContent).toBe('—');
+    fill('#zc-gpa', '3');
+    fill('#zc-quality', '101');
+    view.click();
+    expect(document.activeElement).toBe(query('#zc-quality'));
+    expect(total.textContent).toBe('—');
+    fill('#zc-quality', '');
+    expect(bar.textContent).toContain('未填按 0');
+    fill('#zc-quality', '0');
+    expect(bar.textContent).not.toContain('未填');
+    expect(total.textContent).toBe('2.2500');
+    importText('GPA,3\n综合素质总分,75.1');
+    expect(total.textContent).toBe('3.1888');
+    expect(total.textContent).toBe(query('[data-zc-total]').textContent);
+    expect(bar.hidden).toBe(false);
+    view.click();
+    expect(document.activeElement).toBe(query('#zc-result'));
+    for (const selector of destinations) expect(query(selector).scrollIntoView).toHaveBeenCalledOnce();
+    query('[data-zc-action="reset"]').click();
+    expect(bar.hidden).toBe(true);
+  });
+
   beforeEach(() => {
     newPage();
     window.UJNGuideZongceCore = core;

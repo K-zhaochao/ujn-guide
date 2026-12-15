@@ -17,6 +17,26 @@
     const query = selector => root.querySelector(selector);
     const all = selector => [...root.querySelectorAll(selector)];
     const form = query('[data-zc-form]');
+    const summary = query('[data-zc-summary]');
+    const view = query('[data-zc-view]');
+    const target = () => query('[aria-invalid="true"]') ||
+      (!query('#zc-gpa').value ? query('#zc-gpa') : query('.zc-result'));
+    view.addEventListener('click', () => {
+      const destination = target();
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: destination.matches('.zc-result') ? 'start' : 'center' });
+    });
+    // 首次输入时成绩栏才出现。它若盖住正在编辑的控件，只滚动被挡住的距离。
+    function revealField() {
+      const field = document.activeElement;
+      if (summary.hidden || !form.contains(field) || !field.matches('input:not([type=radio]), select, textarea')) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement !== field || !summary.offsetHeight) return;
+        const overlap = field.getBoundingClientRect().bottom + 8 - summary.getBoundingClientRect().top;
+        if (overlap > 0) window.scrollBy(0, Math.ceil(overlap));
+      });
+    }
+    form.addEventListener('focusin', revealField);
     let courseId = 0;
     let fileReadVersion = 0;
     let importing = false;
@@ -55,12 +75,14 @@
         query(`label[for="zc-${field.id}${list ? '' : '-list'}"]`)?.setAttribute('for', `zc-${field.id}${list ? '-list' : ''}`);
       }
       let filled = false;
+      let blank = 0;
       const errors = [];
       const values = {};
       for (const field of core.activeFields(mode)) {
         const control = fieldControl(field);
         const raw = control.value.trim();
         if (raw) filled = true;
+        else blank++;
         try {
           if (control.validity?.badInput) throw new Error('请输入有效数字。');
           if (control.hasAttribute('data-zc-list')) {
@@ -98,7 +120,16 @@
       query('.zc-result').dataset.invalid = String(errors.length > 0);
       query('[data-zc-result-state]').textContent = errors.length ? '请先修正标红的输入，再查看结果。'
         : needsGpa ? '请补填平均学分绩点（GPA）后查看结果。'
-        : filled ? '实时试算 · 请核对各项成绩' : '填写成绩后自动计算';
+        : !filled ? '填写成绩后自动计算'
+        : blank ? '还有 ' + blank + ' 项未填，暂按 0 分试算。' : '已填完所有项目，请核对成绩。';
+      // 只复用这次计算的值。正式结果区负责读屏播报，不让两处同时报数。
+      const wasHidden = summary.hidden;
+      summary.hidden = !filled && !errors.length;
+      query('[data-zc-summary-total]').textContent = display(result?.total);
+      query('[data-zc-summary-label]').textContent = errors.length ? '输入有误'
+        : needsGpa ? '缺少 GPA' : blank ? '试算 · 未填按 0 分' : '当前试算';
+      view.textContent = errors.length ? '检查输入' : needsGpa ? '补填 GPA' : '查看明细';
+      if (wasHidden && !summary.hidden) revealField();
     }
 
     function updateCourses() {

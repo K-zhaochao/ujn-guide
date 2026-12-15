@@ -9,7 +9,7 @@
     try {
       if (page.querySelector('[data-zc-calculator]')) {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
-        await import('../assets/zongce-calculator/calculator.js?v=20261215-1');
+        await import('../assets/zongce-calculator/calculator.js?v=20261215-2');
       }
       if (page.querySelector('#pet-deck')) await import('../pets/gallery.js?v=20261009-4');
       if (page.querySelector('#ujn-changelog')) await import('./changelog.js?v=20261008-6');

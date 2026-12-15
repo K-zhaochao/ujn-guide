@@ -19,6 +19,8 @@ Changes made by 济南大学校园通:
 - Replaced the standalone landing page with a native MkDocs tool page.
 - Scoped CSS and event handlers and followed the main site's color scheme.
 - Added accessible labels, inline validation and responsive layouts.
+- Added a mobile score summary tied to the detailed calculation, with
+  shortcuts to missing GPA and invalid fields.
 - Added strict numeric input checks and quoted CSV/TSV import handling.
 - Preserved upstream import replacement behavior and mode-specific hints.
 - Added lifecycle handling for Material instant navigation and cancelled
