@@ -78,6 +78,14 @@ class ReaderSubjectTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_only_the_home_summary_skips_maintenance(self) -> None:
+        entries = [{"date": "2026-12-15", "subject": title, "pages": []}
+                   for title in ("部署：更新工具链", "功能：提供新生指南", "修复：搜索按钮可见")]
+        block = changelog.render(entries, {})
+        self.assertEqual(block.count("data-maintenance"), 1)
+        self.assertEqual(block.count("data-change-item"), 3)
+        self.assertIn("更新工具链", block)
+
     def test_links_use_nav_titles_and_fall_back_to_file_stem(self) -> None:
         entries = [{"date": "2026-10-07", "subject": "内容：新增攻略", "pages": ["docs/phone-book/colleges.md", "docs/unknown/thing.md"]}]
         block = changelog.render(entries, {"phone-book/colleges.md": "📞 电话大全"})

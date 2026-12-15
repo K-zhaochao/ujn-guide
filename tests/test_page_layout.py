@@ -24,7 +24,7 @@ class PageLayoutTests(unittest.TestCase):
                  'phone-book/colleges.md':'directory', 'hometown-groups/index.md':'directory',
                  'campus-life/index.md':'hub', 'clubs/societies/index.md':'hub', 'rules/teaching/student-status.md':'reading',
                  'pets/index.md':'gallery', 'school-calendar/index.md':'calendar',
-                 'tools/index.md':'hub', 'contribute/index.md':'community',
+                 'tools/index.md':'hub', 'tools/library.md':'tool', 'contribute/index.md':'community',
                  'changelog.md':'updates', 'green-book/scholarship/zongce-calculator.md':'tool'}
         for src, kind in cases.items():
             with self.subTest(src=src):
@@ -37,6 +37,8 @@ class PageLayoutTests(unittest.TestCase):
 
     def test_section_links_respect_deployment_subpath(self):
         self.assertIn('href="/ujn-guide/phone-book/"', self.render('phone-book/colleges.md'))
+        for path in ['tools/library.md', 'green-book/scholarship/zongce-calculator.md']:
+            self.assertIn('href="/ujn-guide/tools/"', self.render(path))
 
     def test_unknown_and_404_pages_have_reading_fallback(self):
         self.assertIn('data-page-kind="reading"', self.render('unknown.md'))
@@ -62,13 +64,15 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('hide: [navigation, toc]', home)
 
     def test_home_updates_are_limited_and_text_only(self):
-        log = '<li data-change-item>incomplete</li>' + ''.join(
+        log = ('<li data-change-item>incomplete</li>'
+               '<li data-change-item data-maintenance><time datetime="2026-10-05"></time><p>构建</p></li>') + ''.join(
             f'<li data-change-item><time datetime="2026-10-0{day}"></time>'
             f'<div><p>第{day}条 &amp; &lt;示例&gt;</p></div></li>' for day in range(1, 5)
         )
         result = recent_updates(log)
         self.assertEqual(result.count('<time '), 3)
         self.assertIn('第1条 &amp; &lt;示例&gt;', result)
+        self.assertNotIn('构建', result)
         self.assertNotIn('第4条', result)
         self.assertEqual(recent_updates(''), '')
 

@@ -22,24 +22,73 @@ const TARGETS = [
   { name: '顶栏 · 最后一个标签', selector: '.md-tabs__item:last-child .md-tabs__link' },
   // 排除 Material 的标题锚点 .headerlink：它平时不可见（悬停才显形），不是给读者点的
   { name: '正文 · 第一个链接', selector: '.md-content__inner a[href]:not(.headerlink)' },
-  { name: '页脚 · 首页入口卡片按钮', selector: '[data-ujn-modal]' },
+  { name: '首页 · 搜索框', selector: '[data-ujn-search]', required: true },
+  { name: '首页 · 跳蚤市场', selector: '[data-ujn-modal="flea"]', required: true },
+  { name: '页脚 · 免责声明', selector: '.ujn-footer-links a[href*="disclaimer"]', required: true },
+  ...['查资料', '算综测', '找电话', '找地点', '看校历'].map((name, i) => ({
+    name, selector: '.ujn-home-shortcuts a:nth-child(' + (i + 1) + ')', required: true,
+  })),
 ];
 
 const VIEWPORTS = [
   { label: '桌面 1440', width: 1440, height: 950, mobile: false, page: '/' },
+  { label: '小屏 320', width: 320, height: 568, mobile: true, page: '/' },
   { label: '手机 390', width: 390, height: 844, mobile: true, page: '/' },
 ];
 
 const cdp = await connect();
 const problems = [];
 
+async function until(expression) {
+  for (let i = 0; i < 50; i++) {
+    if (await cdp.evaluate(expression) === true) return true;
+    await sleep(100);
+  }
+  return false;
+}
+
+// 不用 centerOf 自动滚入视口。只滚动用户可操作的结果区，检查末尾按钮能否完整露出。
+async function checkSearch() {
+  const start = await cdp.centerOf('[data-ujn-search]');
+  if (!start) return '未找到首页搜索框';
+  await cdp.clickAt(...start);
+  if (!await until('document.activeElement.id === "pagefind-search-input"')) return '搜索框没有获得焦点';
+  await cdp.send('Input.insertText', { text: '综测' });
+  if (!await until('!!document.querySelector("#pagefind-search-more:enabled")')) return '未显示加载更多';
+  const button = await cdp.evaluate(`(() => {
+    const scroll = document.querySelector('.md-search__scrollwrap');
+    scroll.scrollTop = scroll.scrollHeight;
+    const more = document.querySelector('#pagefind-search-more');
+    const rect = more.getBoundingClientRect();
+    const box = scroll.getBoundingClientRect();
+    const x = Math.round(rect.left + rect.width / 2), y = Math.round(rect.top + rect.height / 2);
+    if (rect.top < Math.max(0, box.top) - 1 || rect.bottom > Math.min(innerHeight, box.bottom) + 1 ||
+        !more.contains(document.elementFromPoint(x, y))) return null;
+    return [x, y, document.querySelectorAll('#pagefind-search-list a').length];
+  })()`);
+  if (!Array.isArray(button)) return '滚动到列表底部仍点不到加载更多';
+  await cdp.clickAt(button[0], button[1]);
+  if (!await until('document.querySelectorAll("#pagefind-search-list a").length > ' + button[2])) return '点击后没有新结果';
+  await cdp.key('Escape', 'Escape', 27);
+  if (!await until('document.activeElement.matches("[data-ujn-search]") && !document.querySelector("#__search").checked')) {
+    return '退出后未回到首页搜索框';
+  }
+}
+
 for (const view of VIEWPORTS) {
   await cdp.viewport({ width: view.width, height: view.height, mobile: view.mobile });
   await cdp.goto(BASE_URL + view.page, 3000);
-  // 移动端抽屉里没有这些按钮，跳过不存在的目标
+  if (await cdp.evaluate(`document.fonts.ready.then(() => {
+    const title = document.querySelector('.md-header__topic .md-ellipsis');
+    return !!title && title.scrollWidth <= title.clientWidth + 1;
+  })`) !== true) problems.push(view.label + ' 顶栏站名被裁剪');
+  // 只跳过当前视口未显示的可选控件。
   for (const target of TARGETS) {
     const center = await cdp.centerOf(target.selector);
-    if (!center) continue;
+    if (!center) {
+      if (target.required) problems.push(view.label + ' 缺少 ' + target.name);
+      continue;
+    }
     const hit = await cdp.hitTest(center[0], center[1]);
     const inside = await cdp.evaluate(`(() => {
       const el = document.querySelector(${JSON.stringify(target.selector)});
@@ -53,6 +102,9 @@ for (const view of VIEWPORTS) {
       console.log(`  ✗ [${view.label}] ${target.name} → ${hit}`);
     }
   }
+  const error = await checkSearch();
+  if (error) problems.push(view.label + ' ' + error);
+  else console.log('  ✓ ' + view.label + ' 搜索、加载更多、恢复焦点');
 }
 
 // 真实鼠标点击标签栏最后一个标签，确认真的会跳转

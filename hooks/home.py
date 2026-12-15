@@ -9,13 +9,16 @@ MARKER = "<!-- home-updates -->"
 
 def recent_updates(source: str) -> str:
     rows = []
-    for item in LexborHTMLParser(source).css("[data-change-item]"):
+    for item in LexborHTMLParser(source).css("[data-change-item]:not([data-maintenance])"):
         date = item.css_first("time[datetime]")
         title = item.css_first("p")
         if not date or not title:
             continue
         day = escape(date.attrs["datetime"])
-        text = escape(title.text(strip=True))
+        text = title.text(strip=True)
+        if not text:
+            continue
+        text = escape(text)
         rows.append(f'<li><time datetime="{day}">{day}</time><span>{text}</span></li>')
         if len(rows) == 3:
             break

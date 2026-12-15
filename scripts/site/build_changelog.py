@@ -20,9 +20,9 @@ PAGE_SIZE = 10
 MAX_LINKS = 3
 MAX_SUBJECT = 80
 
-# 这些前缀的提交属于站点维护，读者不关心（「回退」不在此列：功能下线读者需要知道）
+# 首页摘要跳过维护提交，完整更新页仍保留所有非合并提交。
 INTERNAL_PREFIXES = (
-    "重构", "测试", "构建", "部署", "性能", "文档", "验证", "无障碍", "发布",
+    "重构", "测试", "构建", "部署", "性能", "文档", "验证", "维护", "发布",
     "chore", "refactor", "test", "tests", "build", "ci", "docs", "perf",
     # 约定式提交（feat(pets): …）是写给开发者的，读者看不懂括号里的模块名
     "feat(", "fix(", "style(", "perf(", "revert(",
@@ -128,7 +128,9 @@ def render(entries: list[dict[str, object]], titles: dict[str, str] | None = Non
     selected = [entry for entry in entries if is_reader_relevant(entry)]
     body = [START, f'<section id="ujn-changelog" data-page-size="{PAGE_SIZE}" aria-label="更新记录">', '<ol class="ujn-changelog__list">']
     for entry in selected:
-        subject = reader_subject(str(entry["subject"]).lstrip("\ufeff"))
+        raw = str(entry["subject"]).lstrip("\ufeff")
+        maintenance = " data-maintenance" if raw.lower().startswith(INTERNAL_PREFIXES) else ""
+        subject = reader_subject(raw)
         subject = re.sub(r"^(?:feat|fix|style|refactor|chore|docs|test|ci|build|perf)(?:\([^)]*\))?:\s*", "", subject, flags=re.I)
         labels = []
         for path in entry["pages"]:
@@ -140,7 +142,7 @@ def render(entries: list[dict[str, object]], titles: dict[str, str] | None = Non
                 break
         scope = ' · '.join(labels)
         date = html.escape(str(entry['date']), quote=True)
-        body.append(f'<li class="ujn-change" data-change-item><time datetime="{date}">{date}</time><div><p>{html.escape(subject)}</p>' + (f'<span class="ujn-change__scope">{html.escape(scope)}</span>' if scope else '') + '</div></li>')
+        body.append(f'<li class="ujn-change" data-change-item{maintenance}><time datetime="{date}">{date}</time><div><p>{html.escape(subject)}</p>' + (f'<span class="ujn-change__scope">{html.escape(scope)}</span>' if scope else '') + '</div></li>')
     body.extend(['</ol>', '<nav class="ujn-pagination" data-change-pagination aria-label="更新记录分页" hidden></nav>'])
     if not selected:
         body.append('<p>暂时还没有更新记录。</p>')

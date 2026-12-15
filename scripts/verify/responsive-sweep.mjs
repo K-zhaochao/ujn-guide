@@ -1,5 +1,5 @@
 /**
- * 响应式体检：把主要页面在手机 / 平板 / 小笔记本 / 桌面四个宽度下走一遍，
+ * 响应式体检：把主要页面在小屏手机到桌面的五个宽度下走一遍，
  * 找横向溢出、超出视口的元素，以及被裁掉的文字。
  *
  *   node scripts/verify/responsive-sweep.mjs
@@ -14,10 +14,10 @@ import { join } from 'node:path';
 import { BASE_URL, connect, sleep } from './cdp.mjs';
 
 const SITE_DIR = process.env.UJN_SITE_DIR || 'site';
-const WIDTHS = [390, 768, 1024, 1440];
+const WIDTHS = [320, 390, 768, 1024, 1440];
 
 function collectPages() {
-  const pages = [];
+  const pages = ['/'];
   for (const entry of readdirSync(SITE_DIR)) {
     if (entry.startsWith('assets') || entry === 'pagefind') continue;
     const full = join(SITE_DIR, entry);
@@ -27,7 +27,11 @@ function collectPages() {
     } catch (error) { /* 没有 index.html，跳过 */ }
   }
   for (const deep of [
+    'site-guide/main-campus',
+    'site-guide/shungeng-campus',
     'site-guide/main-campus/canteen-8',
+    'tools/library',
+    'campus-life/getting-started',
     'green-book/scholarship/zongce-calculator',
   ]) {
     try {
@@ -94,7 +98,7 @@ for (const width of WIDTHS) {
 }
 
 if (!problems.length) {
-  console.log('✅ 所有页面在四个宽度下都没有横向溢出');
+  console.log('✅ 所有页面在 ' + WIDTHS.length + ' 个宽度下都没有横向溢出');
 } else {
   console.log(`\n发现 ${problems.length} 处：`);
   for (const item of problems) {
