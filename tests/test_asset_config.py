@@ -26,10 +26,17 @@ class AssetConfigTests(unittest.TestCase):
             self.assertNotIn(" - ", asset)
             self.assertTrue((ROOT / "docs" / asset.split("?")[0]).is_file(), asset)
 
-    def test_pages_uses_github_io_and_supports_root_repositories(self):
+    def test_pages_uses_configured_host_and_full_base_path(self):
         source = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn('SITE_URL=https://$owner.github.io/$repo/', source)
-        self.assertIn('SITE_URL=https://$owner.github.io/', source)
+        steps = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["build"]["steps"]
+        config = next(step for step in steps if step.get("uses", "").startswith("actions/configure-pages@"))
+        build = next(step for step in steps if step.get("run") == "npm run build")
+        self.assertLess(steps.index(config), steps.index(build))
+        for host, path in [("ujn.matehub.top", ""), ("example.github.io", ""), ("example.github.io", "/my-guide")]:
+            with self.subTest(host=host, path=path):
+                prefix = "${{ steps." + config["id"] + ".outputs."
+                site = build["env"]["SITE_URL"].replace(prefix + "host }}", host).replace(prefix + "base_path }}", path)
+                self.assertEqual(site, f"https://{host}{path}/")
 
     def test_page_specific_imports_exist_and_are_not_globally_loaded(self):
         config = load_config(str(ROOT / "mkdocs.yml"))

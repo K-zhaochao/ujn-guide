@@ -49,26 +49,18 @@ jobs:
           python -m pip install -r requirements.txt
           npm ci
 
-      - name: Resolve Pages URL
-        # 项目站点部署在 https://<owner>.github.io/<repo>/ 子路径下，
-        # 用 SITE_URL 覆盖 mkdocs.yml 的 site_url（Pagefind 的结果链接也会跟着带上子路径）
-        run: |
-          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          repo="${GITHUB_REPOSITORY#*/}"
-          if [ "$(echo "$repo" | tr '[:upper:]' '[:lower:]')" = "$owner.github.io" ]; then
-            echo "SITE_URL=https://$owner.github.io/" >> "$GITHUB_ENV"
-          else
-            echo "SITE_URL=https://$owner.github.io/$repo/" >> "$GITHUB_ENV"
-          fi
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
 
       - name: Build site
+        # 自定义域名的根路径和 github.io 项目子路径都以 Pages 实际配置为准。
+        env:
+          SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
       - name: Refresh public course catalogue fallback
         run: node scripts/site/refresh_library.mjs
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
