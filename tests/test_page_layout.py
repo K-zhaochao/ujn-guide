@@ -174,6 +174,19 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('overflow-x: auto', css)
         self.assertIn('.ujn-page--directory table:not([class]) { min-width: 0; }', css)
 
+    def test_selected_options_use_system_highlight_in_forced_colors(self):
+        import re
+        css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')
+        # The system text backplate can obscure both the label and the checkmark.
+        rule = re.search(
+            r'@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*option:checked'
+            r'[^{}]*\[aria-selected=true\][^{}]*\{([^}]+)\}', css
+        )
+        self.assertIsNotNone(rule)
+        self.assertIn('forced-color-adjust: none', rule.group(1))
+        self.assertIn('color: HighlightText', rule.group(1))
+        self.assertIn('background: Highlight', rule.group(1))
+
     def test_scrollbar_remains_native_and_follows_theme(self):
         css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')
         self.assertIn('html:has(body[data-md-color-scheme="slate"])', css)

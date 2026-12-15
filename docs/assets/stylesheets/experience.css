@@ -206,12 +206,12 @@ select selectedcontent, .ujn-select-trigger > span { min-width: 0; overflow: hid
   cursor: pointer;
 }
 :is(.ujn-select-menu, .pet-pager__size-menu) [aria-selected=true]::after { content: "✓"; margin-inline-start: auto; font-weight: 700; }
+:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:enabled, [role=option]:not([aria-disabled=true])):where(:hover) { background: var(--ujn-soft); }
 :is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:checked, [role=option][aria-selected=true]) {
   color: var(--ujn-action);
   background: color-mix(in srgb, var(--ujn-action) 12%, var(--ujn-surface));
   font-weight: 600;
 }
-:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:enabled, [role=option]:not([aria-disabled=true])):hover { background: var(--ujn-soft); }
 :is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:focus-visible, [role=option].is-highlighted) {
   outline: 2px solid var(--ujn-action);
   outline-offset: -2px;
@@ -221,7 +221,13 @@ select selectedcontent, .ujn-select-trigger > span { min-width: 0; overflow: hid
   cursor: not-allowed;
 }
 @media (forced-colors: active) {
-  :is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:checked, [role=option][aria-selected=true]) { color: HighlightText; background: Highlight; }
+  /* 仅选中行直接使用系统高亮配色，避免 Chromium 的文字底板盖住文字和勾选。 */
+  :is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:checked, [role=option][aria-selected=true]) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    outline-color: HighlightText;
+  }
 }
 
 /* Navigation cards: equal rhythm, useful actions, restrained depth. */
