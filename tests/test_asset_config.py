@@ -1,6 +1,9 @@
 """Configuration regressions which the link checker cannot see in query strings."""
+import re
 import unittest
 from pathlib import Path
+
+import yaml
 from mkdocs.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +30,33 @@ class AssetConfigTests(unittest.TestCase):
         source = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
         self.assertIn('SITE_URL=https://$owner.github.io/$repo/', source)
         self.assertIn('SITE_URL=https://$owner.github.io/', source)
+
+    def test_page_specific_imports_exist_and_are_not_globally_loaded(self):
+        config = load_config(str(ROOT / "mkdocs.yml"))
+        scripts = {str(asset).split("?")[0] for asset in config["extra_javascript"]}
+        docs = ROOT / "docs"
+        loader = docs / "javascripts/page-assets.js"
+        self.assertIn("javascripts/page-assets.js", scripts)
+        imports = re.findall(r"""import\(['"]([^'"]+)['"]\)""", loader.read_text(encoding="utf-8"))
+        assets = {(loader.parent / path.split("?")[0]).resolve() for path in imports}
+        self.assertIn(docs / "pets/gallery.js", assets)
+        self.assertIn(docs / "assets/zongce-calculator/calculator.js", assets)
+        for asset in assets:
+            self.assertTrue(asset.is_file(), asset)
+            self.assertNotIn(asset.relative_to(docs).as_posix(), scripts)
+
+    def test_pages_reuses_verification_once_before_deployment(self):
+        workflows = ROOT / ".github/workflows"
+        pages = yaml.load((workflows / "pages.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        verify = yaml.load((workflows / "verify.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertIn("main", pages["on"]["push"]["branches"])
+        self.assertIn("main", verify["on"]["push"]["branches-ignore"])
+        self.assertIn("workflow_call", verify["on"])
+        self.assertIn("pull_request", verify["on"])
+        self.assertEqual(pages["jobs"]["verify"]["uses"], "./.github/workflows/verify.yml")
+        self.assertCountEqual(pages["jobs"]["deploy"]["needs"], ["build", "verify"])
+        self.assertCountEqual(verify["jobs"]["verify"]["strategy"]["matrix"]["os"],
+                              ["ubuntu-latest", "windows-latest"])
 
     def test_pages_preserves_complete_history_without_grade_api(self):
         source = (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8')

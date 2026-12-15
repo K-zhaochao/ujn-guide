@@ -28,8 +28,9 @@ CSV/TXT/TSV 在浏览器本地读取，XLSX 需另存为 CSV 或复制表格文�
 GPA 直接使用教务处给出的值；能力分使用学院审核值，不在此工具中推断奖学金资格。
 
 修改计算或导入逻辑后运行 `npm run test:frontend` 与 `npm run build`，并核对直接访问、
-从首页即时导航进入、手机布局和原作者链接。资源更新时同时递增 `mkdocs.yml` 中该工具的
-`?v=` 版本。不要直接编辑生成的 `site/`，也不要在接入工具时改动宠物后台仓库。
+从首页即时导航进入、手机布局和原作者链接。导入时按完整表头和别名匹配，排名列不计入 GPA。
+平均绩点与课程绩点的有效范围为 0–5。空白 GPA 不出总分，填入 0 则参与计算。
+计算器用十进制整数缩放完成加权和四舍五入，测试覆盖 3 和 75.1 得到 3.1888 的边界情况。
 
 ## 济大资料库
 
@@ -42,6 +43,8 @@ GET 请求。资料站需允许跨域 GET，校园通如设有 CSP，需允许 `
 校验通过后，课程名和别名在本地匹配，忽略大小写、全半角及空格。课程链接仅使用校验后的
 `id` 拼接 `https://济大资料.cc/#/?course=<id>`。输入内容不会附加到请求或链接。
 
+课程卡片每批显示 24 门，筛选覆盖完整目录。等价输入不会重置已加载的批次。
+
 索引版本为 `1`，`courses` 为非空数组，每项包含以下字段。
 
 - `id` 为唯一编号，以英文字母或数字开头，仅含英文字母、数字、短横线和下划线，最长 160 位。
@@ -51,6 +54,22 @@ GET 请求。资料站需允许跨域 GET，校园通如设有 CSP，需允许 `
 无脚本时保留资料库交流群。请求失败、超时（6 秒）或索引无效时隐藏课程数量和外链，
 提供重试。用 `npm run test:frontend -- tests/frontend/library.test.js` 运行本地模拟测试。
 浏览器验收应覆盖首页进入、返回后重新进入、断网重试和窄屏布局，首页不应请求课程目录。
+
+## 按页面加载资源
+
+`docs/javascripts/page-assets.js` 在初次打开和 Material 即时导航后检查正文标记。
+综测、图鉴、留言、更新和地图脚本都通过动态导入加载一次，后续切页由各模块的
+`document$` 订阅处理。更新模块时，在加载器里递增对应的 `?v=`，再更新
+`mkdocs.yml` 中加载器的版本。计算器样式在 `overrides/partials/page-layout.html` 中单独引入。
+
+地点通的地图继续写在折叠块的 `.iframe-wrapper` 中，并在容器外保留高德外链。
+`hooks/place_media.py` 在构建时将地图容器包进 `template`，首次展开才创建 iframe。
+本地照片默认延迟加载。安装 Pillow 后构建还会读取照片尺寸，给图片预留空间。
+
+`data-pagefind-body` 只标记正文，公告、页脚和 404 页不进入索引。
+`docs/javascripts/search.js` 在第一次查询时加载 Pagefind，每批按排名取 10 条摘要。
+输入只触发本地检索。开启 AI 后，提交或点击快捷问题才会发起 AI 请求，失焦不会提交。
+切换模式、清空和继续输入都会取消旧请求。更新脚本时同时修改搜索模板中的版本。
 
 ## 公式渲染与即时导航
 
@@ -105,10 +124,11 @@ GET 请求。资料站需允许跨域 GET，校园通如设有 CSP，需允许 `
 
 | 位置 | 放什么 |
 | --- | --- |
-| `docs/assets/stylesheets/ujn.css` | 站点自定义样式（公告栏、QQ 群入口、搜索与 AI 助手、页脚按钮、两个弹窗）。改完**必须递增 `mkdocs.yml` 里的 `?v=`**，否则访客继续用缓存。 |
-| `docs/javascripts/ujn-ui.js` | 公告栏关闭、页脚按钮注入、跳蚤市场与赞助弹窗、即时导航滚动修复。站点根路径由脚本自身地址反推（`document.currentScript`），跳蚤市场配置读页面上的 `<script type="application/json" id="ujn-flea-config">`。 |
+| `docs/assets/stylesheets/ujn.css` | 站点自定义样式（公告栏、QQ 群入口、页脚、两个弹窗）。改完**必须递增 `mkdocs.yml` 里的 `?v=`**，否则访客继续用缓存。 |
+| `docs/assets/stylesheets/search.css` | 搜索面板、热搜词和 AI 助手的样式，版本在 `mkdocs.yml` 中维护。 |
+| `docs/javascripts/ujn-ui.js` | 页脚签名、首页弹窗和即时导航滚动。首次点击才创建弹窗，打开对应页签才请求该平台的二维码。 |
 | `docs/javascripts/mobile-toc.js` | 窄屏的「本页目录」折叠块。Material 在 1220px 以下会隐藏右侧目录栏，这个脚本在目录栏不可见时把正文的 h2/h3 收进一个 `<details>`；**不要靠 `toc.integrate` 解决**（那会让桌面端也失去目录栏）。 |
-| `docs/javascripts/hot-search.js` | 搜索面板的「大家都在搜」胶囊（标记在 `overrides/partials/search.html`）。查询词为空时显示；点击后填入搜索框并**派发一次 `input` 事件**——Pagefind 的搜索逻辑本来就在监听它，两个模块不必互相知道对方存在。搜不到结果时，`search.html` 会调 `UJNHotSearch.suggest(文案)` 把同一组词再摆出来（换个标题），把死路变成出口；继续输入会自动收起并恢复默认标题。新增预设词请顺手在浏览器里点一遍，确认有结果。**注意**：Material 把下拉面板的底色画在 `.md-search__scrollwrap` 上，外层 `.md-search__output` 是透明的——往面板里加任何新块都要自己刷 `var(--md-default-bg-color)`，否则正文会从面板里透出来（踩过一次）。 |
+| `docs/javascripts/hot-search.js` | 搜索面板的「大家都在搜」胶囊（标记在 `overrides/partials/search.html`）。查询词为空时显示；点击后填入搜索框并**派发一次 `input` 事件**——Pagefind 的搜索逻辑本来就在监听它，两个模块不必互相知道对方存在。搜不到结果时，`search.js` 会调 `UJNHotSearch.suggest(文案)` 把同一组词再摆出来（换个标题），把死路变成出口；继续输入会自动收起并恢复默认标题。新增预设词请顺手在浏览器里点一遍，确认有结果。**注意**：Material 把下拉面板的底色画在 `.md-search__scrollwrap` 上，外层 `.md-search__output` 是透明的——往面板里加任何新块都要自己刷 `var(--md-default-bg-color)`，否则正文会从面板里透出来（踩过一次）。 |
 | `overrides/main.html` | 只剩约 70 行模板：公告栏结构、header、extrahead（Umami）、scripts（引入上面两个文件）。**不要往模板里塞回大段 `<style>` / `<script>`。** |
 | `docs/changelog.md` | 「最近更新」页。正文由 `scripts/site/build_changelog.py` 从 git 提交历史生成（读者可见的改动进列表，重构/测试/构建等维护性提交按前缀过滤）。页面**提交进仓库**，保证直接 `mkdocs build` 也不缺页；`scripts/build_site.py` 每次构建前会重生成一遍，所以线上永远是最新的。这一页天然**比最新一次提交慢一步**（提交信息要等提交完成才读得到），所以构建后看到它变了是正常的，跟着下一次提交一起提交即可。 |
 | 页面里的 `<style>` | `docs/pets/index.md`、`docs/contribute/index.md` 等页面自带的样式是有意内联的：只在当页加载、不影响其它页面；代价是不能缓存，少量规则可以接受。 |
@@ -259,7 +279,9 @@ python scripts/pets/build_gallery.py
 
 ## 部署到 GitHub Pages
 
-仓库自带 `.github/workflows/pages.yml`：推送到 `main` 或手动触发就会构建并发布。
+推送到 `main` 或手动运行 `.github/workflows/pages.yml` 时，发布流程会复用 `verify.yml`。
+同一提交的 Linux、Windows 验证、凭据扫描和 Pages 构建都通过后才会部署。
+其他分支推送和拉取请求独立运行验证。Node 审计包含开发依赖，Python 审计拒绝空报告及跳过的依赖。
 要求仓库公开，并在 `Settings → Pages → Build and deployment` 把 Source 选为 **GitHub Actions**。
 
 项目站点位于 `https://<用户名>.github.io/<仓库名>/` 子路径下，workflow 会用
@@ -357,12 +379,11 @@ jobs:
           git merge --ff-only refs/remotes/gitee/main
           git push origin HEAD:main
           echo 'changed=true' >> "$GITHUB_OUTPUT"
-      - name: Explicitly start verification and Pages deployment
+      - name: Start Pages deployment with verification
         if: steps.sync.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run verify.yml --ref main
           gh workflow run pages.yml --ref main
 ```
 

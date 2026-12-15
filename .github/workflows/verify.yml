@@ -2,8 +2,12 @@ name: Verify static site
 
 on:
   push:
+    # main 由 Pages 工作流复用本工作流，避免同一提交重复验收。
+    branches-ignore: [main]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
