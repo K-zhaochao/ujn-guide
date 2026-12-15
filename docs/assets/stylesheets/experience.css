@@ -56,6 +56,12 @@
 .ujn-page--error .ujn-error-code { font: 800 4rem/1 var(--ujn-ui-font); margin: .5rem 0 1rem; color: var(--md-typeset-a-color); }
 .ujn-page--error .md-button { margin: .3rem; }
 .ujn-page--reading { max-width: 78ch; margin-inline: auto; }
+.ujn-page--reading :where(p, li) > a:not([class]),
+.ujn-page--tool .zc-calculator p > a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
 .ujn-page--reading > p, .ujn-page--reading > ul, .ujn-page--reading > ol { line-height: 1.95; }
 .ujn-page .admonition, .ujn-page > details { border-radius: .55rem; box-shadow: none; font-size: .73rem; }
 .ujn-page > details > summary { min-height: 2.2rem; display: flex; align-items: center; padding-right: 1.8rem; }

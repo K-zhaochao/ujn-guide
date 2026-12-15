@@ -103,7 +103,7 @@
 .zc-calculator .zc-breakdown > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .5rem; padding: .3rem 0; }
 .zc-calculator .zc-breakdown dt { font-weight: 400; color: var(--zc-muted); }
 .zc-calculator .zc-breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
-.zc-calculator .zc-breakdown small { color: var(--zc-muted); font-size: .55rem; }
+.zc-calculator .zc-breakdown small { color: var(--zc-muted); font-size: .62rem; opacity: 1; }
 .zc-calculator .zc-formula { padding-top: .6rem; border-top: 1px solid var(--zc-border); color: var(--zc-muted); font-size: .62rem; line-height: 1.8; }
 .zc-calculator .zc-reset { width: 100%; margin-top: .2rem; background: transparent; }
 .zc-calculator .zc-support-image { display: block; width: 240px; max-width: 100%; height: auto; margin: 1rem auto; border-radius: .35rem; }

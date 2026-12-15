@@ -52,7 +52,7 @@
   background: var(--md-primary-fg-color);
   border-radius: var(--ujn-radius-md);
   padding: 0 .7rem;
-  min-height: 36px;
+  min-height: 44px;
   font-size: .7rem;
   font-weight: 600;
   cursor: pointer;
@@ -257,7 +257,7 @@
 }
 
 .ai-toggle input:checked~.ai-toggle-label {
-  color: var(--md-accent-fg-color, #526cfe);
+  color: var(--ujn-action);
 }
 
 /* ——— 设置按钮（Material 圆形图标按钮） ——— */
@@ -295,18 +295,6 @@
   line-height: 1.6;
   height: auto;
   padding-block: .45rem;
-}
-
-.ai-mode-off {
-  color: var(--ujn-muted);
-}
-
-.ai-mode-free {
-  color: var(--md-accent-fg-color, #526cfe);
-}
-
-.ai-mode-byok {
-  color: var(--md-typeset-a-color);
 }
 
 /* ——— 结果容器 ——— */
@@ -347,8 +335,8 @@
 }
 
 .ai-tab--active {
-  color: var(--md-accent-fg-color, #526cfe);
-  border-bottom-color: var(--md-accent-fg-color, #526cfe);
+  color: var(--ujn-action);
+  border-bottom-color: currentColor;
 }
 
 /* ——— AI 回答 ——— */
@@ -544,8 +532,8 @@
 }
 
 .ai-btn--primary {
-  background: var(--md-accent-fg-color, #526cfe);
-  color: var(--md-accent-bg-color, #fff);
+  background: var(--md-primary-fg-color);
+  color: #fff;
 }
 
 .ai-btn--primary:active {
@@ -720,7 +708,9 @@
 }
 
 .ai-settings-hint a {
-  color: var(--md-typeset-a-color);
+  color: var(--ujn-action);
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .ai-settings-actions {
@@ -807,13 +797,11 @@
 }
 
 .ai-mode-free {
-  color: var(--md-accent-fg-color);
-  font-weight: 700;
+  color: var(--ujn-action);
 }
 
 .ai-mode-byok {
-  color: #e65100;
-  font-weight: 700;
+  color: var(--ujn-teal);
 }
 
 /* 标签页 — 更清晰的状态区分 */
@@ -823,6 +811,7 @@
 }
 
 .ai-tab {
+  min-height: 44px;
   padding: 0.5rem 0.7rem;
   font-size: 0.72rem;
   font-weight: 600;
@@ -960,5 +949,5 @@
 }
 
 [data-md-color-scheme="slate"] .ai-tab--active {
-  color: var(--md-accent-fg-color);
+  color: var(--ujn-action);
 }

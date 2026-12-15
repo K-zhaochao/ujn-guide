@@ -169,7 +169,10 @@ describe('AI 与本地搜索共用面板', () => {
     await tick(500);
     expect(select('.ai-answer-content').textContent).toContain('请参阅校历');
     expect(select('.ai-answer-status-text').textContent).toContain('完成');
+    expect(select('.ai-tab[aria-pressed="true"]').dataset.tab).toBe('ai');
     select('.ai-tab[data-tab="pages"]').click();
+    expect(select('.ai-tab[aria-pressed="true"]').dataset.tab).toBe('pages');
+    expect(select('.ai-tab[data-tab="ai"]').getAttribute('aria-pressed')).toBe('false');
     expect(select('.ai-page-item').textContent).toContain('校历');
   });
 

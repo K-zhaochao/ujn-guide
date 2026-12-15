@@ -447,12 +447,12 @@ ${context}`;
     container.className = 'md-search-result__item ai-result-container';
 
     container.innerHTML = `
-      <div class="ai-tabs">
-        <button class="ai-tab ai-tab--active" data-tab="ai">
-          🧠 AI 回答
+      <div class="ai-tabs" role="group" aria-label="结果类型">
+        <button type="button" class="ai-tab ai-tab--active" data-tab="ai" aria-pressed="true">
+          AI 回答
         </button>
-        <button class="ai-tab" data-tab="pages">
-          📖 相关文档
+        <button type="button" class="ai-tab" data-tab="pages" aria-pressed="false">
+          相关文档
         </button>
       </div>
       <div class="ai-tab-content ai-tab-content--ai">
@@ -475,8 +475,10 @@ ${context}`;
     const tabs = container.querySelectorAll('.ai-tab');
     tabs.forEach(tab => {
       tab.addEventListener('click', function () {
-        tabs.forEach(t => t.classList.remove('ai-tab--active'));
-        this.classList.add('ai-tab--active');
+        tabs.forEach(t => {
+          t.classList.toggle('ai-tab--active', t === this);
+          t.setAttribute('aria-pressed', String(t === this));
+        });
         const target = this.dataset.tab;
         container.querySelectorAll('.ai-tab-content').forEach(el => {
           el.style.display = el.classList.contains('ai-tab-content--' + target) ? '' : 'none';
