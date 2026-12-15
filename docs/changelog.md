@@ -10,13 +10,14 @@ hide:
 校园指南的内容、功能和界面更新，按时间倒序排列。
 
 <!-- changelog:start -->
-<section id="ujn-changelog" data-page-size="10" aria-label="更新记录">
+<section id="ujn-changelog" data-page-size="10" aria-label="更新记录" data-pagefind-ignore>
 <ol class="ujn-changelog__list">
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>测试：校验通讯录与地点索引、返回路径和学期配置，更新维护说明</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🎨 绿皮书和规章按事项直达，最近更新可切换到全部记录</p><span class="ujn-change__scope">校园生活 · 社团与组织 · 社团</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 首页显示教学周，校历支持翻周查看上课和考试安排</p><span class="ujn-change__scope">📅 校历</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 跨学院和部门查电话，按校区、楼名和宿舍号直达地点</p><span class="ujn-change__scope">新生指南 · disclaimer · 🏘️ 老乡群</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 跨学院和部门查电话，按校区、楼名和宿舍号直达地点</p><span class="ujn-change__scope">新生指南 · 免责声明 · 🏘️ 老乡群</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🎨 提升搜索和综测文字对比度，为读屏用户标明加载进度和回答选项</p></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>文档：同步站点导航、资料库备用目录和发布验证说明</p><span class="ujn-change__scope">最近更新</span></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>文档：同步站点导航、资料库备用目录和发布验证说明</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>测试：覆盖小屏站名、搜索翻页、触控入口和首页更新摘要</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>部署：根据 Pages 域名和项目路径生成站点地图与规范链接</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 资料库支持按分类和资料类型筛选，实时目录不可用时可查站内备份</p><span class="ujn-change__scope">济大资料库</span></div></li>
@@ -25,71 +26,71 @@ hide:
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🛠️ 手机搜索能加载全部结果，AI 提问与键盘操作更清晰，目录跳转不再遮挡标题</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>部署：通过同一提交的双平台验证和扫描后再发布 Pages</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>构建：更新 Vitest 和依赖锁，审计开发工具并拒绝无效报告</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🛠️ 从免责声明返回校园通首页时保留站点子路径</p><span class="ujn-change__scope">disclaimer</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🛠️ 从免责声明返回校园通首页时保留站点子路径</p><span class="ujn-change__scope">免责声明</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🎨 按需加载校园地图和照片，搜索与资料库分批显示，修复 AI 问答中断</p><span class="ujn-change__scope">济大资料库</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🛠️ 综测导入与四舍五入，补充绩点核对和缓补考说明</p><span class="ujn-change__scope">缓补考与重修须知 · 成绩规则 · 综测计算器</span></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-12">2026-12-12</time><div><p>维护：更新缩略图工具 Pillow 至 13.0.0，修复 CI 依赖审计失败</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-12">2026-12-12</time><div><p>✨ 从首页和实用工具按课程查找济大资料库试卷</p><span class="ujn-change__scope">绿皮书 · 实用工具 · 济大资料库</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🛠️ 老乡群统一校园生活导航并补齐返回入口</p><span class="ujn-change__scope">🏘️ 老乡群</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🛠️ 表格边框与单元格宽度不一致</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 统一全站布局，改善页面切换与移动端体验</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 校园指南响应式布局与猫猫图鉴分页，按需加载图片</p><span class="ujn-change__scope">校园生活 · 反馈与贡献 · 绿皮书</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🛠️ 贡献者首屏稳定切换、展开贡献指南并添加 WebP 图片工具</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 更新页码输入校验、精简贡献者切换并下线成绩导出</p><span class="ujn-change__scope">最近更新 · 反馈与贡献 · grade-export</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-08">2026-10-08</time><div><p>✨ 纯静态官网成绩导出与贡献者平台滑块</p><span class="ujn-change__scope">最近更新 · 反馈与贡献 · grade-export</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-08">2026-10-08</time><div><p>优化校园通：完整更新分页、同学留言与网页成绩导出</p><span class="ujn-change__scope">最近更新 · 反馈与贡献 · grade-export</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.3：照学校源码复刻真实导出流程（export_exportConfig.html + dcclbh=JW_N305005_XSCXCJ + 23 列 + 提交筛选表单），并删掉已废弃的自建请求路径</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.2：优先点学校自带的导出按钮（自己拼参数会被判非法，返回通用错误页）；找不到才退回自建请求</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.1：带 ?gnmkdm= 菜单码、参数改从页面读取、失败时打印服务端原话（旧版在真实系统上导出返回 HTML）</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>贡献者：按 GitHub/Gitee 分类 + 滑动切换（无 JS 时两个面板都显示）；对比度改为跟随主题前景色；LICENSE 采用 AGPL-3.0</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具与文档：单文件可执行程序（Node SEA）构建脚本 + 三系统 Release workflow；README；成绩导出页按系统给下载入口</p><span class="ujn-change__scope">最近更新 · 反馈与贡献 · grade-export</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 统一全站布局，改善页面切换与移动端体验</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 校园指南响应式布局与猫猫图鉴分页，按需加载图片</p><span class="ujn-change__scope">校园生活 · 绿皮书 · 宠物收集录</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🛠️ 贡献者首屏稳定切换、展开贡献指南并添加 WebP 图片工具</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-09">2026-10-09</time><div><p>🎨 更新页码输入校验、精简贡献者切换并下线成绩导出</p><span class="ujn-change__scope">成绩导出 · 实用工具</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-08">2026-10-08</time><div><p>✨ 纯静态官网成绩导出与贡献者平台滑块</p><span class="ujn-change__scope">成绩导出</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-08">2026-10-08</time><div><p>优化校园通：完整更新分页、同学留言与网页成绩导出</p><span class="ujn-change__scope">成绩导出 · 实用工具</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.3：照学校源码复刻真实导出流程（export_exportConfig.html + dcclbh=JW_N305005_XSCXCJ + 23 列 + 提交筛选表单），并删掉已废弃的自建请求路径</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.2：优先点学校自带的导出按钮（自己拼参数会被判非法，返回通用错误页）；找不到才退回自建请求</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>成绩导出脚本 v1.1：带 ?gnmkdm= 菜单码、参数改从页面读取、失败时打印服务端原话（旧版在真实系统上导出返回 HTML）</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>贡献者：按 GitHub/Gitee 分类 + 滑动切换（无 JS 时两个面板都显示）；对比度改为跟随主题前景色；LICENSE 采用 AGPL-3.0</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具与文档：单文件可执行程序（Node SEA）构建脚本 + 三系统 Release workflow；README；成绩导出页按系统给下载入口</p><span class="ujn-change__scope">成绩导出</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：verify.sh 末尾的 [[ ]] &amp;&amp; cmd 在条件为假时让脚本返回 1（所有检查全绿却 exit 1 的真凶）</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI 审计判据：改用脚本解析 pip-audit 报告（顶层没有 vulnerabilities 字段，之前 grep 永不匹配导致无漏洞也判红）+ 4 项单测</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：Python 审计以报告内容为准（pip-audit 在 Linux 上报无漏洞却返回 1，被 set -e 直接判死）</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI 最后两处：verify.sh 用不存在的 PROJECT_ROOT 变量；Pillow 升到 12.3.0（12.0.0 有 37 条已知漏洞）</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：无私有 server/ 时跳过 release 工具测试（公开仓库里它们必然 MODULE_NOT_FOUND）</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：无私有 server/ 时跳过 release 工具测试（公开仓库里它们必然 MODULE_NOT_FOUND）</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：宠物卡牌路径先 resolve 再算相对路径（Windows 8.3 短名导致 ValueError）；公开仓库跳过依赖私有后端的 admin 套件</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：链接检查器识别部署子路径（SITE_URL 的 /ujn-guide 前缀曾导致 148 处误报）</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：链接检查器识别部署子路径（SITE_URL 的 /ujn-guide 前缀曾导致 148 处误报）</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>测试：Pagefind 钩子的断言改为 shell=False（原断言把导致 CI 失败的 bug 钉成了期望）</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：Pagefind 钩子误用 shell=True 配列表（Linux 上等于只跑 npx）；宠物卡牌相对路径不再依赖盘符</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：Pagefind 钩子误用 shell=True 配列表（Linux 上等于只跑 npx）；宠物卡牌相对路径不再依赖盘符</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复 CI：scripts/site/ 被 .gitignore 吞掉（3 个测试报 FileNotFoundError）；Windows 运行器强制 UTF-8</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ Windows 双击入口不再&quot;闪一下就没了&quot;</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具：成绩导出的安装器（Windows / macOS / Linux）与页面入口</p><span class="ujn-change__scope">最近更新 · grade-export</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具：成绩导出的安装器（Windows / macOS / Linux）与页面入口</p><span class="ujn-change__scope">成绩导出</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具：教务成绩导出的本地版 CLI（按说明第 1~3 节实现）+ 本地假教务系统自测</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修正：删掉误写进读者页面的「为什么不能输密码」解释；宠物页每页数量对齐列数</p><span class="ujn-change__scope">最近更新</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修正：删掉误写进读者页面的「为什么不能输密码」解释；宠物页每页数量对齐列数</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>文档：验收脚本 README 与 BUILDING.md 补上命中检测（npm run verify:hit）</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具：固化「真实鼠标命中检测」；宠物页找猫筛选补 jsdom 用例</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具与字体：教务成绩导出改成 Tampermonkey 脚本；全站换成霞鹜文楷</p><span class="ujn-change__scope">最近更新 · grade-export · 实用工具</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 修好手机端页头图标不齐（Material 的不对称下边距）</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 标题改用霞鹜文楷（子集化 194 KB），并按计划把字体方案落地</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 新增「实用工具」落地页与教务成绩导出工具；主页原「综测计算器」卡片改为「实用工具」</p><span class="ujn-change__scope">最近更新 · grade-export · 实用工具</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 修好页头对齐与「免责声明」点不了；宠物页加找猫筛选；落地字体方案</p><span class="ujn-change__scope">最近更新 · 宠物收集录</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页头按钮真正对齐并补上仓库入口；更新页/反馈页去掉左侧栏</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>文档：构建时刷新「最近更新」页（收录</p><span class="ujn-change__scope">最近更新</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具与字体：教务成绩导出改成 Tampermonkey 脚本；全站换成霞鹜文楷</p><span class="ujn-change__scope">成绩导出 · 实用工具</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 修好手机端页头图标不齐（Material 的不对称下边距）</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 标题改用霞鹜文楷（子集化 194 KB），并按计划把字体方案落地</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 新增「实用工具」落地页与教务成绩导出工具；主页原「综测计算器」卡片改为「实用工具」</p><span class="ujn-change__scope">成绩导出 · 实用工具</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 修好页头对齐与「免责声明」点不了；宠物页加找猫筛选；落地字体方案</p><span class="ujn-change__scope">宠物收集录</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页头按钮真正对齐并补上仓库入口；更新页/反馈页去掉左侧栏</p></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>文档：构建时刷新「最近更新」页（收录</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>工具：把这次的验收脚本收进仓库（scripts/verify/）</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页头 QQ 群入口与其它图标对齐（同一套尺寸与基线）</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复与内容：手机端搜索面板补回返回箭头；赞助措辞与开源仓库入口</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🧭 反馈与贡献、最近更新改回独立标签，撤掉「这一组还有别的页面」</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 跳蚤市场与赞助从页脚移到首页入口卡片</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 反馈页顶部展示 GitHub 与 Gitee 的贡献者名单</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 宠物收集录去掉无用的左侧栏；「关于」组的兄弟页面在本页列出</p><span class="ujn-change__scope">最近更新 · 反馈与贡献 · 宠物收集录</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页脚改成「居中按钮 + 居中签名」，去掉 Material 版权行</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ 搜索面板的「大家都在搜」是透明的，正文会从面板里透出来</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🧭 顶级导航 12 -&gt; 8 个标签，站点自身的页面收进「关于」</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>构建：站内链接体检接进构建，并给它补上测试</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ 404 页的脚本地址会拼成 //javascripts/…，导致脚本加载失败</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 搜不到结果时推荐几个热门词，把死路变成出口</p><span class="ujn-change__scope">最近更新</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页头 QQ 群入口与其它图标对齐（同一套尺寸与基线）</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>修复与内容：手机端搜索面板补回返回箭头；赞助措辞与开源仓库入口</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🧭 反馈与贡献、最近更新改回独立标签，撤掉「这一组还有别的页面」</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 跳蚤市场与赞助从页脚移到首页入口卡片</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 反馈页顶部展示 GitHub 与 Gitee 的贡献者名单</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 宠物收集录去掉无用的左侧栏；「关于」组的兄弟页面在本页列出</p><span class="ujn-change__scope">宠物收集录</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🎨 页脚改成「居中按钮 + 居中签名」，去掉 Material 版权行</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ 搜索面板的「大家都在搜」是透明的，正文会从面板里透出来</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🧭 顶级导航 12 -&gt; 8 个标签，站点自身的页面收进「关于」</p></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>构建：站内链接体检接进构建，并给它补上测试</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ 404 页的脚本地址会拼成 //javascripts/…，导致脚本加载失败</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 搜不到结果时推荐几个热门词，把死路变成出口</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 搜索面板加「大家都在搜」，新生不再对着空搜索框发呆</p></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>无障碍：支持系统的「减少动态效果」设置</p><span class="ujn-change__scope">最近更新</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 新增「最近更新」页，由 git 提交历史自动生成</p><span class="ujn-change__scope">最近更新 · 反馈与贡献</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>无障碍：支持系统的「减少动态效果」设置</p></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 新增「最近更新」页，由 git 提交历史自动生成</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-07">2026-10-07</time><div><p>重构：清掉 ujn.css 最后 4 处 !important，并给 AI 面板加可验收入口</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>✨ 窄屏补上「本页目录」，手机端不再迷路</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>🛠️ 恢复桌面端右侧「目录」栏</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-07">2026-10-07</time><div><p>无障碍：相册弹窗锁住 Tab 焦点，翻页用 live region 播报</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>重构：审计 !important，去掉 8 处能证明多余的</p></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>重构：胶囊按钮/页签抽成共用组件 .ujn-pill</p><span class="ujn-change__scope">反馈与贡献 · 宠物收集录</span></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>重构：胶囊按钮/页签抽成共用组件 .ujn-pill</p><span class="ujn-change__scope">宠物收集录</span></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>重构：ujn.css 收敛设计令牌，弹窗抽成共用骨架</p></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>性能：卡牌封面改用缩略图，首屏图片传输降 73~75%</p><span class="ujn-change__scope">反馈与贡献 · 宠物收集录</span></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>性能：卡牌封面改用缩略图，首屏图片传输降 73~75%</p><span class="ujn-change__scope">宠物收集录</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>🎨 首页的「手机端浏览提示」只在窄屏显示</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>重构：拆开主题覆盖层，样式与脚本各自独立成文件</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>🧭 导航去重、公告栏可关闭、折叠块标题带上条数</p><span class="ujn-change__scope">学院 · 组织机构 · 科研平台</span></div></li>
@@ -97,7 +98,7 @@ hide:
 <li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>✨ 接入综测计算器</p><span class="ujn-change__scope">绿皮书 · 荣誉评选与奖金须知 · 综测计算器</span></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>文档：更新 BUILDING.md 的本地预览、Pages 部署与性能约定</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-10-06">2026-10-06</time><div><p>部署与性能：GitHub Pages 子路径构建，并去掉两个高代价外部请求</p><span class="ujn-change__scope">主校区总览 · 舜耕校区总览</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>✨ 新增「反馈与贡献」页与站内 GitHub issue 列表</p><span class="ujn-change__scope">反馈与贡献</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>✨ 新增「反馈与贡献」页与站内 GitHub issue 列表</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-10-06">2026-10-06</time><div><p>↩️ 下线宠物投稿系统，宠物收集录重建为照片卡牌墙</p><span class="ujn-change__scope">宠物收集录</span></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-09-02">2026-09-02</time><div><p>验证：新增本地同源上线验收与发布前检查</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-09-02">2026-09-02</time><div><p>🎨 增强通知日期筛选控件的辨识度与触控尺寸</p><span class="ujn-change__scope">宠物收集录</span></div></li>
@@ -177,8 +178,8 @@ hide:
 <li class="ujn-change" data-change-item><time datetime="2026-07-29">2026-07-29</time><div><p>优化markdown公式的cdn</p><span class="ujn-change__scope">成绩规则</span></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-07-28">2026-07-28</time><div><p>优化页脚按钮的显示</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-07-28">2026-07-28</time><div><p>新增贡献者、改变联系方式和免责声明位置</p><span class="ujn-change__scope">2023-2024学年第二学期转专业方案汇总 · 2024-2025学年第二学期转专业方案汇总 · 图书馆常见问题</span></div></li>
-<li class="ujn-change" data-change-item><time datetime="2026-07-28">2026-07-28</time><div><p>重新设计首页，新增“联系作者”和“免责声明”按钮，优化地点通修改正确折叠地图链接，新增舜耕校区图书馆相关文件</p><span class="ujn-change__scope">disclaimer · 🪪 校园卡使用指南 · 第1食堂·学府宴</span></div></li>
-<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-07-28">2026-07-28</time><div><p>init — 济南大学校园通 v1.0</p><span class="ujn-change__scope">社团与组织 · 学校组织 · ftf-board-game</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-07-28">2026-07-28</time><div><p>重新设计首页，新增“联系作者”和“免责声明”按钮，优化地点通修改正确折叠地图链接，新增舜耕校区图书馆相关文件</p><span class="ujn-change__scope">免责声明 · 🪪 校园卡使用指南 · 第1食堂·学府宴</span></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-07-28">2026-07-28</time><div><p>init — 济南大学校园通 v1.0</p><span class="ujn-change__scope">社团与组织 · 学校组织 · FTF 桌游社</span></div></li>
 </ol>
 <nav class="ujn-pagination" data-change-pagination aria-label="更新记录分页" hidden></nav>
 </section>

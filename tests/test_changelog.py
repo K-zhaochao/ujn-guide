@@ -78,6 +78,15 @@ class ReaderSubjectTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_history_does_not_pollute_search_or_display_file_names(self) -> None:
+        pages = ["docs/changelog.md", "docs/disclaimer.md", "docs/tools/grade-export.md"]
+        block = changelog.render([{"date": "2026-12-15", "subject": "功能：查看校历", "pages": pages}],
+                                 changelog.nav_titles())
+        self.assertIn('aria-label="更新记录" data-pagefind-ignore', block)
+        self.assertIn('免责声明 · 成绩导出', block)
+        self.assertNotIn('最近更新', block)
+        self.assertIn('查看校历', block)
+
     def test_only_the_home_summary_skips_maintenance(self) -> None:
         entries = [{"date": "2026-12-15", "subject": title, "pages": []}
                    for title in ("部署：更新工具链", "功能：提供新生指南", "修复：搜索按钮可见")]

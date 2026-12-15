@@ -30,7 +30,8 @@ beforeEach(() => {
   lookup = vi.fn(async query => ({ results: [hit(query)] }));
   win.__pagefindReady = true;
   win.__pagefindMod = { search: lookup };
-  win.eval(search);
+  // JSDOM 的 eval 不能加载相对模块。让测试单独控制导航索引的解析时间。
+  win.eval(search.replace(/import\('\.\/campus-index\.js[^']*'\)/, 'window.loadCampusIndex()'));
   input = win.document.getElementById('pagefind-search-input');
   list = win.document.getElementById('pagefind-search-list');
   meta = win.document.getElementById('pagefind-search-meta');
@@ -42,6 +43,68 @@ afterEach(() => {
 });
 
 describe('Pagefind 本地搜索', () => {
+  const shortcut = { url: '/guide/dormitories/#12', title: '学12', label: '主校区', exact: '学12' };
+  function withCampusIndex(shortcuts) {
+    win.UJNDirectory = {};
+    win.loadCampusIndex = async () => ({ shortcuts });
+  }
+
+  it('先收到直达入口时可立即使用，精确词只查一次，全文到达后不重复入口', async () => {
+    const pages = Promise.withResolvers();
+    lookup.mockReturnValueOnce(pages.promise);
+    withCampusIndex(async () => [shortcut]);
+    type('宿舍12');
+    await tick(250);
+    expect(list.querySelector('a').hash).toBe('#12');
+    expect(lookup).toHaveBeenCalledWith('"学12"', {});
+    pages.resolve({ results: [hit('学生公寓')] });
+    await tick(500);
+    expect(lookup).toHaveBeenCalledOnce();
+    expect(list.querySelectorAll('.ujn-search-direct')).toHaveLength(1);
+    expect(titles()).toEqual(['学生公寓']);
+  });
+
+  it.each([true, false])('导航索引较慢且全文有结果为 %s 时，先展示全文，再补充入口', async hasPages => {
+    const slow = Promise.withResolvers();
+    withCampusIndex(() => slow.promise);
+    const hot = win.document.getElementById('pagefind-hot');
+    win.UJNHotSearch = { suggest: () => { hot.hidden = false; } };
+    lookup.mockResolvedValueOnce({ results: hasPages ? [hit('学生公寓')] : [] });
+    type('宿舍12');
+    await tick(900);
+    expect(lookup).toHaveBeenCalledWith('宿舍12', {});
+    expect(titles()).toEqual(hasPages ? ['学生公寓'] : []);
+    expect(hot.hidden).toBe(hasPages);
+    slow.resolve([shortcut]);
+    await tick();
+    expect(list.querySelector('a').hash).toBe('#12');
+    expect(hot.hidden).toBe(true);
+    expect(meta.textContent).toContain(hasPages ? '1 条结果' : '1 个快捷入口');
+    expect(titles()).toEqual(hasPages ? ['学生公寓'] : []);
+  });
+
+  it('换词后丢弃迟到的入口，导航索引加载失败时仍保留全文结果', async () => {
+    const slow = Promise.withResolvers();
+    withCampusIndex(vi.fn().mockReturnValueOnce(slow.promise).mockRejectedValueOnce(Error('断网')));
+    type('学12');
+    await tick(900);
+    type('图书馆');
+    await tick(300);
+    slow.resolve([shortcut]);
+    await tick();
+    expect(titles()).toEqual(['图书馆']);
+    expect(list.querySelector('.ujn-search-direct')).toBeNull();
+  });
+
+  it('标题与分区相同时不重复朗读', async () => {
+    lookup.mockResolvedValueOnce({ results: [{ data: async () => ({
+      url: '/guide/changelog/', meta: { title: '最近更新', section: '最近更新' },
+    }) }] });
+    type('更新');
+    await tick(250);
+    expect(list.textContent).toBe('最近更新');
+  });
+
   it('同名页面通过校区区分，元数据只按文字展示', async () => {
     lookup.mockResolvedValueOnce({ results: ['主校区', '舜耕校区'].map(name => ({
       data: async () => ({ url: '/guide/' + name + '/', meta: { title: '新生入馆指南', section: name + ' · <地点通>' } }),

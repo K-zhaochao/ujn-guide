@@ -82,7 +82,12 @@ def nav_titles(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
         config = yaml.load(CONFIG.read_text(encoding="utf-8"), Loader=_Loader) or {}
     except (OSError, yaml.YAMLError):
         return {}
-    titles: dict[str, str] = {}
+    # 不在主导航或已经下线的页面，在历史记录里也保留可读的名称。
+    titles = {
+        "disclaimer.md": "免责声明",
+        "tools/grade-export.md": "成绩导出",
+        "clubs/societies/ftf-board-game.md": "FTF 桌游社",
+    }
 
     def walk(node: object) -> None:
         if isinstance(node, list):
@@ -126,7 +131,12 @@ def reader_subject(subject: str) -> str:
 def render(entries: list[dict[str, object]], titles: dict[str, str] | None = None) -> str:
     titles = titles or {}
     selected = [entry for entry in entries if is_reader_relevant(entry)]
-    body = [START, f'<section id="ujn-changelog" data-page-size="{PAGE_SIZE}" aria-label="更新记录">', '<ol class="ujn-changelog__list">']
+    # 保留更新页标题和简介的可检索性，避免历史提交里的关键词挤掉办事指南。
+    body = [
+        START,
+        f'<section id="ujn-changelog" data-page-size="{PAGE_SIZE}" aria-label="更新记录" data-pagefind-ignore>',
+        '<ol class="ujn-changelog__list">',
+    ]
     for entry in selected:
         raw = str(entry["subject"]).lstrip("\ufeff")
         maintenance = " data-maintenance" if raw.lower().startswith(INTERNAL_PREFIXES) else ""
@@ -136,7 +146,7 @@ def render(entries: list[dict[str, object]], titles: dict[str, str] | None = Non
         for path in entry["pages"]:
             link = page_link(str(path))
             label = titles.get(str(path)[len("docs/"):], Path(link).stem) if link else None
-            if label and label not in labels and label not in ("🕒 最近更新", "💡 反馈与贡献"):
+            if label and label not in labels and link not in ("changelog.md", "contribute.md"):
                 labels.append(label)
             if len(labels) >= MAX_LINKS:
                 break

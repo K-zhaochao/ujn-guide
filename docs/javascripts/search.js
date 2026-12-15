@@ -44,7 +44,7 @@
     item.firstElementChild.href = data.url || siteRoot;
     const heading = item.querySelector('h1');
     heading.textContent = data.meta?.title || '无标题';
-    if (data.meta?.section) {
+    if (data.meta?.section && data.meta.section !== heading.textContent) {
       const section = document.createElement('span');
       section.className = 'ujn-search-section';
       section.textContent = data.meta.section;
@@ -79,34 +79,29 @@
     return row;
   }
 
-  // 快捷入口和全文检索并行。弱网或索引不可用时仍然展示全文结果。
+  // 入口到达就能点击。全文索引较慢或缺失时，仍保留导航功能。
   async function shortcuts(query, signal) {
     if (!window.UJNDirectory || query.length < 2) return [];
-    let timer;
     try {
-      return await Promise.race([
-        import('./campus-index.js?v=20261215-3').then(mod => signal.aborted ? [] : mod.shortcuts(query)),
-        new Promise(resolve => { timer = setTimeout(() => resolve([]), 450); }),
-      ]);
+      const mod = await import('./campus-index.js?v=20261215-3');
+      return signal.aborted ? [] : await mod.shortcuts(query);
     } catch {
       return [];
-    } finally {
-      clearTimeout(timer);
     }
   }
 
-  function render(results, signal, links) {
-    if (links.length) list.append(quickLinks(links));
-    if (!results.length) {
-      if (links.length) {
-        meta.textContent = '找到 ' + links.length + ' 个快捷入口';
-        return;
-      }
+  function noPages(links) {
+    if (links.length) {
+      meta.textContent = '找到 ' + links.length + ' 个快捷入口';
+      const hot = document.getElementById('pagefind-hot');
+      if (hot) hot.hidden = true;
+    } else {
       meta.textContent = '未找到相关结果，试试换个关键词？';
       window.UJNHotSearch?.suggest('没找到？这些词也许更合适');
-      return;
     }
+  }
 
+  function render(results, signal) {
     let offset = 0;
     let failed = 0;
     const row = document.createElement('li');
@@ -163,7 +158,19 @@
     current = controller;
     const { signal } = controller;
     meta.textContent = window.__pagefindReady ? '搜索中…' : '搜索索引加载中…';
-    const links = askAI ? [] : shortcuts(query, signal);
+    let direct = [];
+    let empty = false;
+    const links = !askAI && shortcuts(query, signal).then(hits => {
+      if (signal.aborted || !hits.length) return;
+      direct = hits;
+      list.prepend(quickLinks(hits));
+      if (empty) noPages(direct);
+    });
+    // 只限制等待精确词的时间。超时后先查全文，迟到的入口仍可补在列表前。
+    let timer;
+    const ready = !askAI && Promise.race([
+      links, new Promise(resolve => { timer = setTimeout(resolve, 150); }),
+    ]);
     try {
       const mod = await pagefind();
       if (signal.aborted) return;
@@ -171,21 +178,23 @@
         window.UJNAI.updateModeIndicator();
         await window.UJNAI.answer(query, mod, controller);
       } else {
-        const direct = await links;
+        await ready;
         if (signal.aborted) return;
         // Pagefind 在中文里会把「一教」分拆成两个字，导致命中大量无关的教育文件。
         // 只有已命中导航入口的门牌/电话号码才收窄全文查询，其他词保留默认分词。
         const exact = direct[0]?.exact;
         const response = await mod.search(exact ? '"' + exact + '"' : query, {});
-        if (!signal.aborted) await render(response.results, signal, direct);
+        if (signal.aborted) return;
+        empty = !response.results.length;
+        if (empty) noPages(direct);
+        else await render(response.results, signal);
       }
     } catch (error) {
       if (signal.aborted) return;
-      const direct = await links;
-      if (signal.aborted) return;
-      if (direct.length && !list.children.length) list.append(quickLinks(direct));
       meta.textContent = window.__pagefindReady ? '搜索出错，请稍后重试' : '搜索索引加载失败，请重试';
       console.error('Pagefind search error:', error);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
