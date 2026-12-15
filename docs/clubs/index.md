@@ -1,45 +1,20 @@
 ---
 tags:
   - 社团与组织
+hide: [footer]
 ---
 
-# 🎭 社团与组织
+# 社团与组织
 
-这里是济南大学各类学生社团、学校组织和学生自发组织的汇总，帮助你找到感兴趣的团体。
+<div class="ujn-place-list ujn-browse" markdown>
 
----
+- [:material-account-group-outline: **学生社团** <small>学校注册的社团，已收录 FTF 桌游社</small>](societies/index.md)
 
-## 📂 导航
+- [:material-school-outline: **学校组织** <small>校级学生组织，资料待补充</small>](organizations/index.md)
 
-<div class="grid cards" markdown>
-
-- :material-school:{ .lg .middle } **学校组织**
-
-    ---
-
-    学生会、团委等校级组织（有学校背书）
-
-    [:octicons-arrow-right-16: 查看](organizations/index.md)
-
-- :material-account-group:{ .lg .middle } **社团**
-
-    ---
-
-    学校注册的学生社团（有指导教师）
-
-    [:octicons-arrow-right-16: 查看](societies/index.md)
-
-- :material-handshake:{ .lg .middle } **学生组织**
-
-    ---
-
-    学生自发组建的兴趣团体（无官方背书）
-
-    [:octicons-arrow-right-16: 查看](student-groups/index.md)
+- [:material-handshake-outline: **学生组织** <small>同学自发组建的兴趣团体，资料待补充</small>](student-groups/index.md)
 
 </div>
 
----
-
-!!! tip "📢 想要收录你的社团或组织？"
-    社团或组织的负责人可以 [:fontawesome-brands-qq: 联系我](https://qm.qq.com/q/GbM6rEhNWq)，需要提供一份**宣传文案**以及**群链接或联系方式**。
+!!! tip "申请收录"
+    社团或组织的负责人可以[联系站长](https://qm.qq.com/q/GbM6rEhNWq)，提供一份宣传文案及群链接或联系方式。

@@ -1,72 +1,53 @@
 ---
 tags:
   - 绿皮书
+hide: [footer]
 ---
 
-# 📗 绿皮书
+# 绿皮书
 
-欢迎来到济南大学绿皮书！这里汇集了学业管理、奖助政策、入伍指南、转专业等各类实用信息，帮助你顺利完成学业。
+<div class="ujn-topics" markdown>
 
----
+## :material-school-outline: 学业管理
 
-## 📂 内容导航
+- [成绩与绩点](academic/score-rules.md)
+- [缓补考与重修](academic/retake.md)
+- [推免保送](academic/postgraduate-recommendation.md)
+- [各学院培养方案](academic/curriculum.md)
+- [辅修](academic/minor.md)
+- [免修与免听](academic/exemption.md)
+- [休学](academic/leave-of-absence.md)
+- [学生证管理](academic/student-id.md)
 
-<div class="grid cards" markdown>
+## :material-trophy-outline: 奖助与评优
 
-- **🧰 计算与实用工具**
+- [荣誉评选与奖金](scholarship/honor-award.md)
+- [助学金申请](scholarship/grant.md)
+- [科技创新奖励](scholarship/innovation.md)
+- [综测计算器](scholarship/zongce-calculator.md)
 
-    ---
-    用综测计算器核算成绩，或到[济大资料库](../tools/library.md)按课程找试卷和复习资料。
+## :material-swap-horizontal: 转专业
 
-    [打开工具箱 →](../tools/index.md)
+- [转专业条件与流程](major-transfer/guide.md)
+- [2024–2025 学年第二学期方案](major-transfer/2024-2025-2.md)
+- [2023–2024 学年第二学期方案](major-transfer/2023-2024-2.md)
 
-- **📖 学业管理**
+## :material-book-open-page-variant-outline: 办事与工具
 
-    ---
-    成绩规则、推免、辅修、缓补考与重修、免修免听、休学。
+- [学生申诉](appeal/index.md)
+- [济大资料库](../tools/library.md)
+- [全部实用工具](../tools/index.md)
 
-    [从成绩规则开始 →](academic/score-rules.md)
+## :material-account-group-outline: 团员事务
 
-- **🔄 转专业**
+- [推优指南](youth-league/recommendation.md)
+- [团员证管理](youth-league/membership-card.md)
+- [团费收缴](youth-league/dues.md)
 
-    ---
-    了解申请条件与流程，查阅各学期转专业方案。
+## :material-shield-outline: 应征入伍
 
-    [查看转专业指南 →](major-transfer/guide.md)
-
-- **🏆 奖助与评优**
-
-    ---
-    荣誉评选、科技创新奖励和助学金申请。
-
-    [了解评选与奖励 →](scholarship/honor-award.md)
-
-- **📋 培养方案**
-
-    ---
-    按学院查找专业培养方案，提前规划课程。
-
-    [查找培养方案 →](academic/curriculum.md)
-
-- **🎖️ 应征入伍**
-
-    ---
-    入伍条件、报名流程和大学生优惠政策。
-
-    [查看入伍指南 →](military/enlistment-conditions.md)
-
-- **🏛️ 共青团员须知**
-
-    ---
-    推优、团员证管理与团费收缴。
-
-    [了解团员事务 →](youth-league/recommendation.md)
-
-- **💬 学生申诉**
-
-    ---
-    了解申诉渠道、申请要求和办理程序。
-
-    [查看申诉指南 →](appeal/index.md)
+- [入伍条件与流程](military/enlistment-conditions.md)
+- [高校学生优惠政策（2025 年版）](military/enrollment-policy-2025.md)
+- [济南市市中区优抚政策](military/shizhong-district-policy.md)
 
 </div>

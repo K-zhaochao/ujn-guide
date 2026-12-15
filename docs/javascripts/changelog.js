@@ -6,9 +6,32 @@
     var nav = host.querySelector('[data-change-pagination]');
     if (!nav) return;
     host.dataset.paginationReady = '1';
-    var items = Array.from(host.querySelectorAll('[data-change-item]'));
-    var size = Number(host.dataset.pageSize) || 10, count = Math.ceil(items.length / size);
-    if (count <= 1) return;
+    var all = Array.from(host.querySelectorAll('[data-change-item]'));
+    var updates = all.filter(item => !item.hasAttribute('data-maintenance'));
+    var items = updates.length ? updates : all;
+    var size = Number(host.dataset.pageSize) || 10, count;
+    if (items.length !== all.length) {
+      var filter = document.createElement('div');
+      filter.className = 'ujn-change-filter';
+      filter.setAttribute('role', 'group');
+      filter.setAttribute('aria-label', '更新记录范围');
+      var views = [updates, all];
+      views.forEach(function (view, i) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = (i ? '全部记录' : '内容与功能') + ' · ' + view.length;
+        button.setAttribute('aria-pressed', String(!i));
+        button.addEventListener('click', function () {
+          if (items === view) return;
+          items = view;
+          page = 1;
+          for (var entry of filter.children) entry.setAttribute('aria-pressed', String(entry === button));
+          paint();
+        });
+        filter.append(button);
+      });
+      host.prepend(filter);
+    }
     var page = 1;
     var previous = document.createElement('button'), next = document.createElement('button');
     var jump = document.createElement('button'), input = document.createElement('input');
@@ -25,10 +48,13 @@
     summary.id = 'ujn-changelog-page-summary'; summary.setAttribute('role', 'status'); summary.setAttribute('aria-live', 'polite');
     error.id = 'ujn-changelog-page-error'; error.className = 'ujn-pagination__error';
     error.setAttribute('role', 'alert'); error.hidden = true;
-    nav.replaceChildren(previous, label, jump, next, summary, error); nav.hidden = false;
+    nav.replaceChildren(previous, label, jump, next, summary, error);
     function clearError() { input.removeAttribute('aria-invalid'); error.hidden = true; error.textContent = ''; }
     function paint() {
-      items.forEach(function (item, index) { item.hidden = Math.floor(index / size) + 1 !== page; });
+      count = Math.ceil(items.length / size);
+      nav.hidden = count <= 1;
+      const visible = new Set(items.slice((page - 1) * size, page * size));
+      all.forEach(function (item) { item.hidden = !visible.has(item); });
       previous.disabled = page === 1; next.disabled = page === count; input.value = String(page);
       summary.textContent = '共 ' + items.length + ' 条 · ' + page + ' / ' + count + ' 页';
       clearError();
