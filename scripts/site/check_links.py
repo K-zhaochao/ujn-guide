@@ -2,7 +2,7 @@
 
 `mkdocs build --strict` 只校验 Markdown 源文件之间的链接，管不到这些：
 - 页面里 HTML 注入的链接（导航、页脚、卡片、脚本生成的列表）；
-- 锚点（`page/#section` 是否真的存在对应 id）；
+- 锚点（`page/#section` 是否有对应目标，页面 id 是否唯一）；
 - 图片、PDF 等静态资源是否存在。
 
 用法::
@@ -39,13 +39,18 @@ class LinkCollector(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links: list[tuple[str, str]] = []  # (标签, href/src)
         self.ids: set[str] = set()
+        self.duplicate_ids: set[str] = set()
+        self.named_anchors: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
-        if values.get("id"):
-            self.ids.add(values["id"] or "")
-        if values.get("name"):
-            self.ids.add(values["name"] or "")
+        if element_id := values.get("id"):
+            if element_id in self.ids:
+                self.duplicate_ids.add(element_id)
+            self.ids.add(element_id)
+        # 旧式 <a name> 也能跳转，表单控件的 name 不参与锚点匹配。
+        if tag == "a" and (anchor := values.get("name")):
+            self.named_anchors.add(anchor)
         for attribute in ("href", "src"):
             value = values.get(attribute)
             if value:
@@ -88,6 +93,8 @@ def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[s
     problems: dict[str, list[str]] = defaultdict(list)
     prefix = deployment_prefix()
     for url, collector in pages.items():
+        for element_id in sorted(collector.duplicate_ids):
+            problems["页面 id 重复"].append(f"{url}#{element_id}")
         for tag, raw in collector.links:
             target = raw.strip()
             if not target or target.startswith(SKIP_SCHEMES):
@@ -111,9 +118,10 @@ def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[s
                     target_url = page_url(resolved, site)
             if fragment:
                 other = pages.get(target_url)
+                anchor = unquote(fragment)
                 if other is None:
                     problems["锚点指向的页面不在扫描范围"].append(f"{url} -> {target}")
-                elif fragment not in other.ids:
+                elif anchor not in other.ids and anchor not in other.named_anchors:
                     problems["锚点不存在"].append(f"{url} -> {target}")
     return problems
 

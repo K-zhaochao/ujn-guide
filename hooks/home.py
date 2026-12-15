@@ -41,6 +41,7 @@ def on_page_content(html, *, page, files, **kwargs):
             exams = int(term.attrs["data-term-exams"])
             if start.weekday() != 0 or not 1 <= exams <= weeks <= 52:
                 raise ValueError("校历需从周一开始，集中考试周应在学期内")
-            html = html.replace("data-ujn-today", f'data-ujn-today data-term-start="{start}" '
-                                f'data-term-weeks="{weeks}" data-term-exams="{exams}"', 1)
+            # 解析器可能将标记序列化为 data-ujn-today=""，保留原属性及其值。
+            attrs = f'data-term-start="{start}" data-term-weeks="{weeks}" data-term-exams="{exams}"'
+            html = html.replace("data-ujn-today", f"{attrs} data-ujn-today", 1)
     return html.replace(MARKER, recent_updates(log.content_string) if log else "")

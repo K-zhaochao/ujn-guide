@@ -35,7 +35,8 @@ class CollectorTests(unittest.TestCase):
             collector.links,
             [("a", "/a/"), ("img", "b.webp"), ("script", "c.js")],
         )
-        self.assertEqual(collector.ids, {"sec", "legacy"})
+        self.assertEqual(collector.ids, {"sec"})
+        self.assertEqual(collector.named_anchors, {"legacy"})
 
     def test_decodes_entities(self) -> None:
         collector = check_links.LinkCollector()
@@ -114,6 +115,17 @@ class AuditTests(unittest.TestCase):
         write(self.site, "index.html", '<a href="pets/">宠物</a><a href="pets/#cat">猫</a>')
         _, _, problems = check_links.audit(self.site)
         self.assertEqual(problems, {})
+
+    def test_duplicate_ids_and_named_anchors(self) -> None:
+        write(self.site, "index.html", """
+            <h2 id="q1">挂失<a id="q1"></a></h2>
+            <a name="充值"></a><a href="#%E5%85%85%E5%80%BC">充值</a>
+            <input name="q2"><input name="q2"><a href="#q2">无效目标</a>
+        """)
+        self.assertEqual(check_links.audit(self.site)[2], {
+            "页面 id 重复": ["/#q1"],
+            "锚点不存在": ["/ -> #q2"],
+        })
 
     @patch.dict(os.environ, SITE_URL="https://example.org/guide/")
     def test_subpath_checks_the_browser_destination_before_mapping_files(self) -> None:

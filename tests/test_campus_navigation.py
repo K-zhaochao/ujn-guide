@@ -97,11 +97,18 @@ class NavigationTests(unittest.TestCase):
                 return SimpleNamespace(content_string=(ROOT / "docs" / path).read_text(encoding="utf-8"))
             return None
         files = SimpleNamespace(get_file_from_path=get)
-        markup = home.on_page_content((ROOT / "docs/index.md").read_text(encoding="utf-8"), page=page, files=files)
-        today = LexborHTMLParser(markup).css_first("[data-ujn-today]")
+        source = (ROOT / "docs/index.md").read_text(encoding="utf-8")
         term = LexborHTMLParser(get("school-calendar/index.md").content_string).css_first("[data-term-start]")
-        for key in ["data-term-start", "data-term-weeks", "data-term-exams"]:
-            self.assertEqual(today.attrs[key], term.attrs[key])
+        for marker in ("data-ujn-today", 'data-ujn-today=""'):
+            with self.subTest(marker=marker):
+                html = source.replace("data-ujn-today", marker)
+                markup = home.on_page_content(html, page=page, files=files)
+                today = LexborHTMLParser(markup).css_first("[data-ujn-today]")
+                keys = {"data-term-start", "data-term-weeks", "data-term-exams"}
+                old = LexborHTMLParser(html).css_first("[data-ujn-today]")
+                self.assertEqual(set(today.attributes), set(old.attributes) | keys)
+                for key in keys:
+                    self.assertEqual(today.attrs[key], term.attrs[key])
 
     def test_invalid_calendar_configuration_fails_build(self):
         page = SimpleNamespace(file=SimpleNamespace(src_uri="index.md"))
