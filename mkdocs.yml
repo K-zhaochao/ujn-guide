@@ -68,7 +68,7 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
-# 构建钩子 — auto Pagefind
+# 构建时生成首页更新摘要、处理地点媒体并建立搜索索引
 hooks:
   - hooks/home.py
   - hooks/place_media.py
@@ -108,7 +108,7 @@ plugins:
   # - git-revision-date-localized:
   #     type: timeago
 
-# 顶部全局公告栏
+# 页头、页脚及可选公告
 extra:
   # 页头两个开源仓库按钮（见 overrides/partials/palette.html）
   github_url: https://github.com/K-zhaochao/ujn-guide
@@ -116,7 +116,7 @@ extra:
   # 维护时填写公告正文，留空则不占用页头空间。
   announce: ""
   contact_url: https://qm.qq.com/q/GbM6rEhNWq
-  # 顶部 QQ 群按钮链接：后续只需把空值替换为实际 HTTPS 群链接即可
+  # 页头 QQ 群入口
   qq_group_url: "https://qm.qq.com/q/USLqZInHwI"
   # 仓库链接已暂时隐藏，防止恶意爬取
   # social:
