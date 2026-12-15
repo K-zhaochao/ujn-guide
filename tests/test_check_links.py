@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location(
@@ -42,6 +44,11 @@ class CollectorTests(unittest.TestCase):
 
 
 class PathTests(unittest.TestCase):
+    @patch.dict(os.environ)
+    def test_default_prefix_uses_mkdocs_env_fallback(self) -> None:
+        os.environ.pop("SITE_URL", None)
+        self.assertEqual(check_links.deployment_prefix(), "")
+
     def test_page_url_maps_index_to_directory(self) -> None:
         site = Path("/tmp/site")
         self.assertEqual(check_links.page_url(site / "pets" / "index.html", site), "/pets/")
@@ -87,7 +94,6 @@ class AuditTests(unittest.TestCase):
         self.assertGreater(total, 0)
 
         problems = check_links.check_internal(pages, self.site)
-        self.assertEqual([f"{url} -> {target}" for url in ["/"] for target in []] , [])
         broken_files = problems["站内链接指向不存在的文件"]
         broken_anchors = problems["锚点不存在"]
         self.assertEqual(len(broken_files), 1)
@@ -108,6 +114,31 @@ class AuditTests(unittest.TestCase):
         write(self.site, "index.html", '<a href="pets/">宠物</a><a href="pets/#cat">猫</a>')
         _, _, problems = check_links.audit(self.site)
         self.assertEqual(problems, {})
+
+    @patch.dict(os.environ, SITE_URL="https://example.org/guide/")
+    def test_subpath_checks_the_browser_destination_before_mapping_files(self) -> None:
+        write(self.site, "index.html", """
+            <a href="/guide/pets/#cat">宠物</a>
+            <a href="pets/#cat">相对地址</a>
+            <a href="/pets/#cat">漏掉子路径</a>
+            <a href="/guide-other/">相似前缀</a>
+            <a href="//cdn.example.org/photo.webp">外链</a>
+        """)
+        write(self.site, "pets/index.html", """
+            <h2 id="cat">猫</h2>
+            <a href="../">首页</a>
+            <a href="/">域名根目录</a>
+            <img src="../../assets/photo.webp">
+        """)
+        _, _, problems = check_links.audit(self.site)
+        self.assertEqual(problems, {"站内链接超出部署目录 /guide/": [
+            "/ -> /pets/#cat", "/ -> /guide-other/", "/pets/ -> /", "/pets/ -> ../../assets/photo.webp",
+        ]})
+
+    @patch.dict(os.environ, SITE_URL="https://example.org/")
+    def test_root_deployment_allows_root_absolute_links(self) -> None:
+        write(self.site, "index.html", '<a href="/pets/#cat">猫</a><a href="/">首页</a>')
+        self.assertEqual(check_links.audit(self.site)[2], {})
 
 
 class RepositoryTests(unittest.TestCase):

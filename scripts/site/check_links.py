@@ -18,8 +18,7 @@
 from __future__ import annotations
 
 import argparse
-import os
-import re
+import posixpath
 import sys
 import urllib.error
 import urllib.request
@@ -27,6 +26,8 @@ from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin, urlparse
+
+from mkdocs.utils import yaml_load
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SITE = PROJECT_ROOT / "site"
@@ -60,44 +61,24 @@ def page_url(path: Path, site: Path = SITE) -> str:
 
 
 def deployment_prefix() -> str:
-    """站点部署的子路径前缀（例如 /ujn-guide），根路径部署时返回空串。
-
-    GitHub Pages 的项目站点把站点放在 /<仓库名>/ 下，site_url 里就带着这个前缀，
-    于是 404.html 等页面里的站内链接全是 /ujn-guide/xxx。检查产物时必须先去掉它，
-    否则每一条都会被判成「指向不存在的文件」——CI 上 148 处误报就是这么来的
-    （本地开发是根路径部署，所以永远看不到这个错）。
-    """
-    config = SITE.parent / "mkdocs.yml"
-    value = ""
-    # 环境变量优先：CI 就是用 SITE_URL 覆盖 mkdocs.yml 里的 site_url 的，
-    # 只读文件会读到空前缀（我第一版就是这么写的，本地子路径复现仍然 148 处报错）。
-    env_value = os.environ.get("SITE_URL", "").strip()
-    if env_value:
-        value = env_value
-    else:
-        try:
-            text = config.read_text(encoding="utf-8")
-        except OSError:
-            return ""
-        match = re.search(r"^\s*site_url:\s*(.+)$", text, re.M)
-        if not match:
-            return ""
-        value = match.group(1).strip().strip("\"'")
-    path = urlparse(value).path.rstrip("/")
-    return "" if path in ("", "/") else path
+    """用 MkDocs 自身的 !ENV 规则解析部署目录，根路径部署时返回空串。"""
+    with (PROJECT_ROOT / "mkdocs.yml").open(encoding="utf-8") as config:
+        site_url = yaml_load(config).get("site_url") or ""
+    return unquote(urlparse(site_url).path).rstrip("/")
 
 
-def resolve(target: str, base: str, site: Path = SITE) -> Path | None:
+def resolve(target: str, base: str, site: Path = SITE, *, prefix: str | None = None) -> Path | None:
     """把链接解析到产物里的文件；返回 None 表示不需要检查（外链等）。"""
-    absolute = urljoin(base, target)
-    parsed = urlparse(absolute)
-    if parsed.scheme in ("http", "https"):
+    if prefix is None:
+        prefix = deployment_prefix()
+    # 先按浏览器看到的页面地址解析相对路径，再将部署目录映射到本地产物。
+    parsed = urlparse(urljoin(prefix + base, target))
+    if parsed.scheme in ("http", "https") or parsed.netloc:
         return None
-    path = unquote(parsed.path)
-    prefix = deployment_prefix()
-    if prefix and (path == prefix or path.startswith(prefix + "/")):
-        path = path[len(prefix):] or "/"
-    candidate = site / path.lstrip("/")
+    path = posixpath.normpath(unquote(parsed.path))
+    if prefix and path != prefix and not path.startswith(prefix + "/"):
+        raise ValueError(f"站内链接超出部署目录 {prefix}/")
+    candidate = site / path[len(prefix):].lstrip("/")
     if parsed.path.endswith("/") or candidate.is_dir():
         candidate = candidate / "index.html"
     return candidate
@@ -105,6 +86,7 @@ def resolve(target: str, base: str, site: Path = SITE) -> Path | None:
 
 def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[str, list[str]]:
     problems: dict[str, list[str]] = defaultdict(list)
+    prefix = deployment_prefix()
     for url, collector in pages.items():
         for tag, raw in collector.links:
             target = raw.strip()
@@ -112,24 +94,22 @@ def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[s
                 if target.startswith("javascript:"):
                     problems["javascript: 伪链接"].append(f"{url} -> {target}")
                 continue
-            parsed = urlparse(urljoin(url, target))
-            if parsed.scheme in ("http", "https"):
-                continue
             path, fragment = urldefrag(target)
+            target_url = url
             if path:
-                resolved = resolve(target, url, site)
-                if resolved is not None and not resolved.is_file():
+                try:
+                    resolved = resolve(path, url, site, prefix=prefix)
+                except ValueError as error:
+                    problems[str(error)].append(f"{url} -> {target}")
+                    continue
+                if resolved is None:
+                    continue
+                if not resolved.is_file():
                     problems["站内链接指向不存在的文件"].append(f"{url} -> {target}")
                     continue
-            if fragment:
-                # 锚点：目标页面里必须有同名 id/name
-                if path:
-                    resolved = resolve(target, url, site)
-                    if resolved is None or not resolved.is_file():
-                        continue  # 文件缺失上面已经报过，不再重复
+                if fragment:
                     target_url = page_url(resolved, site)
-                else:
-                    target_url = url
+            if fragment:
                 other = pages.get(target_url)
                 if other is None:
                     problems["锚点指向的页面不在扫描范围"].append(f"{url} -> {target}")

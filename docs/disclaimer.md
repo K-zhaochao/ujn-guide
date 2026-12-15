@@ -40,7 +40,7 @@ hide: [navigation]
 </style>
 
 <div>
-  <a href="/" class="back-home-btn">← 返回首页</a>
+  <a href="../" class="back-home-btn">← 返回首页</a>
 </div>
 
 # ⚖️ 免责声明
