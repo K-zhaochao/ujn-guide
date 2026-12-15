@@ -63,13 +63,10 @@ verify_site() {
   run_and_log "run strict site build" "$report_root/build.log" npm run build
 
   if [[ "$skip_audit" == false ]]; then
-    npm audit --omit=dev --audit-level=high --json > "$report_root/npm-audit.json"
-    cat "$report_root/npm-audit.json"
-    # pip-audit 在 CI 上出现过「报告无漏洞、退出码却是 1」的情况，set -e 会直接把流水线判死。
-    # 所以它自己的退出码只当参考，**判据交给 check_pip_audit.py 解析报告**：
-    # 任何一个依赖的 vulns 非空才算失败（顶层的字段名不是 vulnerabilities，别再用 grep 猜）。
+    npm audit --include=dev --audit-level=high --json | tee "$report_root/npm-audit.json"
+    # pip-audit 偶尔在报告正常时返回 1。以本次报告为准，重定向确保失败时不会沿用旧报告。
     PYTHONUTF8=1 python -m pip_audit --requirement requirements.txt \
-      --format json --output "$report_root/pip-audit.json" --progress-spinner off || true
+      --format json --progress-spinner off > "$report_root/pip-audit.json" || true
     PYTHONUTF8=1 python scripts/security/check_pip_audit.py "$report_root/pip-audit.json"
   fi
 }

@@ -79,6 +79,17 @@ class CheckPipAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             checker.find_vulnerabilities({"fixes": []})
 
+    def test_empty_or_partly_skipped_audit_is_incomplete(self) -> None:
+        self.assertEqual(run({"dependencies": []}), 2)
+        skipped = {"name": "pillow", "skip_reason": "package not found"}
+        self.assertEqual(run({"dependencies": [CLEAN["dependencies"][0], skipped]}), 2)
+
+    def test_every_dependency_requires_a_name_version_and_vulns_list(self) -> None:
+        for item in [None, {}, {"name": "x", "vulns": []}, {"name": "x", "version": "1"},
+                     {"name": "x", "version": "1", "vulns": None}]:
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                checker.find_vulnerabilities({"dependencies": [item]})
+
 
 if __name__ == "__main__":
     unittest.main()

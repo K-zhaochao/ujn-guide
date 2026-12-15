@@ -1,15 +1,6 @@
-"""判断 pip-audit 的 JSON 报告里到底有没有漏洞。
+"""检查 pip-audit JSON 报告的完整性与每个依赖的漏洞列表。
 
-为什么要单独写这个：pip-audit 在 CI 上出现过「报告无漏洞、退出码却是 1」的情况
-（临时虚拟环境差异），而 verify 脚本又是 set -e / $ErrorActionPreference=Stop，
-于是整条流水线被误判成红。
-
-第一版我用 `grep '"vulnerabilities": \\[\\]'` 去判——**判据是错的**：
-pip-audit 的 JSON 顶层没有 vulnerabilities 字段，每个依赖是 {"name":…, "vulns":[…]}
-（见 pip-audit 文档 / 实际报告），所以 grep 永不匹配、永远走"有漏洞"分支。
-现在改成解析 JSON：**任何一个依赖的 vulns 非空才算失败**。
-
-退出码：0 = 无漏洞；1 = 有漏洞；2 = 报告缺失或读不懂（不能当成通过）。
+退出码 0 表示通过，1 表示有漏洞，2 表示报告无效或审计未完成。
 """
 
 from __future__ import annotations
@@ -25,18 +16,20 @@ def find_vulnerabilities(report: object) -> list[str]:
     if not isinstance(report, dict):
         raise ValueError("报告顶层不是对象")
     dependencies = report.get("dependencies")
-    if not isinstance(dependencies, list):
-        raise ValueError("报告里没有 dependencies 列表")
+    if not isinstance(dependencies, list) or not dependencies:
+        raise ValueError("报告缺少依赖列表或依赖列表为空")
 
     findings: list[str] = []
-    for item in dependencies:
-        if not isinstance(item, dict):
-            continue
-        vulns = item.get("vulns") or []
-        if not vulns:
-            continue
-        name = item.get("name", "?")
-        version = item.get("version", "?")
+    for index, item in enumerate(dependencies, start=1):
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+            raise ValueError(f"第 {index} 项依赖缺少包名")
+        name = item["name"]
+        if "skip_reason" in item:
+            raise ValueError(f"{name} 未完成审计：{item['skip_reason']}")
+        version = item.get("version")
+        vulns = item.get("vulns")
+        if not isinstance(version, str) or not version.strip() or not isinstance(vulns, list):
+            raise ValueError(f"{name} 的版本或 vulns 列表无效")
         for vuln in vulns:
             if isinstance(vuln, dict):
                 identifier = vuln.get("id") or vuln.get("alias") or "?"
@@ -55,14 +48,14 @@ def main() -> int:
 
     try:
         report = json.loads(args.report.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         print(f"[audit] 读不懂审计报告 {args.report}：{error}", file=sys.stderr)
         return 2
 
     try:
         findings = find_vulnerabilities(report)
     except ValueError as error:
-        print(f"[audit] 审计报告结构异常：{error}", file=sys.stderr)
+        print(f"[audit] 无法完成审计：{error}", file=sys.stderr)
         return 2
 
     if findings:
