@@ -40,8 +40,8 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 `docs/javascripts/library.js`。Material 即时导航会重新执行正文中的脚本，
 脚本按当前页面容器初始化一次。改动脚本时同步递增 `docs/tools/library.md` 中的 `?v=`。
 
-打开此页时，浏览器向 `https://济大资料.cc/data/campus.json` 发送一次不含凭据和来源页地址的
-GET 请求。资料站需允许跨域 GET，校园通如设有 CSP，需允许 `connect-src` 连接该域名。
+课程目录的实时地址为 `https://济大资料.cc/data/campus.json`，站内目录为 `assets/library/catalogue.json`。
+浏览器读取目录时使用 GET，请求不含凭据和来源页地址。校园通如设有 CSP，需允许 `connect-src` 连接资料站。
 校验通过后，课程名和别名在本地匹配，忽略大小写、全半角及空格。课程链接仅使用校验后的
 `id` 拼接 `https://济大资料.cc/#/?course=<id>`。输入内容不会附加到请求或链接。
 
@@ -54,14 +54,20 @@ GET 请求。资料站需允许跨域 GET，校园通如设有 CSP，需允许 `
 - `name` 为课程名，`category` 为学院或通用课程分类，`aliases` 为别名数组。文本非空且不超过 200 字符。
 - `papers`、`questions` 和 `files` 为非负整数，分别表示试卷、题目和文件数量。
 
-若实时请求失败、超过 6 秒或索引无效，前端改读站内的 `assets/library/catalogue.json`，显示备份日期。
-两份目录均不可用时保留重试和交流群。未开启脚本时仍可访问交流群。
+开发时默认先读实时目录。Pages 发布时会按站点的规范网址检查资料站的跨域响应头。
+如果 `Access-Control-Allow-Origin` 为 `*` 或校园通的来源地址，优先读取实时目录。
+如果资料站未允许跨域读取，优先读取本次发布同步的站内目录，避免每次打开页面都等待一次失败的请求。
+每次发布都会重新判断。调整资料站的跨域设置后，可重新运行 Pages 发布流程。
 
-发布时，`node scripts/site/refresh_library.mjs` 用 curl 读取公开索引，复用前端校验并只保留上述字段。
-它在 `site/` 中更新备用目录，记录 UTC 日期 `snapshotDate`。构建源文件不变，源站失联时沿用仓库中的
+首选目录请求失败、超时或数据无效时，前端会尝试另一份目录。实时目录超时为 6 秒，站内目录为 3 秒。
+使用站内目录时显示同步日期。两份目录均不可用时保留重试和交流群。未开启脚本时仍可访问交流群。
+
+发布时，`node scripts/site/refresh_library.mjs` 用 curl 读取公开索引和响应头，复用前端校验并只保留上述字段。
+它在 `site/` 中更新备用目录，记录 UTC 日期 `snapshotDate`，并设置资料库页面的 `data-ujn-library`。
+构建源文件不变，源站失联时沿用仓库中的
 `docs/assets/library/catalogue.json`。手工更新内置版本时，先构建并运行此命令，核对数据后再复制回仓库。
 
-用 `npm run test:frontend -- tests/frontend/library.test.js` 运行本地模拟测试。
+用 `npm run test:frontend -- library.test.js` 运行本地模拟测试。
 浏览器验收应覆盖首页进入、返回后重新进入、断网重试和窄屏布局，首页不应请求课程目录。
 
 ## 校历与教学周

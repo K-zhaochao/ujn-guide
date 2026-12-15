@@ -101,7 +101,8 @@
     renderBatch();
   }
 
-  async function read(url, backup = false) {
+  async function read(backup) {
+    const url = backup ? backupURL.href : origin + '/data/campus.json';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), backup ? 3000 : 6000);
     try {
@@ -124,13 +125,15 @@
     results.setAttribute('aria-busy', 'true');
     loading.hidden = false;
     try {
+      // 发布时若已确认资料站不允许本站跨域读取，就直接展示当次同步的站内目录。
+      const localFirst = root.dataset.ujnLibrary === 'snapshot';
       let directory;
       try {
-        directory = await read(origin + '/data/campus.json');
+        directory = await read(localFirst);
       } catch {
         if (!root.isConnected) return;
-        status.textContent = '正在读取站内备用目录…';
-        directory = await read(backupURL.href, true);
+        status.textContent = localFirst ? '正在读取资料站目录…' : '正在读取站内备用目录…';
+        directory = await read(!localFirst);
       }
       if (!root.isConnected) return;
       courses = directory.entries;
@@ -141,7 +144,7 @@
       }
       for (const [name, count] of groups) category.add(new Option(name + '（' + count + '）', name));
       if (directory.date) {
-        note.textContent = '站内备用目录 · ' + directory.date + '，数量以资料站为准。';
+        note.textContent = (localFirst ? '站内目录 · ' : '站内备用目录 · ') + directory.date + ' 同步，数量以资料站为准。';
         note.hidden = false;
       }
       filter();

@@ -142,6 +142,28 @@ describe('济大资料库', () => {
     }
   });
 
+  it('发布时确认资料站不允许跨域时，直接用当次同步的目录筛选，不等待外站', async () => {
+    select('[data-ujn-library]').dataset.ujnLibrary = 'snapshot';
+    fetch.mockResolvedValueOnce(response({ ...data, snapshotDate: '2026-12-15' }));
+    await run();
+    expect(select('.ujn-library__source').textContent).toContain('2026-12-15');
+    expect(select('[name=category]').options).toHaveLength(2);
+    filter('category', course.category);
+    filter('resource', 'files');
+    search('os');
+    expect(cards()).toHaveLength(1);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([location.origin + '/assets/library/catalogue.json']);
+  });
+
+  it('优先读取的站内目录无效时，仍可用实时目录且不误报备份日期', async () => {
+    select('[data-ujn-library]').dataset.ujnLibrary = 'snapshot';
+    fetch.mockResolvedValueOnce(response({ ...data, snapshotDate: 'invalid' })).mockResolvedValueOnce(response());
+    await run();
+    expect(cards()).toHaveLength(2);
+    expect(select('.ujn-library__source').hidden).toBe(true);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([location.origin + '/assets/library/catalogue.json', index]);
+  });
+
   it('只在加载期间显示占位，离开后不再尝试备用目录', async () => {
     let reject;
     fetch.mockReturnValueOnce(new Promise((resolve, fail) => { reject = fail; }));

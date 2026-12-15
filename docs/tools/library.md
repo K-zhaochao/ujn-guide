@@ -63,7 +63,7 @@ title: 济大资料库
 }
 </style>
 
-<div class="ujn-library" data-ujn-library>
+<div class="ujn-library" data-ujn-library="live">
   <section class="ujn-library__panel" aria-labelledby="library-title">
     <div class="ujn-library__title"><strong id="library-title">课程目录</strong><small hidden>搜索词只在本页使用</small></div>
     <div class="ujn-library__controls" role="search" hidden>
@@ -99,4 +99,4 @@ title: 济大资料库
   </div>
 </div>
 
-<script src="../../javascripts/library.js?v=20261215-3" defer></script>
+<script src="../../javascripts/library.js?v=20261215-4" defer></script>
