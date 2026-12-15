@@ -9,6 +9,9 @@
   if (!form || !input || !list || !meta) return;
 
   const siteRoot = new URL('../', document.currentScript?.src || document.baseURI).pathname;
+  const panel = form.closest('.md-search');
+  const scroll = panel?.querySelector('.md-search__scrollwrap');
+  const toggle = document.getElementById('__search');
   const batchSize = 10;
   let loading;
   let debounce;
@@ -107,6 +110,7 @@
     current?.abort();
     current = null;
     list.replaceChildren();
+    if (scroll) scroll.scrollTop = 0;
     meta.textContent = '输入关键词开始搜索';
     window.UJNAI?.updateModeIndicator();
   }
@@ -166,8 +170,24 @@
     if (!event.repeat) search(true);
   });
 
-  // Material 的方向键循环只识别链接，将「加载更多」按钮接到末尾。
-  form.closest('.md-search')?.addEventListener('keydown', event => {
+  // Material 的全局 Tab 逻辑会关掉搜索，焦点却进了已经隐藏的控件。
+  // 面板内按顺序切换焦点，其他键保留主题原有的搜索快捷键和方向键。
+  panel?.addEventListener('keydown', event => {
+    if (event.key === 'Tab') {
+      event.stopPropagation();
+      const controls = [...panel.querySelectorAll('input, button:enabled, a[href]')]
+        .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (first && (event.shiftKey ? event.target === first : event.target === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+      return;
+    }
+    if (event.target !== input && event.key !== 'Escape' &&
+        !['ArrowDown', 'ArrowUp'].includes(event.key)) event.stopPropagation();
+    // Material 的方向键循环只识别链接，将「加载更多」按钮接到末尾。
     const more = list.querySelector('#pagefind-search-more');
     if (!more) return;
     const last = more.parentElement.previousElementSibling?.querySelector('a') || input;
@@ -175,7 +195,6 @@
     if (event.target === more) {
       if (event.key === 'ArrowUp') target = last;
       if (event.key === 'ArrowDown') target = input;
-      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
     } else if ((event.target === last && event.key === 'ArrowDown') ||
                (event.target === input && event.key === 'ArrowUp')) {
       target = more;
@@ -187,10 +206,36 @@
     }
   });
 
+  // 首页入口和键盘快捷键共用顶栏搜索。单独记录来源，关闭后回到原位置。
+  let opener;
+  function openSearch(from) {
+    opener = from;
+    if (toggle && !toggle.checked) toggle.click();
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+  if (toggle && panel) {
+    const output = panel.querySelector('.md-search__output');
+    const syncPanel = () => {
+      output.inert = !toggle.checked;
+      if (!toggle.checked && opener) {
+        const previous = opener;
+        opener = null;
+        if (previous.isConnected) previous.focus({ preventScroll: true });
+      }
+    };
+    toggle.addEventListener('change', syncPanel);
+    syncPanel();
+  }
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-ujn-search]');
+    if (trigger) openSearch(trigger);
+  });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.target.closest?.('dialog[open]')) {
       event.preventDefault();
-      input.focus();
+      if (toggle?.checked) input.focus();
+      else openSearch(document.activeElement);
     }
   });
 

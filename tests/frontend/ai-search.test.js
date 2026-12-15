@@ -51,6 +51,41 @@ afterEach(() => {
 });
 
 describe('AI 与本地搜索共用面板', () => {
+  it('明确开启后可用提问按钮提交，清空和切换模式不会发送问题', async () => {
+    await setup('off');
+    const ask = select('#ai-ask');
+    expect(ask.hidden).toBe(true);
+    expect(select('#ai-quick-questions').hidden).toBe(true);
+    type('校历');
+    select('#ai-toggle-switch').click();
+    await tick(300);
+    expect(win.fetch).not.toHaveBeenCalled();
+    expect(ask.hidden).toBe(false);
+    expect(ask.disabled).toBe(false);
+    ask.click();
+    await tick();
+    expect(win.fetch).toHaveBeenCalledTimes(1);
+    input.form.reset();
+    await tick();
+    expect(ask.disabled).toBe(true);
+    expect(select('#ai-quick-questions').hidden).toBe(false);
+    select('#ai-toggle-switch').click();
+    expect(ask.hidden).toBe(true);
+    expect(win.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('面板内按 Tab 或操作开关不会触发主题的全局键盘处理器', async () => {
+    await setup();
+    const listener = vi.fn();
+    win.addEventListener('keydown', listener);
+    for (const [target, key] of [[input, 'Tab'], [select('#ai-toggle-switch'), ' ']]) {
+      expect(target.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))).toBe(true);
+    }
+    expect(listener).not.toHaveBeenCalled();
+    input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
   it('输入法确认候选词和失焦都不会发送问题', async () => {
     await setup();
     type('转专业');

@@ -94,6 +94,22 @@ describe('窄屏本页目录', () => {
     expect(document.querySelector('.ujn-mobile-toc')).toBeNull();
   });
 
+  it('不依赖最小宽度变化，只有侧栏可见性改变时才切换目录', () => {
+    const rail = installRail({ visible: true });
+    newPage([['h2', 'a', '第一节'], ['h2', 'b', '第二节']]);
+    boot().sync();
+    rail.getBoundingClientRect = () => ({ width: 0, height: 0 });
+    window.dispatchEvent(new Event('resize'));
+    const toc = document.querySelector('.ujn-mobile-toc');
+    expect(toc).not.toBeNull();
+    toc.open = true;
+    window.dispatchEvent(new Event('resize'));
+    expect(toc.open).toBe(true);
+    rail.getBoundingClientRect = () => ({ width: 240, height: 400 });
+    window.dispatchEvent(new Event('resize'));
+    expect(document.querySelector('.ujn-mobile-toc')).toBeNull();
+  });
+
   it('少于两个标题不插入；从窄变宽会把已插入的移除', () => {
     const rail = installRail({ visible: false });
     newPage([['h2', 'only', '唯一小节']]);

@@ -2,7 +2,7 @@
      Pagefind 搜索覆盖 — 替换 MkDocs Material 默认 lunr.js
      构建后需运行 npx pagefind --source site 生成索引
      ============================================================ -->
-<div class="md-search" data-md-component="search" role="dialog">
+<div class="md-search" data-md-component="search" role="dialog" aria-label="搜索校园通" id="ujn-search">
     <label class="md-search__overlay" for="__search"></label>
     <div class="md-search__inner" role="search">
         <form class="md-search__form" id="pagefind-search-form">
@@ -10,7 +10,7 @@
                  input 在前，label 里放「放大镜 + 返回箭头」两个图标——宽屏显示放大镜、
                  窄屏显示返回箭头，那是手机端退出搜索面板的唯一入口（漏掉它就只能刷新页面了）。
                  options 里的清除按钮也要带 md-search__icon，否则定位样式不生效。 -->
-            <input type="text" class="md-search__input" id="pagefind-search-input" name="query" placeholder="搜索文档…"
+            <input type="text" class="md-search__input" id="pagefind-search-input" name="query" placeholder="搜索校园通"
                 aria-label="搜索" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
                 data-md-component="search-query" enterkeyhint="search" required />
             <label class="md-search__icon md-icon" for="__search">
@@ -19,26 +19,25 @@
             </label>
             <nav class="md-search__options" aria-label="搜索">
                 <button type="reset" class="md-search__icon md-icon" aria-label="清除" title="清除"
-                    id="pagefind-search-clear" tabindex="-1">
+                    id="pagefind-search-clear">
                     {% include ".icons/material/close.svg" %}
                 </button>
             </nav>
         </form>
         <div class="md-search__output">
-            <!-- 空查询时给几个常见搜索词：新生往往不知道本站该搜什么。
-                 显示/隐藏与点击行为在 javascripts/hot-search.js 里（查询词为空才出现）。 -->
-            <div class="md-search__hot" id="pagefind-hot" hidden>
-                <span class="md-search__hot-label">大家都在搜</span>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="快递">快递</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="食堂">食堂</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="转专业">转专业</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="奖学金">奖学金</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="校历">校历</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="综测">综测</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="电话">电话</button>
-                <button class="ujn-pill md-search__hot-chip" type="button" data-query="社团">社团</button>
-            </div>
             <div class="md-search__scrollwrap" data-md-scrollfix>
+                <!-- 推荐词和结果共用滚动区，横屏或打开软键盘后也能滚到列表末尾。 -->
+                <div class="md-search__hot" id="pagefind-hot" hidden>
+                    <span class="md-search__hot-label">大家都在搜</span>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="快递">快递</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="食堂">食堂</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="转专业">转专业</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="奖学金">奖学金</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="校历">校历</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="综测">综测</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="电话">电话</button>
+                    <button class="ujn-pill md-search__hot-chip" type="button" data-query="社团">社团</button>
+                </div>
                 <div class="md-search-result" data-md-component="search-result">
                     <div class="md-search-result__meta" id="pagefind-search-meta" role="status">
                         输入关键词开始搜索
@@ -51,5 +50,5 @@
 </div>
 
 {% block pagefind_scripts %}
-<script defer src="{{ 'javascripts/search.js?v=20261215-1' | url }}"></script>
+<script defer src="{{ 'javascripts/search.js?v=20261215-2' | url }}"></script>
 {% endblock %}

@@ -2,7 +2,7 @@
  * 窄屏下的「本页目录」。
  * =====================================
  *
- * Material 在 1220px 以下会把右侧目录栏整个隐藏，手机与平板读者因此看不到本页有哪些小节。
+ * Material 在窄屏上会把右侧目录栏整个隐藏，手机与平板读者因此看不到本页有哪些小节。
  * 之前用 theme.features 的 toc.integrate 解决，但它会让桌面端也失去右侧目录栏（第 9 轮回退），
  * 所以改成这里的做法：只在右侧目录栏不可见时，把正文标题收进一个 <details> 折叠块。
  *
@@ -81,7 +81,9 @@
     return document.querySelector(ARTICLE_SELECTOR);
   }
 
+  var hasRail;
   function sync() {
+    hasRail = railVisible();
     var article = articleRoot();
     if (!article) return null;
     var existing = article.querySelector('.' + MOUNT_CLASS);
@@ -91,7 +93,7 @@
       if (existing) existing.remove();
       return null;
     }
-    var wanted = railVisible() ? null : build(article);
+    var wanted = hasRail ? null : build(article);
 
     if (!wanted) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
@@ -108,12 +110,9 @@
     return wanted;
   }
 
-  var lastWidth = window.innerWidth;
   function onResize() {
-    // 只在跨过断点时重算，避免拖动窗口时反复重建 DOM
-    if (Math.abs(window.innerWidth - lastWidth) < 80) return;
-    lastWidth = window.innerWidth;
-    sync();
+    // 只比较实际显示状态，一像素跨越断点也能切换；软键盘伸缩不折叠已展开的目录。
+    if (hasRail !== railVisible()) sync();
   }
 
   function start() {

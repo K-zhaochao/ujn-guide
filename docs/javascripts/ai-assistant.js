@@ -28,10 +28,12 @@
   };
 
   let lastNonOffMode = 'free';
+  let sessionSettings;
 
   // ==================== 配置持久化 ====================
   const Settings = {
     load() {
+      if (sessionSettings) return sessionSettings;
       try {
         const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
         if (raw) return JSON.parse(raw);
@@ -40,7 +42,13 @@
     },
 
     save(settings) {
-      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(settings));
+      try {
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(settings));
+        sessionSettings = undefined;
+      } catch {
+        // 浏览器禁用本地存储时，设置只对当前标签页生效。
+        sessionSettings = settings;
+      }
     },
 
     get() {
@@ -606,56 +614,62 @@ ${context}`;
 
     const settings = Settings.get();
 
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
+    overlay.setAttribute('aria-labelledby', 'ai-settings-title');
     overlay.id = 'ai-settings-panel';
     overlay.className = 'ai-settings-overlay';
     overlay.innerHTML = `
       <div class="ai-settings-card">
-        <button class="ai-settings-close" onclick="window.__closeAISettings()">✕</button>
-        <div class="ai-settings-title">🤖 AI 问答设置</div>
+        <button class="ai-settings-close" aria-label="关闭设置" onclick="window.__closeAISettings()">✕</button>
+        <div class="ai-settings-title" id="ai-settings-title">AI 问答设置</div>
 
         <div class="ai-settings-section">
-          <label class="ai-settings-label">AI 后端选择</label>
-          <div class="ai-mode-options">
+          <div class="ai-settings-label" id="ai-mode-title">回答方式</div>
+          <div class="ai-mode-options" role="radiogroup" aria-labelledby="ai-mode-title">
             <label class="ai-mode-option ${settings.mode === 'free' || settings.mode === 'off' ? 'ai-mode--selected' : ''}">
               <input type="radio" name="ai-mode" value="free" ${settings.mode === 'free' || settings.mode === 'off' ? 'checked' : ''}>
-              <span class="ai-mode-name">✨ 免费共享 AI</span>
-              <span class="ai-mode-desc">每日 30 次，零配置使用</span>
+              <span class="ai-mode-name">共享 AI</span>
+              <span class="ai-mode-desc">使用站点的免费额度</span>
             </label>
             <label class="ai-mode-option ${settings.mode === 'byok' ? 'ai-mode--selected' : ''}">
               <input type="radio" name="ai-mode" value="byok" ${settings.mode === 'byok' ? 'checked' : ''}>
-              <span class="ai-mode-name">🔑 自带 Key</span>
-              <span class="ai-mode-desc">使用自己的 API Key，不限次数</span>
+              <span class="ai-mode-name">自带 Key</span>
+              <span class="ai-mode-desc">使用个人额度，费用由服务商收取</span>
             </label>
           </div>
         </div>
 
         <div class="ai-settings-section" id="ai-byok-config" style="${settings.mode === 'byok' ? '' : 'display:none'}">
-          <label class="ai-settings-label">API Key 配置</label>
+          <label class="ai-settings-label" for="ai-provider-select">选择服务商</label>
           <select id="ai-provider-select" class="ai-input">
             ${Object.entries(PROVIDERS).map(([key, p]) =>
               `<option value="${key}" ${settings.provider === key ? 'selected' : ''}>${p.name}</option>`
             ).join('')}
           </select>
           <input type="password" id="ai-api-key-input" class="ai-input"
-            placeholder="粘贴你的 API Key"
-            value="${escapeHtml(settings.apiKey || '')}"
+            aria-label="API Key" autocomplete="off" placeholder="粘贴你的 API Key"
             style="margin-top:0.5rem;">
           <div class="ai-settings-hint">
             没有 API Key？
-            <a href="${PROVIDERS[settings.provider]?.docs || '#'}" target="_blank" id="ai-key-link">
+            <a href="${PROVIDERS[settings.provider]?.docs || '#'}" target="_blank" rel="noopener noreferrer" id="ai-key-link">
               去 ${PROVIDERS[settings.provider]?.name || 'DeepSeek'} 获取 →
             </a>
           </div>
         </div>
 
         <div class="ai-settings-actions">
-          <button class="ai-btn ai-btn--primary" onclick="window.__saveAISettings()">💾 保存设置</button>
+          <button class="ai-btn ai-btn--primary" onclick="window.__saveAISettings()">保存并开启</button>
           <button class="ai-btn ai-btn--secondary" onclick="window.__closeAISettings()">取消</button>
         </div>
       </div>
     `;
 
+    overlay.querySelector('#ai-api-key-input').value = settings.apiKey || '';
+    overlay.addEventListener('keydown', event => event.stopPropagation());
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) window.__closeAISettings();
+    });
+    overlay.addEventListener('close', () => overlay.remove(), { once: true });
     document.body.appendChild(overlay);
 
     // 模式切换联动
@@ -687,18 +701,12 @@ ${context}`;
 
   window.__openAISettings = function () {
     createSettingsUI();
-    document.getElementById('ai-settings-panel').classList.add('ai-settings--open');
-    // 弹窗打开期间禁用搜索输入框，防止 MkDocs 抢焦点
-    var searchInput = document.getElementById('pagefind-search-input');
-    if (searchInput) searchInput.disabled = true;
+    const panel = document.getElementById('ai-settings-panel');
+    if (!panel.open) panel.showModal();
   };
 
   window.__closeAISettings = function () {
-    const panel = document.getElementById('ai-settings-panel');
-    if (panel) panel.classList.remove('ai-settings--open');
-    // 恢复搜索输入框
-    var searchInput = document.getElementById('pagefind-search-input');
-    if (searchInput) searchInput.disabled = false;
+    document.getElementById('ai-settings-panel')?.close();
   };
 
   window.__saveAISettings = function () {
@@ -757,15 +765,20 @@ ${context}`;
     const settings = Settings.get();
     const metaEl = document.getElementById('pagefind-search-meta');
     if (!metaEl) return;
+    const ask = document.getElementById('ai-ask');
+    if (ask) {
+      ask.hidden = settings.mode === 'off';
+      ask.disabled = !document.getElementById('pagefind-search-input').value.trim();
+    }
 
     if (settings.mode === 'off') {
-      metaEl.textContent = '📖 本地搜索模式';
+      metaEl.textContent = '本地搜索';
       metaEl.className = 'md-search-result__meta ai-mode-indicator ai-mode-off';
     } else if (settings.mode === 'free') {
-      metaEl.textContent = '✨ 免费 AI 模式';
+      metaEl.textContent = '输入时只搜本站，提交后向共享 AI 提问';
       metaEl.className = 'md-search-result__meta ai-mode-indicator ai-mode-free';
     } else if (settings.mode === 'byok') {
-      metaEl.textContent = '🔑 自带 Key 模式';
+      metaEl.textContent = '输入时只搜本站，提交后使用个人 Key 提问';
       metaEl.className = 'md-search-result__meta ai-mode-indicator ai-mode-byok';
     }
   }
@@ -805,33 +818,20 @@ ${context}`;
   ];
 
   function createQuickQuestions() {
-    // 移除旧的快捷提问
-    var oldQ = document.getElementById('ai-quick-questions');
-    if (oldQ) oldQ.remove();
-
-    var qDiv = document.createElement('div');
-    qDiv.id = 'ai-quick-questions';
-    qDiv.style.cssText = 'padding:0.4rem 0.8rem 0.2rem;display:none;';
-    var qTitle = document.createElement('div');
-    qTitle.style.cssText = 'font-size:0.62rem;font-weight:700;color:var(--md-default-fg-color);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.05em;';
-    qTitle.textContent = '💡 试试这些问题';
-    qDiv.appendChild(qTitle);
-    var qRow = document.createElement('div');
-    qRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.35rem;';
-    quickQuestionsList.forEach(function (q) {
-      var btn = document.createElement('button');
-      btn.textContent = q;
-      btn.style.cssText = 'font-size:0.68rem;padding:0.25rem 0.6rem;background:var(--md-accent-fg-color--transparent);border:1px solid var(--md-accent-fg-color--transparent);border-radius:6px;cursor:pointer;color:var(--md-accent-fg-color);font-weight:600;transition:all 0.15s;';
-      btn.onmouseover = function () { btn.style.background = 'var(--md-accent-fg-color)'; btn.style.color = '#fff'; };
-      btn.onmouseout = function () { btn.style.background = 'var(--md-accent-fg-color--transparent)'; btn.style.color = 'var(--md-accent-fg-color)'; };
-      btn.onclick = function () { submitQuestion(q); };
-      qRow.appendChild(btn);
-    });
-    qDiv.appendChild(qRow);
-    var meta = document.getElementById('pagefind-search-meta');
-    if (meta && meta.parentNode) {
-      meta.parentNode.insertBefore(qDiv, meta.nextSibling);
+    const quick = document.createElement('div');
+    quick.id = 'ai-quick-questions';
+    const title = document.createElement('span');
+    title.textContent = '向 AI 提问';
+    quick.appendChild(title);
+    for (const question of quickQuestionsList) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = question;
+      button.addEventListener('click', () => submitQuestion(question));
+      quick.appendChild(button);
     }
+    document.getElementById('pagefind-search-meta').after(quick);
+    return quick;
   }
 
   // ==================== 接管 Pagefind 搜索 ====================
@@ -841,8 +841,7 @@ ${context}`;
     const form = document.getElementById('pagefind-search-form');
     if (!input || !form) return;
 
-    // 注入控制栏到 .md-search__output 内部（滚动区域顶部）
-    // 这样手机全屏搜索时自然可见，随搜索结果一起滚动
+    // 控制栏保持可见，推荐词和结果共享其下方的滚动空间。
     const searchOutput = document.querySelector('.md-search__output');
     if (searchOutput && !document.getElementById('ai-control-bar')) {
       const controlBar = document.createElement('div');
@@ -858,8 +857,9 @@ ${context}`;
         '  </label>',
         '</div>',
         '<div class="ai-control-right">',
-        '  <button class="ai-settings-btn" id="ai-settings-btn" title="AI 设置" aria-label="AI 设置">',
-        '    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"',
+        '  <button type="submit" form="pagefind-search-form" id="ai-ask" hidden>向 AI 提问</button>',
+        '  <button type="button" aria-haspopup="dialog" class="ai-settings-btn" id="ai-settings-btn" title="AI 设置" aria-label="AI 设置">',
+        '    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"',
         '      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
         '      <circle cx="12" cy="12" r="3"></circle>',
         '      <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>',
@@ -881,51 +881,21 @@ ${context}`;
       refreshSearch();
     });
 
-    // ——— 设置按钮绑定（不用 onclick 属性，更可靠的移动端兼容） ———
-    var settingsBtn = document.getElementById('ai-settings-btn');
-    if (settingsBtn) {
-      settingsBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        window.__openAISettings();
-      });
-      // 移动端 touch 兼容
-      settingsBtn.addEventListener('touchend', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        window.__openAISettings();
-      }, { passive: false });
+    document.getElementById('ai-settings-btn').addEventListener('click', window.__openAISettings);
+    const quick = createQuickQuestions();
+    function updatePrompts() {
+      quick.hidden = !toggle.checked || !!input.value.trim();
     }
-
-    // ——— 快捷提问 ———
-    createQuickQuestions();
-
-    // 搜索框聚焦/失焦时显示/隐藏快捷提问
-    input.addEventListener('focus', function () {
-      var qDiv = document.getElementById('ai-quick-questions');
-      if (qDiv && !input.value.trim()) {
-        qDiv.style.display = '';
-      }
-    });
-    input.addEventListener('blur', function () {
-      // 延迟隐藏，让点击按钮有机会触发
-      setTimeout(function () {
-        var qDiv = document.getElementById('ai-quick-questions');
-        if (qDiv) qDiv.style.display = 'none';
-      }, 200);
-    });
-    input.addEventListener('input', function () {
-      var qDiv = document.getElementById('ai-quick-questions');
-      if (qDiv) {
-        qDiv.style.display = input.value.trim() ? 'none' : '';
-      }
-    });
-
-    // 初始化模式指示
+    form.addEventListener('reset', () => queueMicrotask(() => {
+      updateModeIndicator();
+      updatePrompts();
+    }));
+    input.addEventListener('input', updatePrompts);
+    updatePrompts();
     updateModeIndicator();
   }
 
-  // 搜索面板在即时导航时保留，事件只绑定一次。失焦只隐藏快捷问题。
+  // 搜索面板在即时导航时保留，事件只绑定一次。
   window.UJNAI = {
     enabled: () => Settings.get().mode !== 'off',
     answer: handleSearch,
