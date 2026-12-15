@@ -11,6 +11,7 @@
 }(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
+  const GPA_MAX = 5;
   const REVIEW_FIELDS = [
     { id: 'zhengzhi', label: '政治素养', max: 10, keywords: ['政治素养', '政治'] },
     { id: 'pinde', label: '品德修养', max: 10, keywords: ['品德修养'] },
@@ -18,18 +19,38 @@
     { id: 'chengxin', label: '诚信评价', max: 5, keywords: ['诚信评价', '诚信'] },
   ];
   const FIELDS = [
-    { id: 'gpa', label: '平均学分绩点', keywords: ['学分绩点', '平均学分绩点', '绩点', 'gpa', '学业水平评价', '学业水平', '学业成绩'] },
+    { id: 'gpa', label: '平均学分绩点', max: GPA_MAX, keywords: ['学分绩点', '平均绩点', '绩点', 'gpa', '学业水平评价', '学业水平评价成绩', '学业水平', '学业成绩'] },
     { id: 'ketang', label: '第二课堂积分', keywords: ['第二课堂'] },
     { id: 'gongyi', label: '公益劳动次数', integer: true, keywords: ['公益劳动', '公益'] },
-    { id: 'tice', label: '体质健康测试成绩', keywords: ['体质健康', '体测', '体育测试'] },
-    { id: 'sushe', label: '宿舍检查平均成绩', max: 100, keywords: ['宿舍'] },
+    { id: 'tice', label: '体质健康测试成绩', keywords: ['体质健康', '体质健康测试', '体测', '体测成绩', '体育测试', '体育测试成绩'] },
+    { id: 'sushe', label: '宿舍检查平均成绩', max: 100, keywords: ['宿舍', '宿舍成绩', '宿舍检查成绩'] },
     { id: 'nengli', label: '能力分', max: 50, keywords: ['能力分', '能力得分'] },
     { id: 'quality', label: '综合素质评价总分', max: 100, keywords: ['综合素质评价总分', '综合素质评价成绩', '综合素质总分'] },
     ...REVIEW_FIELDS.map(field => ({ ...field, review: true })),
   ];
   const IMPORT_TEMPLATE = '学分绩点\t3.6524\n第二课堂\t2.5\n公益劳动\t4\n体测成绩\t85\n宿舍成绩\t92\n能力分\t38\n政治素养\t9, 8.5, 10, 7, 9.5, 8, 9, 10, 6.5, 8\n品德修养\t9.5\n纪律观念\t4.5\n诚信评价\t5';
 
-  function round4(value) { return Math.round((value + Number.EPSILON) * 10000) / 10000; }
+  // Put validated decimal scores on one integer scale before applying weights.
+  // Reserve one extra decimal place for the half-point conversions.
+  function fixedPoint(numbers) {
+    const parts = numbers.map(value => {
+      const [mantissa, exponent = 0] = String(value).split('e');
+      const [whole, fraction = ''] = mantissa.split('.');
+      return { digits: BigInt(whole + fraction), places: fraction.length - Number(exponent) };
+    });
+    const precision = parts.reduce((max, part) => Math.max(max, part.places), 0) + 1;
+    const units = parts.map(part => part.digits * 10n ** BigInt(precision - part.places));
+    return { units, scale: 10n ** BigInt(precision) };
+  }
+
+  function roundRatio4(numerator, denominator) {
+    return Number((numerator * 10000n + denominator / 2n) / denominator) / 10000;
+  }
+
+  function round4(value) {
+    const { units, scale } = fixedPoint([value]);
+    return roundRatio4(units[0], scale);
+  }
 
   function readValue(field, raw) {
     if (raw === '' || raw === undefined || raw === null) return 0;
@@ -52,52 +73,65 @@
     if (!scores.length) return 0;
     const sorted = [...scores].sort((a, b) => a - b);
     const trim = Math.min(Math.round(sorted.length * .1), Math.floor((sorted.length - 1) / 2));
-    const kept = sorted.slice(trim, sorted.length - trim);
-    return kept.reduce((sum, value) => sum + value, 0) / kept.length;
+    const { units, scale } = fixedPoint(sorted.slice(trim, sorted.length - trim));
+    return roundRatio4(units.reduce((sum, value) => sum + value, 0n), scale * BigInt(units.length));
   }
 
   function activeFields(mode) { return FIELDS.filter(field => mode === 'direct' ? ['gpa', 'quality'].includes(field.id) : field.id !== 'quality'); }
 
   function calculate(raw, mode = 'detail') {
-    const values = {};
-    for (const field of activeFields(mode)) {
-      values[field.id] = field.review && Array.isArray(raw[field.id])
-        ? reviewMean(reviewScores(field, raw[field.id])) : readValue(field, raw[field.id]);
-    }
-    const review = mode === 'direct' ? null : REVIEW_FIELDS.reduce((sum, field) => sum + values[field.id], 0);
-    const ability = mode === 'direct' ? null
-      : Math.min(values.ketang * .5, 5) + Math.min(values.gongyi * .5, 5)
-        + (values.tice >= 60 ? 5 : 0) + (values.sushe >= 60 ? 5 : 0) + values.nengli;
+    const fields = activeFields(mode);
+    const scores = fields.map(field => field.review && Array.isArray(raw[field.id])
+      ? reviewMean(reviewScores(field, raw[field.id])) : readValue(field, raw[field.id]));
+    const { units, scale } = fixedPoint(scores);
+    const values = Object.fromEntries(fields.map((field, index) => [field.id, units[index]]));
+    const review = mode === 'direct' ? null : REVIEW_FIELDS.reduce((sum, field) => sum + values[field.id], 0n);
+    const cappedHalf = value => value >= 10n * scale ? 5n * scale : value / 2n;
+    const passBonus = value => value >= 60n * scale ? 5n * scale : 0n;
+    const ability = mode === 'direct' ? null : cappedHalf(values.ketang) + cappedHalf(values.gongyi)
+      + passBonus(values.tice) + passBonus(values.sushe) + values.nengli;
     const quality = mode === 'direct' ? values.quality : review + ability;
-    const academicPart = values.gpa * .75;
-    const qualityPart = quality / 20 * .25;
-    return { gpa: values.gpa, review, ability, quality, academicPart, qualityPart, total: round4(academicPart + qualityPart) };
+    // GPA × 3/4 + quality × 1/80. Round the combined score independently of the displayed parts.
+    const academic = values.gpa * 60n;
+    const display = value => value === null ? null : roundRatio4(value, scale);
+    return {
+      gpa: display(values.gpa), review: display(review), ability: display(ability), quality: display(quality),
+      academicPart: roundRatio4(academic, 80n * scale), qualityPart: roundRatio4(quality, 80n * scale),
+      total: roundRatio4(academic + quality, 80n * scale),
+    };
   }
 
   function weightedGpa(courses) {
-    let credits = 0;
-    let weighted = 0;
+    const rows = [];
     for (const course of courses) {
       if (course.credit === '' && course.grade === '') continue;
       if (course.credit === '' || course.grade === '') throw new Error('请补齐每门课程的学分和绩点。');
       const credit = readValue({}, course.credit);
-      const grade = readValue({}, course.grade);
+      const grade = readValue({ max: GPA_MAX }, course.grade);
       if (credit <= 0) throw new Error('课程学分必须大于 0。');
-      credits += credit;
-      weighted += credit * grade;
+      rows.push(credit, grade);
     }
-    if (!Number.isFinite(credits) || !Number.isFinite(weighted)) throw new Error('课程数值过大，请检查输入。');
-    return credits ? round4(weighted / credits) : null;
+    if (!rows.length) return null;
+    const { units, scale } = fixedPoint(rows);
+    let credits = 0n;
+    let weighted = 0n;
+    for (let index = 0; index < units.length; index += 2) {
+      credits += units[index];
+      weighted += units[index] * units[index + 1];
+    }
+    return roundRatio4(weighted, credits * scale);
+  }
+
+  const fieldNames = new Map();
+  for (const field of FIELDS) {
+    for (const name of [field.label, ...field.keywords]) fieldNames.set(name, field);
   }
 
   function matchField(label) {
-    const normalized = String(label).toLowerCase().replace(/[（(].*?[)）]/g, '').replace(/[:：\s]/g, '');
-    let result = null;
-    let longest = 0;
-    for (const field of FIELDS) for (const keyword of field.keywords) {
-      if (normalized.includes(keyword) && keyword.length > longest) { result = field; longest = keyword.length; }
-    }
-    return result;
+    // Only strip known annotations. “绩点排名” and “绩点（排名）” are not scores.
+    const name = String(label).normalize('NFKC').toLowerCase().replace(/\s/g, '').replace(/:$/, '')
+      .replace(/\((?:gpa|gpa\/学分绩点|(?:满分)?\d+分|分|次|积分|得分或评议名单|直接输入总分模式,可选)\)$/, '');
+    return fieldNames.get(name);
   }
 
   function parseRows(raw) {
@@ -125,9 +159,20 @@
     return rows;
   }
 
+  function isHorizontal(rows) {
+    if (rows.length !== 2) return false;
+    const [header, data] = rows;
+    const fields = header.map(matchField);
+    if (fields.filter(Boolean).length >= 2) return true;
+    // A table may have only one score column beside a name, rank or dorm number.
+    const index = fields.findIndex(Boolean);
+    const numeric = cell => Boolean(cell) && Number.isFinite(Number(cell));
+    return index >= 0 && !header.some(numeric) && !matchField(data[0]) && numeric(data[index]);
+  }
+
   function parseImport(text) {
     const rows = parseRows(text);
-    const horizontal = rows.length === 2 && rows[0].filter(label => matchField(label)).length >= 2;
+    const horizontal = isHorizontal(rows);
     if (horizontal && rows[0].length !== rows[1].length) throw new Error('表头与数据列数不一致，请检查表格。');
     const pairs = horizontal ? rows[0].map((label, index) => [label, rows[1][index]])
       : rows.filter(row => row.length >= 2).map(row => [row[0], row.slice(1).join(',')]);

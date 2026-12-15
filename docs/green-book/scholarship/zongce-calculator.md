@@ -59,7 +59,8 @@ hide:
           <details class="zc-disclosure zc-format-help">
             <summary>支持哪些表格格式？</summary>
             <div class="zc-disclosure-content zc-help">
-              <p>支持「每行一个项目：字段名 + 数值」的两列表格，也支持「表头一行 + 数据一行」的横向表格。字段名支持学分绩点 / GPA、第二课堂、公益劳动、体测、宿舍、能力分、综合素质总分、政治素养、品德修养、纪律观念和诚信评价。</p>
+              <p>支持每行一个项目的两列表格，或一行表头加一行数据的横向表格。请使用示例中的字段名或以下名称。系统按完整字段名匹配，忽略排名、宿舍号等无关列。</p>
+              <p>可用字段包括学分绩点 / GPA、第二课堂、公益劳动、体测、宿舍、能力分、综合素质总分、政治素养、品德修养、纪律观念和诚信评价。</p>
               <p>思想品德四项可填一个得分，也可在同一单元格内填一组评议分数，用逗号、空格或换行分隔。导入综合素质总分时自动切换为直接输入；包含细项时优先按细则计算。</p>
             </div>
           </details>
@@ -71,14 +72,14 @@ hide:
         <div class="zc-section-heading"><h2 id="zc-academic-title"><span class="zc-step">01</span> 学业水平</h2><span class="zc-weight">占总分 75%</span></div>
         <div class="zc-field">
           <label for="zc-gpa">平均学分绩点（GPA）</label>
-          <input type="number" id="zc-gpa" data-zc-field="gpa" min="0" step="any" inputmode="decimal" placeholder="例如 3.6524" aria-describedby="zc-gpa-help zc-error-gpa">
-          <p class="zc-help" id="zc-gpa-help">以教务处提供的平均学分绩点为准。</p>
+          <input type="number" id="zc-gpa" data-zc-field="gpa" min="0" max="5" step="any" inputmode="decimal" placeholder="例如 3.6524" aria-describedby="zc-gpa-help zc-error-gpa">
+          <p class="zc-help" id="zc-gpa-help">请填写教务处提供的平均学分绩点，范围为 0–5。</p>
           <p class="zc-error" id="zc-error-gpa" hidden></p>
         </div>
         <details class="zc-disclosure">
           <summary>按课程学分计算 GPA</summary>
           <div class="zc-disclosure-content">
-            <p class="zc-help">输入各课程的学分与对应绩点，计算加权平均值；课程绩点的换算以教务处规则为准。</p>
+            <p class="zc-help">输入各课程的学分与对应绩点（0–5），计算加权平均值。课程绩点的换算以教务处规则为准。</p>
             <div class="zc-course-head" aria-hidden="true"><span>课程名称（可选）</span><span>学分</span><span>绩点</span><span></span></div>
             <div data-zc-courses></div>
             <button type="button" class="zc-button" data-zc-action="add-course">＋ 添加课程</button>
@@ -159,7 +160,7 @@ hide:
         <div data-zc-detail-result><dt>综合能力表现</dt><dd><span data-zc-ability-total>—</span> <small>/ 70</small></dd></div>
       </dl>
       <p class="zc-formula">GPA × 75%<br>＋ 综合素质评价 ÷ 20 × 25%</p>
-      <p class="zc-help">结果保留 4 位小数。未填写的项目按 0 分试算；请补齐后核对。</p>
+      <p class="zc-help">请先填写 GPA。其余未填写的项目按 0 分试算，结果保留 4 位小数。</p>
       <button type="button" class="zc-button zc-reset" data-zc-action="reset">清空重填</button>
     </aside>
   </div>

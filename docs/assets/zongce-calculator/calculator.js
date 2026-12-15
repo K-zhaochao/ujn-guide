@@ -72,7 +72,7 @@
           if (raw) missingImported.delete(field.id);
           if (missingImported.has(field.id)) {
             const hint = query(`#zc-error-${field.id}`);
-            hint.textContent = '表格未提供，请补填（当前按 0 试算）。';
+            hint.textContent = field.id === 'gpa' ? '表格未提供 GPA，请补填。' : '表格未提供，请补填（当前按 0 试算）。';
             hint.hidden = false;
           }
         } catch (error) {
@@ -84,7 +84,9 @@
           if (field.review) query(`#zc-preview-${field.id}`).textContent = '';
         }
       }
-      const result = errors.length || !filled ? null : core.calculate(values, mode);
+      // 未填写和明确输入 0 的 GPA 含义不同，避免把素质分误当成综测总分。
+      const needsGpa = filled && !query('#zc-gpa').value;
+      const result = errors.length || !filled || needsGpa ? null : core.calculate(values, mode);
       const display = value => value === undefined || value === null ? '—' : value.toFixed(4);
       query('[data-zc-total]').textContent = display(result?.total);
       query('[data-zc-academic-part]').textContent = display(result?.academicPart);
@@ -95,6 +97,7 @@
       query('[data-zc-ability-total]').textContent = display(result?.ability);
       query('.zc-result').dataset.invalid = String(errors.length > 0);
       query('[data-zc-result-state]').textContent = errors.length ? '请先修正标红的输入，再查看结果。'
+        : needsGpa ? '请补填平均学分绩点（GPA）后查看结果。'
         : filled ? '实时试算 · 请核对各项成绩' : '填写成绩后自动计算';
     }
 
@@ -120,7 +123,7 @@
       row.dataset.zcCourse = '';
       row.innerHTML = `<input type="text" aria-label="课程 ${courseId} 名称（可选）" placeholder="课程名称">
         <input type="number" min="0" step="any" inputmode="decimal" aria-label="课程 ${courseId} 学分" placeholder="学分">
-        <input type="number" min="0" step="any" inputmode="decimal" aria-label="课程 ${courseId} 绩点" placeholder="绩点">
+        <input type="number" min="0" max="5" step="any" inputmode="decimal" aria-label="课程 ${courseId} 绩点" placeholder="绩点">
         <button class="zc-button" type="button" data-zc-action="remove-course" aria-label="删除课程 ${courseId}">移除</button>`;
       query('[data-zc-courses]').appendChild(row);
       updateCourses();

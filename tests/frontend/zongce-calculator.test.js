@@ -17,6 +17,17 @@ describe('综测规则与表格解析', () => {
     expect(core.calculate({ gpa: 0, quality: 0 }, 'direct').total).toBe(0);
   });
 
+  it('用十进制按四舍五入处理临界值，总分在两项合计后取舍', () => {
+    expect(core.calculate({ gpa: 3, quality: 75.1 }, 'direct')).toMatchObject({ qualityPart: 0.9388, total: 3.1888 });
+    expect(core.calculate({ gpa: 3, quality: 75.09999999 }, 'direct').total).toBe(3.1887);
+    expect(core.calculate({ gpa: 3.0002, quality: 75.1 }, 'direct')).toMatchObject({
+      academicPart: 2.2502, qualityPart: 0.9388, total: 3.1889,
+    });
+    expect(core.calculate({ gpa: 3, zhengzhi: 10, pinde: 10, jilv: 5, chengxin: 5, nengli: 45.1 }).total).toBe(3.1888);
+    expect(core.reviewMean([3.1887, 3.1888])).toBe(3.1888);
+    expect(core.weightedGpa([{ credit: '1.5', grade: '3.1887' }, { credit: '1.5', grade: '3.1888' }])).toBe(3.1888);
+  });
+
   it('评议人数按四舍五入去掉两端 10%，且小样本不会被清空', () => {
     expect(core.reviewMean([0, 0, ...Array(11).fill(9), 10, 10])).toBe(9);
     expect(core.reviewMean([9.5])).toBe(9.5);
@@ -39,6 +50,8 @@ describe('综测规则与表格解析', () => {
 
   it('拒绝负数、越界分数、非整数次数及评议中的错误数据', () => {
     expect(() => core.calculate({ gpa: -1 }, 'detail')).toThrow();
+    expect(() => core.calculate({ gpa: 5.0001 }, 'direct')).toThrow(/0–5/);
+    expect(() => core.parseImport('学业成绩,85\n综合素质总分,80')).toThrow(/0–5/);
     expect(() => core.calculate({ gpa: 3, quality: 101 }, 'direct')).toThrow();
     expect(() => core.calculate({ gongyi: 1.5 })).toThrow();
     expect(() => core.calculate({ zhengzhi: [9, 11] })).toThrow();
@@ -50,9 +63,26 @@ describe('综测规则与表格解析', () => {
   it('课程按学分加权，允许零绩点并拒绝零学分与不完整课程', () => {
     expect(core.weightedGpa([{ credit: '3', grade: '4' }, { credit: '1', grade: '2' }])).toBe(3.5);
     expect(core.weightedGpa([{ credit: '3', grade: '0' }])).toBe(0);
+    expect(core.weightedGpa([{ credit: '3', grade: '5' }])).toBe(5);
+    expect(() => core.weightedGpa([{ credit: '3', grade: '85' }])).toThrow(/0–5/);
     expect(core.weightedGpa([{ credit: '', grade: '' }])).toBeNull();
     expect(() => core.weightedGpa([{ credit: '0', grade: '4' }])).toThrow();
     expect(() => core.weightedGpa([{ credit: '3', grade: '' }])).toThrow();
+  });
+
+  it('完整匹配字段名，保留模板和单位标注，忽略排名、宿舍号等无关列', () => {
+    const parsed = core.parseImport('平均学分绩点（ＧＰＡ）,学分绩点排名,宿舍号,综合素质评价总分（满分100分）\n3.6,2,31,80');
+    expect(parsed.mode).toBe('direct');
+    expect(parsed.entries).toEqual({ gpa: { value: 3.6, list: false }, quality: { value: 80, list: false } });
+    const ranking = core.parseImport('学分绩点排名,12\n综合素质总分,80');
+    expect(ranking.entries.gpa).toBeUndefined();
+    expect(ranking.missing.map(field => field.id)).toEqual(['gpa']);
+    expect(core.parseImport('学分绩点排名,综合素质总分\n12,80').entries).toEqual(ranking.entries);
+    expect(core.parseImport('GPA,学分绩点排名\n3.6,12').entries).toEqual(core.parseImport('GPA,3.6\n学分绩点排名,12').entries);
+    expect(() => core.parseImport('GPA（排名）,2\n政治面貌,1')).toThrow(/未识别/);
+    for (const field of core.FIELDS) {
+      expect(core.parseImport(field.label + ',1').entries[field.id]?.value).toBe(1);
+    }
   });
 
   it('识别两列横向表格、BOM、引号和末尾空行，且总分模式不提示细项缺失', () => {
@@ -121,6 +151,15 @@ describe('综测页面实际表单与即时导航', () => {
     expect(query('[data-zc-total]').textContent).toBe('1.0000');
   });
 
+  it('导入的排名不能代替 GPA，明确填写零绩点后才显示总分', () => {
+    importText('学分绩点排名,12\n综合素质总分,80');
+    expect(query('#zc-gpa').value).toBe('');
+    expect(query('[data-zc-total]').textContent).toBe('—');
+    expect(query('[data-zc-result-state]').textContent).toContain('补填平均学分绩点');
+    fill('#zc-gpa', '0');
+    expect(query('[data-zc-total]').textContent).toBe('1.0000');
+  });
+
   it('重新导入替换旧成绩，并只对当前模式的缺失项目提示', () => {
     importText(core.IMPORT_TEMPLATE);
     expect(query('[data-zc-total]').textContent).toBe('3.7252');
@@ -149,6 +188,20 @@ describe('综测页面实际表单与即时导航', () => {
     importText('<img src=x onerror=alert(1)>');
     expect(root.querySelector('img')).toBeNull();
     expect(query('#zc-quality').value).toBe('80');
+  });
+
+  it('GPA 和单科绩点超限时阻止试算、错误导入和应用', () => {
+    importText('GPA,3\n综合素质总分,75.1');
+    importText('GPA,85\n综合素质总分,80');
+    expect(query('[data-zc-import-status]').textContent).toContain('当前成绩未修改');
+    expect(query('[data-zc-total]').textContent).toBe('3.1888');
+    fill('#zc-gpa', '85');
+    expect(query('#zc-error-gpa').textContent).toContain('0–5');
+    expect(query('[data-zc-total]').textContent).toBe('—');
+    fill('[data-zc-course] input[placeholder="学分"]', '2');
+    fill('[data-zc-course] input[placeholder="绩点"]', '85');
+    expect(query('[data-zc-gpa-help]').textContent).toContain('0–5');
+    expect(query('[data-zc-action="apply-gpa"]').disabled).toBe(true);
   });
 
   it('添加课程和应用 GPA 正常，重复导航不会叠加监听或默认课程', () => {
