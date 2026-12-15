@@ -33,6 +33,21 @@ beforeEach(async () => {
 afterEach(() => dom.window.close());
 
 describe('即时导航定位', () => {
+  it('页面替换前旧目录改写网址，仍能回到校园卡业务部且不新增历史条目', async () => {
+    const target = '/ujn-guide/site-guide/main-campus/other/';
+    win.history.pushState(null, '', target + '#campus-card-service');
+    win.dispatchEvent(new win.PopStateEvent('popstate'));
+    win.history.replaceState({ y: 0 }, '', target);
+    const anchor = doc.createElement('a');
+    anchor.id = 'campus-card-service';
+    anchor.scrollIntoView = vi.fn();
+    doc.body.append(anchor);
+    subscribers[0]();
+    await new Promise(resolve => win.setTimeout(resolve, 1));
+    expect(win.location.hash).toBe('#campus-card-service');
+    expect(win.history.length).toBe(2);
+    expect(anchor.scrollIntoView).toHaveBeenCalledOnce();
+  });
   it('手机搜索解锁后才定位到宿舍，其他属性变更不重复滚动', async () => {
     win.history.pushState(null, '', '/ujn-guide/site-guide/main-campus/dormitories/#12');
     const heading = doc.createElement('h2');

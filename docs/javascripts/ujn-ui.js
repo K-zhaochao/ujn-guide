@@ -21,12 +21,12 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ===== 修复 navigation.instant 滚动位置问题 ===== */
   if (typeof document$ !== "undefined") {
     var visiblePath = location.pathname;
-    var returning;
-    // 慢请求期间，主题会在旧的短页面上先滚动一次，把原来的 y 截短。
-    // 在替换正文之前保留 popstate 当时的坐标。
+    var destination;
+    // 换页期间，主题可能根据旧页面的滚动位置改写新网址的锚点和历史坐标。
+    // 保留导航开始时的目标，等新正文加载完再定位。
     window.addEventListener("popstate", function (event) {
-      returning = location.pathname !== visiblePath
-        ? { path: location.pathname, offset: event.state?.y }
+      destination = location.pathname !== visiblePath
+        ? { path: location.pathname, hash: location.hash, offset: event.state?.y }
         : null;
     }, true);
     var unlock;
@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
         try { id = decodeURIComponent(id); } catch (error) { /* 保留原始片段 */ }
         var anchor = id && document.getElementById(id);
         if (anchor) {
+          if (hash !== location.hash) history.replaceState(history.state, "", hash);
           anchor.scrollIntoView();
         } else {
           window.scrollTo(0, 0);
@@ -63,10 +64,10 @@ document.addEventListener("DOMContentLoaded", function () {
     document$.subscribe(function () {
       // 返回时优先使用历史坐标，避免跳到自动跟踪的章节开头。
       var path = location.pathname;
-      var offset = returning?.path === path ? returning.offset : undefined;
-      returning = null;
+      var target = destination?.path === path ? destination : null;
+      destination = null;
       visiblePath = path;
-      positionPage(path, location.hash, offset);
+      positionPage(path, target?.hash ?? location.hash, target?.offset);
     });
     window.addEventListener("hashchange", function () {
       if (location.pathname === visiblePath && location.hash && document.body.hasAttribute("data-md-scrolllock")) {

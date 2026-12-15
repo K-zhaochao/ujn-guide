@@ -75,12 +75,68 @@ describe('Pagefind 本地搜索', () => {
     expect(lookup).toHaveBeenCalledWith('宿舍12', {});
     expect(titles()).toEqual(hasPages ? ['学生公寓'] : []);
     expect(hot.hidden).toBe(hasPages);
-    slow.resolve([shortcut]);
+    slow.resolve([{ ...shortcut, exact: undefined }]);
     await tick();
     expect(list.querySelector('a').hash).toBe('#12');
     expect(hot.hidden).toBe(true);
     expect(meta.textContent).toContain(hasPages ? '1 条结果' : '1 个快捷入口');
     expect(titles()).toEqual(hasPages ? ['学生公寓'] : []);
+  });
+
+  it('门牌确认较晚时只收窄一次，旧摘要不能混入门牌精确结果', async () => {
+    const delayed = Promise.withResolvers();
+    const old = Promise.withResolvers();
+    const find = vi.fn(() => delayed.promise);
+    withCampusIndex(find);
+    lookup.mockResolvedValueOnce({ results: [{ data: () => old.promise }] })
+      .mockResolvedValueOnce({ results: [hit('学生公寓')] });
+    type('宿舍12');
+    await tick(1500);
+    expect(lookup).toHaveBeenCalledWith('宿舍12', {});
+    delayed.resolve([shortcut]);
+    await tick();
+    old.resolve(item('第12教学楼'));
+    await tick(1000);
+    expect(find).toHaveBeenCalledOnce();
+    expect(lookup.mock.calls.map(([q]) => q)).toEqual(['宿舍12', '"学12"']);
+    expect(titles()).toEqual(['学生公寓']);
+    expect(list.querySelectorAll('.ujn-search-direct')).toHaveLength(1);
+    expect(list.querySelector('a').hash).toBe('#12');
+    expect(meta.textContent).toBe('共 1 条结果');
+  });
+
+  it('读者已进入某项结果时，补上门牌入口但不替换当前焦点', async () => {
+    const slow = Promise.withResolvers();
+    withCampusIndex(() => slow.promise);
+    type('宿舍12');
+    await tick(950);
+    const selected = list.querySelector('a');
+    selected.focus();
+    slow.resolve([shortcut]);
+    await tick();
+    expect(lookup).toHaveBeenCalledOnce();
+    expect(win.document.activeElement).toBe(selected);
+    expect(list.querySelector('a').hash).toBe('#12');
+  });
+
+  it('完整匹配的标题排在前面，其他来源的相对次序不变', async () => {
+    lookup.mockResolvedValueOnce({ results: ['新生指南', '校园生活', '📅 校历'].map(hit) });
+    type('校历');
+    await tick(250);
+    expect(titles()).toEqual(['📅 校历', '新生指南', '校园生活']);
+  });
+
+  it('按简称找楼时，楼宇正文优先于同样包含楼名的校区总览', async () => {
+    const title = '第1教学楼（信息楼）';
+    withCampusIndex(async () => [{
+      url: 'https://example.test/guide/main/teaching-1/', title, label: '主校区', exact: '第1教学楼',
+    }]);
+    lookup.mockResolvedValueOnce({ results: [hit('主校区'), {
+      data: async () => ({ url: '/guide/main/teaching-1/', meta: { title } }),
+    }] });
+    type('一教');
+    await tick(250);
+    expect(titles()).toEqual([title, '主校区']);
   });
 
   it('换词后丢弃迟到的入口，导航索引加载失败时仍保留全文结果', async () => {

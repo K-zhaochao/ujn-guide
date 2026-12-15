@@ -93,15 +93,13 @@
   function noPages(links) {
     if (links.length) {
       meta.textContent = '找到 ' + links.length + ' 个快捷入口';
-      const hot = document.getElementById('pagefind-hot');
-      if (hot) hot.hidden = true;
     } else {
       meta.textContent = '未找到相关结果，试试换个关键词？';
       window.UJNHotSearch?.suggest('没找到？这些词也许更合适');
     }
   }
 
-  function render(results, signal) {
+  function render(results, signal, query, destination) {
     let offset = 0;
     let failed = 0;
     const row = document.createElement('li');
@@ -118,15 +116,23 @@
       more.disabled = true;
       more.textContent = '加载中…';
       const batch = results.slice(offset, offset + batchSize);
-      // data() 才会取摘要分片。保留原始排名，某个分片失败也不影响其余条目。
+      // 只请求当前批摘要。优先显示完整标题或已确认的门牌页面，其余保留原排名。
       const settled = await Promise.allSettled(batch.map(async hit => hit.data()));
       if (signal.aborted) return;
       row.remove();
       const fragment = document.createDocumentFragment();
+      const others = document.createDocumentFragment();
       for (const hit of settled) {
-        if (hit.status === 'fulfilled' && hit.value) fragment.appendChild(resultItem(hit.value));
-        else failed++;
+        if (hit.status !== 'fulfilled' || !hit.value) {
+          failed++;
+          continue;
+        }
+        const title = (hit.value.meta?.title || '').replace(/^[^\p{L}\p{N}]+/u, '');
+        const item = resultItem(hit.value);
+        const matches = title === query || item.firstElementChild.href === destination;
+        (matches ? fragment : others).appendChild(item);
       }
+      fragment.append(others);
       const firstLink = fragment.querySelector('a');
       list.appendChild(fragment);
       offset += batch.length;
@@ -153,23 +159,31 @@
     window.UJNAI?.updateModeIndicator();
   }
 
-  async function run(query, askAI) {
+  async function run(query, askAI, confirmed) {
     const controller = new AbortController();
     current = controller;
     const { signal } = controller;
     meta.textContent = window.__pagefindReady ? '搜索中…' : '搜索索引加载中…';
     let direct = [];
     let empty = false;
-    const links = !askAI && shortcuts(query, signal).then(hits => {
+    let started = false;
+    const links = !askAI && Promise.resolve(confirmed || shortcuts(query, signal)).then(hits => {
       if (signal.aborted || !hits.length) return;
+      // 慢网下，门牌号可能在全文查询启动后才确认。仅重查一次，保留已在阅读的列表和焦点。
+      if (started && !confirmed && hits[0].exact && !scroll?.scrollTop && !list.contains(document.activeElement)) {
+        clear();
+        return run(query, false, hits);
+      }
       direct = hits;
       list.prepend(quickLinks(hits));
+      const hot = document.getElementById('pagefind-hot');
+      if (hot) hot.hidden = true;
       if (empty) noPages(direct);
     });
     // 只限制等待精确词的时间。超时后先查全文，迟到的入口仍可补在列表前。
     let timer;
     const ready = !askAI && Promise.race([
-      links, new Promise(resolve => { timer = setTimeout(resolve, 150); }),
+      links, new Promise(resolve => { timer = setTimeout(resolve, 400); }),
     ]);
     try {
       const mod = await pagefind();
@@ -183,11 +197,12 @@
         // Pagefind 在中文里会把「一教」分拆成两个字，导致命中大量无关的教育文件。
         // 只有已命中导航入口的门牌/电话号码才收窄全文查询，其他词保留默认分词。
         const exact = direct[0]?.exact;
+        started = true;
         const response = await mod.search(exact ? '"' + exact + '"' : query, {});
         if (signal.aborted) return;
         empty = !response.results.length;
         if (empty) noPages(direct);
-        else await render(response.results, signal);
+        else await render(response.results, signal, query, exact && direct[0].url);
       }
     } catch (error) {
       if (signal.aborted) return;

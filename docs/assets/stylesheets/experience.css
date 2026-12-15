@@ -41,6 +41,8 @@
 .md-search, .ai-settings-card, .md-tabs, .md-nav, .md-tags, .ujn-page--tool,
 .ujn-page :is(button, input, select, textarea) { font-family: var(--ujn-ui-font); }
 .ujn-page :is(h1, h2, h3) { font-family: var(--md-text-font-family); }
+/* 即时导航写入历史记录后 :target 可能消失，二次定位仍要给固定页头留出空间。 */
+.ujn-page :is(h1, h2, h3, h4, h5, h6, a)[id]:not(:target) { scroll-margin-top: 3.4rem; }
 .md-typeset .ujn-page > .md-tags:not(:has(a)) { display: none; }
 .md-typeset .ujn-page--tool > h1 { margin-block: .55rem .75rem; }
 .ujn-page--tool [type="number"] { font-variant-numeric: tabular-nums; }
