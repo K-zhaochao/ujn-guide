@@ -63,7 +63,13 @@ hide: [navigation, toc]
 </section>
 
 <section class="ujn-home-services" aria-labelledby="ujn-services">
-  <h2 id="ujn-services">常用服务</h2>
+  <div class="ujn-home-heading">
+    <h2 id="ujn-services">常用服务</h2>
+    <a class="ujn-tour-link" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer" aria-label="3D 视角走济大，在新标签页漫游主校区" data-pagefind-ignore>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+      3D 视角走济大 <span aria-hidden="true">↗</span>
+    </a>
+  </div>
   <div class="ujn-service-list">
     <a href="campus-life/getting-started/">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 4 12 0v-6M22 9v7"/></svg>

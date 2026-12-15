@@ -8,6 +8,8 @@ tags:
 
 济南大学主校区（中心校区）位于济南市市中区南辛庄西路 336 号，分为 **北苑** 和 **南苑** 两大区域，中间通过天桥连接。
 
+[3D 视角走济大 ↗](https://3d.济大资料.cc/){ .ujn-tour-link target="_blank" rel="noopener noreferrer" aria-label="3D 视角走济大，在新标签页漫游主校区" }　点击圆形小地图，选择图书馆入口、南北苑天桥等地点即可前往。
+
 ??? info "📍 在高德地图中查看"
     <div class="iframe-wrapper">
       <iframe src="https://surl.amap.com/2aWqcPwM9is" allowfullscreen></iframe>

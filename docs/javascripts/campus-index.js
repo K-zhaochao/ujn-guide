@@ -99,6 +99,16 @@ export async function lookup(kind, value) {
   return kind === 'phone' ? findPhones(data, value) : findPlaces(data, value);
 }
 
+// 精确匹配漫游用语，不抢占普通校名、楼号和舜耕校区查询。
+const tourNames = new Set([
+  '3d', '3d视角', '3d视角走济大', '3d走济大', '走济大', '济大3d', '3d济大', '3d主校区',
+  '3d校园', '3d地图', '3d校园地图', '3d漫游', '3d校园漫游', '校园漫游', '主校区漫游',
+  '济大漫游', '云游济大', '云逛济大', '三维校园', '数字校园', '虚拟校园',
+]);
+export function isCampusTour(query) {
+  return tourNames.has(query.normalize('NFKC').toLowerCase().replace(/\s+/g, ''));
+}
+
 // 全站搜索只补充少量明确的入口，不取代 Pagefind 的全文结果。
 const destinations = new Map([
   ['转专业', ['转专业须知', 'green-book/major-transfer/guide/']],
@@ -115,6 +125,9 @@ const destinations = new Map([
 
 export async function shortcuts(query) {
   if (query.length < 2 || query.length > 32) return [];
+  if (isCampusTour(query)) {
+    return [{ label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true }];
+  }
   const target = destinations.get(query);
   if (target) return [{ label: '直达', title: target[0], url: new URL(target[1], base).href, exact: target[2] }];
 

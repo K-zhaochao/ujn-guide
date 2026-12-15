@@ -673,6 +673,7 @@ ${context}`;
     });
     overlay.addEventListener('close', () => overlay.remove(), { once: true });
     document.body.appendChild(overlay);
+    window.UJNSelects?.(overlay);
 
     // 模式切换联动
     overlay.querySelectorAll('input[name="ai-mode"]').forEach(radio => {

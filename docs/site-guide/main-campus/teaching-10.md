@@ -10,6 +10,8 @@ tags:
 
 # 🏛️ 第10教学楼
 
+想提前找教室？进入 [3D 视角走济大 ↗](https://3d.济大资料.cc/){ target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 3D 视角走济大" }，点击圆形小地图，选择「十教楼层」，再按教室号进入。
+
 ??? info "📍 查看第10教学楼地图"
     <div class="iframe-wrapper">
       <iframe src="https://surl.amap.com/nSlCxVXn66Y" allowfullscreen></iframe>

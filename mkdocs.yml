@@ -135,7 +135,7 @@ extra_css:
   - assets/stylesheets/ujn.css?v=20261215-2
   - assets/stylesheets/search.css?v=20261215-3
   - assets/stylesheets/ujn-contributors.css?v=20261009-1
-  - assets/stylesheets/experience.css?v=20261215-4
+  - assets/stylesheets/experience.css?v=20261215-5
 
 extra_javascript:
   - javascripts/directory.js?v=20261215-3
@@ -145,7 +145,7 @@ extra_javascript:
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）
   - javascripts/hot-search.js?v=20261007-2
   # 根据正文标记加载计算器、图鉴、更新记录、留言和地图脚本
-  - javascripts/page-assets.js?v=20261215-3
+  - javascripts/page-assets.js?v=20261215-4
 
 nav:
   - 首页: index.md

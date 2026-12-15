@@ -74,6 +74,12 @@
       const label = document.createElement('span');
       label.textContent = link.label;
       a.append(label, document.createTextNode(link.title));
+      if (link.external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', link.label + ' ' + link.title + '，在新标签页打开');
+        a.append(' ↗');
+      }
       row.append(a);
     }
     return row;
@@ -83,7 +89,7 @@
   async function shortcuts(query, signal) {
     if (!window.UJNDirectory || query.length < 2) return [];
     try {
-      const mod = await import('./campus-index.js?v=20261215-3');
+      const mod = await import('./campus-index.js?v=20261215-4');
       return signal.aborted ? [] : await mod.shortcuts(query);
     } catch {
       return [];

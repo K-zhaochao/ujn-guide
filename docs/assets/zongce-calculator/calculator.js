@@ -181,6 +181,7 @@
         } else query(`[data-zc-field="${field.id}"]`).value = String(entry.value);
       }
       missingImported = new Set(parsed.missing.map(field => field.id));
+      window.UJNSelects?.(form);
       query('[data-zc-courses]').replaceChildren();
       addCourse();
       render();
@@ -247,6 +248,7 @@
     form.addEventListener('submit', event => { event.preventDefault(); render(); });
     addCourse(); render();
     form.hidden = false;
+    window.UJNSelects?.(form);
     const loading = query('[data-zc-loading]');
     if (loading) loading.hidden = true;
   }

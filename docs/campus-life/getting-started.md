@@ -10,6 +10,8 @@ title: 新生指南
 
 === "主校区（中心校区）"
 
+    到校前，可以用 [3D 视角走济大 ↗](https://3d.济大资料.cc/){ target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 3D 视角走济大" } 熟悉校门、教学楼和南北苑天桥。
+
     - **进校**　对照[校区地图](../site-guide/main-campus/index.md)和[各校门照片](../site-guide/main-campus/gates.md)确认入口。
     - **入住**　打开[学生公寓](../site-guide/main-campus/dormitories.md)，从本页目录选宿舍楼，展开地图查看位置。
     - **吃饭和取件**　查看[食堂分布](../site-guide/main-campus/index.md#_3)和[快递站与取件提示](../site-guide/main-campus/express.md)。

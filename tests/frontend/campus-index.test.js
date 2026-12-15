@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { findPhones, findPlaces, lookup, shortcuts } from '../../docs/javascripts/campus-index.js';
+import { findPhones, findPlaces, isCampusTour, lookup, shortcuts } from '../../docs/javascripts/campus-index.js';
 import { mount } from '../../docs/javascripts/finder.js';
 
 const teaching = Array.from({ length: 14 }, (_, n) => ({
@@ -89,6 +89,39 @@ function view(kind) {
   return { root, input, search };
 }
 const ok = rows => ({ ok: true, json: async () => rows });
+
+describe('主校区 3D 漫游', () => {
+  it('全站直达使用固定站点，不向站外发送搜索词或请求模型', async () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    for (const query of ['3D', '３ｄ 视角走济大', '3D校园地图', '主校区漫游', '云游济大']) {
+      expect(await shortcuts(query)).toEqual([{
+        label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true,
+      }]);
+    }
+    for (const other of ['校园', '主校区', '舜耕校区', '舜耕3D', '3D打印', '3d?keyword=宿舍']) {
+      expect(isCampusTour(other)).toBe(false);
+    }
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('地点通复用静态入口，回车可聚焦，清空后恢复普通检索', () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    const { root, input, search } = view('site-guide');
+    const tour = document.querySelector('a.ujn-tour');
+    expect(tour.closest('[data-finder-browse]')).toBeNull();
+    search('校园漫游');
+    expect(root.querySelector('[role=status]').textContent).toContain('3D');
+    expect(root.querySelectorAll('li')).toHaveLength(0);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(document.activeElement).toBe(tour);
+    root.querySelector('[data-clear]').click();
+    expect(document.activeElement).toBe(input);
+    expect(root.querySelector('[role=status]').textContent).toContain('两个校区');
+    expect(request).not.toHaveBeenCalled();
+  });
+});
 
 describe('目录在即时导航下的加载与恢复', () => {
   it('不提前下载，失败可重试，慢响应不能盖住新词，分页后支持清除与再次搜索', async () => {

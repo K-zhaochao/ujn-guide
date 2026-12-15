@@ -146,6 +146,7 @@
       }
       filter();
       controls.hidden = false;
+      window.UJNSelects?.(controls);
       root.querySelector('.ujn-library__title small').hidden = false;
     } catch {
       if (!root.isConnected) return;
@@ -168,10 +169,11 @@
   input.addEventListener('input', filter);
   category.addEventListener('change', filter);
   resource.addEventListener('change', filter);
-  controls.querySelector('button').addEventListener('click', () => {
+  controls.querySelector(':scope > button').addEventListener('click', () => {
     input.value = '';
     category.value = '';
     resource.value = '';
+    window.UJNSelects?.(controls);
     filter();
     input.focus();
   });

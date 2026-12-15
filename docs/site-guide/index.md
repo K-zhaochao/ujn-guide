@@ -23,6 +23,13 @@ tags:
   <button type="button" data-more hidden>显示更多</button>
 </div>
 
+<a class="ujn-tour" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer">
+  <span class="ujn-tour__title"><strong>3D 视角走济大</strong> <span>主校区</span></span>
+  <span class="ujn-tour__intro">从迎旭桥出发，去图书馆、十教和南苑走走。</span>
+  <span class="ujn-tour__action">进入漫游 <span aria-hidden="true">↗</span></span>
+  <span class="ujn-visually-hidden" data-pagefind-ignore>（在新标签页打开）</span>
+</a>
+
 ## 按校区查看
 
 <div class="ujn-place-list ujn-browse" data-finder-browse="place" markdown>

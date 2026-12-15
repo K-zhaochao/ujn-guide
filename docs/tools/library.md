@@ -20,11 +20,10 @@ title: 济大资料库
   color: var(--ujn-ink); background-color: var(--ujn-surface); text-overflow: ellipsis;
 }
 .ujn-library__controls input::placeholder { color: var(--ujn-muted); opacity: 1; }
-.ujn-library__controls select:focus-visible { outline: 2px solid var(--ujn-action); outline-offset: 2px; }
 .ujn-library button { cursor: pointer; font-family: inherit; }
 .md-typeset .ujn-library .md-button { min-height: 44px; color: var(--ujn-action); border-color: var(--ujn-ring); background: var(--ujn-surface); }
 .md-typeset .ujn-library .md-button:is(:hover, :focus-visible) { color: var(--ujn-surface); background: var(--ujn-action); border-color: var(--ujn-action); }
-.md-typeset .ujn-library__controls button { grid-column: 2; grid-row: 1; padding-inline: .8rem; border-width: 1px; }
+.md-typeset .ujn-library__controls > button { grid-column: 2; grid-row: 1; padding-inline: .8rem; border-width: 1px; }
 .ujn-library__status { margin-top: .55rem; }
 .ujn-library__source { display: block; margin-top: .18rem; }
 .ujn-library__retry, .ujn-library__more { margin-top: .65rem; }
@@ -60,7 +59,7 @@ title: 济大资料库
 @media (min-width: 800px) {
   .ujn-library__controls { grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.3fr) auto; }
   .ujn-library__filters { grid-column: 2; grid-row: 1; }
-  .md-typeset .ujn-library__controls button { grid-column: 3; }
+  .md-typeset .ujn-library__controls > button { grid-column: 3; }
 }
 </style>
 
@@ -71,6 +70,7 @@ title: 济大资料库
       <input type="search" aria-label="课程名或简称" aria-describedby="library-status" placeholder="如操作系统、OS" autocomplete="off" maxlength="100" spellcheck="false">
       <div class="ujn-library__filters">
         <select name="category" aria-label="课程分类" aria-controls="library-results">
+          <button type="button"><selectedcontent></selectedcontent></button>
           <option value="">全部分类</option>
         </select>
         <select name="resource" aria-label="资料类型" aria-controls="library-results">
@@ -99,4 +99,4 @@ title: 济大资料库
   </div>
 </div>
 
-<script src="../../javascripts/library.js?v=20261215-2" defer></script>
+<script src="../../javascripts/library.js?v=20261215-3" defer></script>

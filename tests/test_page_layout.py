@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from jinja2 import Environment, DictLoader
+from markdown import markdown
 from selectolax.lexbor import LexborHTMLParser
 from hooks.home import recent_updates
 
@@ -62,6 +63,27 @@ class PageLayoutTests(unittest.TestCase):
         self.assertTrue(tree.css_first('.ujn-home-about [data-ujn-modal="donate"]'))
         self.assertTrue(tree.css_first('.ujn-service-list [data-ujn-modal="flea"]'))
         self.assertIn('hide: [navigation, toc]', home)
+
+    def test_tour_has_one_static_link_per_entry_and_no_embedded_scene(self):
+        origin = "https://3d.济大资料.cc/"
+        for name in ["index.md", "site-guide/index.md", "site-guide/main-campus/index.md",
+                     "site-guide/main-campus/teaching-10.md", "campus-life/getting-started.md"]:
+            with self.subTest(page=name):
+                source = (ROOT / "docs" / name).read_text(encoding="utf-8")
+                tree = LexborHTMLParser(markdown(source, extensions=[
+                    "attr_list", "pymdownx.superfences", "pymdownx.tabbed", "pymdownx.details",
+                ]))
+                self.assertEqual(source.count(origin), 1)
+                links = tree.css(f'a[href="{origin}"]')
+                self.assertEqual(len(links), 1)
+                self.assertEqual(links[0].attrs["target"], "_blank")
+                self.assertEqual(set(links[0].attrs["rel"].split()), {"noopener", "noreferrer"})
+                self.assertIn("新标签页", links[0].attrs.get("aria-label", links[0].text()))
+                if name == "campus-life/getting-started.md":
+                    self.assertNotIn(origin, source.split('=== "舜耕校区"')[1])
+                if name == "site-guide/main-campus/teaching-10.md":
+                    self.assertIn("圆形小地图", links[0].parent.text())
+                    self.assertIn("十教楼层", links[0].parent.text())
 
     def test_home_updates_are_limited_and_text_only(self):
         log = ('<li data-change-item>incomplete</li>'

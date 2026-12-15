@@ -1,4 +1,4 @@
-import { lookup } from './campus-index.js?v=20261215-3';
+import { isCampusTour, lookup } from './campus-index.js?v=20261215-4';
 
 const batch = 10;
 // 只在本标签的即时导航中暂存。搜索词不进入网址、日志或持久存储。
@@ -65,6 +65,7 @@ export function mount(root) {
   root.dataset.ready = 'true';
   const kind = root.dataset.ujnFinder;
   const isPhone = kind === 'phone';
+  const tour = !isPhone && root.parentElement.querySelector('a.ujn-tour');
   const input = root.querySelector('input');
   const clear = root.querySelector('[data-clear]');
   const picks = root.querySelectorAll('.ujn-finder__picks button');
@@ -95,6 +96,11 @@ export function mount(root) {
       status.textContent = isPhone ? '可组合搜索，如「文学院 教学」。点击号码拨号。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
       return;
     }
+    // 漫游卡片紧接搜索框，不重复插入结果，也无需等待地点索引。
+    if (tour && isCampusTour(query)) {
+      status.textContent = '下方可进入主校区 3D 漫游。';
+      return;
+    }
     status.textContent = '查找中…';
     try {
       const results = await lookup(kind, query);
@@ -116,7 +122,8 @@ export function mount(root) {
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
       event.preventDefault();
-      list.querySelector('a[href^="tel:"], li > a:not(.ujn-finder__group)')?.focus();
+      if (tour && isCampusTour(input.value)) tour.focus();
+      else list.querySelector('a[href^="tel:"], li > a:not(.ujn-finder__group)')?.focus();
     }
   });
   for (const button of picks) button.addEventListener('click', () => {

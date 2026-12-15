@@ -49,6 +49,22 @@ describe('Pagefind 本地搜索', () => {
     win.loadCampusIndex = async () => ({ shortcuts });
   }
 
+  it('3D 站外入口标明新标签页，普通站内结果在当前页打开', async () => {
+    withCampusIndex(async () => [{
+      label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true,
+    }]);
+    lookup.mockResolvedValueOnce({ results: [hit('地点通')] });
+    type('3D');
+    await tick(350);
+    const link = list.querySelector('.ujn-search-direct a');
+    expect(link.href).toBe(new URL('https://3d.济大资料.cc/').href);
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noopener noreferrer');
+    expect(link.getAttribute('aria-label')).toContain('新标签页');
+    expect(link.textContent).toContain('↗');
+    expect(list.querySelector('a:not([target]) h1').textContent).toBe('地点通');
+  });
+
   it('先收到直达入口时可立即使用，精确词只查一次，全文到达后不重复入口', async () => {
     const pages = Promise.withResolvers();
     lookup.mockReturnValueOnce(pages.promise);

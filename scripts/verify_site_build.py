@@ -18,7 +18,8 @@ REQUIRED_FILES = (
     SITE_DIR / "pagefind" / "pagefind.js",
     SITE_DIR / "site-guide" / "finder.json",
     SITE_DIR / "phone-book" / "finder.json",
-    *(SITE_DIR / "javascripts" / name for name in ("finder.js", "campus-index.js", "calendar.js")),
+    SITE_DIR / "assets" / "images" / "campus-tour.svg",
+    *(SITE_DIR / "javascripts" / name for name in ("finder.js", "campus-index.js", "calendar.js", "select-menu.js")),
     SITE_DIR / ZONGCE_PAGE,
     *(SITE_DIR / "assets" / "zongce-calculator" / name for name in (
         "calculator-core.js", "calculator.js", "calculator.css",

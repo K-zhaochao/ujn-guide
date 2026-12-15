@@ -82,7 +82,7 @@ describe('济大资料库', () => {
     search('私人搜索词');
     expect(status()).toContain('没有匹配');
     expect(cards()).toHaveLength(0);
-    select('[role=search] button').click();
+    select('[role=search] > button').click();
     expect(document.activeElement).toBe(input);
     expect(cards()).toHaveLength(2);
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ describe('济大资料库', () => {
     expect(cards()[0].textContent).toContain('课程 32');
     filter('resource', 'papers');
     expect(cards()).toHaveLength(1);
-    select('[role=search] button').click();
+    select('[role=search] > button').click();
     expect(select('[name=category]').value).toBe('');
     expect(select('[name=resource]').value).toBe('');
     expect(select('input').value).toBe('');
@@ -207,7 +207,7 @@ describe('济大资料库', () => {
     search('无结果');
     expect(cards()).toHaveLength(0);
     expect(more.hidden).toBe(true);
-    select('[role=search] button').click();
+    select('[role=search] > button').click();
     expect(document.activeElement).toBe(select('input'));
     expect(cards()).toHaveLength(24);
     expect(cards()[1]).toBe(firstOS);

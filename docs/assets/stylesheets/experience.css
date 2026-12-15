@@ -1,6 +1,8 @@
 /* Content-aware layout. Static templates establish first-paint styles; no JS theme swap. */
 :root, [data-md-color-scheme] {
   --ujn-ui-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --ujn-scheme: light;
+  --ujn-menu-shadow: 0 .35rem 1.2rem #10193226, 0 .05rem .2rem #1019320f;
   --ujn-action: #3649b1;
   --ujn-teal: #087577;
   --ujn-muted: #556279;
@@ -11,6 +13,7 @@
   --ujn-ink: var(--md-default-fg-color);
 }
 [data-md-color-scheme="slate"] {
+  --ujn-scheme: dark;
   --ujn-action: #acbeff;
   --ujn-teal: #72d7ca;
   --ujn-muted: #b4bfd4;
@@ -65,7 +68,7 @@
 .ujn-page--reading { max-width: 78ch; margin-inline: auto; }
 .ujn-page--reading :where(p, li) > a:not([class]):not(.ujn-place-list a),
 .ujn-page :is(.admonition, blockquote) p > a:not([class]),
-.ujn-page--hub > p > a:not([class]),
+:is(.ujn-page--hub, .ujn-page--place) > p > a:not([class]),
 .ujn-page--community :where(p, li) > a:not([class]),
 .ujn-page--tool .zc-calculator p > a:not([class]) {
   text-decoration: underline;
@@ -79,6 +82,147 @@
 .ujn-page--gallery .md-button:not(.md-button--primary):not(:is(:hover, :focus)) { color: var(--ujn-action); }
 .ujn-page a:focus-visible, .ujn-page button:focus-visible, .ujn-page input:focus-visible { outline: 2px solid var(--md-typeset-a-color); outline-offset: 3px; }
 .ujn-page [hidden] { display: none !important; }
+
+/* 单选框跟随页面配色，包括不支持自定义弹层的系统选择器。 */
+:is(.ujn-page, .ai-settings-card) :is(select:not([multiple], [size]), .ujn-select-trigger, .pet-pager__size-trigger) {
+  color-scheme: var(--ujn-scheme);
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--ujn-muted) 60%, transparent);
+  border-radius: .5rem;
+  background-color: var(--ujn-surface);
+  color: var(--ujn-ink);
+  font: 400 16px/1.5 var(--ujn-ui-font);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+:is(.ujn-page, .ai-settings-card) :is(select, [role=combobox]):disabled { cursor: not-allowed; color: var(--ujn-muted); }
+:is(.ujn-page, .ai-settings-card) :is(select, [role=combobox]):enabled:hover { border-color: var(--ujn-action); }
+:is(.ujn-page, .ai-settings-card) :is(select, [role=combobox]):focus-visible {
+  outline: 2px solid var(--ujn-action);
+  outline-offset: 2px;
+}
+:is(.ujn-page, .ai-settings-card) :is(select:open, [role=combobox][aria-expanded=true]) {
+  border-color: var(--ujn-action);
+  box-shadow: 0 0 0 3px var(--ujn-ring);
+}
+select selectedcontent, .ujn-select-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 优先用原生选择器，保留浏览器的键盘、读屏和表单行为。 */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  :is(.ujn-page, .ai-settings-card) select:not([multiple], [size]) {
+    appearance: base-select;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    padding-inline: .6rem .75rem;
+  }
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: .35rem;
+    height: .35rem;
+    border: solid var(--ujn-action);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-20%) rotate(45deg);
+  }
+  select:open::picker-icon { transform: translateY(20%) rotate(225deg); }
+  :is(.ujn-page, .ai-settings-card) select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+    margin-block: .3rem;
+    max-inline-size: max(anchor-size(width), min(20rem, 100vw - 3rem));
+    max-block-size: min(16rem, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ujn-scroll-thumb) var(--ujn-surface);
+    padding: .22rem;
+    border: 1px solid var(--ujn-ring);
+    border-radius: .65rem;
+    background: var(--ujn-surface);
+    box-shadow: var(--ujn-menu-shadow);
+    font: inherit;
+  }
+  select option::checkmark { content: "✓"; order: 1; margin-inline-start: auto; font-weight: 700; }
+}
+
+/* 兼容菜单与相册页大小选择器沿用同一组表面、焦点和选中态。 */
+.ujn-select-trigger, .pet-pager__size-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  width: 100%;
+  padding: .35rem .75rem .35rem .6rem;
+}
+.zc-review-item .ujn-select-trigger { margin-block: .3rem; }
+.ujn-select-trigger::after, .pet-pager__size-trigger::after {
+  content: "";
+  flex: none;
+  width: .35rem;
+  height: .35rem;
+  border: solid var(--ujn-action);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-20%) rotate(45deg);
+}
+:is(.ujn-select-trigger, .pet-pager__size-trigger)[aria-expanded=true]::after { transform: translateY(20%) rotate(225deg); }
+.ujn-select-menu, .pet-pager__size-menu {
+  color-scheme: var(--ujn-scheme);
+  padding: .22rem;
+  max-height: min(16rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ujn-scroll-thumb) var(--ujn-surface);
+  border: 1px solid var(--ujn-ring);
+  border-radius: .65rem;
+  background: var(--ujn-surface);
+  box-shadow: var(--ujn-menu-shadow);
+  font: 400 16px/1.5 var(--ujn-ui-font);
+}
+.ujn-select-menu {
+  position: fixed;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  inset: auto;
+  margin: .3rem 0;
+  width: max-content;
+  min-width: anchor-size(width);
+  max-width: max(anchor-size(width), min(20rem, 100vw - 3rem));
+}
+:is(.ujn-page, .ai-settings-card) :is(select:not([multiple], [size]), .ujn-select-menu, .pet-pager__size-menu) :is(option, [role=option]) {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .36rem .5rem;
+  border-radius: .42rem;
+  background: var(--ujn-surface);
+  color: var(--ujn-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+:is(.ujn-select-menu, .pet-pager__size-menu) [aria-selected=true]::after { content: "✓"; margin-inline-start: auto; font-weight: 700; }
+:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:checked, [role=option][aria-selected=true]) {
+  color: var(--ujn-action);
+  background: color-mix(in srgb, var(--ujn-action) 12%, var(--ujn-surface));
+  font-weight: 600;
+}
+:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:enabled, [role=option]:not([aria-disabled=true])):hover { background: var(--ujn-soft); }
+:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:focus-visible, [role=option].is-highlighted) {
+  outline: 2px solid var(--ujn-action);
+  outline-offset: -2px;
+}
+:is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:disabled, [role=option][aria-disabled=true]) {
+  color: var(--ujn-muted);
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  :is(.ujn-page, .ai-settings-card) :is(select, [role=listbox]) :is(option:checked, [role=option][aria-selected=true]) { color: HighlightText; background: Highlight; }
+}
 
 /* Navigation cards: equal rhythm, useful actions, restrained depth. */
 .ujn-page .grid.cards { gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
@@ -188,6 +332,72 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-unverified { color: var(--ujn-muted); font-size: .7rem; }
 [data-ujn-finder] [data-more] { width: 100%; background: var(--ujn-soft); border-radius: .6rem; margin-top: .65rem; font-size: .72rem; }
 .ujn-finder__number button:hover, [data-ujn-finder] [data-more]:hover { text-decoration: underline; }
+
+/* 校园漫游只加载本站的桥景插画。模型和地图在点击后由独立站点加载。 */
+.ujn-page .ujn-tour-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 44px;
+  color: var(--ujn-teal);
+  font: 600 .72rem/1.5 var(--ujn-ui-font);
+}
+.ujn-tour-link svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.ujn-tour-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.ujn-page .ujn-tour {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .25rem;
+  margin-top: 1rem;
+  padding: .9rem 46% .9rem 1.1rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ujn-teal) 28%, transparent);
+  border-radius: .8rem;
+  background: linear-gradient(115deg, var(--ujn-surface), color-mix(in srgb, var(--ujn-teal) 14%, var(--ujn-surface)));
+  color: var(--ujn-ink);
+  font: .72rem/1.6 var(--ujn-ui-font);
+}
+.ujn-tour::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 55%;
+  background: right bottom / contain no-repeat url("../images/campus-tour.svg");
+  mask-image: linear-gradient(to right, transparent, black 18%);
+}
+[data-md-color-scheme="slate"] .ujn-tour::before { opacity: .8; }
+.ujn-tour__title { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .5rem; }
+.ujn-tour__title strong { font-size: 1.04rem; line-height: 1.4; letter-spacing: -.02em; }
+.ujn-tour__title > span {
+  padding: .08rem .4rem;
+  border-radius: .35rem;
+  color: var(--ujn-teal);
+  background: color-mix(in srgb, var(--ujn-teal) 9%, transparent);
+  font-size: .62rem;
+  font-weight: 600;
+}
+.ujn-tour__intro { color: var(--ujn-muted); }
+.ujn-tour__action { margin-top: .25rem; font-weight: 650; color: var(--ujn-teal); }
+.ujn-tour__action span { margin-left: .12rem; }
+.ujn-page .ujn-tour:is(:hover, :focus-visible) { border-color: var(--ujn-teal); }
+.ujn-tour:is(:hover, :focus-visible) .ujn-tour__action { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 680px) {
+  .ujn-page .ujn-tour { padding: .8rem 40% .8rem .75rem; }
+  .ujn-tour::before { left: 51%; }
+  .ujn-tour__title strong { font-size: .88rem; }
+  .ujn-tour__intro { display: none; }
+}
+@media (max-width: 374px) {
+  [data-ujn-finder="place"] .ujn-finder__picks { column-gap: .2rem; }
+  [data-ujn-finder="place"] .ujn-finder__picks button { min-width: 44px; padding-inline: .3rem; }
+  .ujn-page .ujn-tour { padding-right: 28%; }
+  .ujn-tour::before { left: 48%; }
+  .ujn-tour__title { gap: .3rem; }
+}
 
 /* 两校区的地点列表。每项只有一个原生链接，图标、名称与简注都能点。 */
 .ujn-place-list { font-family: var(--ujn-ui-font); }
@@ -604,14 +814,9 @@ html:has(body[data-md-color-scheme="slate"]) {
 [data-md-color-scheme="slate"] #pet-pager .pet-pager__error { color: #ff9a9a; }
 [data-md-color-scheme="slate"] #pet-pager #pet-page-input[aria-invalid="true"] { border-color: #ff9a9a; }
 #pet-pager .pet-pager__size-wrap { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: .4rem; white-space: nowrap; font-size: .65rem; }
-#pet-pager .pet-pager__size-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: .65rem; width: 4rem; min-height: 44px; padding: .3rem .6rem; border: 1px solid var(--ujn-border); border-radius: .55rem; background: var(--ujn-soft); color: var(--ujn-ink); font: inherit; font-size: 16px; cursor: pointer; }
-#pet-pager .pet-pager__size-trigger::after { content: ''; width: .3rem; height: .3rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
-#pet-pager .pet-pager__size-trigger[aria-expanded="true"] { border-color: var(--md-typeset-a-color); }
-#pet-pager .pet-pager__size-menu { position: absolute; z-index: 20; bottom: calc(100% + .35rem); right: 0; display: grid; gap: .1rem; width: 6rem; padding: .25rem; border: 1px solid var(--ujn-border); border-radius: .65rem; background: var(--md-default-bg-color); box-shadow: 0 .35rem 1.4rem #0003; }
-#pet-pager .pet-pager__size-menu[hidden] { display: none; }
-#pet-pager .pet-pager__size-option { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: .35rem .55rem; border: 0; border-radius: .4rem; background: transparent; color: var(--ujn-ink); font: inherit; font-size: .72rem; text-align: left; cursor: pointer; }
-#pet-pager .pet-pager__size-option[aria-selected="true"]::after { content: '✓'; }
-#pet-pager .pet-pager__size-option:is(.is-highlighted, :hover) { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+#pet-pager .pet-pager__size-trigger { width: 4rem; }
+#pet-pager .pet-pager__size-menu { position: absolute; z-index: 20; bottom: calc(100% + .3rem); right: 0; width: 6rem; }
+#pet-pager .pet-pager__size-option { width: 100%; font: inherit; }
 #pet-pager :is(#pet-page-input, .pet-pager__jump-btn, .pet-pager__size-trigger, .pet-pager__size-option):focus-visible { outline: 2px solid var(--md-typeset-a-color); outline-offset: 2px; }
 @media (max-width: 400px) {
   #pet-pager .pet-pager__navigation { gap: .25rem; }
