@@ -70,11 +70,13 @@ markdown_extensions:
 
 # 构建钩子 — auto Pagefind
 hooks:
+  - hooks/home.py
   - hooks/place_media.py
   - hooks/pagefind.py
 
 # 这些页面由摘要页、详情卡片或正文链接进入，不放入一级导航，避免主导航被原文附录淹没。
 not_in_nav: |
+  /disclaimer.md
   /clubs/appendix/
   /clubs/societies/ftf-board-game.md
   /green-book/academic/appendix/
@@ -111,7 +113,9 @@ extra:
   # 页头两个开源仓库按钮（见 overrides/partials/palette.html）
   github_url: https://github.com/K-zhaochao/ujn-guide
   gitee_url: https://gitee.com/Draven323/ujn-guide
-  announce: "🚧 近期项目维护较为频繁，部署期间服务会暂停 2~3 分钟，请见谅 🙏"
+  # 维护时填写公告正文，留空则不占用页头空间。
+  announce: ""
+  contact_url: https://qm.qq.com/q/GbM6rEhNWq
   # 顶部 QQ 群按钮链接：后续只需把空值替换为实际 HTTPS 群链接即可
   qq_group_url: "https://qm.qq.com/q/USLqZInHwI"
   # 仓库链接已暂时隐藏，防止恶意爬取
@@ -143,7 +147,7 @@ extra_javascript:
 
 nav:
   - 首页: index.md
-  - 🌏 地点通:
+  - 地点通:
     - 地点通: site-guide/index.md
     - 🏫 主校区:
       - 主校区总览: site-guide/main-campus/index.md
@@ -196,7 +200,7 @@ nav:
         - 快递站: site-guide/shungeng-campus/express.md
         - 运动场所: site-guide/shungeng-campus/sports.md
         - 其他设施: site-guide/shungeng-campus/other.md
-  - 📗 绿皮书:
+  - 绿皮书:
     - 绿皮书: green-book/index.md
     # 实用工具：先给一个落地页（列出全部工具），再列各个工具。
     # 新增工具时往这里加一行，同时在 docs/tools/index.md 的卡片里也加一张。
@@ -249,15 +253,16 @@ nav:
       - 共青团团员证管理规定: green-book/youth-league/membership-card.md
       - 团费收缴管理制度: green-book/youth-league/dues.md
     - 学生申诉指南: green-book/appeal/index.md
-  - 📞 电话大全:
+  - 电话大全:
     - 电话大全: phone-book/index.md
     - 组织机构: phone-book/organizations.md
     - 学院: phone-book/colleges.md
     - 科研平台: phone-book/research-platforms.md
   # 校园生活：社团、老乡群、校历这三块都属于「课外」，
   # 合成一个 tab 后顶栏更短，它们的页面一个都没少。
-  - 🎓 校园生活:
+  - 校园生活:
     - 校园生活: campus-life/index.md
+    - 新生指南: campus-life/getting-started.md
     - 🎭 社团与组织:
       - 社团与组织: clubs/index.md
       - 学校组织: clubs/organizations/index.md
@@ -265,8 +270,8 @@ nav:
       - 学生组织: clubs/student-groups/index.md
     - 🏘️ 老乡群: hometown-groups/index.md
     - 📅 校历: school-calendar/index.md
-  - 🐾 宠物收集录: pets/index.md
-  - 📜 规章制度:
+  - 宠物收集录: pets/index.md
+  - 规章制度:
     - 规章制度总览: rules/index.md
     - 📖 教育管理规定:
       - 学生管理规定: rules/education/student-management.md
@@ -291,32 +296,5 @@ nav:
       - 创新创业训练计划管理办法: rules/other/innovation-entrepreneurship.md
       - 学生社团管理办法: rules/other/student-organizations.md
       - 第二课堂成绩单实施办法: rules/other/second-classroom.md
-  # 导航约定：读者会主动找的页面直接给 tab，不要塞进分组。
-  # 血泪教训（两次）：分组 tab 点下去会跳到「第一个子项」——把反馈与贡献塞进「关于」时，
-  # 手机端要展开抽屉才看得到；把联系作者（外链）放成「关于」的第一个子项后，
-  # 点「关于」直接跳去了 QQ，读者找不到免责声明。所以：全部独立成 tab。
-  - 💡 反馈与贡献: contribute/index.md
-  - 🕒 最近更新: changelog.md
-  - 💬 联系作者: https://qm.qq.com/q/GbM6rEhNWq
-  - ⚖️ 免责声明: disclaimer.md
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  - 反馈与贡献: contribute/index.md
+  - 最近更新: changelog.md

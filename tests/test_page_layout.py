@@ -3,6 +3,8 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from jinja2 import Environment, DictLoader
+from selectolax.lexbor import LexborHTMLParser
+from hooks.home import recent_updates
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -40,18 +42,35 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('data-page-kind="reading"', self.render('unknown.md'))
         self.assertIn('data-page-kind="reading"', self.render(''))
 
-    def test_home_is_introduction_only_with_mobile_navigation_hint(self):
+    def test_home_has_one_search_trigger_and_five_primary_destinations(self):
         home = (ROOT / 'docs/index.md').read_text(encoding='utf-8')
-        self.assertIn('ujn-home-about', home)
-        self.assertIn('页面左上角的菜单按钮', home)
-        self.assertNotIn('ujn-home-nav"', home)
-        self.assertNotIn('ujn-home-shortcuts', home)
-        self.assertNotIn('grid cards', home)
-        self.assertIn('data-ujn-modal="flea"', home)
-        self.assertIn('data-ujn-modal="donate"', home)
-        self.assertIn('aria-label="参与与联系"', home)
-        self.assertNotIn('暂未开源', home)
+        tree = LexborHTMLParser(home)
+        self.assertEqual(len(tree.css('button[data-ujn-search][aria-controls="ujn-search"]')), 1)
+        self.assertFalse(tree.css('input'))
+        links = tree.css('.ujn-home-shortcuts a')
+        self.assertEqual([link.text(strip=True) for link in links],
+                         ['查资料', '算综测', '找电话', '找地点', '看校历'])
+        self.assertEqual([link.attrs["href"] for link in links], [
+            'tools/library/', 'green-book/scholarship/zongce-calculator/',
+            'phone-book/', 'site-guide/', 'school-calendar/',
+        ])
+        self.assertEqual(len(tree.css('.ujn-service-list > a, .ujn-service-list > button')), 4)
+        self.assertTrue(tree.css_first('a[href="campus-life/getting-started/"]'))
+        self.assertTrue(tree.css_first('a[href="changelog/"]'))
+        self.assertTrue(tree.css_first('.ujn-home-about [data-ujn-modal="donate"]'))
+        self.assertTrue(tree.css_first('.ujn-service-list [data-ujn-modal="flea"]'))
         self.assertIn('hide: [navigation, toc]', home)
+
+    def test_home_updates_are_limited_and_text_only(self):
+        log = '<li data-change-item>incomplete</li>' + ''.join(
+            f'<li data-change-item><time datetime="2026-10-0{day}"></time>'
+            f'<div><p>第{day}条 &amp; &lt;示例&gt;</p></div></li>' for day in range(1, 5)
+        )
+        result = recent_updates(log)
+        self.assertEqual(result.count('<time '), 3)
+        self.assertIn('第1条 &amp; &lt;示例&gt;', result)
+        self.assertNotIn('第4条', result)
+        self.assertEqual(recent_updates(''), '')
 
     def test_home_showcase_is_semantic_static_and_not_a_duplicate_menu(self):
         home = (ROOT / 'docs/index.md').read_text(encoding='utf-8')
@@ -60,15 +79,11 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('ujn-home-campus', home)
         self.assertIn('focusable="false"', home)
         self.assertIn('class="ujn-home-scene" aria-hidden="true"', home)
-        self.assertEqual(home.count('class="ujn-home-story"'), 2)
-        self.assertLess(home.index('ujn-home-navigation-hint'), home.index('<section class="ujn-home-hero"'))
-        self.assertEqual(home.count('data-ujn-modal='), 2)
+        self.assertLess(home.index('data-ujn-search'), home.index('ujn-home-scene'))
         self.assertLess(home.index('data-ujn-modal="flea"'), home.index('class="ujn-home-about"'))
+        self.assertEqual(home.count('data-ujn-modal='), 2)
         self.assertNotIn('<script', home)
-
         self.assertNotIn('<iframe', home)
-        self.assertNotIn('site-guide/', home)
-        self.assertNotIn('green-book/', home)
 
     def test_font_subset_covers_script_rendered_modal_copy(self):
         from scripts.site.build_heading_font import page_text
@@ -89,7 +104,7 @@ class PageLayoutTests(unittest.TestCase):
         self.assertNotIn('@import', css)
         # Theme variables live on body; tokens defined only on :root freeze light colors.
         self.assertIn(':root, [data-md-color-scheme]', css)
-        self.assertIn('--ujn-ui-font: var(--md-text-font-family)', css)
+        self.assertIn('--ujn-ui-font: system-ui', css)
 
     def test_all_pages_share_chrome_while_reading_width_stays_comfortable(self):
         css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')

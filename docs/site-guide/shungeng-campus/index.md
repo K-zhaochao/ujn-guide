@@ -18,68 +18,24 @@ tags:
 
 ---
 
-## 📂 分类导览
+## 分类导览
 
-<div class="grid cards" markdown>
+<div class="ujn-place-list" markdown>
 
-- :material-school:{ .lg .middle } **教学楼**
+- [:material-school: **教学楼** <small>文史楼、经管楼、酒馆楼</small>](teaching-buildings.md)
 
-    ---
+- [:material-silverware-fork-knife: **食堂** <small>第六食堂、第七食堂</small>](canteen.md)
 
-    文史楼、经管楼、酒馆楼
+- [:material-library: **图书馆**](library.md)
 
-    [:octicons-arrow-right-16: 查看](teaching-buildings.md)
+- [:material-home: **学生公寓** <small>11 栋宿舍楼</small>](dormitories.md)
 
-- :material-silverware-fork-knife:{ .lg .middle } **食堂**
+- [:material-package-variant: **快递站** <small>菜鸟驿站、丰巢、拼多多驿站</small>](express.md)
 
-    ---
+- [:material-hospital: **校医院**](hospital.md)
 
-    第六食堂、第七食堂
+- [:material-soccer: **运动场所** <small>体育馆、篮球场、排球场、风雨操场</small>](sports.md)
 
-    [:octicons-arrow-right-16: 查看](canteen.md)
-
-- :material-library:{ .lg .middle } **图书馆**
-
-    ---
-
-    [:octicons-arrow-right-16: 查看](library.md)
-
-- :material-home:{ .lg .middle } **学生公寓**
-
-    ---
-
-    11 栋宿舍楼
-
-    [:octicons-arrow-right-16: 查看](dormitories.md)
-
-- :material-package-variant:{ .lg .middle } **快递站**
-
-    ---
-
-    菜鸟驿站、丰巢、拼多多驿站
-
-    [:octicons-arrow-right-16: 查看](express.md)
-
-- :material-hospital:{ .lg .middle } **校医院**
-
-    ---
-
-    [:octicons-arrow-right-16: 查看](hospital.md)
-
-- :material-soccer:{ .lg .middle } **运动场所**
-
-    ---
-
-    体育馆、篮球场、排球场、风雨操场
-
-    [:octicons-arrow-right-16: 查看](sports.md)
-
-- :material-office-building:{ .lg .middle } **其他设施**
-
-    ---
-
-    基础教育中心、美食街、便利店、营业厅等
-
-    [:octicons-arrow-right-16: 查看](other.md)
+- [:material-office-building: **其他设施** <small>基础教育中心、美食街、便利店、营业厅等</small>](other.md)
 
 </div>

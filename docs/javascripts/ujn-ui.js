@@ -1,4 +1,4 @@
-/* 页脚签名、即时导航滚动和首页弹窗。二维码只在对应面板首次打开时请求。 */
+/* 即时导航滚动和首页弹窗。二维码只在对应面板首次打开时请求。 */
 
 /* ===== 站点根路径 =====
    支持部署在子路径下（例如 GitHub Pages 项目站点 /ujn-guide/）。
@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ==================== 弹窗创建（仅执行一次）====================
   var MODALS_CREATED = false;
   var openDonateModal;
+  var closeDonateModal;
   var openFleaModal;
   var closeFleaModal;
 
@@ -45,13 +46,18 @@ document.addEventListener("DOMContentLoaded", function () {
     MODALS_CREATED = true;
 
     /* 赞助弹窗 */
-    var overlay = document.createElement("div");
+    var overlay = document.createElement("dialog");
     overlay.id = "donate-modal-overlay";
     overlay.className = "ujn-overlay donate-overlay";
+    overlay.setAttribute("aria-labelledby", "donate-title");
+    closeDonateModal = function () {
+      overlay.classList.remove("donate-overlay--open");
+      if (overlay.open) overlay.close();
+    };
+    overlay.addEventListener("close", closeDonateModal);
+    overlay.addEventListener("keydown", function (e) { e.stopPropagation(); });
     overlay.onclick = function (e) {
-      if (e.target === overlay) {
-        overlay.classList.remove("donate-overlay--open");
-      }
+      if (e.target === overlay) closeDonateModal();
     };
 
     var card = document.createElement("div");
@@ -61,12 +67,12 @@ document.addEventListener("DOMContentLoaded", function () {
     closeBtn.className = "donate-close";
     closeBtn.textContent = "\u2715";
     closeBtn.title = "关闭";
-    closeBtn.onclick = function () {
-      overlay.classList.remove("donate-overlay--open");
-    };
+    closeBtn.setAttribute("aria-label", "关闭赞助窗口");
+    closeBtn.onclick = closeDonateModal;
     card.appendChild(closeBtn);
 
     var title = document.createElement("div");
+    title.id = "donate-title";
     title.className = "donate-title";
     title.textContent = "\u2615 \u8BF7\u7AD9\u957F\u559D\u676F\u5976\u8336";
     card.appendChild(title);
@@ -81,6 +87,7 @@ document.addEventListener("DOMContentLoaded", function () {
     openDonateModal = function () {
       if (!img.hasAttribute("src")) img.src = UJN_SITE_ROOT + "assets/images/收款码/收款码.webp";
       overlay.classList.add("donate-overlay--open");
+      if (!overlay.open) overlay.showModal?.();
     };
     img.alt = "\u6536\u6B3E\u7801";
     card.appendChild(img);
@@ -174,6 +181,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (event.target === fleaOverlay) closeFleaModal();
     });
     fleaOverlay.addEventListener("keydown", function (event) {
+      event.stopPropagation();
       if (event.key === "Escape") { event.preventDefault(); closeFleaModal(); return; }
       if (event.key !== "Tab") return;
       var focusable = Array.prototype.slice.call(fleaCard.querySelectorAll('button, a[href], [tabindex="0"]')).filter(function (node) {
@@ -186,27 +194,6 @@ document.addEventListener("DOMContentLoaded", function () {
     fleaOverlay.appendChild(fleaCard);
     document.body.appendChild(fleaOverlay);
   }
-
-  // ==================== 页脚签名（每次导航重新执行）====================
-  // 跳蚤市场与赞助不再挂在页脚：它们是"站点级入口"，放在首页的卡片里更好找
-  // （点击由下面的 [data-ujn-modal] 代理处理）。页脚只留一行居中签名。
-function injectFooterSignature() {
-  var footerMetaInner = document.querySelector(".md-footer-meta__inner");
-  if (!footerMetaInner) return;
-  if (footerMetaInner.querySelector(".ujn-footer-signature")) return;
-
-  /* Material 9 用的是 .md-copyright（旧版是 .md-footer-copyright），两个都试 */
-  var copyright = footerMetaInner.querySelector(".md-copyright, .md-footer-copyright");
-  if (copyright) copyright.style.display = "none";
-  var footerSocial = footerMetaInner.querySelector(".md-footer-social");
-  if (footerSocial) footerSocial.style.display = "none";
-
-  var signature = document.createElement("p");
-  signature.className = "ujn-footer-signature";
-  signature.setAttribute("lang", "en");
-  signature.textContent = "Giving Sparks For Love";
-  footerMetaInner.appendChild(signature);
-}
 
 /** 打开首页卡片对应的弹窗：任何带 data-ujn-modal 的元素都能触发。 */
 function openModalByName(name) {
@@ -228,14 +215,13 @@ function onModalTriggerClick(event) {
 }
 
 // 用事件代理处理即时导航后的新入口，首次点击时才创建弹窗。
-injectFooterSignature();
 document.addEventListener("click", onModalTriggerClick);
 
-// 即时导航后：重新注入签名（弹窗与代理监听已存在，不需要重建）
+// 即时导航后关闭弹窗，释放滚动锁。
 if (typeof document$ !== "undefined") {
   document$.subscribe(function () {
     if (closeFleaModal) closeFleaModal();
-    injectFooterSignature();
+    if (closeDonateModal) closeDonateModal();
   });
 }
 });

@@ -15,7 +15,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG = PROJECT_ROOT / "mkdocs.yml"
 DOCS = PROJECT_ROOT / "docs"
-MAX_TABS = 12
+MAX_TABS = 9
 
 
 class _Loader(yaml.SafeLoader):
@@ -73,21 +73,29 @@ class NavigationTests(unittest.TestCase):
         """读者会主动找的页面必须自己占一个 tab。
         曾经把「反馈与贡献」「最近更新」塞进「关于」分组，手机端要展开抽屉才知道有这些页面，
         靠页面里写一句「这一组还有别的页面」补救更绕——已改回独立标签。"""
-        top = collect_targets(self.nav, [])
+        top = [value for item in self.nav for value in item.values() if isinstance(value, str)]
         for page in ["contribute/index.md", "changelog.md"]:
             self.assertIn(page, top, f"{page} 应该是顶级标签")
 
-    def test_meta_pages_are_top_level_too(self) -> None:
-        """连「联系作者 / 免责声明」也独立成 tab。
-        曾经把它们和反馈与贡献一起放进「关于」分组：分组 tab 点下去会跳到第一个子项，
-        于是点「关于」直接跳去了 QQ 外链，读者根本找不到免责声明。"""
-        top = collect_targets(self.nav, [])
-        for page in ["disclaimer.md", "contribute/index.md", "changelog.md"]:
-            self.assertIn(page, top, f"{page} 应该是顶级标签")
-        self.assertFalse(
-            [item for item in self.nav if isinstance(item, dict) and "关于" in next(iter(item))],
-            "不该再有「关于」分组",
-        )
+    def test_contact_and_disclaimer_are_direct_footer_links(self) -> None:
+        footer = (PROJECT_ROOT / "overrides/partials/copyright.html").read_text(encoding="utf-8")
+        self.assertNotIn("disclaimer.md", self.targets)
+        self.assertFalse(any(target.startswith("https://qm.qq.com/") for target in self.targets))
+        self.assertIn("'disclaimer/' | url", footer)
+        self.assertIn('config.extra.contact_url', footer)
+        self.assertIn('联系作者', footer)
+        self.assertIn('免责声明', footer)
+
+    def test_campus_links_use_one_anchor_per_location(self) -> None:
+        import re
+        for campus, count in [("main-campus", 27), ("shungeng-campus", 8)]:
+            section = DOCS / "site-guide" / campus
+            text = (section / "index.md").read_text(encoding="utf-8")
+            links = re.findall(r"^- \[:material-[^ ]+ \*\*(.+?)\*\*.*?\]\(([^)]+)\)$", text, re.M)
+            self.assertGreaterEqual(len(links), count)
+            for title, target in links:
+                self.assertTrue(title.strip())
+                self.assertTrue((section / target).is_file(), target)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,13 @@ title: 校园生活
 
 <div class="grid cards" markdown>
 
+- **:material-school-outline: 新生指南**
+
+    ---
+    先选校区，再找宿舍、食堂、教室和常用服务。
+
+    [查看新生指南 →](getting-started.md)
+
 - **🎭 社团与组织**
 
     ---

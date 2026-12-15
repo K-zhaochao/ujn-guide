@@ -2,23 +2,33 @@
 hide: [navigation, toc]
 ---
 
-<div class="ujn-home-navigation-hint" role="note">
-  <span aria-hidden="true">☰</span>
-  <p><strong>从导航开始浏览</strong><br>点击页面左上角的菜单按钮（☰），展开导航即可查找各个栏目。</p>
-</div>
-
 <section class="ujn-home-hero" aria-labelledby="ujn-home-title">
   <div class="ujn-home-hero__copy">
     <p class="ujn-home-eyebrow"><span aria-hidden="true"></span>济南大学校园通 · 同学共建</p>
     <h1 id="ujn-home-title">在济大，<br><span>生活有答案。</span></h1>
     <p class="ujn-home-hero__lead">给校园生活，一份随手可查的指南。</p>
-    <p class="ujn-home-hero__description">把散落的经验整理在一起，把陌生的校园变得熟悉。<br class="ujn-home-desktop-break">从初来乍到，到从容日常，我们陪你慢慢找到答案。</p>
-    <div class="ujn-home-hero__signature" aria-label="由同学共同维护"><span aria-hidden="true">✦</span> 来自同学，写给同学。</div>
-    <div class="ujn-home-extra__actions">
-      <a href="tools/library/"><span aria-hidden="true">📚</span> 济大资料库</a>
-      <button type="button" data-ujn-modal="flea">🛒 校园跳蚤市场</button>
-      <button type="button" data-ujn-modal="donate">☕ 支持站长</button>
-    </div>
+    <button type="button" class="ujn-home-search" data-ujn-search aria-controls="ujn-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <span>搜地点、办事流程、课程资料</span>
+      <kbd aria-hidden="true">Ctrl K</kbd>
+    </button>
+    <nav class="ujn-home-shortcuts" aria-label="快捷入口">
+      <a href="tools/library/" aria-label="查资料，济大资料库">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14M5 9h3M5 12h3"/></svg>查资料
+      </a>
+      <a href="green-book/scholarship/zongce-calculator/" aria-label="算综测，综合测评成绩计算器">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8v3H8zM8 13h.1M12 13h.1M16 13v5M8 18h.1M12 18h.1"/></svg>算综测
+      </a>
+      <a href="phone-book/" aria-label="找电话，校园通讯录">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 3 3-.5 2 5-2.4 2a16 16 0 0 0 7 7l2-2.4 5 2-.5 3a3 3 0 0 1-3.4 2.4A19 19 0 0 1 2.6 6.4 3 3 0 0 1 5 3Z"/><path d="M15 3a7 7 0 0 1 6 6M15 7a3 3 0 0 1 2 2"/></svg>找电话
+      </a>
+      <a href="site-guide/" aria-label="找地点，校园导览">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>找地点
+      </a>
+      <a href="school-calendar/">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4M17 3v4m-9 8 2.5 2.5L16 13"/></svg>看校历
+      </a>
+    </nav>
   </div>
   <div class="ujn-home-scene" aria-hidden="true">
     <div class="ujn-home-scene__halo"></div>
@@ -33,7 +43,7 @@ hide: [navigation, toc]
       <circle class="ujn-home-campus__sun" cx="400" cy="123" r="36"/><circle cx="400" cy="123" r="48" class="ujn-home-campus__orbit"/>
       <g class="ujn-home-campus__cloud" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"><path d="M98 126h63m-48-10h66m-18 24h40"/><path d="M405 212h55m-36-11h49"/></g>
       <path d="M40 340C116 327 133 334 170 338M390 338c40-12 83-16 130 2" stroke="currentColor" stroke-opacity=".25"/>
-      <g stroke="url(#ujn-campus-line)" stroke-width="1.7" stroke-linejoin="round">
+      <g stroke="url(#ujn-campus-line)" stroke-width="2.1" stroke-linejoin="round">
         <path d="M142 258l87-22v101l-87 16V258Zm189-22 87 22v95l-87-16V236Z" fill="url(#ujn-campus-fill)"/>
         <path d="m132 258 97-26m102 0 97 26M151 273l69-17m120 0 69 17M151 325l69-13m120 0 69 13"/>
         <path d="M230 208h100v129H230V208Z" fill="url(#ujn-campus-fill)"/>
@@ -49,32 +59,45 @@ hide: [navigation, toc]
       <g class="ujn-home-campus__plane" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m355 72 51-14-22 37-9-14-20-9Zm20 9 31-23m-31 23-1 16 10-2"/><path d="M345 81c-22 13-45 9-49-4-5-15 17-19 17-6 0 22-39 31-72 19" stroke-opacity=".4" stroke-dasharray="4 5"/></g>
       <g fill="currentColor"><circle cx="88" cy="220" r="3"/><circle cx="442" cy="72" r="2"/><circle cx="474" cy="294" r="3"/><path d="m175 85 2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Zm281 89 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/></g>
     </svg>
-    <span class="ujn-home-scene__label ujn-home-scene__label--top">每一段校园日常，都值得被照亮。</span>
-    <span class="ujn-home-scene__label ujn-home-scene__label--bottom"><i></i> 你的校园生活，正在展开</span>
   </div>
 </section>
 
-<div class="ujn-home-about">
-  <section class="ujn-home-story" aria-labelledby="ujn-home-story-1">
-    <span class="ujn-home-story__number" aria-hidden="true">01 / 关于本站</span>
-    <h2 id="ujn-home-story-1">少一点摸索，多一点从容。</h2>
-    <p>我们想做的不只是信息合集，而是一份有温度的校园生活百科。让实用的信息更好找，让每一次需要帮助的时刻，都有一个可以先来看看的地方。</p>
-  </section>
-  <section class="ujn-home-story" aria-labelledby="ujn-home-story-2">
-    <span class="ujn-home-story__number" aria-hidden="true">02 / 一起完善</span>
-    <h2 id="ujn-home-story-2">一份指南，很多人的心意。</h2>
-    <p>这份指南由同学们共同维护。一次纠错、一条经验、一张照片，都能帮到下一位同学。校园故事还在继续，这里也会和大家一起慢慢成长。</p>
-  </section>
-</div>
-
-
+<section class="ujn-home-services" aria-labelledby="ujn-services">
+  <h2 id="ujn-services">常用服务</h2>
+  <div class="ujn-service-list">
+    <a href="campus-life/getting-started/">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 4 12 0v-6M22 9v7"/></svg>
+      <span>新生指南<small>到校、住宿与校园卡</small></span>
+    </a>
+    <button type="button" data-ujn-modal="flea" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Zm4 2V7a4 4 0 0 1 8 0v3M9 14a3 3 0 0 0 6 0"/></svg>
+      <span>校园跳蚤市场<small>加入校内闲置交流群</small></span>
+    </button>
+    <a href="green-book/">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3"/><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M9 11h6m-6 4h4"/></svg>
+      <span>学业与办事<small>选课、成绩与奖学金</small></span>
+    </a>
+    <a href="campus-life/">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0M16 4a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 5"/></svg>
+      <span>校园生活<small>社团、组织与老乡群</small></span>
+    </a>
+  </div>
+</section>
 
 <div class="ujn-home-extra">
-
-  <nav aria-label="参与与联系">
-    <a href="contribute/">反馈与贡献</a>
-    <a href="https://qm.qq.com/q/GbM6rEhNWq">联系作者</a>
-    <a href="https://github.com/K-zhaochao/ujn-guide" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    <a href="https://gitee.com/Draven323/ujn-guide" target="_blank" rel="noopener noreferrer">Gitee ↗</a>
-  </nav>
+  <section class="ujn-home-news" aria-labelledby="ujn-updates" data-pagefind-ignore>
+    <div class="ujn-home-heading">
+      <h2 id="ujn-updates">最近更新</h2>
+      <a href="changelog/">查看全部 <span aria-hidden="true">→</span></a>
+    </div>
+    <!-- home-updates -->
+  </section>
+  <section class="ujn-home-about" aria-labelledby="ujn-about">
+    <h2 id="ujn-about">关于本站</h2>
+    <p>校园通由济大学生共同维护。发现地图位置有误、办事流程有变化，或是有经验想分享，欢迎来补充。</p>
+    <nav aria-label="参与与支持">
+      <a href="contribute/">反馈与贡献</a>
+      <button type="button" data-ujn-modal="donate" aria-haspopup="dialog">支持站长</button>
+    </nav>
+  </section>
 </div>

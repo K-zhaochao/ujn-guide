@@ -390,20 +390,18 @@ html[data-announce="hidden"] .md-banner {
    其父项是 .md-nav__item--active，而不是 .md-nav__item--nested。属于死规则，已删除，
    需要时再按实际结构写。 */
 
-/* ===== 页脚 =====
-   跳蚤市场与赞助已移到首页的入口卡片（见 docs/index.md），页脚只留一行居中签名；
-   Material 自带的版权行与社交图标不再显示。 */
-.md-footer-meta__inner {
-  flex-direction: column;
+/* 页脚的站点链接由模板直接渲染，深层页面也能在无脚本时访问。 */
+.md-footer-meta__inner { flex-direction: column; align-items: center; }
+.ujn-footer-links {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: .2rem;
+  justify-content: center;
+  gap: 0 1.15rem;
+  font: 500 .7rem/1.5 var(--ujn-ui-font);
 }
-
-.md-footer-meta__inner .md-copyright,
-.md-footer-meta__inner .md-footer-copyright,
-.md-footer-meta__inner .md-footer-social {
-  display: none;
-}
+.md-footer .ujn-footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #e0e5fa; }
+.md-footer .ujn-footer-links a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; }
 
 /* 签名用的装饰字体：只用于一行英文，42 KB 自托管（见 assets/fonts/NOTICE.txt）。
    不引第三方 CDN；取不到时回落到系统里的手写体/衬线体。 */
@@ -462,20 +460,36 @@ html[data-announce="hidden"] .md-banner {
 }
 
 /* ===== 赞助弹窗 ===== */
+.donate-overlay {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 100%;
+  max-height: 100%;
+  color: var(--ujn-ink);
+}
+.donate-overlay::backdrop { background: transparent; }
+body:has(dialog[open]) { overflow: hidden; }
 .donate-overlay--open {
   display: flex;
 }
 
 .donate-card {
-  padding: 2rem 2.2rem;
+  padding: 2rem 1.35rem 1.35rem;
   max-width: 380px;
   width: 90%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .donate-close {
   position: absolute;
-  top: 0.8rem;
-  right: 1rem;
+  top: .35rem;
+  right: .35rem;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   font-size: 1.3rem;
@@ -486,9 +500,10 @@ html[data-announce="hidden"] .md-banner {
   line-height: 1;
 }
 
-.donate-close:hover {
+.donate-close:hover, .donate-close:focus-visible {
   color: var(--md-default-fg-color);
 }
+.donate-close:focus-visible { outline: 2px solid var(--ujn-action); }
 
 .donate-title {
   font-size: 1.1rem;
@@ -514,7 +529,7 @@ html[data-announce="hidden"] .md-banner {
 
 .donate-tip {
   font-size: 0.72rem;
-  color: var(--md-default-fg-color--lighter);
+  color: var(--ujn-muted);
   margin-top: 0.2rem;
 }
 
