@@ -12,6 +12,11 @@ hide:
 <!-- changelog:start -->
 <section id="ujn-changelog" data-page-size="10" aria-label="更新记录">
 <ol class="ujn-changelog__list">
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🎨 绿皮书和规章按事项直达，最近更新可切换到全部记录</p><span class="ujn-change__scope">校园生活 · 社团与组织 · 社团</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 首页显示教学周，校历支持翻周查看上课和考试安排</p><span class="ujn-change__scope">📅 校历</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 跨学院和部门查电话，按校区、楼名和宿舍号直达地点</p><span class="ujn-change__scope">新生指南 · disclaimer · 🏘️ 老乡群</span></div></li>
+<li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>🎨 提升搜索和综测文字对比度，为读屏用户标明加载进度和回答选项</p></div></li>
+<li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>文档：同步站点导航、资料库备用目录和发布验证说明</p><span class="ujn-change__scope">最近更新</span></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>测试：覆盖小屏站名、搜索翻页、触控入口和首页更新摘要</p></div></li>
 <li class="ujn-change" data-change-item data-maintenance><time datetime="2026-12-15">2026-12-15</time><div><p>部署：根据 Pages 域名和项目路径生成站点地图与规范链接</p></div></li>
 <li class="ujn-change" data-change-item><time datetime="2026-12-15">2026-12-15</time><div><p>✨ 资料库支持按分类和资料类型筛选，实时目录不可用时可查站内备份</p><span class="ujn-change__scope">济大资料库</span></div></li>
