@@ -17,7 +17,6 @@
 
   var MOUNT_CLASS = 'ujn-mobile-toc';
   var MIN_HEADINGS = 2;
-  var ARTICLE_SELECTOR = '.md-content__inner, article';
 
   function railVisible() {
     var rail = document.querySelector('.md-sidebar--secondary');
@@ -78,7 +77,10 @@
   }
 
   function articleRoot() {
-    return document.querySelector(ARTICLE_SELECTOR);
+    // Pagefind 的结果也有 article，关闭搜索后仍在正文之前。
+    // 逗号选择器取文档顺序第一个元素，不能表示优先级。
+    return document.querySelector('.md-content__inner') ||
+      document.querySelector('article:not(.md-search-result__article)');
   }
 
   var hasRail;

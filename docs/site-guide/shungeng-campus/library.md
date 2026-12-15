@@ -1,4 +1,4 @@
-﻿---
+---
 tags:
   - 舜耕校区
   - 图书馆
@@ -6,46 +6,22 @@ tags:
 
 # 📚 舜耕校区 · 图书馆
 
-:arrow_left: [返回舜耕校区总览](index.md)
-
----
-
 ??? info "📍 查看图书馆地图"
     <div class="iframe-wrapper">
       <iframe src="https://surl.amap.com/vIe43131c3oR" allowfullscreen></iframe>
     </div>
     [🔗 在高德地图中打开](https://surl.amap.com/vIe43131c3oR){ target="_blank" }
 
-![图书馆](../../assets/images/地点通/济大舜耕校区建筑/图书馆/图书馆.webp)
+## 图书馆指南 { data-finder-ignore="true" }
 
----
+<div class="ujn-place-list ujn-browse" markdown>
 
-## 📖 图书馆指南
+- [:material-book-open-variant: **新生入馆指南** <small>开馆时间、入馆凭证与借阅服务</small>](library-guide.md)
 
-<div class="grid cards" markdown>
+- [:material-frequently-asked-questions: **常见问题** <small>座位预约、图书借还与数字资源</small>](library-faq.md)
 
-- :material-book-open-variant:{ .lg .middle } **新生入馆指南**
-
-    ---
-
-    开放时间、入馆凭证、借阅规则、配套服务
-
-    [:octicons-arrow-right-16: 查看](library-guide.md)
-
-- :material-ruler-square:{ .lg .middle } **阅览室规则**
-
-    ---
-
-    座位管理、图书使用、环境秩序、违规处理
-
-    [:octicons-arrow-right-16: 查看](library-rules.md)
-
-- :material-frequently-asked-questions:{ .lg .middle } **常见问题（FAQ）**
-
-    ---
-
-    43 个常见问题及解答
-
-    [:octicons-arrow-right-16: 查看](library-faq.md)
+- [:material-ruler-square: **阅览室规则** <small>座位管理、阅览秩序与违规处理</small>](library-rules.md)
 
 </div>
+
+![图书馆](../../assets/images/地点通/济大舜耕校区建筑/图书馆/图书馆.webp)

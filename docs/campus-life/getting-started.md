@@ -12,7 +12,7 @@ title: 新生指南
 
     - **进校**　对照[校区地图](../site-guide/main-campus/index.md)和[各校门照片](../site-guide/main-campus/gates.md)确认入口。
     - **入住**　打开[学生公寓](../site-guide/main-campus/dormitories.md)，从本页目录选宿舍楼，展开地图查看位置。
-    - **吃饭和取件**　查看[食堂分布](../site-guide/main-campus/index.md#_3)和[南北苑快递站](../site-guide/main-campus/express.md)。
+    - **吃饭和取件**　查看[食堂分布](../site-guide/main-campus/index.md#_3)和[快递站与取件提示](../site-guide/main-campus/express.md)。
     - **找教室**　按课表上的楼号查[教学楼照片与位置](../site-guide/main-campus/index.md#_2)。
 
 === "舜耕校区"

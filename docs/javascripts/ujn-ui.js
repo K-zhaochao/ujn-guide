@@ -20,9 +20,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* ===== 修复 navigation.instant 滚动位置问题 ===== */
   if (typeof document$ !== "undefined") {
-    document$.subscribe(function () {
-      setTimeout(function () {
-        var id = location.hash.slice(1);
+    var visiblePath = location.pathname;
+    var returning;
+    // 慢请求期间，主题会在旧的短页面上先滚动一次，把原来的 y 截短。
+    // 在替换正文之前保留 popstate 当时的坐标。
+    window.addEventListener("popstate", function (event) {
+      returning = location.pathname !== visiblePath
+        ? { path: location.pathname, offset: event.state?.y }
+        : null;
+    }, true);
+    var unlock;
+    function positionPage(path, hash, offset) {
+      function scroll() {
+        if (location.pathname !== path) return;
+        if (typeof offset === "number") {
+          window.scrollTo(0, offset);
+          return;
+        }
+        var id = hash.slice(1);
         try { id = decodeURIComponent(id); } catch (error) { /* 保留原始片段 */ }
         var anchor = id && document.getElementById(id);
         if (anchor) {
@@ -30,7 +45,33 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           window.scrollTo(0, 0);
         }
-      }, 0);
+      }
+      // 移动端全屏搜索会暂时固定 body。等主题解除锁定并恢复旧坐标后
+      // 再定位新页面，不依赖动画时长、设备速度或网络延迟。
+      unlock?.disconnect();
+      if (document.body.hasAttribute("data-md-scrolllock")) {
+        unlock = new MutationObserver(function () {
+          if (document.body.hasAttribute("data-md-scrolllock")) return;
+          unlock.disconnect();
+          scroll();
+        });
+        unlock.observe(document.body, { attributes: true, attributeFilter: ["data-md-scrolllock"] });
+      } else {
+        setTimeout(scroll, 0);
+      }
+    }
+    document$.subscribe(function () {
+      // 返回时优先使用历史坐标，避免跳到自动跟踪的章节开头。
+      var path = location.pathname;
+      var offset = returning?.path === path ? returning.offset : undefined;
+      returning = null;
+      visiblePath = path;
+      positionPage(path, location.hash, offset);
+    });
+    window.addEventListener("hashchange", function () {
+      if (location.pathname === visiblePath && location.hash && document.body.hasAttribute("data-md-scrolllock")) {
+        positionPage(visiblePath, location.hash);
+      }
     });
   }
 

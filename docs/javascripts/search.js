@@ -42,7 +42,14 @@
       '<article class="md-search-result__article md-search-result__article--document">' +
       '<h1 class="md-search-result__title"></h1></article></a>';
     item.firstElementChild.href = data.url || siteRoot;
-    item.querySelector('h1').textContent = data.meta?.title || '无标题';
+    const heading = item.querySelector('h1');
+    heading.textContent = data.meta?.title || '无标题';
+    if (data.meta?.section) {
+      const section = document.createElement('span');
+      section.className = 'ujn-search-section';
+      section.textContent = data.meta.section;
+      heading.before(section);
+    }
     if (data.excerpt || data.content) {
       const teaser = document.createElement('p');
       teaser.className = 'md-search-result__teaser';
@@ -57,8 +64,44 @@
     return item;
   }
 
-  function render(results, signal) {
+  function quickLinks(links) {
+    const row = document.createElement('li');
+    row.className = 'md-search-result__item ujn-search-direct';
+    for (const link of links) {
+      const a = document.createElement('a');
+      a.className = 'md-search-result__link';
+      a.href = link.url;
+      const label = document.createElement('span');
+      label.textContent = link.label;
+      a.append(label, document.createTextNode(link.title));
+      row.append(a);
+    }
+    return row;
+  }
+
+  // 快捷入口和全文检索并行。弱网或索引不可用时仍然展示全文结果。
+  async function shortcuts(query, signal) {
+    if (!window.UJNDirectory || query.length < 2) return [];
+    let timer;
+    try {
+      return await Promise.race([
+        import('./campus-index.js?v=20261215-3').then(mod => signal.aborted ? [] : mod.shortcuts(query)),
+        new Promise(resolve => { timer = setTimeout(() => resolve([]), 450); }),
+      ]);
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function render(results, signal, links) {
+    if (links.length) list.append(quickLinks(links));
     if (!results.length) {
+      if (links.length) {
+        meta.textContent = '找到 ' + links.length + ' 个快捷入口';
+        return;
+      }
       meta.textContent = '未找到相关结果，试试换个关键词？';
       window.UJNHotSearch?.suggest('没找到？这些词也许更合适');
       return;
@@ -120,6 +163,7 @@
     current = controller;
     const { signal } = controller;
     meta.textContent = window.__pagefindReady ? '搜索中…' : '搜索索引加载中…';
+    const links = askAI ? [] : shortcuts(query, signal);
     try {
       const mod = await pagefind();
       if (signal.aborted) return;
@@ -127,11 +171,19 @@
         window.UJNAI.updateModeIndicator();
         await window.UJNAI.answer(query, mod, controller);
       } else {
-        const response = await mod.search(query, {});
-        if (!signal.aborted) await render(response.results, signal);
+        const direct = await links;
+        if (signal.aborted) return;
+        // Pagefind 在中文里会把「一教」分拆成两个字，导致命中大量无关的教育文件。
+        // 只有已命中导航入口的门牌/电话号码才收窄全文查询，其他词保留默认分词。
+        const exact = direct[0]?.exact;
+        const response = await mod.search(exact ? '"' + exact + '"' : query, {});
+        if (!signal.aborted) await render(response.results, signal, direct);
       }
     } catch (error) {
       if (signal.aborted) return;
+      const direct = await links;
+      if (signal.aborted) return;
+      if (direct.length && !list.children.length) list.append(quickLinks(direct));
       meta.textContent = window.__pagefindReady ? '搜索出错，请稍后重试' : '搜索索引加载失败，请重试';
       console.error('Pagefind search error:', error);
     }

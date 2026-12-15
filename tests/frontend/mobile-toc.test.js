@@ -47,6 +47,17 @@ function boot() {
 }
 
 describe('窄屏本页目录', () => {
+  it('搜索后切页，目录仍从正文取标题，跳过留在页头的搜索结果', () => {
+    installRail({ visible: false });
+    const page = newPage([['h2', 'a', '文学院'], ['h2', 'b', '数学科学学院']]);
+    const search = document.createElement('article');
+    search.className = 'md-search-result__article';
+    search.innerHTML = '<h1>查询结果</h1>';
+    document.body.prepend(search);
+    boot().sync();
+    expect(page.querySelectorAll('.ujn-mobile-toc li')).toHaveLength(2);
+    expect(search.querySelector('.ujn-mobile-toc')).toBeNull();
+  });
   it('首页、工具和图鉴优先操作入口，不插入额外正文目录', () => {
     installRail({ visible: false });
     const article = newPage([['h2', 'a', '第一节'], ['h2', 'b', '第二节']]);

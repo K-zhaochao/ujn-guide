@@ -1,30 +1,36 @@
 ---
+hide: [footer]
 tags:
   - 地点通
 ---
 
-# 🌏 地点通
+# 地点通
 
-欢迎来到济南大学地点通！这里为你整理了两个校区的主要建筑与设施实拍照片和地图定位，帮助你快速熟悉校园环境。
+<div data-ujn-finder="place" data-pagefind-ignore hidden>
+  <div class="ujn-finder__field">
+    <input type="search" aria-label="查找两个校区的地点" placeholder="搜楼名、宿舍号或设施，如十教" autocomplete="off" maxlength="80" enterkeyhint="search">
+    <button type="button" data-clear aria-label="清除地点搜索" hidden>×</button>
+  </div>
+  <div class="ujn-finder__picks" aria-label="常用地点" role="group">
+    <button type="button">教学楼</button>
+    <button type="button">宿舍</button>
+    <button type="button">食堂</button>
+    <button type="button">快递站</button>
+    <button type="button">图书馆</button>
+  </div>
+  <p role="status"></p>
+  <ul></ul>
+  <button type="button" data-more hidden>显示更多</button>
+</div>
 
----
+## 按校区查看
 
-## 🏫 选择校区
+<div class="ujn-place-list ujn-browse" data-finder-browse="place" markdown>
 
-<div class="grid cards" markdown>
+- [:material-school-outline: **主校区 · 中心校区** <small>市中区南辛庄西路 336 号</small>](main-campus/index.md)
 
-- **🏫 主校区 · 中心校区**
-
-    ---
-    市中区南辛庄西路 **336 号**。按教学楼、食堂和生活设施查找，实拍照片帮你认路。
-
-    [进入主校区导览 →](main-campus/index.md){ .md-button .md-button--primary }
-
-- **🏫 舜耕校区**
-
-    ---
-    历下区舜耕路 **13 号**。查看教学楼、图书馆、食堂与生活设施。
-
-    [进入舜耕校区导览 →](shungeng-campus/index.md){ .md-button .md-button--primary }
+- [:material-school-outline: **舜耕校区** <small>历下区舜耕路 13 号</small>](shungeng-campus/index.md)
 
 </div>
+
+选择地点后可以查看实拍照片，展开地图查看位置。

@@ -82,7 +82,7 @@ tags:
 
 - [:material-home: **学生公寓** <small>学1～学37 各宿舍楼</small>](dormitories.md)
 
-- [:material-package-variant: **快递站** <small>北苑、南苑快递站</small>](express.md)
+- [:material-package-variant: **快递站** <small>北苑快递站、南苑邮政快递站（已拆除）</small>](express.md)
 
 - [:material-soccer: **操场 · 运动场** <small>北苑/南苑操场、篮球场、乒乓球馆</small>](sports.md)
 

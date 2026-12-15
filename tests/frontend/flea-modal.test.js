@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(require.resolve('../../docs/javascripts/ujn-ui.js'), 'utf8');
@@ -31,6 +31,35 @@ beforeEach(async () => {
   await ready;
 });
 afterEach(() => dom.window.close());
+
+describe('即时导航定位', () => {
+  it('手机搜索解锁后才定位到宿舍，其他属性变更不重复滚动', async () => {
+    win.history.pushState(null, '', '/ujn-guide/site-guide/main-campus/dormitories/#12');
+    const heading = doc.createElement('h2');
+    heading.id = '12';
+    heading.scrollIntoView = vi.fn();
+    doc.body.append(heading);
+    doc.body.setAttribute('data-md-scrolllock', '');
+    subscribers[0]();
+    expect(heading.scrollIntoView).not.toHaveBeenCalled();
+    doc.body.removeAttribute('data-md-scrolllock');
+    await Promise.resolve();
+    expect(heading.scrollIntoView).toHaveBeenCalledOnce();
+    doc.body.setAttribute('data-md-scrolllock', '');
+    doc.body.removeAttribute('data-md-scrolllock');
+    await Promise.resolve();
+    expect(heading.scrollIntoView).toHaveBeenCalledOnce();
+  });
+  it('返回长页面保留原位置，即使加载期间旧页面截短了历史坐标', async () => {
+    win.scrollTo = vi.fn();
+    win.history.replaceState({}, '', '/ujn-guide/site-guide/main-campus/#_4');
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: { y: 2200 } }));
+    win.history.replaceState({ y: 850 }, '');
+    subscribers[0]();
+    await new Promise(resolve => win.setTimeout(resolve, 1));
+    expect(win.scrollTo).toHaveBeenCalledWith(0, 2200);
+  });
+});
 
 describe('responsive flea-market dialog', () => {
   it('only requests each QR when its panel is opened', () => {

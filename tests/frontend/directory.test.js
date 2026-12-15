@@ -16,6 +16,40 @@ function page(section = 'phone-book') {
 }
 beforeEach(() => { document.body.innerHTML = ''; delete window.UJNDirectory; });
 describe('本页通讯录筛选', () => {
+  it('手机目录随筛选同步，清除后重新显示所有分组', () => {
+    const ui = page();
+    const toc = document.createElement('details');
+    toc.className = 'ujn-mobile-toc';
+    toc.innerHTML = '<summary>本页目录</summary><ul><li><a href="#literature">文学院</a></li><li><a href="#math">数学学院</a></li></ul>';
+    document.querySelector('.ujn-page').prepend(toc);
+    ui.input.value = '文学院';
+    ui.filter();
+    expect(toc.querySelectorAll('li:not([hidden])')).toHaveLength(1);
+    ui.input.value = '';
+    ui.filter();
+    expect(toc.querySelectorAll('li:not([hidden])')).toHaveLength(2);
+  });
+  it('支持跨字段、全角与无分隔符搜索，不把相邻号码误拼接', () => {
+    const ui = page();
+    ui.input.value = '文学院 教学 ０５３１８２７６９２４８';
+    expect(ui.filter()).toBe(1);
+    expect(ui.groups[0].block.querySelector('summary').textContent).toContain('匹配 1 条');
+    ui.input.value = '92480531';
+    expect(ui.filter()).toBe(0);
+    ui.input.value = '';
+    expect(ui.filter()).toBe(3);
+    expect(ui.groups[0].block.querySelector('summary').textContent).toContain('共 2 条');
+  });
+  it('原文中位数异常的济南座机保留并提示，不生成拨号链接', () => {
+    page();
+    const table = document.createElement('table');
+    table.innerHTML = '<tr><td>0531-1234567<br>0531-123456789<br>0531-12345678</td></tr>';
+    window.UJNDirectory.dialLinks(table);
+    window.UJNDirectory.dialLinks(table);
+    expect(table.querySelectorAll('.ujn-unverified')).toHaveLength(2);
+    expect(table.querySelectorAll('a')).toHaveLength(1);
+    expect(table.querySelector('a').getAttribute('href')).toBe('tel:053112345678');
+  });
   it('保持所有数据与原始折叠状态，生成带标签和实时提示的筛选框', () => {
     const ui = page();
     expect(ui.groups.map(g => g.block.open)).toEqual([false, true]);

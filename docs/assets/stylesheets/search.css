@@ -114,6 +114,32 @@
 }
 
 /* ===== Pagefind 搜索 UI 优化 ===== */
+.ujn-search-section { display: block; color: var(--ujn-teal); font-size: .65rem; font-weight: 550; margin-bottom: .18rem; }
+.md-search-result__list .ujn-search-direct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: .6rem .8rem;
+  border-bottom: 1px solid var(--ujn-border);
+}
+.md-search-result__list .ujn-search-direct a.md-search-result__link {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.2rem;
+  padding: .35rem .6rem;
+  background: var(--ujn-soft);
+  color: var(--ujn-action);
+  font-size: .74rem;
+  line-height: 1.45;
+  font-weight: 600;
+  border-radius: .5rem;
+}
+.ujn-search-direct a span { color: var(--ujn-muted); white-space: nowrap; font-weight: 450; font-size: .66rem; }
+.md-search-result__list .ujn-search-direct a:is(:focus, :hover) { box-shadow: inset 0 0 0 2px var(--ujn-action); }
+.md-search-result__item .md-search-result__article--document { padding: 0; }
+.md-search-result__item .md-search-result__article--document::before { content: none; }
+.md-search-result__article--document .md-search-result__teaser { margin: .2rem 0 0; }
 
 /* 搜索结果标题 — 使用 MkDocs Material 默认变量 */
 .md-search-result__title {

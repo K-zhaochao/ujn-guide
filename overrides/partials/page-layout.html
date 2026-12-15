@@ -2,17 +2,17 @@
 {% set src = page.file.src_uri if page and page.file else '' %}
 {% set group = src.split('/')[0] %}
 {% set sections = {
-  'site-guide': ['校园导览', 'site-guide/', 'place'],
-  'green-book': ['学业与办事', 'green-book/', 'reading'],
-  'phone-book': ['校园通讯录', 'phone-book/', 'directory'],
+  'site-guide': ['地点通', 'site-guide/', 'place'],
+  'green-book': ['绿皮书', 'green-book/', 'reading'],
+  'phone-book': ['电话大全', 'phone-book/', 'directory'],
   'campus-life': ['校园生活', 'campus-life/', 'hub'],
   'clubs': ['校园生活', 'campus-life/', 'reading'],
   'hometown-groups': ['校园生活', 'campus-life/', 'directory'],
-  'rules': ['校园规章', 'rules/', 'reading'],
-  'pets': ['校园猫猫图鉴', 'pets/', 'gallery'],
+  'rules': ['规章制度', 'rules/', 'reading'],
+  'pets': ['宠物收集录', 'pets/', 'gallery'],
   'school-calendar': ['校园生活', 'campus-life/', 'calendar'],
-  'tools': ['浏览器工具箱', 'tools/', 'hub'],
-  'contribute': ['一起建设校园指南', 'contribute/', 'community']
+  'tools': ['实用工具', 'tools/', 'hub'],
+  'contribute': ['反馈与贡献', 'contribute/', 'community']
 } %}
 {% set section = sections.get(group, ['校园指南', '', 'reading']) %}
 {% set kind = section[2] %}
@@ -26,16 +26,43 @@
 {% if src == 'green-book/scholarship/zongce-calculator.md' %}
 <link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261215-2' | url }}">
 {% endif %}
-<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body>
-  {% if kind == 'tool' %}
-  <nav class="ujn-context" aria-label="页面位置">
-    <a href="{{ 'tools/' | url }}">← 实用工具</a>
-  </nav>
-  {% elif kind != 'home' %}
-  <nav class="ujn-context" aria-label="页面位置">
-    <a href="{{ section[1] | url }}">{{ section[0] }}</a>
-    <span aria-hidden="true">/</span>
-    <span>{{ '内容导航' if kind == 'hub' else '最近更新' if kind == 'updates' else '正文' }}</span>
+{# 页首只保留真实的上级页面。材料原文保留原来的返回路径。 #}
+{% set trail = [] %}
+{% set scope = section[0] %}
+{% if kind == 'tool' %}
+  {% set trail = [['实用工具', 'tools/']] %}
+  {% set scope = '实用工具' %}
+{% elif kind == 'updates' %}
+  {% set scope = '最近更新' %}
+{% elif section[1] and src != section[1] ~ 'index.md' %}
+  {% set trail = [section] %}
+{% endif %}
+{% if group == 'site-guide' and src.count('/') >= 2 %}
+  {% set campus = src.split('/')[1] %}
+  {% set name = '主校区' if campus == 'main-campus' else '舜耕校区' %}
+  {% set scope = name ~ ' · 地点通' %}
+  {% if src != 'site-guide/' ~ campus ~ '/index.md' %}
+    {% set trail = trail + [[name, 'site-guide/' ~ campus ~ '/']] %}
+  {% endif %}
+{% elif src.startswith('green-book/academic/curriculum/') %}
+  {% set trail = trail + [['培养方案', 'green-book/academic/curriculum/']] %}
+  {% set scope = '绿皮书 · 培养方案' %}
+{% elif src.startswith('clubs/') and src != 'clubs/index.md' %}
+  {% set trail = trail + [['社团与组织', 'clubs/']] %}
+{% elif '/appendix/' in src %}
+  {% set scope = scope ~ ' · 原文' %}
+{% endif %}
+{% if page.meta and page.meta.ujn_parent and page.meta.ujn_parent[1] not in trail|map(attribute=1)|list %}
+  {% set trail = trail + [page.meta.ujn_parent] %}
+{% endif %}
+<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body data-pagefind-meta="section:{{ scope }}">
+  {% if kind != 'home' %}
+  <nav class="ujn-context" aria-label="页面位置" data-pagefind-ignore>
+    <a href="{{ '.' | url }}"{% if src == 'disclaimer.md' %} class="back-home-btn"{% endif %}>首页</a>
+    {% for parent in trail %}
+      <span aria-hidden="true">/</span>
+      <a href="{{ parent[1] | url }}">{{ parent[0] | e }}</a>
+    {% endfor %}
   </nav>
   {% endif %}
   {% include "partials/content.html" %}

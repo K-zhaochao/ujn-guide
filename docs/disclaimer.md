@@ -1,47 +1,7 @@
 ---
-hide: [navigation]
+title: 免责声明
+hide: [navigation, footer]
 ---
-
-<style>
-  /* 隐藏页脚上下页切换 */
-  .md-footer__inner {
-    display: none !important;
-  }
-
-  /* 返回首页浮动按钮 */
-  .back-home-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 2rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--md-typeset-a-color);
-    background: var(--md-default-bg-color);
-    border: 1px solid var(--md-default-fg-color--lightest);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    transition: all 0.2s;
-    margin-bottom: 0.8rem;
-  }
-
-  .back-home-btn:hover {
-    border-color: var(--md-typeset-a-color);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  }
-
-  @media (max-width: 600px) {
-    .back-home-btn {
-      font-size: 0.72rem;
-      padding: 0.3rem 0.6rem;
-    }
-  }
-</style>
-
-<div>
-  <a href="../" class="back-home-btn">← 返回首页</a>
-</div>
 
 # ⚖️ 免责声明
 

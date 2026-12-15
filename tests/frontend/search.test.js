@@ -42,6 +42,17 @@ afterEach(() => {
 });
 
 describe('Pagefind 本地搜索', () => {
+  it('同名页面通过校区区分，元数据只按文字展示', async () => {
+    lookup.mockResolvedValueOnce({ results: ['主校区', '舜耕校区'].map(name => ({
+      data: async () => ({ url: '/guide/' + name + '/', meta: { title: '新生入馆指南', section: name + ' · <地点通>' } }),
+    })) });
+    type('图书馆');
+    await tick(250);
+    expect(titles()).toEqual(['新生入馆指南', '新生入馆指南']);
+    expect(Array.from(list.querySelectorAll('.ujn-search-section'), el => el.textContent))
+      .toEqual(['主校区 · <地点通>', '舜耕校区 · <地点通>']);
+    expect(list.querySelectorAll('.ujn-search-section > *')).toHaveLength(0);
+  });
   it('摘要乱序返回时按排名显示，一次最多读取 10 条，连续点击不会重复取数', async () => {
     const results = Array.from({ length: 21 }, (_, index) => hit(String(index)));
     const slow = Promise.withResolvers();

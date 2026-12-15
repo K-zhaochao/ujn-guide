@@ -1,0 +1,149 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { findPhones, findPlaces, lookup, shortcuts } from '../../docs/javascripts/campus-index.js';
+import { mount } from '../../docs/javascripts/finder.js';
+
+const teaching = Array.from({ length: 14 }, (_, n) => ({
+  campus: '主校区', url: 'main-campus/teaching-' + (n + 1) + '/',
+  name: '第' + (n + 1) + '教学楼' + (n === 2 ? '（文学院）' : ''), sections: [], note: '',
+}));
+const places = [
+  ...teaching,
+  { campus: '主校区', url: 'main-campus/dormitories/', name: '学生公寓', note: '学1～学37', sections: [
+    ['学1', '1'], ['学12', '12'], ['学25 & 学28', '25-28'],
+  ] },
+  { campus: '主校区', url: 'main-campus/express/', name: '快递站', note: '', sections: [
+    ['北苑快递站', '_2'], ['南苑邮政快递站（已拆除）', '_3'],
+  ] },
+  { campus: '主校区', url: 'main-campus/canteen-2/', name: '第 2 食堂', note: '北苑第二食堂', sections: [] },
+  { campus: '舜耕校区', url: 'shungeng-campus/canteen/', name: '食堂', note: '', sections: [['第六食堂', '_2']] },
+  ...['主校区', '舜耕校区'].map((campus, i) => ({ campus, url: (i ? 'shungeng' : 'main') + '-campus/library/', name: '图书馆', note: '', sections: [] })),
+];
+const phones = [
+  { name: '文学院', url: 'colleges/#_2', rows: [['教学管理办公室', ['0531-12345678', '0531-88888888（西）']], ['副院长室', ['0531-1234567']]] },
+  { name: '医院', url: 'organizations/#_35', rows: [['药房、体检中心', ['0531-12345678', '0531-12345679']]] },
+  { name: '教务处 招生办公室', url: 'organizations/#_13', rows: [['处长室', ['0531-99999999']], ['学籍管理科', ['0531-88881111']]] },
+];
+
+beforeAll(() => window.eval(readFileSync('docs/javascripts/directory.js', 'utf8')));
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('地点通', () => {
+  it.each([
+    ['一教', 'teaching-1/'], ['十一教', 'teaching-11/'], ['中心校区 十教', 'teaching-10/'],
+    ['第 ２ 教学楼', 'teaching-2/'], ['教学楼7', 'teaching-7/'], ['第十三教学楼', 'teaching-13/'],
+    ['北苑二食堂', 'canteen-2/'], ['舜耕 食堂', 'shungeng-campus/canteen/'],
+    ['6食堂', 'canteen/#_2'], ['南苑快递', 'express/#_3'], ['学1', 'dormitories/#1'],
+    ['学12', 'dormitories/#12'], ['宿舍 28', 'dormitories/#25-28'],
+  ])('%s 只命中正确门牌和小节', (query, suffix) => {
+    const hits = findPlaces(places, query);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].url.endsWith(suffix)).toBe(true);
+  });
+  it('不混淆校区、虚构缺少的宿舍，也不为类别重复展开小节', () => {
+    expect(findPlaces(places, '图书馆').map(h => h.campus)).toEqual(['主校区', '舜耕校区']);
+    expect(findPlaces(places, '舜耕图书馆')).toHaveLength(1);
+    expect(findPlaces(places, '快递')).toHaveLength(1);
+    expect(findPlaces(places, '宿舍')).toHaveLength(1);
+    expect(findPlaces(places, '学18')).toHaveLength(0);
+    expect(findPlaces(places, '  ')).toHaveLength(0);
+  });
+  it('索引不得带出本站目录', () => {
+    for (const url of ['https://example.org/', 'javascript:alert(1)', '../other/']) {
+      expect(() => findPlaces([{ ...teaching[0], url }], '一教')).toThrow();
+    }
+  });
+});
+
+describe('电话检索', () => {
+  it('支持跨字段、多关键词、反向和全角号码，两个号码间不能串号', () => {
+    for (const term of ['教学 文学院', '学院 教学', '０５３１ １２３４５６７８ 文学院', '文学院 5678']) {
+      expect(findPhones(phones, term).map(h => h.title)).toEqual(['教学管理办公室']);
+    }
+    expect(findPhones(phones, '56780531')).toHaveLength(0);
+    expect(findPhones(phones, '  ')).toHaveLength(0);
+  });
+  it('业务优先、显示别名、保留多号码和原文备注', () => {
+    expect(findPhones(phones, '教务处')[0].title).toBe('学籍管理科');
+    expect(findPhones(phones, '招生办')).toHaveLength(2);
+    expect(findPhones(phones, '校医院')[0].lines).toEqual(phones[1].rows[0][1]);
+    expect(findPhones(phones, '文学院 教学')[0].lines[1]).toContain('（西）');
+  });
+});
+
+function view(kind) {
+  const page = readFileSync('docs/' + kind + '/index.md', 'utf8');
+  document.body.innerHTML = page;
+  const root = document.querySelector('[data-ujn-finder]');
+  mount(root);
+  mount(root);
+  const input = root.querySelector('input');
+  function search(value) {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  }
+  return { root, input, search };
+}
+const ok = rows => ({ ok: true, json: async () => rows });
+
+describe('目录在即时导航下的加载与恢复', () => {
+  it('不提前下载，失败可重试，慢响应不能盖住新词，分页后支持清除与再次搜索', async () => {
+    const slow = Promise.withResolvers();
+    const request = vi.fn().mockResolvedValueOnce({ ok: false }).mockReturnValueOnce(slow.promise)
+      .mockImplementation(async url => ok(url.includes('phone-book/') ? phones : places));
+    vi.stubGlobal('fetch', request);
+    const { root, input, search } = view('site-guide');
+    expect(root.hidden).toBe(false);
+    expect(request).not.toHaveBeenCalled();
+    search('十一教');
+    await vi.waitFor(() => expect(root.textContent).toContain('暂时无法查找'));
+    const fallback = document.querySelector('[data-finder-browse]');
+    expect(fallback.hidden).toBe(false);
+    expect(fallback.textContent).toContain('main-campus/index.md');
+    expect(fallback.textContent).toContain('shungeng-campus/index.md');
+    search('图书馆');
+    search('教学楼');
+    slow.resolve(ok(places));
+    await vi.waitFor(() => expect(root.querySelectorAll('li')).toHaveLength(10));
+    expect(root.textContent).not.toContain('舜耕校区');
+    root.querySelector('[data-more]').click();
+    expect(root.querySelectorAll('li')).toHaveLength(14);
+    root.querySelector('[data-clear]').click();
+    expect(document.activeElement).toBe(input);
+    expect(root.querySelectorAll('li')).toHaveLength(0);
+    search('不在校内');
+    await vi.waitFor(() => expect(root.textContent).toContain('没有找到'));
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls.every(([path]) => path.endsWith('/site-guide/finder.json'))).toBe(true);
+    expect((await shortcuts('一教'))[0].exact).toBe('第1教学楼');
+    expect((await shortcuts('学12'))[0].exact).toBe('学12');
+    const college = await shortcuts('文学院');
+    expect(college.map(hit => hit.label)).toEqual(['主校区', '电话']);
+    expect(college.every(hit => !hit.exact)).toBe(true);
+  });
+  it('不会主动拨号，复制失败可手选，合列不自行拆分，异常号码不可一键拨打', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ok(phones)));
+    const copy = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('拒绝'));
+    vi.stubGlobal('navigator', { clipboard: { writeText: copy } });
+    const { root, search } = view('phone-book');
+    search('文学院');
+    await vi.waitFor(() => expect(root.querySelectorAll('li')).toHaveLength(2));
+    expect(root.querySelectorAll('[href^="tel:"]')).toHaveLength(2);
+    expect(root.querySelector('.ujn-unverified').textContent).toContain('位数异常');
+    const buttons = root.querySelectorAll('.ujn-finder__number button');
+    buttons[0].click();
+    await vi.waitFor(() => expect(buttons[0].textContent).toBe('已复制'));
+    expect(copy).toHaveBeenCalledWith('0531-12345678');
+    buttons[1].click();
+    await vi.waitFor(() => expect(buttons[1].textContent).toBe('请手动复制'));
+    search('校医院');
+    await vi.waitFor(() => expect(root.textContent).toContain('原表合列'));
+    expect(root.querySelectorAll('li')).toHaveLength(1);
+    expect((await shortcuts('教务处电话'))[0].url.endsWith('/organizations/#_13')).toBe(true);
+    expect(await lookup('phone', '教务处')).toHaveLength(2);
+  });
+});
