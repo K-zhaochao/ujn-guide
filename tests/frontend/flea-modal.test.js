@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(require.resolve('../../docs/javascripts/ujn-ui.js'), 'utf8');
-let dom, doc, win, subscribers;
+let dom, doc, win, subscribers, navigate;
 const open = () => {
   doc.querySelector('#market').focus();
   doc.querySelector('#market').click();
@@ -25,6 +25,7 @@ beforeEach(async () => {
   win = dom.window;
   doc = win.document;
   win.document$ = { subscribe: callback => subscribers.push(callback) };
+  win.location$ = { subscribe: callback => { navigate = callback; } };
   Object.defineProperty(doc, 'currentScript', { value: { src: 'https://example.test/ujn-guide/javascripts/ujn-ui.js' } });
   const ready = new Promise(resolve => doc.addEventListener('DOMContentLoaded', resolve, { once: true }));
   win.eval(source);
@@ -33,6 +34,18 @@ beforeEach(async () => {
 afterEach(() => dom.window.close());
 
 describe('即时导航定位', () => {
+  it('无锚点的即时导航不继承上页的目录，保留子路径和查询参数', async () => {
+    win.scrollTo = vi.fn();
+    const target = '/ujn-guide/tools/?lang=zh';
+    win.history.pushState(null, '', target);
+    navigate(new win.URL(win.location.href));
+    win.history.replaceState({}, '', target + '#_2');
+    subscribers[0]();
+    await new Promise(resolve => win.setTimeout(resolve, 1));
+    expect(win.location.href).toBe('https://example.test' + target);
+    expect(win.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(win.history.length).toBe(2);
+  });
   it('页面替换前旧目录改写网址，仍能回到校园卡业务部且不新增历史条目', async () => {
     const target = '/ujn-guide/site-guide/main-campus/other/';
     win.history.pushState(null, '', target + '#campus-card-service');
@@ -69,6 +82,7 @@ describe('即时导航定位', () => {
     win.scrollTo = vi.fn();
     win.history.replaceState({}, '', '/ujn-guide/site-guide/main-campus/#_4');
     win.dispatchEvent(new win.PopStateEvent('popstate', { state: { y: 2200 } }));
+    navigate(new win.URL(win.location.href));
     win.history.replaceState({ y: 850 }, '');
     subscribers[0]();
     await new Promise(resolve => win.setTimeout(resolve, 1));

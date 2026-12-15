@@ -29,10 +29,21 @@ document.addEventListener("DOMContentLoaded", function () {
         ? { path: location.pathname, hash: location.hash, offset: event.state?.y }
         : null;
     }, true);
+    // 普通站内链接走 pushState，不一定触发 popstate。没有锚点也是明确的导航目标。
+    window.location$?.subscribe(function (url) {
+      if (url.pathname !== visiblePath && destination?.path !== url.pathname) {
+        destination = { path: url.pathname, hash: url.hash };
+      }
+    });
     var unlock;
     function positionPage(path, hash, offset) {
       function scroll() {
         if (location.pathname !== path) return;
+        if (hash !== location.hash) {
+          var url = new URL(location.href);
+          url.hash = hash;
+          history.replaceState(history.state, "", url);
+        }
         if (typeof offset === "number") {
           window.scrollTo(0, offset);
           return;
@@ -41,7 +52,6 @@ document.addEventListener("DOMContentLoaded", function () {
         try { id = decodeURIComponent(id); } catch (error) { /* 保留原始片段 */ }
         var anchor = id && document.getElementById(id);
         if (anchor) {
-          if (hash !== location.hash) history.replaceState(history.state, "", hash);
           anchor.scrollIntoView();
         } else {
           window.scrollTo(0, 0);
