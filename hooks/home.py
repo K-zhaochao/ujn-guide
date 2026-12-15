@@ -1,5 +1,6 @@
-"""从构建时已有的更新记录提取首页摘要，不在浏览器里额外请求整页。"""
+"""从更新记录和校历提取首页摘要，不在浏览器里额外请求整页。"""
 
+from datetime import date
 from html import escape
 
 from selectolax.lexbor import LexborHTMLParser
@@ -31,4 +32,15 @@ def on_page_content(html, *, page, files, **kwargs):
     if page.file.src_uri != "index.md" or MARKER not in html:
         return html
     log = files.get_file_from_path("changelog.md")
+    calendar = files.get_file_from_path("school-calendar/index.md")
+    if calendar:
+        term = LexborHTMLParser(calendar.content_string).css_first("[data-term-start]")
+        if term:
+            start = date.fromisoformat(term.attrs["data-term-start"])
+            weeks = int(term.attrs["data-term-weeks"])
+            exams = int(term.attrs["data-term-exams"])
+            if start.weekday() != 0 or not 1 <= exams <= weeks <= 52:
+                raise ValueError("校历需从周一开始，集中考试周应在学期内")
+            html = html.replace("data-ujn-today", f'data-ujn-today data-term-start="{start}" '
+                                f'data-term-weeks="{weeks}" data-term-exams="{exams}"', 1)
     return html.replace(MARKER, recent_updates(log.content_string) if log else "")

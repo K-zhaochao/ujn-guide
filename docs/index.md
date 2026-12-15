@@ -4,7 +4,7 @@ hide: [navigation, toc]
 
 <section class="ujn-home-hero" aria-labelledby="ujn-home-title">
   <div class="ujn-home-hero__copy">
-    <p class="ujn-home-eyebrow"><span aria-hidden="true"></span>济南大学校园通 · 同学共建</p>
+    <p class="ujn-home-eyebrow"><span aria-hidden="true"></span><a href="school-calendar/" data-ujn-today data-pagefind-ignore>查看学期校历</a></p>
     <h1 id="ujn-home-title">在济大，<br><span>生活有答案。</span></h1>
     <p class="ujn-home-hero__lead">给校园生活，一份随手可查的指南。</p>
     <button type="button" class="ujn-home-search" data-ujn-search aria-controls="ujn-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
