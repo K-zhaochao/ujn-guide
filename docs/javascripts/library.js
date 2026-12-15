@@ -2,21 +2,31 @@
 (function () {
   'use strict';
 
+  const origin = 'https://济大资料.cc';
+  // Pages 发布与浏览器使用同一份白名单校验，不把未知字段打包进备用目录。
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { origin, catalogue };
+    return;
+  }
   const root = document.querySelector('[data-ujn-library]');
   if (!root || root.dataset.ready) return;
   root.dataset.ready = 'true';
 
-  const origin = 'https://济大资料.cc';
   const controls = root.querySelector('[role=search]');
   const input = controls.querySelector('input');
+  const category = controls.querySelector('[name=category]');
+  const resource = controls.querySelector('[name=resource]');
   const status = root.querySelector('[role=status]');
+  const note = root.querySelector('.ujn-library__source');
+  const loading = root.querySelector('.ujn-library__loading');
+  const backupURL = new URL('../../assets/library/catalogue.json', document.baseURI);
   const retry = root.querySelector('.ujn-library__retry');
   const results = root.querySelector('.ujn-library__results');
   const more = root.querySelector('.ujn-library__more');
   const batchSize = 24;
   const normalize = value => value.normalize('NFKC').replace(/\s/g, '').toLowerCase();
   let courses;
-  let query;
+  let selection;
   let matches = [];
   let shown = 0;
 
@@ -31,7 +41,7 @@
           || !label(name) || !label(category) || !Array.isArray(aliases) || !aliases.every(label)
           || ![papers, questions, files].every(count)) throw Error();
       ids.add(id);
-      return { id, name, category, papers, questions, files, terms: [name, ...aliases].map(normalize) };
+      return { id, name, category: category.trim(), aliases, papers, questions, files };
     });
   }
 
@@ -44,13 +54,22 @@
     link.rel = 'noopener noreferrer';
     const title = document.createElement('strong');
     title.textContent = course.name;
-    const category = document.createElement('small');
-    category.textContent = course.category;
+    const group = document.createElement('small');
+    group.textContent = course.category;
     const counts = document.createElement('small');
-    counts.textContent = course.papers + ' 套试卷 · ' + course.questions + ' 道题 · ' + course.files + ' 个文件';
+    counts.className = 'ujn-library__counts';
+    for (const [key, label] of [['papers', '套试卷'], ['questions', '道题'], ['files', '个文件']]) {
+      const item = document.createElement('span');
+      const amount = document.createElement('b');
+      amount.textContent = course[key];
+      if (course[key]) item.className = 'has-material';
+      item.append(amount, ' ' + label);
+      if (counts.childElementCount) counts.append(' · ');
+      counts.append(item);
+    }
     const action = document.createElement('span');
     action.textContent = '打开 ↗';
-    link.append(title, category, counts, action);
+    link.append(title, group, counts, action);
     course.card = link;
     return link;
   }
@@ -63,34 +82,68 @@
     const remaining = matches.length - shown;
     more.hidden = remaining === 0;
     if (remaining) more.textContent = '加载更多课程（' + Math.min(batchSize, remaining) + ' 门）';
-    const total = (query ? '找到 ' : '共收录 ') + matches.length + ' 门课程';
-    status.textContent = !matches.length ? '没有匹配的课程，试试其他名称，或到下方交流群询问。'
+    const total = (selection[1] ? selection[1] + ' · ' : '') +
+      (selection.some(Boolean) ? '找到 ' : '共收录 ') + matches.length + ' 门课程';
+    status.textContent = !matches.length ? '没有匹配的课程，试试其他名称或重置筛选。'
       : remaining ? total + '，已显示 ' + shown + ' 门' : total;
     return batch[0];
   }
 
   function filter() {
-    const nextQuery = normalize(input.value);
-    if (!courses || nextQuery === query) return;
-    query = nextQuery;
-    matches = query ? courses.filter(course => course.terms.some(term => term.includes(query))) : courses;
+    const next = [normalize(input.value), category.value, resource.value];
+    if (!courses || selection?.every((value, index) => value === next[index])) return;
+    selection = next;
+    const [query, group, type] = selection;
+    matches = courses.filter(course =>
+      (!group || course.category === group) && (!type || course[type] > 0) &&
+      (!query || course.terms.some(term => term.includes(query))));
     shown = 0;
     renderBatch();
+  }
+
+  async function read(url, backup = false) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), backup ? 3000 : 6000);
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+        cache: 'no-cache', signal: controller.signal,
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (backup && (typeof data.snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.snapshotDate))) throw Error();
+      return { entries: catalogue(data), date: backup ? data.snapshotDate : '' };
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   async function load() {
     retry.hidden = true;
     status.textContent = '正在加载课程目录…';
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
+    results.setAttribute('aria-busy', 'true');
+    loading.hidden = false;
     try {
-      const response = await fetch(origin + '/data/campus.json', {
-        credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
-        cache: 'no-cache', signal: controller.signal,
-      });
-      if (!response.ok) throw Error();
-      courses = catalogue(await response.json());
+      let directory;
+      try {
+        directory = await read(origin + '/data/campus.json');
+      } catch {
+        if (!root.isConnected) return;
+        status.textContent = '正在读取站内备用目录…';
+        directory = await read(backupURL.href, true);
+      }
       if (!root.isConnected) return;
+      courses = directory.entries;
+      const groups = new Map();
+      for (const course of courses) {
+        course.terms = [course.name, ...course.aliases].map(normalize);
+        groups.set(course.category, (groups.get(course.category) || 0) + 1);
+      }
+      for (const [name, count] of groups) category.add(new Option(name + '（' + count + '）', name));
+      if (directory.date) {
+        note.textContent = '站内备用目录 · ' + directory.date + '，数量以资料站为准。';
+        note.hidden = false;
+      }
       filter();
       controls.hidden = false;
       root.querySelector('.ujn-library__title small').hidden = false;
@@ -99,7 +152,8 @@
       status.textContent = '暂时无法加载课程目录。请稍后重试，或先加入下方的 QQ 群查找资料。';
       retry.hidden = false;
     } finally {
-      clearTimeout(timeout);
+      loading.hidden = true;
+      results.setAttribute('aria-busy', 'false');
     }
   }
 
@@ -112,8 +166,12 @@
   // The new links precede the button in tab order. Continue at the first one.
   more.addEventListener('click', () => renderBatch()?.focus());
   input.addEventListener('input', filter);
+  category.addEventListener('change', filter);
+  resource.addEventListener('change', filter);
   controls.querySelector('button').addEventListener('click', () => {
     input.value = '';
+    category.value = '';
+    resource.value = '';
     filter();
     input.focus();
   });

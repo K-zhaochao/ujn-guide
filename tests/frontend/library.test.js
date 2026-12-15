@@ -17,6 +17,11 @@ function search(value) {
   input.value = value;
   input.dispatchEvent(new Event('input'));
 }
+function filter(name, value) {
+  const field = select('select[name=' + name + ']');
+  field.value = value;
+  field.dispatchEvent(new Event('change'));
+}
 function catalogue(size) {
   const courses = Array.from({ length: size }, (_, i) => ({
     ...course, id: 'course-' + i, name: '课程 ' + i, aliases: i % 2 ? ['OS'] : ['数学'],
@@ -25,7 +30,7 @@ function catalogue(size) {
 }
 const run = async () => {
   window.eval(source);
-  await vi.waitFor(() => expect(status()).not.toContain('正在加载'), { interval: 1 });
+  await vi.waitFor(() => expect(select('#library-results').getAttribute('aria-busy')).toBe('false'), { interval: 1 });
 };
 
 beforeEach(() => {
@@ -39,6 +44,14 @@ afterEach(() => {
 });
 
 describe('济大资料库', () => {
+  it('发布时仅保留经过校验的目录字段，丢弃外部地址和其他未知字段', () => {
+    const { catalogue: validate, origin } = require('../../docs/javascripts/library.js');
+    expect(origin + '/data/campus.json').toBe(index);
+    expect(validate({ version: 1, courses: [{ ...course, url: 'https://example.org/', extra: '私有备注' }] }))
+      .toEqual([course]);
+    expect(() => validate({ version: 1, courses: [{ ...course, id: '../invalid' }] })).toThrow();
+  });
+
   it('无脚本可加群，其他页面不请求目录', () => {
     expect(select('[role=search]').hidden).toBe(true);
     expect(select('.ujn-library__more').hidden).toBe(true);
@@ -76,6 +89,70 @@ describe('济大资料库', () => {
     expect(fetch).toHaveBeenCalledWith(index, expect.objectContaining({
       credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
     }));
+  });
+
+  it('按分类、资料类型和简称同时筛选整份目录，重置所有条件不请求网络', async () => {
+    const items = catalogue(33);
+    Object.assign(items.courses[31], { category: '通用课程', papers: 0, questions: 0 });
+    Object.assign(items.courses[32], { category: '通用课程', files: 0 });
+    fetch.mockResolvedValueOnce(response(items));
+    await run();
+    const options = select('[name=category]').options;
+    expect([...options].map(o => o.textContent)).toEqual(['全部分类', course.category + '（31）', '通用课程（2）']);
+    filter('category', '通用课程');
+    expect(cards()).toHaveLength(2);
+    expect(status()).toContain('通用课程 · 找到 2 门课程');
+    filter('resource', 'files');
+    expect(cards()[0].textContent).toContain('课程 31');
+    expect(cards()[0].querySelectorAll('.has-material')).toHaveLength(1);
+    search('OS');
+    filter('resource', 'questions');
+    expect(cards()).toHaveLength(0);
+    expect(status()).toContain('重置筛选');
+    search('数学');
+    expect(cards()[0].textContent).toContain('课程 32');
+    filter('resource', 'papers');
+    expect(cards()).toHaveLength(1);
+    select('[role=search] button').click();
+    expect(select('[name=category]').value).toBe('');
+    expect(select('[name=resource]').value).toBe('');
+    expect(select('input').value).toBe('');
+    expect(cards()).toHaveLength(24);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('跨域请求失败后用同一子路径下的站内目录，注明日期且不发送筛选词', async () => {
+    const snapshot = require('../../docs/assets/library/catalogue.json');
+    const previous = location.href;
+    history.replaceState({}, '', '/ujn-guide/tools/library/');
+    try {
+      fetch.mockRejectedValueOnce(new TypeError('CORS')).mockResolvedValueOnce(response(snapshot));
+      await run();
+      expect(fetch).toHaveBeenNthCalledWith(2, location.origin + '/ujn-guide/assets/library/catalogue.json',
+        expect.objectContaining({ credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' }));
+      expect(select('.ujn-library__source').textContent).toContain(snapshot.snapshotDate);
+      expect(select('.ujn-library__source').hidden).toBe(false);
+      expect(cards()).toHaveLength(Math.min(snapshot.courses.length, 24));
+      expect(select('.ujn-library__retry').hidden).toBe(true);
+      search(snapshot.courses[0].name);
+      expect(cards()[0].textContent).toContain(snapshot.courses[0].name);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      history.replaceState({}, '', previous);
+    }
+  });
+
+  it('只在加载期间显示占位，离开后不再尝试备用目录', async () => {
+    let reject;
+    fetch.mockReturnValueOnce(new Promise((resolve, fail) => { reject = fail; }));
+    window.eval(source);
+    const loading = select('.ujn-library__loading');
+    expect(loading.hidden).toBe(false);
+    expect(select('#library-results').getAttribute('aria-busy')).toBe('true');
+    document.body.replaceChildren();
+    reject(new Error());
+    await vi.waitFor(() => expect(loading.hidden).toBe(true), { interval: 1 });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('分批创建卡片，加载后从新增的第一门课程继续键盘浏览', async () => {
@@ -145,8 +222,8 @@ describe('济大资料库', () => {
     { version: 1, courses: [course, { ...course, id: 'a#b&course=other' }] },
     { version: 1, courses: [{ ...course, aliases: 'OS' }] },
     { version: 1, courses: [{ ...course, questions: -1 }] },
-  ])('目录结构异常时隐藏数量与外链，允许重试', async invalid => {
-    fetch.mockResolvedValueOnce(response(invalid));
+  ])('两份目录结构都异常时隐藏数量与外链，允许重试', async invalid => {
+    fetch.mockResolvedValueOnce(response(invalid)).mockResolvedValueOnce(response({ ...invalid, snapshotDate: '2026-12-15' }));
     await run();
     expect(status()).toContain('暂时无法');
     expect(cards()).toHaveLength(0);
@@ -156,7 +233,7 @@ describe('济大资料库', () => {
     select('.ujn-library__retry').click();
     await vi.waitFor(() => expect(cards()).toHaveLength(2), { interval: 1 });
     expect(document.activeElement).toBe(select('input'));
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([index, location.origin + '/assets/library/catalogue.json', index]);
   });
 
   it('导航重新进入时忽略过期响应，不重复挂载，目录字符串只显示为文本', async () => {
@@ -166,19 +243,21 @@ describe('济大资料库', () => {
     window.eval(source);
     expect(fetch).toHaveBeenCalledTimes(1);
     document.body.innerHTML = page;
-    const hostile = { ...course, name: '<img src=x>', url: 'https://example.test/' };
+    const hostile = { ...course, name: '<img src=x>', category: '<img src=y>', url: 'https://example.test/' };
     fetch.mockResolvedValueOnce(response({ version: 1, courses: [hostile] }));
     await run();
     resolve(response());
     await new Promise(done => setTimeout(done, 0));
     expect(cards()).toHaveLength(1);
     expect(cards()[0].querySelector('img')).toBeNull();
+    expect(select('[name=category]').lastElementChild.textContent).toContain(hostile.category);
+    expect(select('[name=category] img')).toBeNull();
     expect(cards()[0].textContent).toContain(hostile.name);
     expect(cards()[0].href).toBe(new URL('https://济大资料.cc/#/?course=os').href);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('HTTP 失败时不展示返回的目录或课程链接', async () => {
+  it('HTTP 失败且备用目录无日期时不展示返回的目录或课程链接', async () => {
     fetch.mockResolvedValueOnce({ ...response(), ok: false, status: 503 });
     await run();
     expect(cards()).toHaveLength(0);
