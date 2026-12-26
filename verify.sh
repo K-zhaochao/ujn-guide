@@ -58,9 +58,10 @@ verify_site() {
     python -m pip install -r requirements.txt "pip-audit==2.10.1"
   fi
 
-  run_and_log "run site build unit tests" "$report_root/unit-tests.log" npm run test:build
   run_and_log "run frontend unit tests" "$report_root/frontend-unit-tests.log" npm run test:frontend
   run_and_log "run strict site build" "$report_root/build.log" npm run build
+  # 生成物测试依赖本轮构建的 site/，避免在新工作区跳过或误读上一次的页面。
+  run_and_log "run site build unit tests" "$report_root/unit-tests.log" npm run test:build
 
   if [[ "$skip_audit" == false ]]; then
     npm audit --include=dev --audit-level=high --json | tee "$report_root/npm-audit.json"

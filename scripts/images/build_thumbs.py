@@ -9,17 +9,17 @@
     python scripts/images/build_thumbs.py --force    # 全部重生成
     python scripts/images/build_thumbs.py --check    # 只校验（CI 用，缺失即失败）
 
-缩略图是**提交进仓库的产物**：站点构建不需要 Pillow，克隆下来就能构建。
+缩略图是提交进仓库的产物，维护前请先运行 npm ci。
 换图后记得重新生成并一起提交，否则卡牌墙会继续用旧缩略图（--check 会提示）。
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
 from pathlib import Path
-
-from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = PROJECT_ROOT / "docs" / "assets" / "images" / "宠物收集录" / "猫猫图集"
@@ -36,14 +36,10 @@ def is_fresh(source: Path, thumb: Path) -> bool:
 
 
 def build_thumb(source: Path, target: Path, width: int, quality: int) -> tuple[int, int]:
-    with Image.open(source) as image:
-        image = image.convert("RGBA") if image.mode in ("P", "LA", "RGBA") else image.convert("RGB")
-        if image.width > width:
-            height = round(image.height * width / image.width)
-            image = image.resize((width, height), Image.LANCZOS)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, "WEBP", quality=quality, method=6)
-    return target.stat().st_size, image.width
+    result = subprocess.check_output([
+        "node", Path(__file__).with_name("webp.mjs"), source, target, str(width), str(quality), "thumbnail",
+    ])
+    return target.stat().st_size, json.loads(result)["after"][0]
 
 
 def main() -> None:
@@ -88,7 +84,7 @@ def main() -> None:
         after += size
         print(f"  {source.stat().st_size / 1024:7.0f} KB -> {size / 1024:5.0f} KB  ({width}px)  {source.name}")
     print(f"[thumbs] 生成 {len(stale)} 张，{before / 1048576:.1f} MB -> {after / 1048576:.1f} MB"
-          f"（省 {100 - after / before * 100:.0f}%），输出目录 {thumb_dir.relative_to(PROJECT_ROOT)}")
+          f"（省 {100 - after / before * 100:.0f}%），输出目录 {thumb_dir}")
 
 
 if __name__ == "__main__":

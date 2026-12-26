@@ -15,7 +15,7 @@ front-end open a swipeable viewer for that cat without any API request.
 
 卡牌封面用的是 ``thumbs/`` 里的缩略图（见 ``scripts/images/build_thumbs.py``）：
 原图往往 1600~2133px、单张最大 2 MB，而卡牌只有两三百像素宽。缩略图是提交进仓库的
-产物，站点构建不需要 Pillow；换图后要重新生成，否则这里会明确报错。
+产物。更换原图后需运行 build_thumbs.py 重新生成，缺失时这里会明确报错。
 """
 
 from __future__ import annotations

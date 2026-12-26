@@ -67,9 +67,10 @@ function Invoke-SiteVerification {
             Invoke-CheckedCommand "install site Python dependencies" { python -m pip install -r requirements.txt "pip-audit==2.10.1" }
         }
 
-        Invoke-NpmCommand "run site build unit tests" (Join-Path $reportRoot "unit-tests.log") @("run", "test:build")
         Invoke-NpmCommand "run frontend unit tests" (Join-Path $reportRoot "frontend-unit-tests.log") @("run", "test:frontend")
         Invoke-NpmCommand "run strict site build" (Join-Path $reportRoot "build.log") @("run", "build")
+        # Run generated page checks against this build, including on fresh CI checkouts.
+        Invoke-NpmCommand "run site build unit tests" (Join-Path $reportRoot "unit-tests.log") @("run", "test:build")
 
         if (-not $SkipAudit) {
             Invoke-NpmCommand "audit site Node dependencies" (Join-Path $reportRoot "npm-audit.json") @("audit", "--include=dev", "--audit-level=high", "--json")

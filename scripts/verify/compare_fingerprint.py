@@ -14,10 +14,9 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
-
-from PIL import Image, ImageChops
 
 OUT_DIR = Path(sys.argv[3]) if len(sys.argv) > 3 else Path.cwd()
 BEFORE_LABEL = sys.argv[1] if len(sys.argv) > 1 else "before"
@@ -51,16 +50,17 @@ def main() -> None:
         first = OUT_DIR / f"fp-{BEFORE_LABEL}-{name}.png"
         second = OUT_DIR / f"fp-{AFTER_LABEL}-{name}.png"
         if not (first.is_file() and second.is_file()):
-            print(f"  ? {name}: 缺少截图，跳过")
-            continue
-        a, b = Image.open(first).convert("RGB"), Image.open(second).convert("RGB")
-        if a.size != b.size:
-            print(f"  ✗ {name}: 尺寸不同 {a.size} -> {b.size}")
+            print(f"  ✗ {name}: 缺少截图")
             problems += 1
             continue
-        diff = ImageChops.difference(a, b).convert("L")
-        changed = sum(1 for pixel in diff.getdata() if pixel > 8)
-        ratio = changed / (a.size[0] * a.size[1])
+        a, b, changed = json.loads(subprocess.check_output([
+            "node", Path(__file__).with_name("diff-pixels.mjs"), first, second,
+        ]))
+        if a != b:
+            print(f"  ✗ {name}: 尺寸不同 {a} -> {b}")
+            problems += 1
+            continue
+        ratio = changed / (a[0] * a[1])
         ok = ratio < TOLERANCE
         print(f"  {'✓' if ok else '✗'} {name}: 明显不同像素 {changed}（{ratio * 100:.2f}%）")
         if not ok:

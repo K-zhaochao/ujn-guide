@@ -17,14 +17,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
-
-from PIL import Image
-
-# 站点里有 14000px 级的校区地图，属于正常素材，这里放宽 Pillow 的解压炸弹阈值。
-Image.MAX_IMAGE_PIXELS = 300_000_000
+from urllib.parse import quote, unquote, urlsplit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = PROJECT_ROOT / "docs"
@@ -36,48 +34,54 @@ MIN_BYTES = 200 * 1024  # 小于 200 KB 的不折腾
 
 def iter_targets(paths: list[Path], min_bytes: int) -> list[Path]:
     if paths:
-        candidates = [p for p in paths if p.is_file()]
+        candidates = list(dict.fromkeys(p.resolve() for p in paths if p.is_file() and not p.is_symlink()))
     else:
         candidates = [p for p in ASSETS_DIR.rglob("*") if p.is_file()]
     return sorted(
         (
             p
             for p in candidates
-            if p.suffix.lower() in RASTER_SUFFIXES and p.stat().st_size >= min_bytes
+            if p.resolve().is_relative_to(ASSETS_DIR) and not p.is_symlink()
+            and p.suffix.lower() in RASTER_SUFFIXES and p.stat().st_size >= min_bytes
         ),
         key=lambda p: p.stat().st_size,
         reverse=True,
     )
 
 
-def convert(source: Path, max_width: int, quality: int, keep_original: bool) -> dict:
+def convert(source: Path, max_width: int, quality: int) -> dict:
     target = source.with_suffix(".webp")
-    with Image.open(source) as image:
-        original_size = image.size
-        image = image.convert("RGBA") if image.mode in ("P", "LA", "RGBA") else image.convert("RGB")
-        if image.width > max_width:
-            height = round(image.height * max_width / image.width)
-            image = image.resize((max_width, height), Image.LANCZOS)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, "WEBP", quality=quality, method=6)
-    if not keep_original and target.stat().st_size < source.stat().st_size:
-        source.unlink()
-    return {
-        "source": source,
-        "target": target,
-        "before": original_size,
-        "after": (image.width, image.height),
-        "before_bytes": 0,  # 由调用方补齐
-    }
+    result = subprocess.check_output([
+        "node", Path(__file__).with_name("webp.mjs"), source, target, str(max_width), str(quality),
+    ])
+    return {"source": source, "target": target, **json.loads(result)}
 
 
-def rewrite_references(old_name: str, new_name: str) -> list[Path]:
+def rewrite_references(source: Path, target: Path) -> list[Path]:
+    """只改指向这个本地文件的链接，保留同名的外部链接、参数和说明文字。"""
     changed = []
+    links = re.compile(r"""(?P<start>\]\(\s*<?|(?:src|href)=["'])(?P<url>[^"'\s<>)]+)""")
     for page in DOCS_DIR.rglob("*.md"):
-        text = page.read_text(encoding="utf-8")
-        if old_name not in text:
+        if page.is_symlink():
             continue
-        updated = text.replace(old_name, new_name)
+        text = page.read_text(encoding="utf-8")
+        if source.name not in text and quote(source.name) not in text:
+            continue
+
+        def rewrite(match):
+            url = match["url"]
+            parts = urlsplit(url)
+            path = unquote(parts.path)
+            if parts.scheme or parts.netloc or not path.endswith(source.name):
+                return match[0]
+            base = DOCS_DIR if path.startswith("/") else page.parent
+            if (base / path.lstrip("/")).resolve() != source:
+                return match[0]
+            return match["start"] + parts._replace(path=parts.path.removesuffix(source.suffix) + target.suffix).geturl()
+
+        updated = links.sub(rewrite, text)
+        if updated == text:
+            continue
         page.write_text(updated, encoding="utf-8", newline="\n")
         changed.append(page)
     return changed
@@ -89,9 +93,10 @@ def main() -> None:
     parser.add_argument("--max-width", type=int, default=2000, help="最大宽度（默认 2000）")
     parser.add_argument("--quality", type=int, default=82, help="WebP 质量（默认 82）")
     parser.add_argument("--min-kb", type=int, default=200, help="小于该体积的文件跳过（默认 200KB）")
-    parser.add_argument("--apply", action="store_true", help="真正执行转换与改写")
+    mode_args = parser.add_mutually_exclusive_group()
+    mode_args.add_argument("--apply", action="store_true", help="真正执行转换与改写")
     parser.add_argument("--keep-original", action="store_true", help="保留原图")
-    parser.add_argument("--check", action="store_true", help="只报告（默认行为）")
+    mode_args.add_argument("--check", action="store_true", help="只报告（默认行为）")
     args = parser.parse_args()
 
     targets = iter_targets(args.paths, args.min_kb * 1024)
@@ -99,20 +104,25 @@ def main() -> None:
         print("[images] 没有需要处理的位图（阈值 %d KB）" % args.min_kb)
         return
 
-    mode = "APPLY" if args.apply and not args.check else "CHECK"
+    mode = "APPLY" if args.apply else "CHECK"
     print(f"[images] {mode}：{len(targets)} 个候选文件，最大宽度 {args.max_width}px，质量 {args.quality}")
     total_before = total_after = 0
     rows = []
     for source in targets:
         before_bytes = source.stat().st_size
         if not args.apply:
-            with Image.open(source) as image:
-                after = (min(image.width, args.max_width), image.height)
-            rows.append((source, before_bytes, None, after))
+            rows.append((source, before_bytes, None, None))
             continue
-        result = convert(source, args.max_width, args.quality, args.keep_original)
+        if source.with_suffix(".webp").exists() or any(
+            other != source and other.name == source.name for other in ASSETS_DIR.rglob("*")
+        ):
+            print(f"[images] 跳过 {source.name}，已有目标文件或存在重名图片，请手动核对。")
+            continue
+        result = convert(source, args.max_width, args.quality)
         after_bytes = result["target"].stat().st_size
-        references = rewrite_references(source.name, result["target"].name)
+        references = rewrite_references(source, result["target"])
+        if references and not args.keep_original and after_bytes < before_bytes:
+            source.unlink()
         total_before += before_bytes
         total_after += after_bytes
         rows.append((source, before_bytes, after_bytes, result["after"]))
