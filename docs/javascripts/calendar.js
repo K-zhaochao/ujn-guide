@@ -1,16 +1,16 @@
 /* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
 import { watchDay } from './schedule-clock.js?v=20261226-6';
 import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, weekday, weekdays } from './schedule.js?v=20261226-6';
-import { agenda } from './agenda.js?v=20261226-6';
+import { agenda, agendaSource } from './agenda.js?v=20261226-7';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
   return (d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日';
 }
 
-function homeCalendar(root, terms) {
+function homeCalendar(root, terms, renderAgenda) {
   const panel = root.closest('.ujn-page')?.querySelector('[data-home-agenda]');
-  const updateAgenda = panel && agenda(panel, terms);
+  const updateAgenda = panel && (renderAgenda?.(panel, agendaSource(panel, terms)) || agenda(panel, terms));
   watchDay(root, today => {
     const term = termFor(terms, today);
     const week = termWeek(today, term.start);
@@ -28,14 +28,14 @@ function homeCalendar(root, terms) {
   });
 }
 
-export function mount(root) {
+export function mount(root, renderAgenda) {
   if (!root?.isConnected || root.dataset.weekReady) return;
   const terms = termsOf(root);
   const home = root.hasAttribute('data-ujn-today');
   const viewer = root.querySelector('[data-week-view]');
   if (!terms.length || (!home && !viewer)) return;
   root.dataset.weekReady = 'true';
-  if (home) return homeCalendar(root, terms);
+  if (home) return homeCalendar(root, terms, renderAgenda);
 
   const get = selector => viewer.querySelector(selector);
   const prev = get('[data-prev]');

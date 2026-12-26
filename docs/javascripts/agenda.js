@@ -1,7 +1,7 @@
 /* 首页周条以选中的日期为准。没有私人安排时，展示校历中真正存在的节点。 */
 import { currentSlots, minuteClock } from './schedule-clock.js?v=20261226-6';
 import { element, icon } from './personal.js?v=20261226-1';
-import { byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-6';
+import { beijingDay, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-6';
 
 function milestone(stamp, terms) {
   const { start, end, exams, name } = termFor(terms, stamp);
@@ -11,6 +11,46 @@ function milestone(stamp, terms) {
   if (!exams) return [name + '学期 · 第 ' + termWeek(stamp, start) + ' 周', shortDate(end) + ' 学期结束'];
   if (stamp < exam) return ['距集中考试还有 ' + (exam - stamp) / DAY + ' 天', shortDate(exam) + ' 进入考试周'];
   return ['集中考试周', '具体场次以考试通知为准'];
+}
+
+function focusItem(items, date, today, now) {
+  const live = currentSlots(items, date, now);
+  let item = live.keys().next().value || items[0];
+  const state = live.get(item);
+  let status = '';
+  if (state) status = state.active ? '进行中 · ' : '下一项 · ';
+  else if (item && date === today) {
+    item = items.reduce((last, entry) => entry.end >= last.end ? entry : last);
+    status = '今日已结束 · ';
+  }
+  return { item, state, status };
+}
+
+async function lookup(place) {
+  const { mapPoints, venue } = await import('./campus-index.js?v=20261226-5');
+  return venue(await mapPoints(), place);
+}
+
+// 同一份日程与时钟同时支持 Vue 界面和静态页的基础操作。
+export function agendaSource(root, terms) {
+  return {
+    today: beijingDay(), shortDate, iso, lookup, clock: paint => minuteClock(root, paint),
+    week(stamp) {
+      const first = monday(stamp);
+      const days = byDay(schedule.read(), first, first + WEEK);
+      return weekdays.map((name, i) => {
+        const date = first + i * DAY;
+        const stamp = new Date(date);
+        return { name, date, month: stamp.getUTCMonth() + 1, day: stamp.getUTCDate(), items: days.get(date) || [] };
+      });
+    },
+    describe({ items, date }, today, now) {
+      const { item, state, status } = focusItem(items, date, today, now);
+      const [title, detail] = item ? [item.title, status + item.start + '–' + item.end] : milestone(date, terms);
+      const countdown = state ? (state.active ? '还剩 ' + state.left : state.left + '后') : '';
+      return { title, detail, item, state, countdown };
+    },
+  };
 }
 
 export function agenda(root, terms) {
@@ -53,8 +93,7 @@ export function agenda(root, terms) {
     route.removeAttribute('href');
     if (!place) return;
     try {
-      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-5');
-      const match = venue(await mapPoints(), place);
+      const match = await lookup(place);
       if (!root.isConnected || lastPlace !== place || !match) return;
       route.href = match.url;
       route.setAttribute('aria-label', '看地图，查看' + match.label);
@@ -68,16 +107,9 @@ export function agenda(root, terms) {
   let displayed;
   const refresh = minuteClock(root, now => {
     const items = days.get(selected) || [];
-    const live = currentSlots(items, selected, now);
-    let item = live.keys().next().value || items[0];
-    const state = live.get(item);
-    let status = '';
+    const { item, state, status } = focusItem(items, selected, today, now);
     if (state) {
-      status = state.active ? '进行中 · ' : '下一项 · ';
       countdown.textContent = state.active ? '还剩 ' + state.left : state.left + '后';
-    } else if (item && selected === today) {
-      item = items.reduce((last, entry) => entry.end >= last.end ? entry : last);
-      status = '今日已结束 · ';
     }
     countdown.hidden = !state;
     summary.classList.toggle('is-active', Boolean(state?.active));

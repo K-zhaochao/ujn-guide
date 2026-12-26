@@ -5,7 +5,7 @@ import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js
 import { collection } from './saved.js?v=20261226-7';
 import { pins } from './contacts.js?v=20261226-5';
 import { completed, preference } from './arrival.js?v=20261226-1';
-import { choices, defaults, entries } from './quick-access.js?v=20261226-3';
+import { choices, defaults, entries } from './quick-access.js?v=20261226-7';
 
 const format = 'ujn-personal';
 const limit = 8 * 1024 * 1024;

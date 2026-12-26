@@ -278,6 +278,8 @@
 .ujn-service-links a::after { content: "›"; color: var(--ujn-muted); font-size: .95rem; }
 .ujn-service-links a:hover { color: var(--ujn-action); background: var(--ujn-soft); }
 .ujn-home-agenda { display: flex; flex-direction: column; }
+/* 为按需加载的周条和摘要预留空间，避免首屏文字、插图与日程依次撑开网格。 */
+.js .ujn-home-agenda { min-height: 14.15rem; }
 [data-agenda-preview] { flex: 1; display: grid; gap: .56rem; font-size: .74rem; }
 .ujn-agenda-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ujn-agenda-strip button {

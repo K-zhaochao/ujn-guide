@@ -14,10 +14,13 @@ export function releaseDetached() {
   }
 }
 
-export function enhance(host, component, props = {}) {
+export function enhance(host, component, props = {}, { replace = false } = {}) {
   if (!host?.isConnected) return false;
   if (mounted.has(host)) return true;
   const original = [...host.childNodes];
+  // WebKit 会在清空已有网格和插入第一个图标之间结算一次尺寸。
+  // 对没有外部引用的导航容器，在脱离文档的同名节点上完成第一次渲染再一次替换。
+  const container = replace ? host.cloneNode(false) : host;
   const previousFocus = original.findIndex(node => node.contains(document.activeElement));
   const app = createApp({
     render: () => h(ElConfigProvider, { locale: zhCN, button: { autoInsertSpace: false } },
@@ -26,20 +29,25 @@ export function enhance(host, component, props = {}) {
   app.config.idPrefix = 'campus-' + ++sequence;
   app.config.throwUnhandledErrorInProduction = true;
   try {
-    app.mount(host);
-    mounted.set(host, app);
-    host.dataset.campusComponent = component.name || component.__name;
+    app.mount(container);
+    mounted.set(container, app);
+    container.dataset.campusComponent = component.name || component.__name;
+    if (replace) host.replaceWith(container);
     if (previousFocus >= 0 && document.activeElement === document.body) {
-      const target = host.childNodes[previousFocus];
+      const target = container.childNodes[previousFocus];
       if (target?.matches?.('button,a,input')) target.focus({ preventScroll: true });
     }
     return true;
   } catch (error) {
     // 保留原节点、链接和已绑定的监听器，不用 innerHTML 重建或编译用户内容。
-    if (host.__vue_app__) app.unmount();
-    host.replaceChildren(...original);
-    host.removeAttribute('data-v-app');
-    delete host.dataset.campusComponent;
+    if (container.__vue_app__) app.unmount();
+    mounted.delete(container);
+    if (replace && container.isConnected) container.replaceWith(host);
+    if (!replace) {
+      host.replaceChildren(...original);
+      host.removeAttribute('data-v-app');
+      delete host.dataset.campusComponent;
+    }
     console.warn('保留静态页面控件', error);
     return false;
   }

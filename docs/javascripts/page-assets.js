@@ -32,8 +32,22 @@
   async function loadPageAssets() {
     const page = document.querySelector('.ujn-page');
     if (!page) return;
+    function stylesheet(filename) {
+      const style = page.parentElement?.querySelector('link[href*="/' + filename + '"]');
+      return !style || style.sheet || new Promise(resolve => {
+        style.addEventListener('load', () => resolve(true), { once: true });
+        style.addEventListener('error', () => resolve(false), { once: true });
+      });
+    }
+    // 返回首页时 WebKit 会短暂把未设尺寸的图标放大到整屏宽度。
+    // 等待同一页的样式就绪，避免旧组件先绘制再被重排。
+    if (page.dataset.pageKind === 'home') {
+      await stylesheet('home.css');
+      if (!page.isConnected) return;
+    }
     const tabs = page.querySelector('.ujn-services-nav');
-    if (tabs && tabs.hidden) {
+    async function guideTabs(tabs) {
+      if (!tabs.hidden || await enhance(page, 'mountGuide', tabs) || !tabs.isConnected) return;
       tabs.addEventListener('click', event => {
         const selected = event.target.closest('button');
         if (!selected) return;
@@ -77,12 +91,7 @@
     // 即时导航回访时脚本可能已经缓存，新的网格样式却还没生效。
     // 先并行加载两者，再显示结果。加载失败仍可使用正文里的学院列表或楼层原图。
     async function styled(node, filename, module) {
-      const style = page.parentElement?.querySelector('link[href*="/' + filename + '"]');
-      const ready = !style || style.sheet || new Promise(resolve => {
-        style.addEventListener('load', () => resolve(true), { once: true });
-        style.addEventListener('error', () => resolve(false), { once: true });
-      });
-      const [available, feature] = await Promise.all([ready, module]);
+      const [available, feature] = await Promise.all([stylesheet(filename), module]);
       if (available && node.isConnected) await feature.mount(node);
     }
     await Promise.all([
@@ -92,10 +101,20 @@
         ]);
         await enhance(page, 'mountShell', saved, personal);
       }),
-      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-3')).mount(page)),
+      load(tabs, guideTabs),
+      load(page.querySelector('.ujn-service-jumps'), nav => enhance(page, 'mountCatalog', nav)),
+      load(page.querySelector('[data-quick-edit]'), async () => {
+        const quick = await import('./quick-access.js?v=20261226-7');
+        if (!await enhance(page, 'mountShortcuts', quick)) quick.mount(page);
+      }),
       load(page.querySelector('[data-term-start]'), async term => {
         if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-6')).mount(term);
-        else (await import('./calendar.js?v=20261226-6')).mount(term);
+        else {
+          const calendar = await import('./calendar.js?v=20261226-7');
+          if (!term.hasAttribute('data-ujn-today') || !await enhance(page, 'mountAgenda', term, calendar)) {
+            calendar.mount(term);
+          }
+        }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-5')).mount(node)),
       load(page.querySelector('[data-program-search]'), node =>

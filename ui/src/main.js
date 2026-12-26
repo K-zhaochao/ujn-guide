@@ -3,6 +3,7 @@ import 'element-plus/theme-chalk/el-icon.css';
 import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
+import { ref } from 'vue';
 import { enhance, linkData, releaseDetached } from './runtime.js';
 import TopNavigation from './components/TopNavigation.vue';
 import MobileDock from './components/MobileDock.vue';
@@ -26,4 +27,47 @@ export function mountShell(page, saved, personal) {
   if (dialog && !dialog.open) enhance(dialog.querySelector('.ujn-saved__body'), SavedPanel, { saved, dialog });
   saved.bindPage();
   return true;
+}
+
+export async function mountShortcuts(page, api) {
+  const edit = page.querySelector('[data-quick-edit]');
+  const { default: QuickAccess } = await import('./components/QuickAccess.vue');
+  if (!edit?.isConnected) return false;
+  const grid = page.querySelector('.ujn-home-quick');
+  const root = grid || document.createElement('div');
+  if (!grid) edit.parentElement.after(root);
+  return enhance(root, QuickAccess, { page, edit, api, hasGrid: Boolean(grid) }, { replace: Boolean(grid) });
+}
+
+export async function mountGuide(page, group) {
+  const items = [...group.querySelectorAll('button')].map(button => ({
+    panel: page.querySelector('#' + button.getAttribute('aria-controls')), title: button.textContent.trim(),
+  }));
+  if (!items.length || items.some(item => !item.panel)) return false;
+  const { default: GuideTabs } = await import('./components/GuideTabs.vue');
+  return enhance(group, GuideTabs, { group, items });
+}
+
+export async function mountAgenda(page, term, calendar) {
+  const { default: DayAgenda } = await import('./components/DayAgenda.vue');
+  if (!page.isConnected) return false;
+  calendar.mount(term, (panel, source) => {
+    const today = ref(source.today);
+    const timetable = panel.querySelector('.ujn-home-heading a').href;
+    const calendarURL = panel.querySelector('[data-agenda-preview] a').href;
+    if (enhance(panel, DayAgenda, { today, source, panel, timetable, calendarURL })) {
+      return date => { today.value = date; };
+    }
+  });
+  return true;
+}
+
+export async function mountCatalog(page, nav) {
+  const { default: ServiceCatalog } = await import('./components/ServiceCatalog.vue');
+  if (!page.isConnected) return false;
+  const host = document.createElement('section');
+  host.setAttribute('aria-label', '查找服务');
+  host.dataset.pagefindIgnore = '';
+  nav.before(host);
+  return enhance(host, ServiceCatalog, { page, nav });
 }

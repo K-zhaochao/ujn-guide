@@ -40,8 +40,8 @@ export function selection() {
   return [...new Set([...choices.read(), ...defaults])].slice(0, defaults.length);
 }
 
-function service(id) {
-  if (id === 'all') return { name: '全部服务', label: '全部服务，固定' };
+export function service(id) {
+  if (id === 'all') return { name: '全部服务', label: '全部服务，固定', url: new URL('tools/', base) };
   const [name, path, detail] = entries.get(id);
   const external = path.startsWith('https://');
   const label = [name, detail, external && '在新标签页打开'].filter(Boolean).join('，');
@@ -76,7 +76,7 @@ function paint(node, id) {
 }
 
 function refreshHome() {
-  const links = document.querySelectorAll('.ujn-home-quick a:not([data-quick="all"])');
+  const links = document.querySelectorAll('.ujn-home-quick:not([data-campus-component]) a:not([data-quick="all"])');
   if (!links.length) return;
   const ids = selection();
   links.forEach((link, i) => {
@@ -88,7 +88,7 @@ window.addEventListener('storage', event => {
   if (!event.key || event.key === choices.name) refreshHome();
 });
 
-function editor(page) {
+export function editor(page) {
   const dialog = element('dialog', 'ujn-dialog quick-editor');
   dialog.setAttribute('aria-labelledby', 'quick-title');
   dialog.setAttribute('aria-describedby', 'quick-guide');
@@ -179,6 +179,7 @@ function editor(page) {
     dialog.close();
     if (!changed) return;
     choices.write(draft.join() === defaults.join() ? [] : draft, '首页入口已更新');
+    page.dispatchEvent(new Event('quickchange'));
     refreshHome();
   });
   dialog.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()));

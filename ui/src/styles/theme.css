@@ -1,4 +1,8 @@
 /* 共用 Element Plus 变量，正文和原有控件仍采用校园通排版。 */
+/* 即时导航的正文样式可能晚一帧到达；限定 SVG 画布的初始尺寸。 */
+:where(.ujn-home-quick svg) { width: 2.55rem; height: 2.55rem; }
+:where(.ujn-service-list svg) { max-width: 7rem; }
+:where(.ujn-home-campus) { max-height: 17rem; }
 [data-campus-component], .campus-ui {
   --el-font-family: var(--ujn-ui-font);
   --el-color-primary: var(--ujn-action);
