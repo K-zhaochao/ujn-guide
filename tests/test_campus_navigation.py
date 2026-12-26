@@ -32,13 +32,16 @@ class FinderTests(unittest.TestCase):
             self.assertEqual(json.loads(index.read_text(encoding="utf-8")), rooms)
 
     def test_office_links_survive_number_and_order_changes_without_guessing_duplicate_names(self):
-        page = SimpleNamespace(file=SimpleNamespace(src_uri="phone-book/colleges.md"))
+        page = SimpleNamespace(file=SimpleNamespace(src_uri="phone-book/colleges.md"), present_anchor_ids=set())
 
         def anchors(offices):
+            page.present_anchor_ids.clear()
             table = "".join(f"<tr><td>{name}</td><td>{num}</td></tr>" for name, num in offices)
             html = f'<h2 id="_2">一、学院</h2><details><table>{table}</table></details>'
             result = finder.on_page_content(html, page=page)
-            return [row.attrs.get("id") for row in LexborHTMLParser(result).css("tr")]
+            identifiers = [row.attrs.get("id") for row in LexborHTMLParser(result).css("tr")]
+            self.assertEqual(page.present_anchor_ids, set(identifiers) - {None})
+            return identifiers
 
         first, second = anchors([("教学管理办公室", "0000"), ("学生工作办公室", "0001")])
         self.assertRegex(first, "^office-[0-9a-f]{12}$")

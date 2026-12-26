@@ -24,9 +24,12 @@ def on_page_content(html, *, page, **kwargs):
         key = (heading + "\n" + title).encode("utf-8")
         rows.append((item, "office-" + hashlib.sha256(key).hexdigest()[:12]))
     counts = Counter(anchor for _, anchor in rows)
+    page_ids = getattr(page, "present_anchor_ids", None)
     for row, anchor in rows:
         if counts[anchor] == 1:
             row.attrs["id"] = anchor
+            if page_ids is not None:
+                page_ids.add(anchor)
     return body.inner_html
 
 
