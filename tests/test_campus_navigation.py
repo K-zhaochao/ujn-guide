@@ -158,6 +158,20 @@ class FinderTests(unittest.TestCase):
 
 
 class NavigationTests(unittest.TestCase):
+    def test_shortcut_gradients_are_available_in_both_host_documents(self):
+        sprite = (ROOT / "docs/assets/images/shortcuts.svg").read_text(encoding="utf-8")
+        colors = {node.attrs["id"] for node in LexborHTMLParser(sprite).css("linearGradient")}
+        self.assertIn("q-pin", colors)
+        self.assertIn("q-all", colors)
+        for source in ("index.md", "tools/index.md", "tools/targets.md"):
+            with self.subTest(source=source):
+                page = SimpleNamespace(file=SimpleNamespace(src_uri=source))
+                page.content = (ROOT / "docs" / source).read_text(encoding="utf-8")
+                home.on_page_context({}, page=page, config={"docs_dir": ROOT / "docs"})
+                result = LexborHTMLParser(page.content)
+                found = [node.attrs["id"] for node in result.css("[data-quick-colors] linearGradient")]
+                self.assertCountEqual(found, colors if source != "tools/targets.md" else [])
+
     def test_only_leading_standalone_return_link_is_moved(self):
         page = SimpleNamespace(url="site-guide/main-campus/library-guide/", meta={})
         after = '<p>请<a href="../">返回</a>查看地图。</p>'

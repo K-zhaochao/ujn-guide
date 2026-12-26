@@ -5,7 +5,7 @@
     <path fill="#3267e6" d="M7 37 33 26l23 11-25 12Z"/>
     <path d="M7 44 31 55l25-11" fill="none" stroke="#2752b9" stroke-width="4" stroke-linejoin="round"/>
     <path fill="#204dc2" d="M14 20v14q18 14 36 0V20z"/>
-    <path d="M3 19 32 6l29 13-29 14Z" fill="url(#q-study)"/>
+    <path d="M3 19 32 6l29 13-29 14Z" fill="url(#q-study) #3570eb"/>
     <path d="M32 19 54 27v8" fill="none" stroke="#ffce61" stroke-width="3" stroke-linecap="round"/>
     <circle cx="32" cy="19" r="3" fill="#fff"/>
     <path d="M54 31q-3 0-4 11h8q-1-11-4-11Z" fill="#ffb62e"/>
@@ -14,7 +14,7 @@
     <defs><linearGradient id="q-book" x2=".35" y2="1"><stop stop-color="#52a8ff"/><stop offset="1" stop-color="#1958f0"/></linearGradient></defs>
     <path fill="#2058e3" d="m6 22 28-13 24 12v26L30 59 6 48z"/>
     <path d="M8 18v26l23 10 25-11V18Z" fill="#a2cbff"/>
-    <path d="M5 14q14 0 25 8 10-7 27-8v28q-9-1-27 10-9-7-25-9z" fill="url(#q-book)"/>
+    <path d="M5 14q14 0 25 8 10-7 27-8v28q-9-1-27 10-9-7-25-9z" fill="url(#q-book) #378aff"/>
     <path d="M30 22v30q10-7 27-10V14q-17 2-27 8" fill="#1854de" opacity=".4"/>
     <path d="M10 8q10 0 20 9 9-8 22-9v28q-11 1-22 9-10-8-20-9Z" fill="#e5f2ff"/>
     <path d="M30 17Q19 8 10 8v28q10 1 20 9Z" fill="#fff"/>
@@ -25,7 +25,7 @@
     <defs><linearGradient id="q-calc" x2=".6" y2="1"><stop stop-color="#b59aff"/><stop offset="1" stop-color="#6854f4"/></linearGradient></defs>
     <g transform="rotate(9 32 32)">
       <rect x="11" y="7" width="43" height="53" rx="9" fill="#5148e3"/>
-      <rect x="9" y="4" width="43" height="53" rx="9" fill="url(#q-calc)"/>
+      <rect x="9" y="4" width="43" height="53" rx="9" fill="url(#q-calc) #896cfa"/>
       <rect x="15" y="11" width="31" height="12" rx="3" fill="#fff"/>
       <path d="M20 31h21M20 39h15M20 47h15" stroke="#ecedff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/>
       <rect x="38" y="29" width="8" height="21" rx="3" fill="#ffce5b"/>
@@ -34,7 +34,7 @@
   <symbol id="phone" viewBox="0 0 64 64">
     <defs><linearGradient id="q-phone" x2=".65" y2="1"><stop stop-color="#7cebb8"/><stop offset="1" stop-color="#13b581"/></linearGradient></defs>
     <path fill="#14a579" d="M14 12 9 18c-8 16 22 48 39 40l6-5-1-6Z"/>
-    <path d="M8 15c-4 18 22 43 40 40 4 0 10-9 8-12l-11-7q-3-1-5 1l-4 4q-11-4-15-15l4-5q2-2 0-5L18 7q-3-3-10 8Z" fill="url(#q-phone)"/>
+    <path d="M8 15c-4 18 22 43 40 40 4 0 10-9 8-12l-11-7q-3-1-5 1l-4 4q-11-4-15-15l4-5q2-2 0-5L18 7q-3-3-10 8Z" fill="url(#q-phone) #24ca8c"/>
     <path d="M35 8q19 2 21 21M35 18q9 1 11 11" fill="none" stroke="#23cf9b" stroke-width="5.5" stroke-linecap="round"/>
     <path d="m12 17 1 5m30 19 6 4" stroke="#aeffe4" stroke-width="2.5" stroke-linecap="round"/>
   </symbol>
@@ -42,14 +42,14 @@
     <defs><linearGradient id="q-pin" x2=".5" y2="1"><stop stop-color="#ffae68"/><stop offset=".6" stop-color="#ff6853"/><stop offset="1" stop-color="#f4434a"/></linearGradient></defs>
     <path fill="#a8dcff" d="m5 38 17-4 20 4 15-6 5 22-20 6-20-5-20 4z"/><path d="m22 34 20 4v22l-20-5z" fill="#65acff"/>
     <path d="m9 49 46-9" stroke="white" stroke-width="3"/>
-    <path d="M13 23a19 19 0 1 1 38 0c0 11-14 24-18 27q-1 1-3 0c-5-4-17-16-17-27Z" fill="url(#q-pin)"/>
+    <path d="M13 23a19 19 0 1 1 38 0c0 11-14 24-18 27q-1 1-3 0c-5-4-17-16-17-27Z" fill="url(#q-pin) #ff694c"/>
     <circle cx="32" cy="23" r="8.8" fill="#fff"/>
   </symbol>
   <symbol id="calendar" viewBox="0 0 64 64">
     <defs><linearGradient id="q-date" x2=".6" y2="1"><stop stop-color="#ffbf51"/><stop offset="1" stop-color="#ff7b28"/></linearGradient></defs>
     <g transform="rotate(-7 32 32)">
       <rect x="9" y="12" width="48" height="46" rx="9" fill="#ff902e"/>
-      <rect x="6" y="10" width="49" height="45" rx="9" fill="url(#q-date)"/>
+      <rect x="6" y="10" width="49" height="45" rx="9" fill="url(#q-date) #ff971f"/>
       <path d="M6 25h49v21q0 8-9 8H15q-9 0-9-8z" fill="#fff0c6"/>
       <path d="M6 25h49L50 43q-1 6-8 6H10q-6 0-5-8z" fill="#fff9ee"/>
       <path stroke="#da6525" stroke-width="5" stroke-linecap="round" d="M19 6v10M43 6v10"/>
@@ -60,7 +60,7 @@
     <defs><linearGradient id="q-id" x2=".5" y2="1"><stop stop-color="#5bdeed"/><stop offset="1" stop-color="#079fcf"/></linearGradient></defs>
     <rect x="6" y="15" width="52" height="40" rx="8" fill="#0478b9" transform="rotate(8 32 32)"/>
     <g transform="rotate(-8 32 32)">
-      <rect x="5" y="11" width="53" height="41" rx="8" fill="url(#q-id)"/>
+      <rect x="5" y="11" width="53" height="41" rx="8" fill="url(#q-id) #16b7de"/>
       <rect x="10" y="18" width="43" height="29" rx="5" fill="#e3fbff"/>
       <circle cx="22" cy="28" r="5" fill="#22b9db"/><path fill="#22b9db" d="M14 41q0-7 8-7t8 7Z"/>
       <path stroke="#62d2e8" stroke-width="3.3" stroke-linecap="round" d="M35 28h12M35 35h8"/>
@@ -71,7 +71,7 @@
     <defs><linearGradient id="q-plan" x2=".65" y2="1"><stop stop-color="#7eaaff"/><stop offset="1" stop-color="#3c6cfd"/></linearGradient></defs>
     <g transform="rotate(6 32 32)">
       <rect x="12" y="8" width="40" height="51" rx="7" fill="#294fd5"/>
-      <rect x="9" y="6" width="41" height="51" rx="7" fill="url(#q-plan)"/>
+      <rect x="9" y="6" width="41" height="51" rx="7" fill="url(#q-plan) #5783fe"/>
       <rect x="15" y="11" width="30" height="39" rx="4" fill="#ecf5ff"/>
       <path stroke="#3965e9" stroke-width="4" stroke-linecap="round" d="M24 6h12"/>
       <path stroke="#73abff" stroke-width="3.6" stroke-linecap="round" d="M21 21h18m-18 7h11m-11 7h6"/>
@@ -81,10 +81,10 @@
   </symbol>
   <symbol id="all" viewBox="0 0 64 64">
     <defs><linearGradient id="q-all" x2=".5" y2="1"><stop stop-color="#81adff"/><stop offset="1" stop-color="#4471e9"/></linearGradient></defs>
-    <rect x="7" y="8" width="21" height="21" rx="7" fill="url(#q-all)"/>
+    <rect x="7" y="8" width="21" height="21" rx="7" fill="url(#q-all) #608efa"/>
     <rect x="34" y="7" width="21" height="21" rx="7" fill="#75cafa" transform="rotate(13 45 18)"/>
     <rect x="7" y="35" width="21" height="21" rx="7" fill="#75cafa"/>
-    <rect x="34" y="35" width="21" height="21" rx="7" fill="url(#q-all)"/>
+    <rect x="34" y="35" width="21" height="21" rx="7" fill="url(#q-all) #608efa"/>
   </symbol>
   <symbol id="map" viewBox="0 0 64 64">
     <path d="m5 16 18-7 18 6 18-7v41l-18 7-18-6-18 7z" fill="#95dcff"/>
@@ -97,7 +97,7 @@
   <symbol id="seat" viewBox="0 0 64 64">
     <defs><linearGradient id="q-chair" x2=".35" y2="1"><stop stop-color="#bc9aff"/><stop offset="1" stop-color="#6b48e0"/></linearGradient></defs>
     <path d="M19 43v13m26-13v13" stroke="#3f4aaa" stroke-width="6" stroke-linecap="round"/>
-    <rect x="13" y="6" width="38" height="35" rx="11" fill="url(#q-chair)"/>
+    <rect x="13" y="6" width="38" height="35" rx="11" fill="url(#q-chair) #8a69ed"/>
     <path d="M17 31h30l6 8v7H11v-7Z" fill="#9b7afc"/>
     <path d="M9 28v10q0 7 8 7h30q8 0 8-7V28" fill="none" stroke="#7151ed" stroke-width="9" stroke-linecap="round"/>
     <path d="m24 20 5 5 10-11" stroke="white" stroke-width="4.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
@@ -106,7 +106,7 @@
     <defs><linearGradient id="q-portal" x2=".4" y2="1"><stop stop-color="#8cd0ff"/><stop offset="1" stop-color="#2860ed"/></linearGradient></defs>
     <path d="M12 23h40v28H12z" fill="#bce1ff"/>
     <path d="M16 23v27m11-27v27m11-27v27m10-27v27" stroke="#4a89ff" stroke-width="6"/>
-    <path d="m4 19 28-15 28 15v5H4z" fill="url(#q-portal)"/>
+    <path d="m4 19 28-15 28 15v5H4z" fill="url(#q-portal) #4e8af9"/>
     <circle cx="32" cy="16" r="4" fill="#fff"/>
     <rect x="8" y="47" width="48" height="6" rx="2" fill="#71b0ff"/>
     <rect x="4" y="52" width="56" height="6" rx="2" fill="#2366ec"/>
@@ -114,7 +114,7 @@
   </symbol>
   <symbol id="targets" viewBox="0 0 64 64">
     <defs><linearGradient id="q-targets" x2=".5" y2="1"><stop stop-color="#ff9771"/><stop offset="1" stop-color="#ed4767"/></linearGradient></defs>
-    <circle cx="28" cy="36" r="25" fill="#da3850"/><circle cx="30" cy="33" r="25" fill="url(#q-targets)"/>
+    <circle cx="28" cy="36" r="25" fill="#da3850"/><circle cx="30" cy="33" r="25" fill="url(#q-targets) #fb635c"/>
     <circle cx="30" cy="33" r="17" fill="#fff3ea"/><circle cx="30" cy="33" r="10" fill="#ff6362"/>
     <path d="m30 33 21-21" stroke="#4a60bd" stroke-width="5" stroke-linecap="round"/>
     <path d="M44 19V11l9-9v9h9l-9 9Z" fill="#ffca3d"/>
@@ -129,7 +129,7 @@
   <symbol id="arrival" viewBox="0 0 64 64">
     <defs><linearGradient id="q-arrival" x2=".4" y2="1"><stop stop-color="#47ceff"/><stop offset="1" stop-color="#2866ed"/></linearGradient></defs>
     <g transform="rotate(-7 30 34)">
-      <rect x="10" y="9" width="42" height="49" rx="7" fill="url(#q-arrival)"/>
+      <rect x="10" y="9" width="42" height="49" rx="7" fill="url(#q-arrival) #349afa"/>
       <rect x="15" y="16" width="32" height="36" rx="4" fill="#f1fbff"/>
       <rect x="21" y="5" width="20" height="12" rx="5" fill="#ffbd3b"/>
       <path d="M21 25h19M21 32h15m-15 7h7" stroke="#6db1fb" stroke-width="4" stroke-linecap="round"/>
@@ -153,7 +153,7 @@
   </symbol>
   <symbol id="offline" viewBox="0 0 64 64">
     <defs><linearGradient id="q-download" x2=".6" y2="1"><stop stop-color="#54ceff"/><stop offset="1" stop-color="#3266ef"/></linearGradient></defs>
-    <path d="M13 48a12 12 0 1 1 0-24 18 18 0 0 1 35-3 14 14 0 0 1 2 27Z" fill="url(#q-download)"/>
+    <path d="M13 48a12 12 0 1 1 0-24 18 18 0 0 1 35-3 14 14 0 0 1 2 27Z" fill="url(#q-download) #3e8bfa"/>
     <path d="M32 19v19m-8-7 8 8 8-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="12" y="53" width="40" height="5" rx="2.5" fill="#54a4ff"/>
   </symbol>
@@ -168,7 +168,7 @@
   <symbol id="award" viewBox="0 0 64 64">
     <defs><linearGradient id="q-award" x2=".35" y2="1"><stop stop-color="#ffdf66"/><stop offset="1" stop-color="#ff9b1c"/></linearGradient></defs>
     <path d="M17 36c-9 0-13-10-12-20h13m29 20c9 0 13-10 12-20H46M32 37v14" fill="none" stroke="#ffb63e" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M13 10q0-4 5-4h28q5 0 5 4-1 30-19 32-18-2-19-32" fill="url(#q-award)"/>
+    <path d="M13 10q0-4 5-4h28q5 0 5 4-1 30-19 32-18-2-19-32" fill="url(#q-award) #ffb52a"/>
     <path d="m32 11 4 7 8 2-6 5 1 8-7-4-7 4 1-8-6-5 8-2Z" fill="#fffaf0"/>
     <rect x="17" y="49" width="30" height="10" rx="4" fill="#ff9260"/>
     <path d="M25 54h14" stroke="#fff3a6" stroke-width="3" stroke-linecap="round"/>
@@ -187,7 +187,7 @@
     <ellipse cx="54" cy="27" rx="6.5" ry="9" fill="#ff9b5e" transform="rotate(21 54 27)"/>
     <ellipse cx="23" cy="15" rx="7" ry="10" fill="#ffb461" transform="rotate(-9 23 15)"/>
     <ellipse cx="41" cy="15" rx="7" ry="10" fill="#ffb461" transform="rotate(9 41 15)"/>
-    <path d="M32 29c9 0 13 10 18 17 7 11-4 16-12 12q-6-3-12 0c-8 4-19-1-12-12 5-7 9-17 18-17Z" fill="url(#q-pet)"/>
+    <path d="M32 29c9 0 13 10 18 17 7 11-4 16-12 12q-6-3-12 0c-8 4-19-1-12-12 5-7 9-17 18-17Z" fill="url(#q-pet) #fe9358"/>
     <path d="M24 43q8-6 16 0" stroke="#ffdfa0" stroke-width="3" stroke-linecap="round" fill="none"/>
   </symbol>
   <symbol id="affairs" viewBox="0 0 64 64">

@@ -46,6 +46,11 @@ describe('首页入口设置', () => {
     expect(image.querySelector('parsererror')).toBeNull();
     const symbols = [...image.querySelectorAll('symbol')].map(symbol => symbol.id);
     expect(symbols.sort()).toEqual([...entries.keys(), 'all'].sort());
+    for (const shape of image.querySelectorAll('[fill^="url("]')) {
+      const fill = shape.getAttribute('fill');
+      expect(fill).toMatch(/^url\(#[\w-]+\) #[\da-f]{6}$/i);
+      expect(image.querySelector(fill.split(/[()]/)[1])?.tagName).toBe('linearGradient');
+    }
     for (const [name, href] of entries.values()) {
       expect(name.length).toBeLessThanOrEqual(4);
       if (href.startsWith('https://')) {
