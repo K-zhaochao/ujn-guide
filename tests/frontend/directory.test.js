@@ -30,6 +30,10 @@ describe('本页通讯录筛选', () => {
       expect(ui.input.value).toBe('');
       expect(row.hidden).toBe(false);
       expect(row.closest('details').open).toBe(true);
+      expect(row.getAttribute('aria-current')).toBe('location');
+      history.replaceState(null, '', '#math');
+      window.dispatchEvent(new Event('ujn-fragment'));
+      expect(row.hasAttribute('aria-current')).toBe(false);
     } finally { history.replaceState(null, '', original); }
   });
   it('校内短号与备注单独显示，复制和拨号只带外线', async () => {

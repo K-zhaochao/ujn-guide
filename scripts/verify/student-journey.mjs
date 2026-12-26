@@ -253,12 +253,14 @@ async function journey(width, scheme) {
     await get('.ujn-contact:first-child [data-pin][aria-pressed=true]').waitFor();
     assert.match(await get('.ujn-contact:first-child a[href^="tel:"]').first().getAttribute('href'), /^tel:0531\d{8}$/);
     await click('.ujn-contact:first-child a[href*="#office-"]');
-    const office = get('tr[id^="office-"]:target');
+    const office = get('tr[id^="office-"][aria-current="location"]');
     await office.waitFor();
     assert.match(await office.textContent(), /教学运行科/);
     await page.waitForFunction(() => {
-      const rect = document.querySelector('tr[id^="office-"]:target')?.getBoundingClientRect();
-      return rect?.top >= 54 && rect.bottom < innerHeight - 50;
+      const row = document.querySelector('tr[id^="office-"][aria-current="location"]');
+      const rect = row?.getBoundingClientRect();
+      return rect?.top >= 54 && rect.bottom < innerHeight - 50 && location.hash === '#' + row.id &&
+        getComputedStyle(row.cells[0]).boxShadow !== 'none';
     });
     await check(page, '定位到置顶的教学运行科');
 

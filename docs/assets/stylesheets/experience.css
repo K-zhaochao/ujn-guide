@@ -698,7 +698,7 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-page--directory[data-page-section="phone-book"] td:first-child { width: 52%; }
 .ujn-page--directory tr[id^="office-"] { scroll-margin-block-start: 4rem; }
 .ujn-dial, .ujn-copy-phone { scroll-margin-block: 5rem; }
-.ujn-page--directory tr[id^="office-"]:target td { background: var(--ujn-soft); box-shadow: inset 3px 0 var(--ujn-action); }
+.ujn-page--directory tr[id^="office-"]:is(:target, [aria-current=location]) td { background: var(--ujn-soft); box-shadow: inset 3px 0 var(--ujn-action); }
 .ujn-page--directory[data-page-section="hometown-groups"] td a { display: inline-flex; align-items: center; gap: .25em; min-height: 2.2rem; }
 .ujn-page--directory td a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 2.2rem; white-space: nowrap; font: 600 .73rem/1.6 var(--ujn-ui-font); font-variant-numeric: tabular-nums; }
 .ujn-page .ujn-finder__number .ujn-dial, .ujn-page--directory td a.ujn-dial[href^="tel:"] {

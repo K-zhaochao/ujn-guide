@@ -215,6 +215,8 @@
   }
   // A deep link from search should expose the contacts under its heading.
   function openSection() {
+    // WebKit 的即时换页可能在保留 URL 片段的同时清掉 :target。
+    document.querySelector('.ujn-page--directory tr[aria-current="location"]')?.removeAttribute('aria-current');
     if (!location.hash) return;
     var heading = document.getElementById(location.hash.slice(1));
     if (!heading?.matches('.ujn-page--directory h2, .ujn-page--directory tr[id^="office-"]')) return;
@@ -225,7 +227,10 @@
     }
     var details = row ? heading.closest('details') : heading.nextElementSibling;
     if (details?.tagName === 'DETAILS') details.open = true;
-    if (row) heading.scrollIntoView?.({ block: 'center' });
+    if (row) {
+      heading.setAttribute('aria-current', 'location');
+      heading.scrollIntoView?.({ block: 'start' });
+    }
   }
   window.addEventListener('hashchange', openSection);
   window.addEventListener('ujn-fragment', openSection);
