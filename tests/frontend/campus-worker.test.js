@@ -71,6 +71,8 @@ describe('校园通离线服务', () => {
     worker.self.navigator.onLine = false;
     const index = await worker.request('green-book/academic/curriculum/programs.json');
     expect(await index.text()).toBe('copy');
+    const rooms = await worker.request('site-guide/main-campus/library-shelves/rooms.json');
+    expect(await rooms.text()).toBe('copy');
     const result = await worker.request('楼/%e5%8c%97/index.html?q=test');
     expect(await result.text()).toBe('copy');
     expect(worker.caches.match).toHaveBeenCalledWith(scope + encodeURI('楼/北/'), { cacheName: name });

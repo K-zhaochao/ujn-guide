@@ -18,6 +18,8 @@ tags:
 
 <div class="ujn-place-list ujn-browse" markdown>
 
+- [:material-bookshelf: **按索书号找阅览室** <small>输入 TP312、小说或房号，查看楼层和东西侧</small>](library-shelves.md)
+
 - [:material-book-open-variant: **新生入馆指南** <small>开馆时间、入馆凭证与借阅服务</small>](library-guide.md)
 
 - [:material-frequently-asked-questions: **常见问题** <small>座位预约、图书借还与数字资源</small>](library-faq.md)

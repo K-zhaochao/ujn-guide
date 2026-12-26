@@ -15,6 +15,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinderTests(unittest.TestCase):
+    def test_library_room_index_preserves_classification_and_rejects_bad_anchors(self):
+        path = ROOT / "docs/site-guide/main-campus/library-shelves.md"
+        source = path.read_text(encoding="utf-8")
+        rooms = finder.shelves(LexborHTMLParser(source))
+        self.assertEqual(len(rooms), 16)
+        self.assertEqual(sum(bool(item["codes"]) for item in rooms), 11)
+        per_code = {code: r["number"] for r in rooms for code in r["codes"]}
+        self.assertEqual([per_code[c] for c in ["TP", "I1", "I2", "F", "O"]], ["501", "507", "607", "407", "701"])
+        for old, new in [('id="shelf-501"', 'id="shelf-500"'), ('data-codes="TP"', 'data-codes="F"'),
+                         ('5 楼东 · 501', '6 楼东 · 501')]:
+            with self.assertRaisesRegex(ValueError, "阅览室|馆藏"):
+                finder.shelves(LexborHTMLParser(source.replace(old, new)))
+        index = ROOT / "site/site-guide/main-campus/library-shelves/rooms.json"
+        if (ROOT / "site/index.html").exists():
+            self.assertEqual(json.loads(index.read_text(encoding="utf-8")), rooms)
+
     def test_office_links_survive_number_and_order_changes_without_guessing_duplicate_names(self):
         page = SimpleNamespace(file=SimpleNamespace(src_uri="phone-book/colleges.md"))
 

@@ -32,6 +32,7 @@ class PageLayoutTests(unittest.TestCase):
                  'tools/backup.md':'tool', 'tools/targets.md':'tool', 'tools/offline.md':'tool',
                  'tools/support.md':'tool',
                  'tools/study.md':'tool',
+                 'site-guide/main-campus/library-shelves.md':'place',
                  'contribute/index.md':'community',
                  'changelog.md':'updates', 'green-book/scholarship/zongce-calculator.md':'tool'}
         for src, kind in cases.items():
@@ -41,6 +42,7 @@ class PageLayoutTests(unittest.TestCase):
                 self.assertIn('data-pagefind-body', html)
                 self.assertEqual('assets/stylesheets/support.css?' in html, src == 'tools/support.md')
                 self.assertEqual('assets/stylesheets/study.css?' in html, src == 'tools/study.md')
+                self.assertEqual('assets/stylesheets/shelves.css?' in html, src == 'site-guide/main-campus/library-shelves.md')
                 self.assertEqual('calculator.css?' in html, src.endswith('/zongce-calculator.md'))
                 self.assertEqual('community.css?' in html, kind in ['community', 'updates'])
                 self.assertEqual('ujn-contributors.css?' in html, kind == 'community')

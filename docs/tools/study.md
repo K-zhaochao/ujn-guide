@@ -112,4 +112,12 @@ hide: [toc, footer]
 - 这些是你课表上的空档。余座、签到和实际开放情况请看学校系统。舜耕校区各室、假期和临时调整请留意[图书馆通知 ↗](https://library.ujn.edu.cn/){ target="_blank" rel="noopener noreferrer" }。
 - 馆方允许提前 1 天预约，每次最短 30 分钟。可提前 45 分钟签到，超过开始时间 15 分钟未签到会被取消预约并记为违约。预约结束前 60 分钟内，后续时段空闲时可申请续约，最长 120 分钟。
 
-[座位预约规则 ↗](https://library.ujn.edu.cn/bgfw/zwyy.htm){ target="_blank" rel="noopener noreferrer" }　[主校区开放时间 ↗](https://library.ujn.edu.cn/rgzn/kfsj.htm){ target="_blank" rel="noopener noreferrer" }　[主校区问答](../site-guide/main-campus/library-faq.md)　[舜耕校区问答](../site-guide/shungeng-campus/library-faq.md)
+<nav aria-label="图书馆服务" class="study-references" markdown>
+
+[座位预约规则 ↗](https://library.ujn.edu.cn/bgfw/zwyy.htm){ target="_blank" rel="noopener noreferrer" }
+[主校区开放时间 ↗](https://library.ujn.edu.cn/rgzn/kfsj.htm){ target="_blank" rel="noopener noreferrer" }
+[主校区找书](../site-guide/main-campus/library-shelves.md)
+[主校区问答](../site-guide/main-campus/library-faq.md)
+[舜耕校区问答](../site-guide/shungeng-campus/library-faq.md)
+
+</nav>

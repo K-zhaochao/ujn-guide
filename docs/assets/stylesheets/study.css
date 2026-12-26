@@ -13,6 +13,9 @@
   letter-spacing: -.01em;
 }
 .ujn-page--tool .study ~ :is(ul, p) a { text-decoration: underline; text-underline-offset: .18em; }
+.study-references p { display: flex; flex-wrap: wrap; gap: .22rem .8rem; }
+.study-references p a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.study-references p a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .ujn-page--tool .study-title .study-book, .study a {
   display: inline-flex;
   align-items: center;

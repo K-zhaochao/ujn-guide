@@ -122,6 +122,12 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 
 将核过的历史年份与文件名加入 `hooks/transfer.py` 的 `HISTORY`，按年份从新到旧排列。构建脚本从发布页读取实际锚点和数据，把检索列表写入指南，离线和禁用脚本时也能展开各学院。测试用 `npm run test:build` 和 `npm run test:frontend -- transfer.test.js`，在浏览器里复测“计科转专业”、当年计划、原文考核要求和“查历年方案”。
 
+## 主校区图书馆找书
+
+房间、楼层、分类前缀和搜索别名统一维护在 `docs/site-guide/main-campus/library-shelves.md`。按[馆方开放时间表](https://library.ujn.edu.cn/rgzn/kfsj.htm)和[馆藏分布图](https://library.ujn.edu.cn/rgzn/gzfbt.htm)核对。仅列主校区，不把校区、书库和阅览室混用。请保留 `shelf-房号` 锚点以便从收藏回访。
+
+`hooks/finder.py` 从静态正文生成 `rooms.json` 并检查门牌、楼层和分类重复。`shelves.js` 只在找书页或明确搜索分类号、房间时加载。本页直接筛选正文，全站搜索只读取同源公开索引。索引路径需同步列入 `hooks/offline.py` 和 `docs/campus-sw.js` 的离线清单。
+
 ## 报修与校园网
 
 进入 `tools/support/` 时可用 `#repair` 直达设施报修、`#network` 直达校园网、`#remote` 直达校外访问。页面离线可读，关闭脚本时显示三组说明、入口和服务电话。按需加载的 `support.js` 将故障草稿按类型分开，仅保留在当前文档。点击复制时写入剪贴板，失败时选中预览。编辑器没有提交地址，不在 URL 或存储中保存输入。

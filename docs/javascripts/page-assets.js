@@ -74,6 +74,8 @@
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-ujn-study]'), node =>
         styled(node, 'study.css', import('./study.js?v=20261226-3'))),
+      load(page.querySelector('[data-ujn-shelves]'), node =>
+        styled(node, 'shelves.css', import('./shelves.js?v=20261226-3'))),
       load(page.querySelector('[data-zc-calculator]'), async () => {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
         await import('../assets/zongce-calculator/calculator.js?v=20261226-1');

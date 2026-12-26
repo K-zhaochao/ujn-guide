@@ -68,6 +68,7 @@ hide: [footer, toc]
 - [校历与周次](../school-calendar/index.md)
 - [上课时间表](../school-calendar/index.md#periods)
 - [主校区图书馆](../site-guide/main-campus/library-guide.md)
+- [按索书号找阅览室](../site-guide/main-campus/library-shelves.md)
 - [舜耕校区图书馆](../site-guide/shungeng-campus/library-guide.md)
 - [主校区快递](../site-guide/main-campus/express.md)
 - [舜耕校区快递](../site-guide/shungeng-campus/express.md)

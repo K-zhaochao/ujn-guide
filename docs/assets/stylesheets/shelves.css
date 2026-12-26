@@ -1,0 +1,116 @@
+/* 房号、学科与索书号常驻正文。大屏按楼层分组，小屏每行保留一个完整房间。 */
+.shelves {
+  font: .78rem/1.68 var(--ujn-ui-font);
+  color: var(--ujn-ink);
+  container-type: inline-size;
+}
+.shelves .shelf-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(22%, 5.4rem);
+  align-items: center;
+  gap: .6rem;
+  padding: .85rem 1rem;
+  background: linear-gradient(130deg, var(--ujn-soft) 50%, color-mix(in srgb, var(--ujn-teal) 10%, var(--ujn-surface)));
+  border: 1px solid var(--ujn-border);
+  border-radius: .9rem;
+}
+.shelf-help span { color: var(--ujn-teal); font-weight: 660; font-size: .72rem; }
+.shelves .shelf-help p { margin: .24rem 0 0; }
+.shelf-help svg { width: 100%; }
+.shelves .shelf-help a, .ujn-page--place .shelves ~ ul li a {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  color: var(--ujn-action);
+}
+.shelf-controls { margin: .9rem 0 .65rem; }
+.shelf-controls button {
+  font: inherit;
+  min-height: 44px;
+  border-radius: .6rem;
+  padding: 0 .65rem;
+  color: var(--ujn-action);
+  cursor: pointer;
+}
+.shelf-search {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding-block: .08rem;
+  padding-inline: .72rem .13rem;
+  border-radius: .7rem;
+  background: var(--ujn-surface);
+  border: 1px solid color-mix(in srgb, var(--ujn-muted), transparent 40%);
+}
+.shelf-search:focus-within { border-color: var(--ujn-action); box-shadow: 0 0 0 3px var(--ujn-ring); }
+.shelves .shelf-search input {
+  color: var(--ujn-ink);
+  flex: 1;
+  padding-inline: .15rem;
+  outline: 0;
+  font: 400 16px/1.55 var(--ujn-ui-font);
+  min-height: 44px;
+  background: transparent;
+  min-width: 0;
+}
+.shelf-search .ujn-icon { color: var(--ujn-muted); flex: none; }
+.shelf-search input::placeholder { color: var(--ujn-muted); opacity: 1; }
+.shelf-chips { display: flex; gap: .35rem; flex-wrap: wrap; margin: .58rem 0; }
+.shelf-chips button, .shelf-empty button { font-weight: 600; font-size: .73rem; background: var(--ujn-soft); }
+.shelf-chips button[aria-pressed=true] { background: var(--ujn-brand); color: white; }
+.shelf-controls button:hover { box-shadow: inset 0 0 0 1px var(--ujn-ring); }
+.shelves [data-shelf-status] { margin: .55rem .05rem 0; font-size: .7rem; color: var(--ujn-muted); }
+.shelf-empty { color: var(--ujn-head); padding: 0 .08rem .72rem; }
+.shelf-levels { margin: .7rem 0 1.15rem; }
+.shelf-level { display: grid; gap: .6rem; }
+.shelf-level + .shelf-level { margin-top: .6rem; }
+.shelf-level article {
+  border: 1px solid var(--ujn-border);
+  padding: .65rem .88rem .82rem;
+  border-radius: .85rem;
+  background: var(--ujn-surface);
+  min-width: 0;
+  scroll-margin: 5rem 0;
+}
+.shelf-level article:is([aria-current=location], :has(:target)) {
+  border-color: var(--ujn-action);
+  box-shadow: inset 3px 0 0 var(--ujn-action);
+  background: var(--ujn-soft);
+}
+.ujn-page .shelves .shelf-level h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  font: 720 .92rem/1.35 var(--ujn-ui-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ujn-head);
+  border: 0;
+  letter-spacing: 0;
+  padding: 0;
+  margin: 0;
+}
+.shelf-level .ujn-icon-button { margin: -.25rem -.35rem -.25rem 0; }
+.ujn-page .shelves [data-shelf] h2[id] { scroll-margin-block-start: min(18rem, 42vh); }
+.shelves ~ ul a[href^="tel:"] { white-space: nowrap; }
+.shelves [data-shelf] h2:focus-visible { outline: 2px solid var(--ujn-action); outline-offset: 3px; }
+.shelves .shelf-level p { margin: .18rem 0; font-size: .7rem; color: var(--ujn-muted); }
+.shelf-level article > div { font-size: .76rem; }
+.shelf-level b { display: inline-block; font-weight: 700; color: var(--ujn-teal); margin-right: .15rem; }
+@container (min-width: 34rem) {
+  .shelf-level { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf-level article:only-child, .shelf-level article:nth-child(3) { grid-column: 1 / -1; }
+  .shelf-level article:only-child { padding-block: .9rem; }
+}
+@container (max-width: 21rem) {
+  .shelf-chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .24rem;
+  }
+  .shelf-chips button { padding: 0 .32rem; }
+  .shelves .shelf-help { padding: .7rem; font-size: .75rem; }
+}
+@container (max-width: 16rem) {
+  .shelf-help svg { display: none; }
+  .shelves .shelf-help { grid-template-columns: minmax(0,1fr); }
+}

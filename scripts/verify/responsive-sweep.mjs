@@ -38,6 +38,7 @@ function collectPages() {
     'tools/targets',
     'tools/support',
     'tools/study',
+    'site-guide/main-campus/library-shelves',
     'tools/offline',
     'tools/backup',
     'site-guide/main-campus/campus-card-guide',

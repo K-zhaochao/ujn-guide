@@ -65,6 +65,31 @@ def contacts(page, path):
     return groups
 
 
+def shelves(page):
+    """按页面上真实存在的房间和分类号建立找书索引，避免站内搜索与楼层表分叉。"""
+    result = []
+    ids = set()
+    prefixes = set()
+    for row in page.css("article[data-shelf]"):
+        number = row.attrs["data-shelf"]
+        heading = row.css_first("h2[id]")
+        if (not re.fullmatch(r"[2-8]\d\d", number) or number in ids or not heading
+                or heading.attrs["id"] != f"shelf-{number}" or not heading.text().startswith(number[0] + " 楼")
+                or number + " 室" not in heading.text()):
+            raise ValueError(f"阅览室楼层、门牌或锚点有误 {number}")
+        ids.add(number)
+        codes = row.attrs["data-codes"].split()
+        for code in codes:
+            if not re.fullmatch(r"(?:[A-Z]|I[0-7]|T[A-Z])", code) or code in prefixes:
+                raise ValueError(f"无效或重复的馆藏分类号 {code}")
+            prefixes.add(code)
+        result.append(dict(number=number, label=heading.text(strip=True), codes=codes,
+                           words=row.attrs["data-words"].split(), title=row.css_first("p").text(strip=True)))
+    if not result or not prefixes:
+        raise ValueError("找书页面没有可以检索的房间或分类号")
+    return result
+
+
 def places(root, campus):
     page = article(root, campus)
     name = page.css_first("h1").text(strip=True).split()[-1]
@@ -129,6 +154,10 @@ def on_post_build(config, **kwargs):
         if directory == "site-guide":
             data = Path(__file__).with_name("campus-points.json").read_text(encoding="utf-8")
             add_map_points(records, json.loads(data))
+            guide = "main-campus/library-shelves/"
+            (root / guide / "rooms.json").write_text(
+                json.dumps(shelves(article(root, guide)), separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
+            )
         (root / "finder.json").write_text(
             json.dumps(records, separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
         )

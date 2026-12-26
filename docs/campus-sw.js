@@ -103,6 +103,7 @@ async function respond(request, url) {
 const publicIndexes = new Set([
   'site-guide/finder.json', 'phone-book/finder.json', 'pagefind/pagefind-entry.json',
   'assets/library/catalogue.json', 'green-book/academic/curriculum/programs.json',
+  'site-guide/main-campus/library-shelves/rooms.json',
 ]);
 
 self.addEventListener('fetch', event => {

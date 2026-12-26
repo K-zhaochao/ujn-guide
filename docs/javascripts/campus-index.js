@@ -313,6 +313,15 @@ export async function shortcuts(query) {
   }
   const target = destinations.get(key.replace(/^(?:济大|济南大学|怎么|如何|申请)转专业$/, '转专业'));
   if (target) return [{ label: '直达', title: target[0], url: new URL(target[1], base).href, exact: target[2] }];
+  // 不截获 J10 等教学楼简称，也不把没有明确指向书籍的课程名当馆藏。
+  if (!/^(?:j\d|舜耕|东校)/.test(key) &&
+      /图书馆|找书|馆藏|索书号|分类号|阅览室|的?书(?:在|哪|怎么|$)|^(?:t[a-z]|i\d|[a-z]\d{2})/.test(key)) {
+    try {
+      const shelves = await import('./shelves.js?v=20261226-3');
+      const matches = await shelves.roomShortcuts(key);
+      if (matches.length) return matches;
+    } catch { /* 离线索引尚未下载时仍可继续搜索正文。 */ }
+  }
   const transfer = key.match(/^([\p{Script=Han}a-z]{2,18})转专业(?:名额|方案|条件|要求)?$/u) ||
     query.normalize('NFKC').trim().match(/^转专业\s+([\p{Script=Han}a-zA-Z]{2,18})$/u);
   if (transfer && !['如何', '怎么', '可以', '能否', '申请', '关于', '济大', '济南大学'].includes(transfer[1])) {

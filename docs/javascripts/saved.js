@@ -166,11 +166,11 @@ if (dialog) {
   dialog.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (event.target === dialog || link || event.target.closest('[data-saved-close]')) dialog.close();
-    // 地图上的选择通过 replaceState 更新，主题记录的旧片段可能与当前片段不同。
-    // 本页选另一个位置时复用当前示意图，避免触发主题的重复导航和历史回退。
+    // 地图、门牌与阅览室通过 replaceState 更新，主题记录的旧片段可能与当前片段不同。
+    // 本页选另一个位置时复用当前页面，避免触发主题的重复导航和历史回退。
     if (link && link.origin === location.origin && link.pathname === location.pathname &&
         !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && !event.button &&
-        document.querySelector('[data-room-plan], [data-campus-map]')) {
+        document.querySelector('[data-room-plan], [data-campus-map], [data-ujn-shelves]')) {
       event.preventDefault();
       event.stopPropagation();
       history.replaceState(history.state, '', link.href);
