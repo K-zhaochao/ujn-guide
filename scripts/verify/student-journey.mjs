@@ -245,14 +245,40 @@ async function journey(width, scheme) {
   try {
     await visit('');
     await get('.ujn-agenda-strip').waitFor();
+    for (const component of ['TopNavigation', 'MobileDock', 'SavedPanel', 'GuideTabs', 'DayAgenda', 'QuickAccess']) {
+      await get('[data-campus-component="' + component + '"]').waitFor({ state: 'attached' });
+    }
     const unusedOnHome = await page.evaluate(() => performance.getEntriesByType('resource')
       .filter(e => /glightbox|photos\.js|lxgw-wenkai|fflate\.js/.test(e.name)).map(e => e.name));
     assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
     await check(page, '首页');
+    if (!mobile) {
+      const homeTab = get('.md-tabs__link').first();
+      await homeTab.press('ArrowDown');
+      const jump = get('.campus-flyout a').first();
+      await jump.waitFor();
+      assert(await jump.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return el === document.activeElement && el.contains(document.elementFromPoint(box.x + 20, box.y + 16));
+      }), '快捷入口必须显示在页头外并能用键盘访问');
+      await check(page, '桌面快捷导航');
+      await page.keyboard.press('Escape');
+      assert(await homeTab.evaluate(el => el === document.activeElement));
+    }
     await click('.ujn-home-quick [data-quick=all]');
+    await get('[data-campus-component="ServiceCatalog"]').waitFor();
+    const services = get('.ujn-browse li a:visible, .ujn-topics li a:visible');
+    const before = await services.evaluateAll(items => items.map(link => link.href));
+    assert(before.length >= 51);
+    await get('.service-catalog input').fill('一卡通');
+    assert.equal(await services.count(), 3);
+    await check(page, '全部服务搜索');
+    await get('.service-catalog input').fill('');
+    assert.deepEqual(await services.evaluateAll(items => items.map(link => link.href)), before);
     await click('.ujn-tools-title [data-quick-edit]');
     await get('.quick-editor[open]').waitFor();
     await check(page, '首页入口设置');
+    await get('.quick-editor input').fill('预约座位');
     await click('.quick-library [data-quick=seat]');
     await click('.quick-order [data-after]');
     await click('.quick-actions [data-apply]');
@@ -274,6 +300,7 @@ async function journey(width, scheme) {
     await get('#pagefind-search-input').fill('图书馆');
     await click('[data-area="电话"]');
     await get('.md-search-result__item a[href*="phone-book/"]').first().waitFor();
+    assert.equal(await get('#pagefind-search-list').getAttribute('data-campus-component'), 'SearchResults');
     await check(page, '电话搜索');
     await click('#ai-settings-btn');
     await click('[name=ai-mode][value=byok]');
@@ -644,6 +671,36 @@ async function journey(width, scheme) {
     }, await major.getAttribute('id'));
     assert(await major.evaluate(el => el.nextElementSibling.textContent.includes('拟接收计划人数')));
 
+    await visit('');
+    await get('.ujn-agenda-strip').waitFor();
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('绩点');
+    const section = get('.campus-result-sections a').filter({ hasText: '绩点换算表' }).first();
+    await section.waitFor();
+    await check(page, '搜索结果中的章节');
+    const anchor = await section.evaluate(link => link.hash.slice(1));
+    await section.click();
+    await get('[data-open-reader]').waitFor();
+    await page.waitForFunction(id => {
+      const y = document.getElementById(id)?.getBoundingClientRect().top;
+      return y > 42 && y < 230;
+    }, anchor);
+    await click('[data-open-reader]');
+    await click('.read-choice label:nth-of-type(3)');
+    await click('.read-choice .el-switch');
+    await check(page, '长文阅读设置');
+    await click('.read-confirm .el-button--primary');
+    await get('[data-read-size=larger][data-read-loose]').waitFor();
+    await click('[data-save-page]');
+    await click('[data-open-saved]:visible');
+    await get('#ujn-saved input').fill('成绩规则');
+    await click('#ujn-saved li button');
+    await get('[data-undo-saved]').waitFor();
+    await check(page, '收藏移除与撤销');
+    await click('[data-undo-saved]');
+    assert.match(await get('#ujn-saved li a').first().textContent(), /成绩规则/);
+    await page.keyboard.press('Escape');
+    await click('[data-save-page]');
     if (mobile) {
       await visit('tools/offline/');
       await click('[data-pack-save]');
@@ -656,10 +713,18 @@ async function journey(width, scheme) {
       assert((await visit('')).fromServiceWorker(), '断网后未命中离线包');
       await get('.ujn-connectivity').waitFor();
       await get('.ujn-home-quick [data-quick=seat]').waitFor();
+      await get('[data-campus-component=DayAgenda]').waitFor();
       await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')].filter(node => node.getBBox().width > 0).length === 8);
       await page.keyboard.press('Control+k');
       await get('#pagefind-search-input').fill('图书馆');
       await get('.md-search-result__item article').first().waitFor();
+      await get('.campus-result-sections a').first().waitFor();
+      assert((await visit('green-book/academic/score-rules/')).fromServiceWorker());
+      await get('[data-read-size=larger][data-read-loose]').waitFor();
+      await click('[data-open-reader]');
+      await click('.read-confirm .is-text');
+      await click('.read-confirm .el-button--primary');
+      assert.equal(await get('[data-read-size]').count(), 0);
       assert((await visit('tools/support/#repair')).fromServiceWorker());
       await get('[data-support-ready] #repair .ujn-copy-phone').waitFor();
       assert.equal(await get('[data-draft-place]').inputValue(), '');

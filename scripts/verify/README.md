@@ -17,11 +17,16 @@ python -m http.server 8100 --bind 127.0.0.1 --directory site
 ```bash
 export UJN_BASE_URL=http://127.0.0.1:8100
 npm run verify:campus
+npm run verify:fallback
 ```
 
 模拟 GitHub Pages 时，将构建地址设为 `http://127.0.0.1:8100/ujn-guide/`，并将 `site/` 挂载到服务器的 `/ujn-guide/` 目录。脚本的默认地址是 `http://127.0.0.1:8100/ujn-guide`。构建和验收地址应一致，确保站点地图、404 和即时导航使用同一前缀。发布前按实际站点地址重新构建。
 
 ## 学生流程验收
+
+`npm run verify:fallback` 用独立的 Chrome 会话分别禁用 JavaScript、阻断 Vue 资源和正常加载，核对首页、服务中心、成绩规则、培养方案、十教实拍和社团链接。组件缺失时还会实际使用基础搜索、收藏和快捷入口设置。
+
+学生流程会确认 Vue 组件已实际挂载。桌面端用方向键访问导航，手机端在断网后加载阅读设置。两端都按关键词筛选服务、从搜索结果打开文章小节、切换字号并测试移除收藏后的撤销。
 
 `npm run verify:campus` 通过 Playwright Core 启动本机 Chrome 或 Chromium，必要时设置 `UJN_CHROME_PATH` 为可执行文件的路径。脚本仅在本机预览站运行，使用一次性浏览器上下文和合成数据。无需登录，不会拨号或调用外部 AI。
 

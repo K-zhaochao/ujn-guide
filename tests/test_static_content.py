@@ -100,6 +100,9 @@ class StaticContentTests(unittest.TestCase):
         self.assertEqual(info["version"], sha256(payload).hexdigest())
         paths = {unquote(json.loads(line)[0]) for line in decompress(payload).splitlines()}
         self.assertEqual(info["files"], len(paths))
+        components = {file.relative_to(site).as_posix() for file in (site / "assets/campus-ui").iterdir() if file.is_file()}
+        self.assertIn("assets/campus-ui/LICENSES.txt", components)
+        self.assertTrue(components.issubset(paths), components - paths)
         # 服务工作线程只代理明确收录的静态 JSON，防止有文件却无法断网查询。
         worker = (site / 'campus-sw.js').read_text(encoding='utf-8')
         for path in paths:

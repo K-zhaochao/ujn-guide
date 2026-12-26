@@ -1,7 +1,7 @@
 # 济南大学校园通 · ujn-guide
 
 给济大学子的一站式校园指南。用一个搜索框查楼、找电话、看办事流程，按校历安排课程和考试，还能把常用内容存到手机上离线查阅。
-站点使用 MkDocs Material 和 Pagefind，个人课表、收藏和报到清单不需要登录。宠物投稿后台已归档。
+交互界面使用 Vue 3 和 Element Plus，Vite 负责按需打包。MkDocs Material 预先生成正文，Pagefind 提供站内检索。个人课表、收藏和报到清单不需要登录。宠物投稿后台已归档。
 
 - 线上站点：<https://ujn.matehub.top/>
 - GitHub：<https://github.com/K-zhaochao/ujn-guide>
@@ -25,7 +25,9 @@
 
 ## 从首页开始
 
-- 按 `Ctrl K` 或 `⌘ K` 搜索，结果可按栏目筛选。输入“J10”“学十二”等简称也能查找地点。
+- 按 `Ctrl K` 或 `⌘ K` 搜索，结果可按栏目筛选。搜“绩点”可以直接打开“绩点换算表”一节。输入“J10”“学十二”等简称也能查找地点。
+- 在“全部服务”按用途筛选，输入“一卡通”查挂失、补办和充值。桌面顶栏支持鼠标悬停或按下方向键展开常用入口。文章上方的 Aa 可调整正文字号和行距。
+- “我的收藏”支持搜索和按栏目查找，刚移除的项目可以撤销。一天有多项安排时，点首页日程下方的“查看全部”即可在原处展开。
 - 搜“十教 302”或“J10-302”，在六层示意图上找门牌、楼梯和卫生间。可单独收藏门牌，点“本层原图”核对细节。课表地点也支持这个写法，按天查看时点“教室”即可在本页看图。
 - 打开“全部服务 → 设置首页入口”，从 26 个服务里选 7 个并调整顺序。可直接把校区地图、图书馆约座、智慧济大或本校区的快递站放到首页。
 - 在课表点“找自习空档”，选择校区、时长和单程预留时间。自习助手按北京时间比对未来 7 天的课程、考试、事项和图书馆常规开放时段。保存后可撤销，实际约座请另行前往[学校预约系统](https://seat.ujn.edu.cn/)。
@@ -54,7 +56,7 @@
 npm ci                                    # 前端与构建工具
 python -m pip install -r requirements.txt # MkDocs 与插件
 
-npm run build      # 严格构建 + Pagefind 索引 + 站内链接体检
+npm run build      # Vite 组件 + MkDocs 正文 + Pagefind 索引 + 内容与链接核验
 python -m mkdocs serve --dev-addr 127.0.0.1:8000   # 本地预览
 ```
 
@@ -62,6 +64,8 @@ python -m mkdocs serve --dev-addr 127.0.0.1:8000   # 本地预览
 
 ```bash
 npm run verify          # 安装依赖、前端测试、严格构建、生成物测试和审计
+npm run build:ui        # 单独编译 ui/src/ 下的 Vue 组件
+npm run verify:fallback # 对比正常加载、组件资源缺失和禁用脚本时的原始入口
 npm run test:frontend   # vitest：前端行为
 npm run test:build      # python -m unittest：生成器与构建
 npm run verify:campus   # 独立 Chrome 会话，验收学生操作、键盘、无障碍和断网重启
@@ -110,7 +114,7 @@ site/                 构建产物（忽略）
 
 | 范围 | 许可 | 你可以做什么 |
 | --- | --- | --- |
-| **代码**（`scripts/`、`hooks/`、`overrides/`、`docs/javascripts/`、`docs/assets/stylesheets/`、`tests/`、构建配置） | **[AGPL-3.0](LICENSE)** | 可自由使用与修改；但**分发修改版、或把它作为网络服务提供，都必须以同样的许可公开全部源码** |
+| **代码**（`ui/`、`scripts/`、`hooks/`、`overrides/`、`docs/javascripts/`、`docs/assets/stylesheets/`、`tests/`、构建配置） | **[AGPL-3.0](LICENSE)** | 可自由使用与修改。**分发修改版、或把它作为网络服务提供，都必须以同样的许可公开全部源码** |
 | **站点内容**（`docs/` 下的文字与原创图片） | **CC BY-NC-ND 4.0** | 可转载（署名 + 链接 + 非商业 + 不修改）；**不得商用、不得改动后发布** |
 | **第三方素材** | 各自原许可 | 见 `docs/assets/fonts/NOTICE.txt`、`docs/assets/zongce-calculator/LICENSE.txt` 等 |
 

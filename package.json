@@ -18,6 +18,7 @@
     "verify:ui:compare": "python scripts/verify/compare_fingerprint.py",
     "verify:responsive": "node scripts/verify/responsive-sweep.mjs",
     "verify:campus": "node scripts/verify/student-journey.mjs",
+    "verify:fallback": "node scripts/verify/vue-fallback.mjs",
     "verify:links": "python scripts/site/check_links.py",
     "verify:hit": "node scripts/verify/hit-test.mjs"
   },

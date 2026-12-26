@@ -10,6 +10,17 @@ npm run build
 npm run test:build
 ```
 
+## Vue 3 与 Element Plus
+
+`npm run dev:site` 在本机 8787 端口提供预览。保存 `ui/src/` 下的单文件组件时，MkDocs 会重建页面。
+`npm run build:ui` 可单独检查 Vite 编译。完整的 `npm run build` 还会生成原文、搜索索引和离线包。
+
+- `hooks/vue_ui.py` 读取 Vite 清单，预加载入口和同步依赖，发布带内容指纹的资源及 `assets/campus-ui/LICENSES.txt`。组件及图标在本站加载，不依赖外部 CDN。缓存和构建产物不提交。
+- `ui/src/main.js` 提供页面级挂载函数。新组件放在 `ui/src/components/`，由 `docs/javascripts/page-assets.js` 根据页面标记按需启用。通过 `ui/src/runtime.js` 的 `enhance` 挂载到独立区域，`listen` 会在卸载时解绑。请保留 Material 的路由和正文容器，避免在即时导航后丢失事件、历史或焦点。
+- 栏目、章节和服务的原始地址在 Markdown 和模板中维护。首页日程与课表共用 `schedule.js`，主页快捷服务与备份共用 `quick-access.js`，收藏只使用 `saved.js` 校验的站内路径。阅读设置单独保存在当前浏览器，不进入个人备份。
+- `tests/fixtures/content-paths.txt` 记录了 Vue 迁移前提交 `c4bd2f6` 的页面与附件地址。严格构建会报告路径缺失，并对所有现有附件逐字节比对源文件和发布副本。增加页面无需重写这份清单。调整目录时要保留旧入口，注意大小写和中文路径。
+- 本地启动构建好的静态站后执行 `npm run verify:fallback` 与 `npm run verify:campus`。前者检查无脚本和加载失败时的内容，后者核验实际挂载的 Vue 组件、键盘操作、备份与离线重启。
+
 ## 综测计算器
 
 综测计算器属于主站静态资源，访问路径为 `/green-book/scholarship/zongce-calculator/`，
@@ -189,6 +200,7 @@ git diff -- docs/phone-book/
 
 由于历史提交会反复提及办事事项，更新页只索引标题和简介。`data-pagefind-body` 只标记正文，公告、页脚和 404 页不进入索引。
 `docs/javascripts/search.js` 在第一次查询时加载 Pagefind，每批按排名取 10 条摘要。
+组件 `SearchResults.vue` 使用同页小节锚点生成直达链接。只渲染纯文本和标记为高亮的文本片段，搜索内容不作为 HTML 或 Vue 模板执行。
 快捷入口和全文检索分别返回，两个索引任一失败时仍然展示另一方的结果。
 输入只触发本地检索。开启 AI 后，提交或点击快捷问题才会发起 AI 请求，失焦不会提交。共享服务需要设置公开的 `UJN_AI_WORKER_URL` 和 `UJN_AI_PUBLIC_ID`，配置详见 [Worker 说明](workers/README.md)。自带 Key 默认使用会话存储，允许用户明确选择持久化。更换服务商会清空输入框。
 首页搜索按钮和 Ctrl+K / ⌘K 共用页头搜索框。推荐词与结果放在同一滚动区域，Tab 可进入设置，
