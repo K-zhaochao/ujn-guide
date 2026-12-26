@@ -137,7 +137,7 @@ extra_css:
   - assets/stylesheets/ujn.css?v=20261226-1
   - assets/stylesheets/search.css?v=20261226-1
   - assets/stylesheets/experience.css?v=20261226-2
-  - assets/stylesheets/navigation.css?v=20261226-1
+  - assets/stylesheets/navigation.css?v=20261226-5
 
 extra_javascript:
   - javascripts/navigation.js?v=20261226-1

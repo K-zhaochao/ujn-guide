@@ -31,6 +31,8 @@
     {% include "partials/search.html" %}
   </div>
 </header>
-<a class="ujn-connectivity" href="{{ 'tools/offline/' | url }}" hidden>当前离线 · 查看离线包</a>
+<aside class="ujn-network" aria-label="网络状态" aria-live="polite">
+  <a class="ujn-connectivity" href="{{ 'tools/offline/' | url }}" hidden>当前离线 · 查看离线包</a>
+</aside>
 {% include "partials/ujn-icons.html" %}
 {% include "partials/saved.html" %}

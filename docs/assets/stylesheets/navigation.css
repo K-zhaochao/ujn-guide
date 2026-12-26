@@ -41,8 +41,10 @@
   font-family: var(--ujn-ui-font);
 }
 .md-header--shadow { box-shadow: 0 1px 0 var(--ujn-border), 0 4px 16px #122a5010; }
+.ujn-network:has(.ujn-connectivity[hidden]) { display: none; }
 .ujn-connectivity:not([hidden]) {
   display: block;
+  min-height: 44px;
   padding: .42rem .6rem;
   background: var(--ujn-soft);
   color: var(--ujn-action);
