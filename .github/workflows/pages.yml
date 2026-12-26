@@ -57,10 +57,14 @@ jobs:
         # 自定义域名的根路径和 github.io 项目子路径都以 Pages 实际配置为准。
         env:
           SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
+          UJN_AI_WORKER_URL: ${{ vars.UJN_AI_WORKER_URL }}
+          UJN_AI_PUBLIC_ID: ${{ vars.UJN_AI_PUBLIC_ID }}
         run: npm run build
 
       - name: Refresh public course catalogue fallback
-        run: node scripts/site/refresh_library.mjs
+        run: |
+          node scripts/site/refresh_library.mjs
+          python hooks/offline.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
