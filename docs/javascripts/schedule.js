@@ -200,27 +200,48 @@ const icsText = text => text.replace(/([\\,;])/g, '\\$1').replace(/\r\n?|\n/g, '
 const utc = stamp => new Date(stamp).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 const eventTime = (date, time) => utc(beijingInstant(date, time));
 
-export function toCalendar(entries, now = Date.now()) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UJN Guide//Campus Schedule//CN', 'CALSCALE:GREGORIAN'];
-  for (const item of entries.filter(validEntry)) {
+// 预览与导出使用同一份日期选择。区间包含起点、不含终点。
+// 每个教学周各自判断停课和调课，截取某周时不会带出上一学期的课程。
+export function calendarSelection(entries, { from = -Infinity, until = Infinity, kind } = {}) {
+  return entries.filter(item => validEntry(item) && (!kind || item.kind === kind)).flatMap(item => {
     const dates = datesOf(item);
+    const selected = dates.filter(stamp => stamp >= from && stamp < until);
+    return selected.length ? [{ item, dates: selected, partial: selected.length < dates.length }] : [];
+  });
+}
+
+export function calendarBody(events, now = Date.now()) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UJN Guide//Campus Schedule//CN', 'CALSCALE:GREGORIAN'];
+  for (const { id, title, fields } of events) {
+    lines.push('BEGIN:VEVENT', 'UID:' + id + '@ujn-guide.local', 'DTSTAMP:' + utc(now),
+      'SUMMARY:' + icsText(title), ...fields, 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR', '');
+  return lines.map(fold).join('\r\n');
+}
+
+export function toCalendar(entries, now = Date.now(), options = {}) {
+  const reminder = options.reminder ?? 0;
+  if (![0, 5, 10, 15, 30, 60].includes(reminder)) throw new RangeError('请检查提醒时间');
+  const events = calendarSelection(entries, options).map(({ item, dates, partial }) => {
     const date = iso(dates[0]);
-    lines.push('BEGIN:VEVENT', 'UID:' + item.id + '@ujn-guide.local', 'DTSTAMP:' + utc(now),
-      'DTSTART:' + eventTime(date, item.start), 'DTEND:' + eventTime(date, item.end),
-      'SUMMARY:' + icsText(item.title));
-    if (item.place) lines.push('LOCATION:' + icsText(item.place));
+    const fields = ['DTSTART:' + eventTime(date, item.start), 'DTEND:' + eventTime(date, item.end)];
+    if (item.place && !options.omitPlace) fields.push('LOCATION:' + icsText(item.place));
     if (dates.length > 1) {
       // COUNT 包含期间每一次原安排，停课再用 EXDATE 排除。首尾以实际到课日为准。
       const step = item.repeat === 'all' ? 1 : 2;
       const count = 1 + (dates.at(-1) - dates[0]) / (step * WEEK);
-      lines.push('RRULE:FREQ=WEEKLY;INTERVAL=' + step + ';COUNT=' + count);
+      fields.push('RRULE:FREQ=WEEKLY;INTERVAL=' + step + ';COUNT=' + count);
       const exclude = (item.skip || []).map(week => weekDate(item, week))
         .filter(stamp => stamp > dates[0] && stamp < dates.at(-1))
         .map(stamp => eventTime(iso(stamp), item.start));
-      if (exclude.length) lines.push('EXDATE:' + exclude.join(','));
+      if (exclude.length) fields.push('EXDATE:' + exclude.join(','));
     }
-    lines.push('END:VEVENT');
-  }
-  lines.push('END:VCALENDAR', '');
-  return lines.map(fold).join('\r\n');
+    if (reminder) fields.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + reminder + 'M',
+      'DESCRIPTION:' + icsText(item.title), 'END:VALARM');
+    // 单独某周与整门课不能在日历应用中互相覆盖。
+    const id = partial ? item.id + '.' + date + '.' + iso(dates.at(-1)) : item.id;
+    return { id, title: item.title, fields };
+  });
+  return calendarBody(events, now);
 }

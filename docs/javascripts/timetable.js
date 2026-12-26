@@ -2,9 +2,9 @@ import { element, icon, notice } from './personal.js?v=20261226-1';
 import { roomQuery } from './room-index.js?v=20261226-1';
 import {
   DAY, WEEK, weekdays, watchDay, weekday, monday, termsOf, termFor, examWeek, termWeek, iso, shortDate, validDate,
-  kinds, schedule, validEntry, datesOf, byDay, conflictIds, firstConflict, toCalendar, description, entryId, downloadFile,
+  kinds, schedule, validEntry, datesOf, byDay, conflictIds, firstConflict, description, entryId,
   exceptDate, weekDate, weekNumbers,
-} from './schedule.js?v=20261226-1';
+} from './schedule.js?v=20261226-4';
 
 export function mount(root) {
   if (!root?.isConnected || root.dataset.mounted) return;
@@ -535,16 +535,25 @@ export function mount(root) {
   get('[data-now]').addEventListener('click', () => show(today));
   get('[data-print-week]').addEventListener('click', () => window.print());
   get('[data-new]').addEventListener('click', () => edit());
-  get('[data-download]').addEventListener('click', () => {
-    const entries = schedule.read();
-    if (entries.length) downloadFile('济大课表.ics', toCalendar(entries), 'text/calendar');
-    else notice('请先添加日程。');
+  const download = get('[data-download]');
+  download.addEventListener('click', async () => {
+    if (!schedule.read().length) return notice('请先添加日程。');
+    if (download.hasAttribute('aria-busy')) return;
+    download.setAttribute('aria-busy', 'true');
+    try {
+      const module = await import('./calendar-export.js?v=20261226-4');
+      if (root.isConnected) await module.openTimetable(get('[data-export-dialog]'), selected, terms);
+    } catch {
+      if (root.isConnected) notice('暂时无法打开导出选项，请刷新重试。');
+    } finally {
+      download.removeAttribute('aria-busy');
+    }
   });
   const transfer = get('[data-transfer]');
   transfer.addEventListener('click', async () => {
     transfer.disabled = true;
     try {
-      const module = await import('./schedule-transfer.js?v=20261226-1');
+      const module = await import('./schedule-transfer.js?v=20261226-4');
       if (!root.isConnected) return;
       module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods }, items => {
         view = 'list';

@@ -111,6 +111,7 @@ class StaticContentTests(unittest.TestCase):
         for required in ["manifest.webmanifest", "phone-book/finder.json", "site-guide/finder.json",
                          "pagefind/pagefind-entry.json", "pagefind/pagefind-worker.js", "sitemap.xml",
                          "assets/images/map-main.svg", "javascripts/timetable.js", "assets/library/catalogue.json",
+                         "assets/stylesheets/calendar-export.css", "javascripts/calendar-export.js",
                          "javascripts/backup.js", "javascripts/workbook.js", "assets/workbook/fflate.js",
                          "assets/workbook/fflate-LICENSE.txt", "javascripts/photos.js",
                          "javascripts/room-plan.js", "javascripts/room-index.js", "assets/stylesheets/room-plan.css",

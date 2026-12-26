@@ -43,11 +43,11 @@ hide: [toc, footer]
       <a href="../../school-calendar/">查看校历</a>
       <a href="../study/">找自习空档</a>
       <button type="button" data-transfer aria-haspopup="dialog">导入与备份</button>
-      <button type="button" data-download>
+      <button type="button" data-download aria-haspopup="dialog">
         <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg>导出日历
       </button>
     </div>
-    <p class="plan-meta">周次与节次按<a href="../../school-calendar/">学校校历和作息表</a>计算，使用北京时间。日程仅保存在本浏览器。换设备前请下载备份，导入手机日历可用 .ics 文件。</p>
+    <p class="plan-meta">周次与节次按<a href="../../school-calendar/">学校校历和作息表</a>计算，使用北京时间。日程仅保存在本浏览器。换设备前请下载备份，导出日历时可按周、学期或日期筛选，选择提醒并生成 .ics 文件。</p>
   </section>
   <dialog class="ujn-dialog plan-edit" aria-labelledby="plan-dialog-title" data-pagefind-ignore>
     <form method="dialog" autocomplete="off">
@@ -147,6 +147,53 @@ hide: [toc, footer]
         <button type="button" data-apply class="plan-button plan-primary" hidden>确认导入</button>
       </div>
     </div>
+  </dialog>
+  <dialog class="ujn-dialog cal-download" aria-labelledby="export-title" data-export-dialog data-pagefind-ignore>
+    <header>
+      <h2 id="export-title">导出到系统日历</h2>
+      <button type="button" class="ujn-icon-button" data-export-cancel aria-label="关闭导出选项"><svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-close"/></svg></button>
+    </header>
+    <form method="dialog" autocomplete="off">
+      <div class="cal-content">
+        <label>导出范围<select name="range" aria-label="导出范围"></select></label>
+        <div class="cal-pair" data-custom-dates hidden>
+          <label>起始日期<input type="date" name="from" min="1900-01-01" max="2199-12-31" required disabled></label>
+          <label>结束日期<input type="date" name="through" min="1900-01-01" max="2199-12-31" required disabled></label>
+        </div>
+        <div class="cal-pair">
+          <label>日程类型
+            <select name="kind" aria-label="日程类型">
+              <option value="">全部类型</option>
+              <option value="course">仅课程</option>
+              <option value="exam">仅考试</option>
+              <option value="task">仅事项</option>
+            </select>
+          </label>
+          <label>日历提醒
+            <select name="reminder" aria-label="日历提醒">
+              <option value="0">不设置</option>
+              <option value="5">提前 5 分钟</option>
+              <option value="10">提前 10 分钟</option>
+              <option value="15">提前 15 分钟</option>
+              <option value="30">提前 30 分钟</option>
+              <option value="60">提前 1 小时</option>
+            </select>
+          </label>
+        </div>
+        <label class="cal-toggle"><input type="checkbox" name="location" checked>包含上课和活动地点</label>
+        <div class="cal-preview" role="status" aria-atomic="true">
+          <strong data-cal-count></strong><span data-cal-span></span>
+        </div>
+        <p>在手机或电脑日历中打开 .ics 文件。提醒和同步由日历应用管理。课表变动后需要重新导出，重复导入可能产生重复日程。</p>
+        <p role="alert" data-cal-alert hidden></p>
+      </div>
+      <div class="cal-footer">
+        <button type="button" data-export-cancel>取消</button>
+        <button type="submit" data-export-apply>
+          <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg>下载 .ics
+        </button>
+      </div>
+    </form>
   </dialog>
   <dialog class="ujn-dialog plan-room" aria-labelledby="plan-room-title" data-pagefind-ignore>
     <header>

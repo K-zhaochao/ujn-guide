@@ -37,6 +37,9 @@
 {% if src in ['index.md', 'tools/index.md'] %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/quick-access.css?v=20261226-1' | url }}">
 {% endif %}
+{% if src in ['tools/timetable.md', 'school-calendar/index.md'] %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/calendar-export.css?v=20261226-4' | url }}">
+{% endif %}
 {% if kind == 'home' %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/home.css?v=20261226-1' | url }}">
 {% elif kind == 'curriculum' %}

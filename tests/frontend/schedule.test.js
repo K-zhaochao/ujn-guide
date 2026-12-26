@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   beijingDay, byDay, conflictIds, datesOf, exceptDate, firstConflict, iso, monday, schedule, toCalendar,
   validDate, validEntry, WEEK, weekNumbers,
-} from '../../docs/javascripts/schedule.js?v=20261226-1';
+} from '../../docs/javascripts/schedule.js?v=20261226-4';
 import { mount } from '../../docs/javascripts/timetable.js';
 import { mount as calendar } from '../../docs/javascripts/calendar.js';
 
@@ -375,7 +375,11 @@ describe('个人课表页面及首页联动', () => {
     get('.ujn-agenda-strip button:first-child').click();
     expect(summary.textContent).toContain('程序设计进行中');
     vi.advanceTimersByTime(2 * 3600_000);
-    expect(summary.textContent).toContain('今日已结束');
+    expect(summary.textContent).toContain('程序设计今日已结束');
+    expect(summary.textContent).toContain('另有 1 项日程');
+    schedule.write([single, { ...single, id: 'long', title: '全天实验', start: '07:00', end: '14:00' }]);
+    window.dispatchEvent(new StorageEvent('storage', { key: schedule.name }));
+    expect(summary.textContent).toContain('全天实验今日已结束');
   });
 
   it('首页初始展示真实校历，选择日期与新增链接联动，跨年午夜刷新', () => {

@@ -3,6 +3,7 @@
 from datetime import date, time, timedelta
 from html import escape
 import json
+import re
 
 from selectolax.lexbor import LexborHTMLParser
 
@@ -29,11 +30,39 @@ def recent_updates(source: str) -> str:
     return '<ul class="ujn-home-changes">' + "".join(rows) + "</ul>"
 
 
+def check_milestones(panel, previous, end):
+    """导出直接读取正文中的 time，避免另存一套报到日期。"""
+    seen = set()
+    milestones = panel.css("time[data-milestone]")
+    if not milestones:
+        raise ValueError("校历摘要中缺少可导出的关键日期")
+    for node in milestones:
+        attrs = node.attributes
+        key = attrs["data-milestone"] or ""
+        if (not re.fullmatch(r"[a-z0-9-]+", key) or key in seen or key == "exams"
+                or key.startswith("week-")):
+            raise ValueError("校历日期标识须唯一，不得与考试或周次重复")
+        seen.add(key)
+        if not (attrs.get("data-label") or "").strip() or attrs.get("data-audience") not in (
+                None, "returning", "freshman"):
+            raise ValueError("请填写校历日期名称并检查适用人群")
+        start_text = attrs.get("datetime") or ""
+        end_text = attrs.get("data-through", start_text) or ""
+        begin, finish = date.fromisoformat(start_text), date.fromisoformat(end_text)
+        if (begin.isoformat() != start_text or finish.isoformat() != end_text
+                or not begin <= finish <= end or (previous and begin <= previous)):
+            raise ValueError("请检查校历关键日期的格式、顺序和学期范围")
+
+
 def read_calendar(source):
     document = LexborHTMLParser(source)
     terms = []
     previous = None
-    for node in document.css("[data-term-start]"):
+    nodes = document.css("[data-term-start]")
+    panels = document.css("[data-term-summary]")
+    if panels and len(panels) != len(nodes):
+        raise ValueError("每个学期都需要一份校历摘要")
+    for index, node in enumerate(nodes):
         attrs = node.attrs
         start = date.fromisoformat(attrs["data-term-start"])
         weeks = int(attrs["data-term-weeks"])
@@ -44,6 +73,8 @@ def read_calendar(source):
         end = date.fromisoformat(attrs["data-term-end"]) if "data-term-end" in attrs else last
         if not last - timedelta(days=6) <= end <= last or (previous and start <= previous):
             raise ValueError("请按日期排列学期，确认学期没有重叠且结束日在最后一周")
+        if panels:
+            check_milestones(panels[index], previous, end)
         previous = end
         item = dict(term=start.isoformat(), weeks=weeks, exams=exams, name=attrs.get("data-term-name", ""))
         if end != last:

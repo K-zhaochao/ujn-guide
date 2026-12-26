@@ -1,6 +1,6 @@
 /* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
-import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, watchDay, weekday, weekdays } from './schedule.js?v=20261226-1';
-import { agenda } from './agenda.js?v=20261226-1';
+import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, watchDay, weekday, weekdays } from './schedule.js?v=20261226-4';
+import { agenda } from './agenda.js?v=20261226-4';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
@@ -45,6 +45,19 @@ export function mount(root) {
   const switches = root.querySelector('[data-term-switch]');
   const summaries = root.querySelectorAll('[data-term-summary]');
   const tabs = [];
+  const dates = get('[data-open-dates]');
+  dates?.addEventListener('click', async () => {
+    if (dates.hasAttribute('aria-busy')) return;
+    dates.setAttribute('aria-busy', 'true');
+    try {
+      const module = await import('./calendar-export.js?v=20261226-4');
+      if (root.isConnected) await module.openSchool(get('[data-export-dialog]'), term, summaries[terms.indexOf(term)]);
+    } catch {
+      if (root.isConnected) dates.querySelector('span').textContent = '加载失败，点击重试';
+    } finally {
+      dates.removeAttribute('aria-busy');
+    }
+  });
   let today, current, selected, term;
   if (switches && terms.length > 1) {
     for (const item of terms) {
@@ -61,6 +74,7 @@ export function mount(root) {
   function choose(item) {
     term = item;
     const index = terms.indexOf(term);
+    if (dates) dates.querySelector('span').textContent = '导出 ' + term.label + '校历';
     summaries.forEach((panel, i) => { panel.hidden = index !== i; });
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(index === i)));
     if (jump) {

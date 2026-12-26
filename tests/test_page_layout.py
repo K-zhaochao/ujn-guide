@@ -42,6 +42,8 @@ class PageLayoutTests(unittest.TestCase):
                 self.assertIn('data-pagefind-body', html)
                 self.assertEqual('assets/stylesheets/support.css?' in html, src == 'tools/support.md')
                 self.assertEqual('assets/stylesheets/study.css?' in html, src == 'tools/study.md')
+                self.assertEqual('assets/stylesheets/calendar-export.css?' in html,
+                                 src in ['tools/timetable.md', 'school-calendar/index.md'])
                 self.assertEqual('assets/stylesheets/shelves.css?' in html, src == 'site-guide/main-campus/library-shelves.md')
                 self.assertEqual('calculator.css?' in html, src.endswith('/zongce-calculator.md'))
                 self.assertEqual('community.css?' in html, kind in ['community', 'updates'])

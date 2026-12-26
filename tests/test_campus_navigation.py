@@ -220,6 +220,21 @@ class NavigationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 home.read_calendar(bad)
 
+    def test_calendar_export_needs_unique_named_dates_within_term(self):
+        mark = ('<time datetime="2026-09-05" data-through="2026-09-06" data-audience="returning" '
+                'data-milestone="return" data-label="报到注册">9 月 5、6 日</time>')
+        term = ('<div data-term-start="2026-09-07" data-term-weeks="20" data-term-exams="19">'
+                '<div data-term-summary>{}</div></div>')
+        self.assertEqual(home.read_calendar(term.format(mark))[0][0]["weeks"], 20)
+        for invalid in ["", mark * 2, mark.replace("returning", "new"), mark.replace("09-06", "09-04"),
+                        mark.replace("2026-09-06", "2027-01-25"), mark.replace("2026-09-05", "20260905"),
+                        mark.replace('"return"', '"week-1"'), mark.replace('"return"', '"exams"'),
+                        mark.replace("报到注册", " "), mark.replace("09-05", "02-29")]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                home.read_calendar(term.format(invalid))
+        with self.assertRaises(ValueError):
+            home.read_calendar(term.format(mark) + "<div data-term-summary></div>")
+
     def test_invalid_calendar_configuration_fails_build(self):
         page = SimpleNamespace(file=SimpleNamespace(src_uri="index.md"))
         for start, exams in [("2026-09-08", 19), ("2026-09-07", 21)]:

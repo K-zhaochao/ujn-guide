@@ -25,24 +25,55 @@ description: 济南大学 2026–2027 学年秋季、春季和暑期学校的周
       <button type="button" data-today>回到本周</button>
       <a data-open-week href="../tools/timetable/">查看本周课表</a>
     </div>
+    <button type="button" class="cal-term-download" data-open-dates aria-haspopup="dialog">
+      <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg><span>导出学期校历</span>
+    </button>
+    <dialog class="ujn-dialog cal-download" aria-labelledby="school-export-title" data-export-dialog>
+      <header>
+        <h2 id="school-export-title">导出学期校历</h2>
+        <button type="button" class="ujn-icon-button" data-export-cancel aria-label="关闭导出选项"><svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-close"/></svg></button>
+      </header>
+      <form method="dialog" autocomplete="off">
+        <div class="cal-content">
+          <label data-cal-audience>我的身份
+            <select name="audience" aria-label="我的身份">
+              <option value="returning">在校生</option>
+              <option value="freshman">新生</option>
+            </select>
+          </label>
+          <div class="cal-preview" role="status" aria-atomic="true">
+            <strong data-cal-count></strong>
+            <div data-school-events></div>
+          </div>
+          <label class="cal-toggle"><input type="checkbox" name="weeks">每周一加上教学周次与单双周</label>
+          <p>仅包含学校日历上的全天标记，不占用忙闲时间。具体考试场次和调休请看学院通知。用手机或电脑日历打开 .ics 文件，重复导入可能生成重复记录。</p>
+        </div>
+        <div class="cal-footer">
+          <button type="button" data-export-cancel>取消</button>
+          <button type="submit" data-export-apply>
+            <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg>下载 .ics
+          </button>
+        </div>
+      </form>
+    </dialog>
   </section>
   <div class="ujn-term__dates" data-term-summary>
     <h2>2026–2027 学年 · 秋季学期</h2>
-    <p><strong>在校生</strong><span>2026 年 9 月 5、6 日报到注册，9 月 7 日上课。</span></p>
-    <p><strong>新生</strong><span>9 月 8 日报到注册，9 月 28 日上课。</span></p>
+    <p><strong>在校生</strong><span><time datetime="2026-09-05" data-milestone="return" data-label="在校生报到注册" data-audience="returning" data-through="2026-09-06">2026 年 9 月 5、6 日</time>报到注册，<time datetime="2026-09-07" data-milestone="classes" data-label="在校生开始上课" data-audience="returning">9 月 7 日</time>上课。</span></p>
+    <p><strong>新生</strong><span><time datetime="2026-09-08" data-milestone="new" data-label="新生报到注册" data-audience="freshman">9 月 8 日</time>报到注册，<time datetime="2026-09-28" data-milestone="new-classes" data-label="新生开始上课" data-audience="freshman">9 月 28 日</time>上课。</span></p>
     <p><strong>集中考试</strong><span>2027 年 1 月 11 日至 24 日，第 19、20 周。</span></p>
     <a href="https://jwc.ujn.edu.cn/info/1056/27206.htm" target="_blank" rel="noopener noreferrer">教务处秋季校历 ↗</a>
   </div>
   <div class="ujn-term__dates" data-term-summary data-term-start="2027-02-22" data-term-weeks="19" data-term-exams="18" data-term-name="春季">
     <h2>2026–2027 学年 · 春季学期</h2>
-    <p><strong>报到注册</strong><span>2027 年 2 月 20、21 日。</span></p>
-    <p><strong>正式上课</strong><span>2 月 22 日开始第 1 周，春季共 19 周。</span></p>
+    <p><strong>报到注册</strong><span><time datetime="2027-02-20" data-milestone="return" data-label="报到注册" data-through="2027-02-21">2027 年 2 月 20、21 日</time>。</span></p>
+    <p><strong>正式上课</strong><span><time datetime="2027-02-22" data-milestone="classes" data-label="正式上课">2 月 22 日</time>开始第 1 周，春季共 19 周。</span></p>
     <p><strong>集中考试</strong><span>6 月 21 日至 7 月 4 日，第 18、19 周。</span></p>
     <a href="https://jwc.ujn.edu.cn/info/1056/28766.htm" target="_blank" rel="noopener noreferrer">教务处春季校历 ↗</a>
   </div>
   <div class="ujn-term__dates" data-term-summary data-term-start="2027-07-05" data-term-weeks="3" data-term-exams="0" data-term-end="2027-07-23" data-term-name="夏季">
     <h2>2026–2027 学年 · 夏季学期</h2>
-    <p><strong>暑期学校</strong><span>2027 年 7 月 5 日至 23 日，第 3 周在周五结束。</span></p>
+    <p><strong>暑期学校</strong><span><time datetime="2027-07-05" data-milestone="summer" data-label="暑期学校" data-through="2027-07-23">2027 年 7 月 5 日至 23 日</time>，第 3 周在周五结束。</span></p>
     <a href="https://jwc.ujn.edu.cn/info/1056/28766.htm" target="_blank" rel="noopener noreferrer">教务处春季与夏季校历 ↗</a>
   </div>
 </div>

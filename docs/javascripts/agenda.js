@@ -1,6 +1,6 @@
 /* 首页周条以选中的日期为准。没有私人安排时，展示校历中真正存在的节点。 */
 import { element, icon } from './personal.js?v=20261226-1';
-import { beijingInstant, beijingTime, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-1';
+import { beijingInstant, beijingTime, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-4';
 
 let transitionTimer;
 
@@ -58,6 +58,7 @@ export function agenda(root, terms) {
           }, transition - now);
         }
       } else {
+        item = items.reduce((last, entry) => entry.end >= last.end ? entry : last);
         status = '今日已结束 · ';
       }
     }
@@ -68,7 +69,11 @@ export function agenda(root, terms) {
     copy.append(element('strong', '', title), element('small', '', detail));
     summary.href = item ? timetable + '#day-' + iso(date) : calendar;
     summary.replaceChildren(icon(item ? 'clock' : 'calendar'), copy);
-    if (items.length > 1) summary.append(element('b', '', '+' + (items.length - 1)));
+    if (items.length > 1) {
+      const more = element('b', '', '+' + (items.length - 1));
+      more.setAttribute('aria-hidden', 'true');
+      summary.append(more, element('span', 'ujn-visually-hidden', '，另有 ' + (items.length - 1) + ' 项日程'));
+    }
     summary.append(icon('chevron'));
     add.hash = 'new-' + iso(date);
     add.setAttribute('aria-label', '为' + shortDate(date) + '添加日程');

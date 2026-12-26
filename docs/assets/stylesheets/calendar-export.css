@@ -1,0 +1,105 @@
+/* 学期校历与个人日程的导出确认。 */
+.ujn-term .cal-term-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .3rem .8rem;
+  margin-top: .12rem;
+  min-height: 44px;
+  color: var(--ujn-action);
+  background: var(--ujn-surface);
+  border: 1px solid var(--ujn-ring);
+}
+.ujn-page .cal-download {
+  width: min(23.5rem, 100% - 1rem);
+  max-height: min(90dvh, 37rem);
+  scroll-padding-block: .8rem 4rem;
+  text-align: left;
+}
+.ujn-page .cal-download h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 710 .95rem/1.45 var(--ujn-ui-font);
+  letter-spacing: 0;
+  color: var(--ujn-head);
+}
+.cal-download form { margin: 0; }
+.cal-content { padding: .9rem 1rem; display: grid; gap: .62rem; }
+.cal-content label {
+  display: grid;
+  gap: .22rem;
+  font-weight: 600;
+  color: var(--ujn-head);
+  font-size: .72rem;
+  min-width: 0;
+}
+.cal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem; }
+.ujn-page .cal-content :is(select:not([multiple], [size]), .ujn-select-trigger, input[type=date]) {
+  color: var(--ujn-ink);
+  color-scheme: var(--ujn-scheme);
+  background: var(--ujn-surface);
+  font: 400 16px/1.5 var(--ujn-ui-font);
+  border: 1px solid color-mix(in srgb, var(--ujn-muted) 65%, transparent);
+  border-radius: .55rem;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding-inline: .58rem;
+}
+.cal-content .cal-toggle {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-block: .25rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.cal-toggle input { width: 1rem; height: 1rem; accent-color: var(--ujn-brand); flex: none; }
+.cal-preview {
+  background: var(--ujn-soft);
+  padding: .72rem .85rem;
+  border-radius: .72rem;
+  color: var(--ujn-head);
+  font-size: .74rem;
+}
+.ujn-page .cal-preview strong { display: block; color: var(--ujn-action); font-size: .87rem; }
+.cal-preview span { font-variant-numeric: tabular-nums; }
+.cal-row { display: flex; justify-content: space-between; gap: .35rem; flex-wrap: wrap; margin-top: .38rem; }
+.cal-row span:last-child { color: var(--ujn-muted); }
+.ujn-page .cal-content p { margin: 0; font-size: .7rem; color: var(--ujn-muted); }
+.ujn-page .cal-content [role=alert] { font-weight: 660; color: var(--ujn-head); }
+.cal-footer {
+  background: var(--ujn-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  border-top: 1px solid var(--ujn-border);
+  padding: .55rem 1rem;
+  position: sticky;
+  bottom: 0;
+}
+.ujn-page .cal-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  color: var(--ujn-action);
+  font-size: .78rem;
+  font-weight: 620;
+  min-height: 44px;
+  padding: .4rem .94rem;
+  border-radius: .62rem;
+}
+.ujn-page .cal-footer button[type=submit]:enabled { color: white; background: var(--ujn-brand); }
+.ujn-page .cal-footer button:disabled { color: var(--ujn-muted); background: var(--ujn-page-bg); }
+.cal-footer button:enabled:hover { box-shadow: 0 0 0 3px var(--ujn-ring); }
+@media (max-width: 29em) {
+  .cal-content { padding: .7rem .84rem; gap: .51rem; }
+  .cal-pair[data-custom-dates] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 23em) {
+  .cal-pair { grid-template-columns: minmax(0, 1fr); }
+}

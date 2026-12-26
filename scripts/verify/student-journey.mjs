@@ -350,9 +350,20 @@ async function journey(width, scheme) {
     assert.equal(await get('.plan-conflict').count(), 2);
     assert.equal(await get('.plan-column').count(), 7);
     await check(page, '整周课表');
-    const ics = await fileText(page, get('[data-download]'));
+    await click('[data-download]');
+    await get('[data-export-dialog][open]').waitFor();
+    const reminder = get('.cal-download [name=reminder]');
+    if (await reminder.isVisible()) await reminder.selectOption('15');
+    else {
+      await click('.cal-download [name=reminder] + .ujn-select-trigger');
+      await click('.cal-download .ujn-select-menu:popover-open [role=option]:nth-child(4)');
+      await get('.cal-download .ujn-select-menu:popover-open').waitFor({ state: 'hidden' });
+    }
+    await check(page, '选择课表日历提醒');
+    const ics = await fileText(page, get('[data-export-apply]'));
     assert.equal(ics.split('BEGIN:VEVENT').length - 1, 2);
     assert(ics.includes('LOCATION:十教 302'));
+    assert.equal(ics.split('TRIGGER:-PT15M').length - 1, 2);
 
     await visit('school-calendar/');
     const tabs = get('[data-term-switch] button');
@@ -360,6 +371,14 @@ async function journey(width, scheme) {
     await get('[data-jump-week]').selectOption('1');
     const firstDay = await get('[data-week-view] li time').first().getAttribute('datetime');
     await check(page, '按学期查看校历');
+    await click('[data-open-dates]');
+    await get('[data-export-dialog][open]').waitFor();
+    await get('.cal-download [name=weeks]').check();
+    await check(page, '下载报到、上课、考试和教学周次');
+    const semester = await fileText(page, get('[data-export-apply]'));
+    assert.equal(semester.split('TRANSP:TRANSPARENT').length - 1, 22);
+    assert(semester.includes('DTEND;VALUE=DATE:20270705'));
+    assert(semester.includes('第 19 周（单周）') && !semester.includes('示例课程'));
     await click('[data-open-week]');
     await get('[data-planner-ready]').waitFor();
     await click('[data-transfer]');
@@ -611,6 +630,12 @@ async function journey(width, scheme) {
       await click('.plan-find-room');
       await selectedRoom('302');
       await click('[data-close-room]');
+      await click('[data-download]');
+      await get('[data-export-dialog][open]').waitFor();
+      await get('.cal-download [name=location]').uncheck();
+      const privateCalendar = await fileText(page, get('[data-export-apply]'));
+      assert(privateCalendar.includes('示例课程'));
+      assert(!privateCalendar.includes('LOCATION:') && !privateCalendar.includes('BEGIN:VALARM'));
       await previewWorkbook(page);
       assert((await visit('tools/offline/')).fromServiceWorker());
       if (server) {

@@ -53,8 +53,8 @@
     await Promise.all([
       load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-3')).mount(page)),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-3')).mount(term);
-        else (await import('./calendar.js?v=20261226-1')).mount(term);
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-4')).mount(term);
+        else (await import('./calendar.js?v=20261226-4')).mount(term);
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-3')).mount(node)),
       load(page.querySelector('[data-program-search]'), node =>
@@ -69,11 +69,11 @@
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-3')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-4')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-ujn-study]'), node =>
-        styled(node, 'study.css', import('./study.js?v=20261226-3'))),
+        styled(node, 'study.css', import('./study.js?v=20261226-4'))),
       load(page.querySelector('[data-ujn-shelves]'), node =>
         styled(node, 'shelves.css', import('./shelves.js?v=20261226-3'))),
       load(page.querySelector('[data-zc-calculator]'), async () => {
