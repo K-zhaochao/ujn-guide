@@ -175,6 +175,14 @@ class NavigationTests(unittest.TestCase):
                 found = [node.attrs["id"] for node in result.css("[data-quick-colors] linearGradient")]
                 self.assertCountEqual(found, colors if source != "tools/targets.md" else [])
 
+    def test_arrow_is_available_offline_even_for_nested_policies(self):
+        page = SimpleNamespace(url="green-book/scholarship/appendix/规定/", meta={})
+        external = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2b05.svg"
+        source = f'<p><img alt="⬅" src="{external}" title=":arrow_left:"><a href="../../">评选须知</a></p>'
+        result = navigation.on_page_content(source, page=page)
+        self.assertEqual(result, source.replace(external, "../../../../assets/images/back-to-list.svg"))
+        self.assertTrue((ROOT / "docs/assets/images/back-to-list.svg").is_file())
+
     def test_only_leading_standalone_return_link_is_moved(self):
         page = SimpleNamespace(url="site-guide/main-campus/library-guide/", meta={})
         after = '<p>请<a href="../">返回</a>查看地图。</p>'

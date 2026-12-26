@@ -1,8 +1,10 @@
 """生成路径导航和窄屏正文目录，避免即时导航时在标题下方插入内容。"""
 
 from html import escape
+import re
 from urllib.parse import urljoin
 
+from mkdocs.utils import get_relative_url
 from selectolax.lexbor import LexborHTMLParser
 
 
@@ -42,6 +44,11 @@ def on_page_context(context, *, page, **kwargs):
 
 def on_page_content(html, *, page, **kwargs):
     page.meta.pop("ujn_parent", None)
+    # 制度附件使用 :arrow_left:。离线阅读时也能看到返回箭头，保留原来的 alt、标题和链接。
+    if 'title=":arrow_left:"' in html:
+        icon = get_relative_url("assets/images/back-to-list.svg", page.url)
+        html = re.sub(r'src="https://cdn\.jsdelivr\.net/gh/jdecked/twemoji@[\d.]+/assets/svg/2b05\.svg"',
+                      f'src="{icon}"', html)
     if "返回" not in html:
         return html
     tree = LexborHTMLParser(html)
