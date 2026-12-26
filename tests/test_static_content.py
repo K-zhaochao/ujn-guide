@@ -17,6 +17,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StaticContentTests(unittest.TestCase):
+    def test_both_library_guides_and_older_faqs_use_verified_school_links(self):
+        for campus, location in (("main", "二楼大厅东南角"), ("shungeng", "二楼西北角")):
+            base = ROOT / "docs/site-guide" / (campus + "-campus")
+            for file in ("library-faq.md", "library-guide.md", "图书馆须知与问答/图书馆常见问题.md"):
+                with self.subTest(campus=campus, file=file):
+                    text = (base / file).read_text(encoding="utf-8")
+                    self.assertIn("https://seat.ujn.edu.cn/", text)
+                    self.assertIn("https://library.ujn.edu.cn/bgfw/zzwy.htm", text)
+                    self.assertIn(location, text)
+                    self.assertIn("tools/support.md#remote", text)
+                    self.assertNotIn("seat.uin.", text)
+                    self.assertNotIn("身份证后", text)
+                    self.assertNotIn("抢课", text)
+
     def test_published_pages_contain_a_single_document(self):
         site = ROOT / "site"
         if not (site / "index.html").is_file():
