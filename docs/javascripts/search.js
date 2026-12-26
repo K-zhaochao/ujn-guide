@@ -333,7 +333,9 @@
 
   // 首页入口和键盘快捷键共用顶栏搜索。单独记录来源，关闭后回到原位置。
   let opener;
+  let openedOn;
   function closeSearch() {
+    openedOn = null;
     if (toggle?.checked) toggle.click();
   }
   panel?.querySelectorAll('[data-close-search]').forEach(button => button.addEventListener('click', closeSearch));
@@ -365,15 +367,23 @@
   });
   function openSearch(from) {
     opener = from;
+    openedOn = location.href;
     if (toggle && !toggle.checked) toggle.click();
     input.focus({ preventScroll: true });
     input.select();
   }
   if (toggle && panel) {
     const output = panel.querySelector('.md-search__output');
+    // Material 在导航结束后延迟模拟点击来收起旧搜索框。若已在新地址主动打开并
+    // 正在输入，不让上一次导航打断它。返回、遮罩、结果跳转和显式关闭仍然有效。
+    toggle.addEventListener('click', event => {
+      if (!event.isTrusted && !toggle.checked && openedOn === location.href &&
+          panel.contains(document.activeElement)) event.preventDefault();
+    });
     const syncPanel = () => {
       output.inert = !toggle.checked;
       panel.inert = !toggle.checked;
+      if (!toggle.checked) openedOn = null;
       if (!toggle.checked && opener) {
         const previous = opener;
         opener = null;

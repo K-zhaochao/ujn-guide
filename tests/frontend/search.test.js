@@ -25,7 +25,8 @@ function key(target, key) {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  win = new JSDOM(template, { runScripts: 'outside-only', url: 'https://example.test/guide/' }).window;
+  win = new JSDOM('<input type="checkbox" id="__search">' + template,
+    { runScripts: 'outside-only', url: 'https://example.test/guide/' }).window;
   Object.assign(win, { setTimeout, clearTimeout });
   lookup = vi.fn(async query => ({ results: [hit(query)] }));
   win.__pagefindReady = true;
@@ -48,6 +49,28 @@ describe('Pagefind 本地搜索', () => {
     win.UJNDirectory = {};
     win.loadCampusIndex = async () => ({ shortcuts });
   }
+
+  it('即时跳转后立即打开的搜索不被主题延迟关闭，退出键、关闭按钮和再次跳转有效', () => {
+    const toggle = win.document.getElementById('__search');
+    const open = () => win.document.body.dispatchEvent(
+      new win.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+    win.history.replaceState({}, '', '/guide/tools/study/#main');
+    open();
+    type('TP312.8');
+    toggle.click();
+    expect(toggle.checked).toBe(true);
+    expect(win.document.activeElement).toBe(input);
+    expect(input.value).toBe('TP312.8');
+    key(input, 'Escape');
+    expect(toggle.checked).toBe(false);
+    open();
+    win.document.querySelector('[data-close-search]').click();
+    expect(toggle.checked).toBe(false);
+    open();
+    win.history.replaceState({}, '', '/guide/');
+    toggle.click();
+    expect(toggle.checked).toBe(false);
+  });
 
   it('当前专业列表直接接收新检索词，避免重新加载打断已有的对比', async () => {
     win.document.body.insertAdjacentHTML('beforeend', '<div data-transfer-controls></div>');
