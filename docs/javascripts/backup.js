@@ -3,9 +3,9 @@ import { element, icon, writeBatch } from './personal.js?v=20261226-1';
 import { schedule, beijingDay, downloadFile, iso } from './schedule.js?v=20261226-1';
 import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js?v=20261226-1';
 import { collection } from './saved.js?v=20261226-1';
-import { pins } from './contacts.js?v=20261226-2';
+import { pins } from './contacts.js?v=20261226-3';
 import { completed, preference } from './arrival.js?v=20261226-1';
-import { choices, defaults, entries } from './quick-access.js?v=20261226-2';
+import { choices, defaults, entries } from './quick-access.js?v=20261226-3';
 
 const format = 'ujn-personal';
 const limit = 8 * 1024 * 1024;

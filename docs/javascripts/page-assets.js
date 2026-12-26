@@ -35,7 +35,7 @@
       } catch (error) {
         console.error('页面功能加载失败', error);
         if (!page.isConnected) return;
-        const status = node.querySelector('[data-zc-loading], .gh-issues__status, [data-target-loading], [data-map-state], [data-schedule-loading], [data-pack-status], [data-backup-status]');
+        const status = node.querySelector('[data-zc-loading], .gh-issues__status, [data-target-loading], [data-map-state], [data-schedule-loading], [data-pack-status], [data-backup-status], [data-study-loading]');
         if (status) status.textContent = '暂时无法加载，请刷新页面重试。';
       }
     }
@@ -51,27 +51,29 @@
       if (available && node.isConnected) await feature.mount(node);
     }
     await Promise.all([
-      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-2')).mount(page)),
+      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-3')).mount(page)),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-2')).mount(term);
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-3')).mount(term);
         else (await import('./calendar.js?v=20261226-1')).mount(term);
       }),
-      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-2')).mount(node)),
+      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-3')).mount(node)),
       load(page.querySelector('[data-program-search]'), node =>
         styled(node, 'curriculum.css', import('./curriculum.js?v=20261226-1'))),
       load(page.querySelector('[data-transfer-finder]'), node =>
         styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
       load(page.querySelector('[data-history-link]'), async () =>
         (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
-      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-2')).mount(node)),
+      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-3')).mount(node)),
       load(page.querySelector('[data-room-plan]'), node =>
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-2')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-3')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
+      load(page.querySelector('[data-ujn-study]'), node =>
+        styled(node, 'study.css', import('./study.js?v=20261226-3'))),
       load(page.querySelector('[data-zc-calculator]'), async () => {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
         await import('../assets/zongce-calculator/calculator.js?v=20261226-1');

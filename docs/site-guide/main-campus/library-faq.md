@@ -41,7 +41,7 @@ A：更换智慧济大上面上传的照片（尽量使用修图痕迹不明显�
 
 ## 💺 座位预约
 
-[预约座位 ↗](https://seat.ujn.edu.cn/){ .md-button target="_blank" rel="noopener noreferrer" } [座位预约规则 ↗](https://library.ujn.edu.cn/bgfw/zwyy.htm){ .md-button target="_blank" rel="noopener noreferrer" }
+[找自习空档](../../tools/study.md#main){ .md-button } [预约座位 ↗](https://seat.ujn.edu.cn/){ .md-button target="_blank" rel="noopener noreferrer" } [座位预约规则 ↗](https://library.ujn.edu.cn/bgfw/zwyy.htm){ .md-button target="_blank" rel="noopener noreferrer" }
 
 **Q：如何预约座位？**
 

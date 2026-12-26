@@ -8,6 +8,8 @@ navigation.exclude: true
 
 # 📚 新生入馆指南
 
+[找自习空档](../../tools/study.md#main){ .md-button } [学校约座 ↗](https://seat.ujn.edu.cn/){ .md-button target="_blank" rel="noopener noreferrer" }
+
 ## 入馆相关规范
 
 - **开放时间**：周一至周日 7:00-22:00，周二 12:00-16:00 闭馆

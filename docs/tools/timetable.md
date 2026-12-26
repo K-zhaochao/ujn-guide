@@ -41,6 +41,7 @@ hide: [toc, footer]
     <div data-other-days></div>
     <div class="plan-files">
       <a href="../../school-calendar/">查看校历</a>
+      <a href="../study/">找自习空档</a>
       <button type="button" data-transfer aria-haspopup="dialog">导入与备份</button>
       <button type="button" data-download>
         <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg>导出日历

@@ -168,6 +168,8 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     <nav id="ujn-life" class="ujn-service-links" aria-label="生活指南" hidden>
       <a href="site-guide/map/">校园地图</a>
       <a href="site-guide/main-campus/library-guide/">图书馆指南</a>
+      <a href="tools/study/">自习助手</a>
+      <a href="tools/support/">报修与校园网</a>
       <a href="site-guide/main-campus/express/">主校区快递</a>
       <a href="site-guide/shungeng-campus/express/">舜耕快递</a>
       <a href="clubs/">社团与组织</a>

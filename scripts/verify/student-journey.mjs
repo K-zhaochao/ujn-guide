@@ -459,6 +459,39 @@ async function journey(width, scheme) {
     assert.equal(JSON.parse(json).data.timetable.length, 4);
     if (mobile) await restoreOnNewDevice(base, json, errors);
 
+    await visit('tools/timetable/');
+    await click('.plan-files a[href*="study/"]');
+    await get('[data-ujn-study][data-study-mounted]').waitFor();
+    assert.match(await get('[data-study-map]').getAttribute('href'), /map\/#shungeng-library$/);
+    await click('[data-study-days] button:nth-child(2)');
+    const duration = get('[data-study-duration]');
+    if (await duration.isVisible()) await duration.selectOption('90');
+    else {
+      await click('[data-study-duration] + .ujn-select-trigger');
+      await click('.study-query .ujn-select-menu:popover-open [role=option]:nth-child(4)');
+    }
+    await click('[data-study-parts] button:last-child');
+    assert.equal(await get('[data-study-clock]').textContent(), '19:00–20:30');
+    assert.match(await get('[data-study-arrive]').textContent(), /19:15/);
+    await check(page, '图书馆自习空档与签到提示');
+    await click('[data-study-add]');
+    await get('[data-study-result]').waitFor();
+    assert.match(await get('[data-study-result-tip]').textContent(), /尚未预约/);
+    await check(page, '加入课表后仍需单独约座');
+    await click('[data-study-undo]');
+    assert.equal(await get('[data-study-clock]').textContent(), '19:00–20:30');
+    await click('[data-study-add]');
+    await click('[data-study-open]');
+    await get('.plan-row').filter({ hasText: '图书馆自习' }).waitFor();
+    await click('.plan-map[href$="#shungeng-library"]');
+    await get('[data-campus-map][data-bookmark=shungeng-library]').waitFor();
+    assert.match(await get('[data-map-current]').textContent(), /舜耕校区.*图书馆/);
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('主校区自习');
+    await click('.ujn-search-direct a[href$="/tools/study/#main"]');
+    await get('[data-ujn-study][data-study-mounted]').waitFor();
+    assert.match(await get('[data-study-map]').getAttribute('href'), /map\/#main-library$/);
+
     await visit('green-book/academic/curriculum/');
     await get('[data-program-controls]').waitFor();
     await check(page, '培养方案与学院入口');
@@ -533,6 +566,12 @@ async function journey(width, scheme) {
       await get('[data-support-ready] #repair .ujn-copy-phone').waitFor();
       assert.equal(await get('[data-draft-place]').inputValue(), '');
       assert.equal(await get('#repair a[href^="tel:"]').getAttribute('href'), 'tel:053182769000');
+      assert((await visit('tools/study/#main')).fromServiceWorker());
+      await get('[data-ujn-study][data-study-mounted]').waitFor();
+      await click('[data-study-days] button:nth-child(2)');
+      assert.match(await get('[data-study-target]').textContent(), /主校区图书馆/);
+      assert.match(await get('[data-study-summary]').textContent(), /已避开/);
+      assert.equal(await get('[data-study-start] option[value="1140"]').count(), 0);
       assert((await visit('green-book/academic/curriculum/')).fromServiceWorker());
       await get('[data-program-search] input').fill('特教 3+2');
       await get('.ujn-program-result').waitFor();

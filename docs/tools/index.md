@@ -26,6 +26,8 @@ hide: [footer, toc]
 
 - [:material-calendar-clock-outline: **我的课表** <small>安排单双周课程和考试，检查冲突，导出日历</small>](timetable.md)
 
+- [:material-book-clock-outline: **自习助手** <small>找课间空档，预留路程时间，安排图书馆自习</small>](study.md)
+
 - [:material-bullseye-arrow: **成绩规划** <small>算期末要考多少分，试试下学期的目标 GPA</small>](targets.md)
 
 - [:material-calculator-variant-outline: **综测计算器** <small>填入绩点和综合素质成绩，或导入表格计算综测</small>](../green-book/scholarship/zongce-calculator.md)

@@ -223,4 +223,15 @@
     <circle cx="43" cy="37" r="11" fill="#ff7e59"/>
     <circle cx="43" cy="37" r="6" fill="#ffda69"/>
   </symbol>
+  <symbol id="study" viewBox="0 0 64 64">
+    <path d="M4 38h45v18H9q-5 0-5-5Z" fill="#2874da"/>
+    <path d="M10 43h39v8H10q-5-4 0-8Z" fill="#dff3ff"/>
+    <path d="M8 23h39v15H13q-5 0-5-5Z" fill="#16ac9d"/>
+    <path d="M14 27h33v7H14q-5-3.5 0-7Z" fill="#c2f5ec"/>
+    <circle cx="41" cy="24" r="20" fill="#4d89ed"/>
+    <circle cx="41" cy="24" r="16" fill="#fff"/>
+    <path d="M41 13v11l8 5" fill="none" stroke="#194687" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+    <circle cx="41" cy="24" r="3" fill="#ffad37"/>
+    <path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffb445"/>
+  </symbol>
 </svg>

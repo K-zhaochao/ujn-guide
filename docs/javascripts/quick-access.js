@@ -12,6 +12,7 @@ export const entries = new Map([
   ['map', ['校区地图', 'site-guide/map/']],
   ['targets', ['成绩规划', 'tools/targets/', '试算期末成绩和目标绩点']],
   ['seat', ['预约座位', 'https://seat.ujn.edu.cn/', '图书馆预约系统']],
+  ['study', ['自习助手', 'tools/study/', '比对课表，安排图书馆自习']],
   ['portal', ['智慧济大', 'https://portal.ujn.edu.cn/']],
   ['time', ['上课时间', 'school-calendar/#periods']],
   ['arrival', ['新生清单', 'campus-life/getting-started/']],

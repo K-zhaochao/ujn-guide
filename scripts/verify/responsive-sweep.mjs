@@ -37,6 +37,7 @@ function collectPages() {
     'tools/timetable',
     'tools/targets',
     'tools/support',
+    'tools/study',
     'tools/offline',
     'tools/backup',
     'site-guide/main-campus/campus-card-guide',

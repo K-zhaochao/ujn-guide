@@ -133,7 +133,10 @@
 .ujn-planner [data-other-days] h3 { font-size: .8rem; margin-top: .95rem; }
 .ujn-planner .plan-day-link { font-size: .69rem; padding: .48rem 0; border-bottom: 1px solid var(--ujn-border); border-radius: 0; }
 .plan-day-link span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
-.plan-files { margin-top: 1rem; padding-block: .35rem; }
+.plan-files { margin-top: 1rem; padding-block: .35rem; flex-wrap: wrap; }
+@media (max-width: 30em) {
+  .ujn-planner .plan-files { display: grid; grid-template-columns: repeat(2, 1fr); gap: .12rem; }
+}
 .plan-files > * { padding: 0; font-size: .71rem; color: var(--ujn-action); }
 .ujn-planner .plan-meta { margin: 0; line-height: 1.75; }
 .ujn-planner .plan-edit {

@@ -298,6 +298,12 @@ export async function shortcuts(query) {
     return [{ label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true }];
   }
   const key = query.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const study = key.match(/^(主校区?|西校区?|舜耕(?:校区)?|东校区?)?(?:图书馆)?(?:自习|约自习|自习助手|找自习时间|自习空档|空闲时间|课间空档|哪天没课|什么时候没课|空闲时段)$/);
+  if (study) {
+    const code = !study[1] ? '' : /^(?:舜耕|东校)/.test(study[1]) ? '#shungeng' : '#main';
+    const title = code ? (code === '#main' ? '主校区' : '舜耕校区') + '图书馆自习助手' : '自习助手';
+    return [{ label: '课表', title, url: new URL('tools/study/' + code, base).href, area: '学业' }];
+  }
   const support = help.filter(([, , names]) => names.includes(key.replace(/^(?:主校区|舜耕(?:校区)?)/, '')));
   if (support.length) return support.map(([anchor, title]) => ({
     label: '生活', area: '生活', title, url: new URL('tools/support/#' + anchor, base).href,

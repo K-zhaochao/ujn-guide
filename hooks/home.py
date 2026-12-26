@@ -66,7 +66,11 @@ def attribute(data):
 
 
 def on_page_content(html, *, page, files, **kwargs):
-    marker = {"index.md": "data-ujn-today", "tools/timetable.md": "data-ujn-timetable"}.get(page.file.src_uri)
+    marker = {
+        "index.md": "data-ujn-today",
+        "tools/timetable.md": "data-ujn-timetable",
+        "tools/study.md": "data-ujn-study",
+    }.get(page.file.src_uri)
     if not marker:
         return html
     calendar = files.get_file_from_path("school-calendar/index.md")
@@ -77,7 +81,9 @@ def on_page_content(html, *, page, files, **kwargs):
             first = terms[0]
             attrs = (f'data-term-start="{first["term"]}" data-term-weeks="{first["weeks"]}" '
                      f'data-term-exams="{first["exams"]}" data-terms="{attribute(terms)}"')
-            if marker == "data-ujn-timetable" and periods:
+            if marker == "data-ujn-study":
+                attrs = f'data-terms="{attribute(terms)}"'
+            elif marker == "data-ujn-timetable" and periods:
                 attrs += f' data-periods="{attribute(periods)}"'
             html = html.replace(marker, f"{attrs} {marker}", 1)
     if MARKER not in html:

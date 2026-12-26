@@ -184,6 +184,13 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(len(periods), 11)
         self.assertEqual(periods[0], ["08:00", "08:50"])
         self.assertEqual(periods[-1], ["20:55", "21:45"])
+        page.file.src_uri = "tools/study.md"
+        study = (ROOT / "docs/tools/study.md").read_text(encoding="utf-8")
+        result = home.on_page_content(study, page=page, files=files)
+        target = LexborHTMLParser(result).css_first("[data-ujn-study]")
+        self.assertEqual(target.attrs["data-terms"], today.attrs["data-terms"])
+        self.assertNotIn("data-term-start", target.attributes)
+        self.assertNotIn("data-periods", target.attributes)
 
     def test_calendar_rejects_overlap_partial_week_errors_and_out_of_order_periods(self):
         fall = '<div data-term-start="2026-09-07" data-term-weeks="20" data-term-exams="19"></div>'
