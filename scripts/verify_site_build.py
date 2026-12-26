@@ -44,7 +44,8 @@ REQUIRED_FILES = (
         "offline.css", "backup.css", "quick-access.css", "room-plan.css", "curriculum.css", "transfer.css",
     )),
     *(SITE_DIR / "javascripts" / name for name in (
-        "finder.js", "clubs.js", "campus-index.js", "calendar.js", "select-menu.js", "search.js", "personal.js",
+        "finder.js", "clubs.js", "campus-index.js", "calendar.js", "academic-calendar.js",
+        "select-menu.js", "search.js", "personal.js",
         "saved.js", "agenda.js", "arrival.js", "schedule.js", "timetable.js", "campus-map.js", "targets.js",
         "offline.js", "offline-pack.js", "schedule-transfer.js", "navigation.js", "contacts.js",
         "backup.js", "workbook.js", "quick-access.js", "directory.js", "photos.js",

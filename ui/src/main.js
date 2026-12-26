@@ -11,6 +11,20 @@ import ContextToolbar from './components/ContextToolbar.vue';
 import SavedPanel from './components/SavedPanel.vue';
 import { connectSearch } from './search.js';
 
+// 异步内容改变上方的文档高度时，保持已经定位到的章节可见。不抢回已经移动的视口。
+function keepHeading(page) {
+  let target;
+  if (location.hash) {
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* 无效片段 */ }
+  }
+  const top = target && page.contains(target) && target.getBoundingClientRect().top;
+  return () => {
+    if (top > 0 && top < 230 && target.isConnected && Math.abs(target.getBoundingClientRect().top - top) > 2) {
+      target.scrollIntoView?.();
+    }
+  };
+}
+
 export function mountShell(page, saved, personal) {
   releaseDetached();
   if (!page.isConnected) return false;
@@ -64,6 +78,27 @@ export async function mountAgenda(page, term, calendar) {
   return true;
 }
 
+export async function mountCalendar(page, root, loadSource) {
+  if (!page.isConnected || !root?.isConnected || root.dataset.weekReady) return false;
+  const viewer = root.querySelector('[data-week-view]');
+  const switches = root.querySelector('[data-term-switch]');
+  if (!viewer || !switches) return false;
+  const [{ default: SchoolCalendar }, { calendarSource }] = await Promise.all([
+    import('./components/SchoolCalendar.vue'), loadSource(),
+  ]);
+  if (!viewer.isConnected || root.dataset.weekReady) return false;
+  const source = calendarSource(root);
+  const align = keepHeading(page);
+  if (!source || !enhance(viewer, SchoolCalendar, { source, root, switches })) return false;
+  // 沿用原始导出表单及事件，未能加载 Vue 时原周历仍可用。
+  viewer.append(source.dialog);
+  viewer.setAttribute('aria-label', '按周或按月查看校历');
+  root.dataset.weekReady = 'true';
+  viewer.hidden = false;
+  align();
+  return true;
+}
+
 export async function mountCatalog(page, nav) {
   const { default: ServiceCatalog } = await import('./components/ServiceCatalog.vue');
   if (!page.isConnected) return false;
@@ -88,12 +123,7 @@ export async function mountTables(page) {
     import('./components/TableReader.vue'), import('./tables.js'),
   ]);
   if (!page.isConnected) return false;
-  // 小屏的列表比原表更高。直接进入后续章节时，保留已定位好的标题。
-  let target;
-  if (location.hash) {
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* 无效片段 */ }
-  }
-  const top = target && page.contains(target) && target.getBoundingClientRect().top;
+  const align = keepHeading(page);
   for (const table of page.querySelectorAll('table:not([class],[data-table-view])')) {
     const source = readTable(table);
     if (!source) continue;
@@ -102,8 +132,6 @@ export async function mountTables(page) {
     (table.closest('.md-typeset__scrollwrap') || table).before(host);
     if (!enhance(host, TableReader, { source, title: describeTable(table, page) })) host.remove();
   }
-  if (top > 0 && top < 230 && Math.abs(target.getBoundingClientRect().top - top) > 2) {
-    target.scrollIntoView();
-  }
+  align();
   return true;
 }

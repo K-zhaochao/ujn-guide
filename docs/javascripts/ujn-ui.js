@@ -86,6 +86,13 @@ document.addEventListener("DOMContentLoaded", function () {
           window.scrollTo(0, offset);
           return;
         }
+        if (/^#date-\d{4}-\d{2}-\d{2}$/.test(hash) && document.querySelector("[data-week-view]")) {
+          // 缓存命中时校历可能先完成挂载。等导航解锁后定位，不再让主题滚到页首。
+          if (document.querySelector("[data-week-view][data-campus-component]")) {
+            window.dispatchEvent(new Event("ujn-fragment"));
+          }
+          return;
+        }
         if (hash.startsWith("#find=") && document.querySelector("[data-club-finder]")) {
           // 弹层解除滚动锁定后再让社团检索器定位结果，弱网时也能回到原汇总入口。
           var ready = document.querySelector("[data-club-finder][data-campus-component]");

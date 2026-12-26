@@ -568,7 +568,7 @@ export function mount(root) {
     if (download.hasAttribute('aria-busy')) return;
     download.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261226-6');
+      const module = await import('./calendar-export.js?v=20261226-10');
       if (root.isConnected) await module.openTimetable(get('[data-export-dialog]'), selected, terms);
     } catch {
       if (root.isConnected) notice('暂时无法打开导出选项，请刷新重试。');

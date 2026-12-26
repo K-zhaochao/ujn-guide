@@ -153,7 +153,7 @@ extra_javascript:
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）
   - javascripts/hot-search.js?v=20261007-2
   # 根据正文标记加载计算器、图鉴、更新记录、留言和地图脚本
-  - javascripts/page-assets.js?v=20261226-9
+  - javascripts/page-assets.js?v=20261226-10
 
 nav:
   - 首页: index.md

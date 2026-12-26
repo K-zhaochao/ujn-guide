@@ -51,7 +51,7 @@ export function mount(root, renderAgenda) {
     if (dates.hasAttribute('aria-busy')) return;
     dates.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261226-6');
+      const module = await import('./calendar-export.js?v=20261226-10');
       if (root.isConnected) await module.openSchool(get('[data-export-dialog]'), term, summaries[terms.indexOf(term)]);
     } catch {
       if (root.isConnected) dates.querySelector('span').textContent = '加载失败，点击重试';

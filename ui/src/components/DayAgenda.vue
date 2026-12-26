@@ -69,7 +69,8 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
         <span class="ujn-visually-hidden">日，{{ day.items.length }} 项日程</span>
       </button>
     </div>
-    <a ref="summary" class="ujn-agenda-summary" aria-live="polite" :href="displayed.item ? dayLink : calendarURL"
+    <a ref="summary" class="ujn-agenda-summary" aria-live="polite"
+       :href="displayed.item ? dayLink : calendarURL + '#date-' + source.iso(current.date)"
        :class="{ 'is-active': displayed.state?.active }" :style="{ '--agenda-progress': (displayed.state?.progress || 0) + '%' }">
       <SiteIcon :name="displayed.item ? 'clock' : 'calendar'" />
       <span>

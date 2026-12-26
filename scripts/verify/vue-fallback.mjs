@@ -20,6 +20,7 @@ const checks = [
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
   ['site-guide/main-campus/teaching-10/', '.ujn-page a.glightbox'],
   ['clubs/', '.ujn-page a[href*="societies/"]'],
+  ['school-calendar/', '[data-term-summary] a, .ujn-periods p, .ujn-page details a.glightbox'],
 ];
 const originals = new Map();
 try {
@@ -51,6 +52,17 @@ try {
           assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
+        if (path === 'school-calendar/') {
+          assert.equal(await get('[data-export-dialog]').count(), 1);
+          assert.equal(await get('[data-term-summary]').count(), 3);
+          if (mode === 'static') assert.equal(await get('[data-term-summary]:visible').count(), 3);
+          else {
+            await get('[data-jump-week]').waitFor();
+            await get('[data-term-switch] button').last().click();
+            assert.equal(await get('[data-jump-week] option').count(), 3);
+            assert.equal(await get('[data-calendar-mode=month]').count(), mode === 'normal' ? 1 : 0);
+          }
+        }
         if (mode === 'unavailable' && !path) {
           await get('.ujn-services-nav [aria-controls=ujn-study]').click();
           await get('#ujn-study').waitFor();

@@ -13,7 +13,7 @@ export function schoolEvents(term, panel, audience, includeWeeks) {
   const name = term.name + '学期';
   for (const node of panel.querySelectorAll('time[data-milestone]')) {
     const group = node.dataset.audience;
-    if (group && group !== audience) continue;
+    if (group && audience !== 'all' && group !== audience) continue;
     const from = node.dateTime;
     const through = node.dataset.through || from;
     if (!validDate(from) || !validDate(through) || through < from) throw new Error('校历日期有误');

@@ -136,6 +136,7 @@ class StaticContentTests(unittest.TestCase):
                          "assets/images/map-main.svg", "javascripts/timetable.js", "javascripts/schedule-clock.js",
                          "assets/library/catalogue.json",
                          "assets/stylesheets/calendar-export.css", "javascripts/calendar-export.js",
+                         "javascripts/academic-calendar.js",
                          "assets/stylesheets/grade-import.css", "javascripts/grade-import.js",
                          "javascripts/grade-data.js", "javascripts/course-text.js",
                          "javascripts/backup.js", "javascripts/workbook.js", "assets/workbook/fflate.js",

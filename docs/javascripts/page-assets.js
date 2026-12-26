@@ -121,12 +121,12 @@
         if (!await enhance(page, 'mountShortcuts', quick)) quick.mount(page);
       }),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-8')).mount(term);
-        else {
-          const calendar = await import('./calendar.js?v=20261226-8');
-          if (!term.hasAttribute('data-ujn-today') || !await enhance(page, 'mountAgenda', term, calendar)) {
-            calendar.mount(term);
-          }
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-10')).mount(term);
+        else if (term.hasAttribute('data-ujn-today')) {
+          const calendar = await import('./calendar.js?v=20261226-10');
+          if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
+        } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261226-10'))) {
+          (await import('./calendar.js?v=20261226-10')).mount(term);
         }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-8')).mount(node)),
