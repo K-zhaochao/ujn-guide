@@ -78,7 +78,7 @@ export function mount(root) {
 
   async function connectMap(rows) {
     try {
-      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-3');
+      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-5');
       const points = await mapPoints();
       for (const [entry, place] of rows) {
         if (!entry.isConnected) continue;
@@ -553,7 +553,7 @@ export function mount(root) {
   transfer.addEventListener('click', async () => {
     transfer.disabled = true;
     try {
-      const module = await import('./schedule-transfer.js?v=20261226-4');
+      const module = await import('./schedule-transfer.js?v=20261226-5');
       if (!root.isConnected) return;
       module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods }, items => {
         view = 'list';

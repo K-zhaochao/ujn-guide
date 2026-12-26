@@ -6,6 +6,7 @@
   --zc-border: var(--ujn-border);
   --zc-muted: var(--ujn-muted);
   --zc-accent: var(--ujn-action);
+  --zc-primary-hover: color-mix(in srgb, var(--ujn-brand) 88%, #000);
   --zc-surface: var(--md-default-bg-color);
   --zc-soft: var(--ujn-soft);
   --zc-error: #b3261e;
@@ -19,7 +20,7 @@
 .zc-calculator .zc-intro strong { overflow-wrap: anywhere; }
 .zc-calculator .zc-intro .md-button { margin: 0 .4rem .4rem 0; padding: .5em .9em; border-radius: .35rem; font-size: .72rem; }
 .zc-calculator .zc-repo-button { background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
-.zc-calculator .zc-repo-button:hover, .zc-calculator .zc-repo-button:focus-visible { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: var(--md-accent-bg-color); }
+.zc-calculator .zc-repo-button:hover, .zc-calculator .zc-repo-button:focus-visible { background: var(--zc-primary-hover); border-color: var(--zc-primary-hover); color: #fff; }
 .zc-calculator .zc-badges { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-bottom: 1rem; color: var(--zc-muted); font-size: .66rem; }
 .zc-calculator .zc-badges span::before { content: "✓"; color: var(--zc-accent); margin-right: .25rem; }
 .zc-calculator .zc-note { padding-left: .7rem; border-left: 3px solid var(--zc-border); color: var(--zc-muted); font-size: .68rem; line-height: 1.7; }
@@ -83,7 +84,7 @@
 .zc-calculator .zc-button { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2rem; padding: .4rem .7rem; border: 1px solid var(--zc-border); border-radius: .3rem; background: var(--zc-surface); color: var(--md-default-fg-color); font: inherit; font-size: .66rem; line-height: 1.5; cursor: pointer; }
 .zc-calculator .zc-button:hover { border-color: var(--zc-accent); color: var(--zc-accent); }
 .zc-calculator .zc-button-primary { background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
-.zc-calculator .zc-button-primary:hover { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: var(--md-accent-bg-color); }
+.zc-calculator .zc-button-primary:hover { background: var(--zc-primary-hover); border-color: var(--zc-primary-hover); color: #fff; }
 .zc-calculator .zc-button:disabled { opacity: .45; cursor: not-allowed; }
 .zc-calculator [data-zc-choose-sheet] { margin-top: .6rem; }
 .zc-calculator [data-zc-choose-sheet] select { width: 100%; }

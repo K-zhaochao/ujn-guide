@@ -37,6 +37,9 @@
 {% if src in ['index.md', 'tools/index.md'] %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/quick-access.css?v=20261226-1' | url }}">
 {% endif %}
+{% if src in ['tools/targets.md', 'green-book/scholarship/zongce-calculator.md'] %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/grade-import.css?v=20261226-5' | url }}">
+{% endif %}
 {% if src in ['tools/timetable.md', 'school-calendar/index.md'] %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/calendar-export.css?v=20261226-4' | url }}">
 {% endif %}
@@ -67,7 +70,7 @@
 <link rel="stylesheet" href="{{ 'assets/stylesheets/room-plan.css?v=20261226-1' | url }}">
 {% endif %}
 {% if src == 'green-book/scholarship/zongce-calculator.md' %}
-<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261226-1' | url }}">
+<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261226-5' | url }}">
 {% endif %}
 {# 页首只保留真实的上级页面。材料原文保留原来的返回路径。 #}
 {% set trail = [] %}
@@ -126,4 +129,7 @@
   </nav>
   {% endif %}
   {% include "partials/content.html" %}
+  {% if src in ['tools/targets.md', 'green-book/scholarship/zongce-calculator.md'] %}
+    {% include "partials/grade-import.html" %}
+  {% endif %}
 </div>

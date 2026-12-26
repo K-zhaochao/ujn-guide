@@ -203,7 +203,10 @@ const destinations = new Map([
   ['挂科', ['缓补考与重修须知', 'green-book/academic/retake/']],
   ['重修', ['缓补考与重修须知', 'green-book/academic/retake/']],
   ['绩点', ['成绩与绩点规则', 'green-book/academic/score-rules/']],
-  ['成绩规划', ['期末分数与目标 GPA 试算', 'tools/targets/']],
+  ['成绩规划', ['期末分数、成绩单与目标 GPA 试算', 'tools/targets/']],
+  ...['成绩单', '成绩单导入', '按学分算绩点', '加权绩点', '绩点计算', '绩点试算', '绩点计算器', '平均学分绩点', '平均绩点',
+    '算绩点', '算gpa', '成绩单gpa', 'gpa计算', 'gpa计算器', '加权gpa', '学期gpa'].map(word =>
+    [word, ['从成绩单算 GPA', 'tools/targets/#grade-sheet']]),
   ['期末', ['期末要考多少分', 'tools/targets/']],
   ['期末成绩', ['期末要考多少分', 'tools/targets/']],
   ['期末要考多少分', ['期末要考多少分', 'tools/targets/']],

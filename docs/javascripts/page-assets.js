@@ -28,6 +28,24 @@
       tabs.hidden = false;
     }
     // 同一页可能同时含有地图、检索和清单。单个资源失败不应阻断其他工具。
+    const grades = page.querySelector('[data-open-grades]');
+    if (grades && !grades.dataset.bound) {
+      grades.dataset.bound = 'true';
+      grades.addEventListener('click', async () => {
+        if (grades.hasAttribute('aria-busy')) return;
+        grades.setAttribute('aria-busy', 'true');
+        try {
+          const mod = await import('./grade-import.js?v=20261226-5');
+          if (page.isConnected) mod.openGrades(page.querySelector('[data-grade-dialog]'));
+        } catch {
+          const message = page.querySelector('[data-grade-status]');
+          if (message) message.textContent = '暂时无法打开成绩单，请刷新重试。';
+        } finally {
+          grades.removeAttribute('aria-busy');
+        }
+      });
+    }
+
     async function load(node, task) {
       if (!node) return;
       try {
@@ -53,23 +71,23 @@
     await Promise.all([
       load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-3')).mount(page)),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-4')).mount(term);
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-5')).mount(term);
         else (await import('./calendar.js?v=20261226-4')).mount(term);
       }),
-      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-3')).mount(node)),
+      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-5')).mount(node)),
       load(page.querySelector('[data-program-search]'), node =>
         styled(node, 'curriculum.css', import('./curriculum.js?v=20261226-1'))),
       load(page.querySelector('[data-transfer-finder]'), node =>
         styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
       load(page.querySelector('[data-history-link]'), async () =>
         (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
-      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-3')).mount(node)),
+      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-5')).mount(node)),
       load(page.querySelector('[data-room-plan]'), node =>
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-4')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-5')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-ujn-study]'), node =>

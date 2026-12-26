@@ -28,7 +28,7 @@ hide: [footer, toc]
 
 - [:material-book-clock-outline: **自习助手** <small>找课间空档，预留路程时间，安排图书馆自习</small>](study.md)
 
-- [:material-bullseye-arrow: **成绩规划** <small>算期末要考多少分，试试下学期的目标 GPA</small>](targets.md)
+- [:material-bullseye-arrow: **成绩规划** <small>算期末分数、用成绩单算 GPA，规划下学期目标</small>](targets.md)
 
 - [:material-calculator-variant-outline: **综测计算器** <small>填入绩点和综合素质成绩，或导入表格计算综测</small>](../green-book/scholarship/zongce-calculator.md)
 

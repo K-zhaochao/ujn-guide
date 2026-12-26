@@ -112,6 +112,8 @@ class StaticContentTests(unittest.TestCase):
                          "pagefind/pagefind-entry.json", "pagefind/pagefind-worker.js", "sitemap.xml",
                          "assets/images/map-main.svg", "javascripts/timetable.js", "assets/library/catalogue.json",
                          "assets/stylesheets/calendar-export.css", "javascripts/calendar-export.js",
+                         "assets/stylesheets/grade-import.css", "javascripts/grade-import.js",
+                         "javascripts/grade-data.js", "javascripts/course-text.js",
                          "javascripts/backup.js", "javascripts/workbook.js", "assets/workbook/fflate.js",
                          "assets/workbook/fflate-LICENSE.txt", "javascripts/photos.js",
                          "javascripts/room-plan.js", "javascripts/room-index.js", "assets/stylesheets/room-plan.css",

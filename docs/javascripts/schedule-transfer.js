@@ -1,4 +1,5 @@
 /* 课程表格与校园通备份都只在浏览器内读取。预览阶段不改动日程。 */
+import { cells } from './course-text.js?v=20261226-5';
 import { element } from './personal.js?v=20261226-1';
 import {
   datesOf, description, downloadFile, entryId, iso, kinds, overlaps, schedule, validEntry, weekdays, byDay, weekNumbers,
@@ -81,29 +82,6 @@ function restore(text) {
     ids.add(entry.id);
     return pickFields(entry);
   });
-}
-
-// 字段不允许换行。处理 Excel 的引号、双引号转义和 CSV 字段内的逗号。
-function cells(line) {
-  const separator = line.includes('\t') ? '\t' : ',';
-  const parts = [];
-  let cell = '', quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (char === '"') {
-      if (quoted && line[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (quoted || !cell) quoted = !quoted;
-      else cell += char;
-    } else if (!quoted && char === separator) {
-      parts.push(cell.trim());
-      cell = '';
-    } else cell += char;
-  }
-  if (quoted) throw new Error('引号不完整，请保持每门课一行。');
-  parts.push(cell.trim());
-  return parts;
 }
 
 function clock(value) {

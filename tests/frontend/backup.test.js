@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyRestore, exportRecords, localRecords, mount, previewRestore, readBackup } from '../../docs/javascripts/backup.js';
-import { backup } from '../../docs/javascripts/schedule-transfer.js?v=20261226-1';
+import { backup } from '../../docs/javascripts/schedule-transfer.js?v=20261226-5';
 
 const key = name => 'ujn:/:' + name + '-v1';
 const sample = {

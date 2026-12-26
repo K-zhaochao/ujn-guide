@@ -73,6 +73,12 @@ hide:
           <p class="zc-help" id="zc-gpa-help">填写教务系统中的绩点，范围为 0–5。</p>
           <p class="zc-error" id="zc-error-gpa" hidden></p>
         </div>
+        <button type="button" class="grade-entry" id="grade-sheet" aria-haspopup="dialog" data-open-grades>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M8 13v3M12 15v1M16 12v4"/>
+          </svg>
+          从成绩单算 GPA <small>Excel / WPS</small>
+        </button>
         <details class="zc-disclosure">
           <summary>按课程学分计算 GPA</summary>
           <div class="zc-disclosure-content">

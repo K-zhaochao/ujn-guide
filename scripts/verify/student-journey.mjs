@@ -83,28 +83,32 @@ async function fileText(page, button) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-// 动态构造最小工作簿。首张表是说明，第二张使用乱序列、数值时间和分段教学周。
-async function previewWorkbook(page) {
+// 动态构造最小工作簿。首张表是说明，第二张才有数据。
+function workbookFile(title, rows) {
   const row = values => '<row>' + values.map(value => typeof value === 'number'
     ? '<c><v>' + value + '</v></c>' : '<c t="inlineStr"><is><t>' + value + '</t></is></c>').join('') + '</row>';
   const sheet = data => strToU8('<worksheet><sheetData>' + data + '</sheetData></worksheet>');
   const files = {
     'xl/workbook.xml': strToU8('<workbook xmlns:r="urn:example"><sheets>' +
-      '<sheet r:id="r1" name="说明"/><sheet r:id="r2" name="上课安排"/></sheets></workbook>'),
+      '<sheet r:id="r1" name="说明"/><sheet r:id="r2" name="' + title + '"/></sheets></workbook>'),
     'xl/_rels/workbook.xml.rels': strToU8('<Relationships>' +
       '<Relationship Id="r2" Target="worksheets/sheet2.xml"/>' +
       '<Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>'),
-    'xl/worksheets/sheet1.xml': sheet(row(['请切换到上课安排'])),
-    'xl/worksheets/sheet2.xml': sheet(row(['开始时间', '教室', '课程名称', '星期', '上课周次', '结束时间']) +
-      row([10.25 / 24, '十教 403', '工作簿实验课', '周二', '1-5、7-10周（双）', .5])),
+    'xl/worksheets/sheet1.xml': sheet(row(['请切换到' + title])),
+    'xl/worksheets/sheet2.xml': sheet(rows.map(row).join('')),
   };
+  return { name: title + '.xlsx', buffer: Buffer.from(zipSync(files)),
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+}
+
+async function previewWorkbook(page) {
   const get = selector => page.locator(selector);
   await get('[data-transfer]').click();
   await get('[data-import-term]').selectOption({ index: 0 });
-  await get('[data-file]').setInputFiles({
-    name: '校园课表.xlsx', buffer: Buffer.from(zipSync(files)),
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
+  await get('[data-file]').setInputFiles(workbookFile('上课安排', [
+    ['开始时间', '教室', '课程名称', '星期', '上课周次', '结束时间'],
+    [10.25 / 24, '十教 403', '工作簿实验课', '周二', '1-5、7-10周（双）', .5],
+  ]));
   await get('[data-import-sheet]').selectOption({ label: '上课安排' });
   await get('[data-read]').click();
   await get('[data-import-rows] li').waitFor();
@@ -112,6 +116,41 @@ async function previewWorkbook(page) {
   await check(page, '多工作表 Excel 预览');
   await get('[data-transfer-close]').last().click();
   assert(!await page.evaluate(() => JSON.stringify(localStorage).includes('工作簿实验课')));
+}
+
+async function importGrades(page, calculator) {
+  const get = selector => page.locator(selector);
+  await get('[data-open-grades]').click();
+  const modal = get('[data-grade-dialog][open]');
+  await modal.waitFor();
+  await get('[data-grade-file]').setInputFiles(workbookFile('成绩明细', [
+    ['学期', '课程名称', '学分', '绩点', '考试性质'],
+    ['2026 春', '工作簿专业课', 3, 0, '正常'],
+    ['2026 春', '课程设计', 3, 4.2, '正常'],
+    ['2026 秋', '工作簿专业课', 3, 3.5, '重修'],
+    ['2026 秋', '程序设计', 2, 4, '正常'],
+  ]));
+  await get('[data-grade-sheet]').selectOption({ label: '成绩明细' });
+  await get('[data-grade-read]').click();
+  await get('[data-grade-review]').waitFor();
+  assert.equal(await get('[data-grade-result]').textContent(), '4.1200');
+  assert(await get('[data-grade-apply]').isDisabled());
+  await get('[data-grade-chart] summary').click();
+  await get('.grade-bar').first().waitFor();
+  await get('[data-grade-scope]').selectOption('2026 秋');
+  await get('[data-grade-flag]').click();
+  assert.equal(await get('.grade-course:visible').count(), 1);
+  await get('.grade-course:visible input').check();
+  await get('[data-grade-confirm]').check();
+  assert.equal(await get('[data-grade-result]').textContent(), '3.7000');
+  await check(page, calculator ? '断网读取成绩单并核对重修记录' : '成绩单按学期查看加权绩点');
+  await get('[data-grade-apply]').click();
+  await modal.waitFor({ state: 'detached' });
+  assert.equal(await get(calculator ? '#zc-gpa' : '#target-current').inputValue(), '3.7000');
+  if (!calculator) assert.equal(await get('#target-earned').inputValue(), '5');
+  await get('.grade-course').first().waitFor({ state: 'detached' });
+  assert(!await page.evaluate(() =>
+    JSON.stringify([localStorage, sessionStorage, location.href]).includes('工作簿专业课')));
 }
 
 // 新建不共享存储的上下文，模拟把个人文件带到另一台设备。先检查预览，再检查落盘与去重。
@@ -429,6 +468,9 @@ async function journey(width, scheme) {
     await click('[data-example]');
     assert.equal(await get('[data-result]').textContent(), '3.90');
     await check(page, '成绩规划');
+    await importGrades(page, false);
+    assert.equal(await get('#target-credits').inputValue(), '20');
+    assert.equal(await get('#target-target').inputValue(), '3.5');
     await click('[data-open-saved]:visible');
     assert.match(await get('#ujn-saved li a').textContent(), /第10教学楼/);
     await page.keyboard.press('Escape');
@@ -625,6 +667,10 @@ async function journey(width, scheme) {
       await get('[data-transfer-controls] input').fill('人工智能');
       await get('.ujn-transfer-row:visible').waitFor();
       assert.match(await get('.ujn-transfer-row:visible').textContent(), /2024 春 · 未收录/);
+      assert((await visit('green-book/scholarship/zongce-calculator/')).fromServiceWorker());
+      await importGrades(page, true);
+      assert.equal(await get('[data-zc-total]').textContent(), '2.7750');
+      await check(page, '综测计算器带入成绩单结果');
       assert((await visit('tools/timetable/#day-' + date)).fromServiceWorker());
       await get('.plan-map').waitFor();
       await click('.plan-find-room');

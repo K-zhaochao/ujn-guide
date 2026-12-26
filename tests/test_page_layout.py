@@ -13,6 +13,7 @@ class PageLayoutTests(unittest.TestCase):
     def render(self, src):
         env = Environment(loader=DictLoader({
             'layout': (ROOT / 'overrides/partials/page-layout.html').read_text(encoding='utf-8'),
+            'partials/grade-import.html': (ROOT / 'overrides/partials/grade-import.html').read_text(encoding='utf-8'),
             'partials/content.html': '<h1>原始标题</h1><p>原始正文</p>',
         }), autoescape=True)
         env.filters['url'] = lambda path: '/ujn-guide/' + path
@@ -46,6 +47,9 @@ class PageLayoutTests(unittest.TestCase):
                                  src in ['tools/timetable.md', 'school-calendar/index.md'])
                 self.assertEqual('assets/stylesheets/shelves.css?' in html, src == 'site-guide/main-campus/library-shelves.md')
                 self.assertEqual('calculator.css?' in html, src.endswith('/zongce-calculator.md'))
+                grades = src in ['tools/targets.md', 'green-book/scholarship/zongce-calculator.md']
+                self.assertEqual('grade-import.css?' in html, grades)
+                self.assertEqual('data-grade-dialog' in html, grades)
                 self.assertEqual('community.css?' in html, kind in ['community', 'updates'])
                 self.assertEqual('ujn-contributors.css?' in html, kind == 'community')
                 self.assertIn('<h1>原始标题</h1><p>原始正文</p>', html)

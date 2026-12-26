@@ -63,6 +63,8 @@ $$\text{课程学分绩点} = \text{课程绩点} \times \text{课程学分}$$
 
 $$\text{GPA} = \frac{\sum(\text{课程绩点} \times \text{课程学分})}{\sum \text{课程学分}}$$
 
+也可以[从成绩单试算 GPA](../../tools/targets.md#grade-sheet)。请直接使用课程绩点，按教务系统和学院的要求选择计入的课程。
+
 按[《学分制管理暂行规定》第二十五条](appendix/济南大学本科学生学分制管理暂行规定.md#_7)，平均学分绩点四舍五入到小数点后两位。
 
 ---

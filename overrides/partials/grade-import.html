@@ -1,0 +1,67 @@
+<p role="alert" data-grade-status data-pagefind-ignore></p>
+<dialog class="ujn-dialog grade-dialog" data-grade-dialog aria-labelledby="grade-title" data-pagefind-ignore>
+  <header>
+    <h2 id="grade-title">从成绩单算 GPA</h2>
+    <button type="button" class="ujn-icon-button" data-grade-close aria-label="关闭并清除成绩单">
+      <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-close"/></svg>
+    </button>
+  </header>
+  <div class="grade-source" data-grade-source>
+    <p>从教务系统复制带表头的课程明细，或选择 Excel / WPS 表格。只在本机试算，关闭时清除明细。</p>
+    <input type="file" data-grade-file accept=".xlsx,.csv,.tsv,.txt" aria-label="成绩单文件" hidden>
+    <div class="grade-pick">
+      <button type="button" data-grade-pick>选择文件</button>
+      <span data-grade-name role="status" dir="auto">XLSX、CSV、TSV、TXT</span>
+    </div>
+    <label data-grade-sheets hidden>选择工作表
+      <select aria-label="选择工作表" data-grade-sheet></select>
+    </label>
+    <div class="grade-line">
+      <label for="grade-paste">粘贴成绩单</label>
+      <button type="button" data-grade-example>填入示例</button>
+    </div>
+    <textarea id="grade-paste" data-grade-paste rows="4" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="课程名称, 学分, 绩点&#10;线性代数, 3, 4.2&#10;大学英语, 2, 3.5"></textarea>
+    <p>必填列为<strong>学分、绩点</strong>，可加课程名称、课程代码、学年和学期。请用课程绩点，勿填百分制分数或学分与绩点的乘积。</p>
+    <details>
+      <summary>格式与计算方法</summary>
+      <p>每行一门，顺序不限。学分大于 0 且不超过 100，绩点 0–5，最多四位小数。可粘贴制表符或英文逗号分隔的文本。限 500 行，XLSX 不超过 8 MB，文本文件使用 UTF-8 且不超过 2 MB。带公式请复制结果。</p>
+      <p>按所选课程的学分加权。展示值从加权总和直接四舍五入到两位，带入试算时取四位。教务系统的绩点、计入范围与学院要求优先。建议先删去姓名、学号等无关列。</p>
+    </details>
+    <p role="alert" data-grade-error hidden></p>
+    <button type="button" data-grade-read class="grade-primary" disabled>预览课程</button>
+  </div>
+  <div data-grade-review hidden>
+    <div class="grade-dashboard">
+      <div class="grade-line">
+        <label for="grade-scope">计入范围</label>
+        <button type="button" data-grade-back>重选数据</button>
+      </div>
+      <select id="grade-scope" aria-label="计入范围" data-grade-scope></select>
+      <div class="grade-metrics" role="status" aria-atomic="true">
+        <div>平均绩点<strong data-grade-gpa></strong></div>
+        <div>计入学分<strong data-grade-credits></strong></div>
+        <div>选中课程<strong data-grade-count></strong></div>
+      </div>
+      <details class="grade-chart" data-grade-chart hidden>
+        <summary>各学期加权绩点</summary>
+        <div data-grade-bars></div>
+        <p>各行根据该学期已勾选的课程计算，满分为 5。</p>
+      </details>
+      <div data-grade-warning class="grade-warning" hidden>
+        <p data-grade-message></p>
+      </div>
+      <div class="grade-line grade-filters">
+        <strong>勾选计入的课程</strong>
+        <button type="button" data-grade-flag aria-pressed="false">只看待核对</button>
+      </div>
+      <input type="search" data-grade-query aria-label="在明细中查课程或代码" autocomplete="off" spellcheck="false" placeholder="查课程或代码，不改变计入范围">
+      <p data-grade-visible role="status"></p>
+    </div>
+    <div class="grade-rows" data-grade-rows role="group" aria-label="成绩单明细"></div>
+    <footer class="grade-apply">
+      <label hidden><input type="checkbox" data-grade-confirm>我已核对待确认课程的计入范围</label>
+      <div><small>带入 GPA</small><strong data-grade-result></strong></div>
+      <button type="button" class="grade-primary" data-grade-apply disabled></button>
+    </footer>
+  </div>
+</dialog>
