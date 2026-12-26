@@ -56,8 +56,8 @@ class PagefindHookTests(unittest.TestCase):
             # 而 shell=False 时 CreateProcess 不做 PATHEXT 查找，必须给出解析后的完整路径。
             self.assertIn(Path(seen["cmd"][0]).name.lower(), {"npx", "npx.cmd"})
             self.assertIn("pagefind", seen["cmd"])
-            self.assertIn(str(site_dir), seen["cmd"])
-            self.assertEqual(seen["cwd"], str(site_dir.parent))
+            self.assertEqual(seen["cmd"][1:], ["--no-install", "pagefind", "--site", str(site_dir.resolve())])
+            self.assertEqual(seen["cwd"], str(Path(__file__).resolve().parents[1]))
             # 这里曾经断言 shell=True —— 那正是让 CI 挂掉的 bug：
             # POSIX 下 shell=True 配参数列表时 sh -c 只吃第一个参数，等于只执行了 npx，
             # Pagefind 根本没跑（Windows 下列表会被拼成命令行，所以本地一直看着正常）。

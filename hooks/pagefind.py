@@ -71,13 +71,15 @@ def run_pagefind_index(site_dir: Path, runner: Optional[Runner] = None) -> bool:
     # 这就是 CI 上「Pagefind 运行完毕，但未找到 site/pagefind」的真正原因。
     # npx 在 Windows 上是 npx.cmd，shell=False 时必须显式找到它。
     npx = shutil.which("npx") or "npx"
+    # --site-dir 可以在仓库外。始终使用项目已锁定的 Pagefind，传给它独立的产物路径。
+    project = Path(__file__).resolve().parents[1]
     result = run(
-        [npx, "--no-install", "pagefind", "--site", str(site_dir)],
+        [npx, "--no-install", "pagefind", "--site", str(site_dir.resolve())],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
-        cwd=str(site_dir.parent),
+        cwd=str(project),
         shell=False,
     )
 
