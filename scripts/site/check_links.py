@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import posixpath
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -113,6 +114,9 @@ def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[s
                     continue
                 if not resolved.is_file():
                     problems["站内链接指向不存在的文件"].append(f"{url} -> {target}")
+                    continue
+                # PDF 的页码是阅读器参数，不是 HTML 锚点。文件仍须存在，页码从 1 开始。
+                if resolved.suffix.lower() == ".pdf" and re.fullmatch(r"page=[1-9][0-9]*", fragment):
                     continue
                 if fragment:
                     target_url = page_url(resolved, site)

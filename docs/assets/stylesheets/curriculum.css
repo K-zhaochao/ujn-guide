@@ -1,0 +1,245 @@
+/* 专业查询、同屏对比和无脚本也能阅读的原件摘要。 */
+.ujn-page--curriculum { font-variant-numeric: tabular-nums; }
+.md-typeset .ujn-page--curriculum > h1 { margin-block-end: .8rem; }
+.ujn-program-search button {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  color: var(--ujn-action);
+  cursor: pointer;
+  font-weight: 550;
+}
+.ujn-program-search button:disabled { color: var(--ujn-muted); opacity: .65; cursor: default; }
+.ujn-program-search .ujn-finder__picks { gap: 0 .32rem; }
+.ujn-program-search .ujn-finder__picks button { padding-inline: .62rem; }
+.ujn-program-meta, .ujn-program-first, .ujn-program-result {
+  display: flex;
+  gap: .45rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.ujn-program-meta {
+  min-height: 2.3rem;
+  color: var(--ujn-muted);
+  font-size: .7rem;
+  line-height: 1.5;
+}
+[data-program-browse] .twemoji {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .55rem;
+  background: var(--ujn-soft);
+}
+[data-program-browse] li:nth-child(3n+2) .twemoji {
+  color: var(--ujn-teal);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+[data-program-browse] li:nth-child(3n) .twemoji {
+  color: color-mix(in srgb, var(--ujn-action) 54%, #a74cce);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-program-browse] .twemoji svg { width: 1.12rem; height: 1.12rem; }
+[data-program-browse] a { padding-block: .55rem; grid-template-columns: 2rem 1fr .6rem; }
+.md-typeset [data-program-browse] ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.8rem), 1fr));
+}
+.ujn-program-meta button { white-space: nowrap; }
+[data-program-results] { border-top: 1px solid var(--ujn-border); }
+.ujn-program-result { border-bottom: 1px solid var(--ujn-border); }
+.ujn-program-result a {
+  flex: 1;
+  min-width: 0;
+  padding: .65rem .2rem;
+  color: var(--ujn-head);
+  font-weight: 650;
+  line-height: 1.55;
+}
+.ujn-program-result a:hover { color: var(--ujn-action); }
+.md-typeset .ujn-program-result :is(small, span) {
+  display: block;
+  font-size: .68rem;
+  font-weight: 450;
+  color: var(--ujn-muted);
+  opacity: 1;
+}
+.ujn-program-result small:first-child { margin-bottom: .08rem; }
+.ujn-program-result small:last-of-type { margin-top: .12rem; }
+.md-typeset .ujn-program-result span { margin-top: .12rem; color: var(--ujn-teal); }
+.ujn-program-result button {
+  padding-inline: .7rem;
+  font-size: .7rem;
+  border-radius: .5rem;
+  background: var(--ujn-soft);
+}
+.ujn-program-result button[aria-pressed=true] { color: var(--ujn-surface); background: var(--ujn-action); }
+[data-program-compare] {
+  margin-top: .75rem;
+  background: var(--ujn-soft);
+  border: 1px solid var(--ujn-ring);
+  border-radius: .75rem;
+  padding: .75rem;
+  font-size: .74rem;
+  scroll-margin-block: 3.3rem 4.5rem;
+}
+.md-typeset [data-program-compare] h2 {
+  font-size: .86rem;
+  line-height: 1.6;
+  font-weight: 700;
+  color: var(--ujn-head);
+  margin: 0;
+  scroll-margin-block-start: 4rem;
+}
+[data-program-compare] button { display: block; font-size: .68rem; text-align: left; }
+[data-program-compare] p, [data-program-results] p,
+.md-typeset .ujn-page--curriculum :is(.ujn-program-note, .ujn-program-pending, .ujn-program-scan) {
+  margin: .65rem 0 0;
+  font-size: .71rem;
+  line-height: 1.75;
+  color: var(--ujn-muted);
+}
+[data-program-results] > p { padding-block: .7rem; margin: 0; }
+.md-typeset .ujn-program-table {
+  width: 100%;
+  margin-top: .5rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: var(--ujn-surface);
+  font-size: .72rem;
+}
+.ujn-program-table :is(th, td) {
+  border: 1px solid var(--ujn-border);
+  padding: .45rem;
+  text-align: left;
+  vertical-align: top;
+}
+.ujn-program-table th:first-child {
+  width: 3.1rem;
+  color: var(--ujn-muted);
+  font-weight: 550;
+  text-align: center;
+}
+.ujn-program-table thead th { vertical-align: bottom; padding-bottom: 0; }
+.ujn-program-table thead th:first-child { vertical-align: top; }
+.ujn-programs { display: grid; gap: .7rem; }
+.md-typeset .ujn-programs .ujn-program-note { margin: 0 0 .15rem; }
+.ujn-programs [data-program] {
+  padding: .95rem 1rem;
+  background: var(--ujn-surface);
+  border: 1px solid var(--ujn-border);
+  border-radius: .78rem;
+  box-shadow: var(--ujn-card-shadow);
+}
+.ujn-programs [data-program]:has(h2:target) { border-color: var(--ujn-action); }
+.md-typeset .ujn-programs h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem;
+  font-size: .9rem;
+  line-height: 1.55;
+  font-weight: 700;
+  color: var(--ujn-head);
+  letter-spacing: 0;
+}
+.ujn-programs h2 button { flex: none; }
+.ujn-program-edition, .ujn-program-facts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3rem .45rem;
+  align-items: center;
+  font-size: .69rem;
+  color: var(--ujn-muted);
+  margin-top: .45rem;
+}
+.ujn-program-edition { margin-right: .45rem; }
+.ujn-program-facts [data-field=code], .ujn-program-edition {
+  font-size: .66rem;
+  color: var(--ujn-action);
+  background: var(--ujn-soft);
+  border-radius: .35rem;
+  padding-inline: .38rem;
+}
+.ujn-program-facts [data-field=credits] { color: var(--ujn-teal); font-weight: 650; }
+.md-typeset .ujn-program-courses {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: .2rem 0 0;
+  padding: 0;
+  background: none;
+  font-size: .74rem;
+}
+.md-typeset .ujn-program-courses summary {
+  color: var(--ujn-ink);
+  font-weight: 550;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: fit-content;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.md-typeset .ujn-program-courses summary::before { display: none; }
+.md-typeset .ujn-program-courses summary::after {
+  position: static;
+  margin: 0;
+  background: none;
+  mask: none;
+  width: .36rem;
+  height: .36rem;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+.md-typeset .ujn-program-courses[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+.md-typeset .ujn-program-courses p { margin: 0 0 .6rem; color: var(--ujn-ink); }
+.ujn-program-files { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.ujn-program-files a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 2.2rem;
+  gap: .25rem;
+  font-size: .72rem;
+  background: var(--ujn-soft);
+  color: var(--ujn-action);
+  border-radius: .5rem;
+  padding: .2rem .65rem;
+  font-weight: 600;
+}
+.ujn-program-files a span { color: var(--ujn-muted); font-size: .65rem; font-weight: 450; }
+.ujn-program-files a:hover, .ujn-program-result button:enabled:hover {
+  box-shadow: 0 0 0 1px var(--ujn-ring);
+}
+.ujn-programs :not(details) + .ujn-program-files { margin-top: .6rem; }
+.ujn-page--curriculum .glightbox img { display: block; margin-inline: auto; }
+@media (max-width: 600px) {
+  .ujn-page--curriculum h1 .ujn-program-label { display: none; }
+  .ujn-page--curriculum:has(.ujn-programs) > h1 { font-size: clamp(1.15rem, 6.1vw, 1.35rem); }
+  .ujn-program-search .ujn-finder__picks button { font-size: .66rem; padding-inline: .42rem; }
+  .ujn-program-search .ujn-finder__picks { column-gap: .2rem; }
+  .ujn-programs [data-program] { padding: .85rem .78rem; }
+  [data-program-compare] { padding: .45rem; }
+  .ujn-program-table :is(td, th) { padding: .3rem; }
+  .ujn-program-table th:first-child { width: 2.32rem; }
+  .ujn-program-first { padding-bottom: .2rem; }
+}
+@media (max-width: 359px) {
+  .ujn-program-search .ujn-finder__picks button { font-size: .65rem; padding-inline: .27rem; }
+  .ujn-program-search .ujn-finder__picks { column-gap: .12rem; }
+}
+@media print {
+  .ujn-program-search :is(button, input), .ujn-page--curriculum [data-save-section] { display: none; }
+  .ujn-programs [data-program] { break-inside: avoid; }
+}

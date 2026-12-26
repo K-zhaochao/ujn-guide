@@ -73,6 +73,8 @@ hooks:
   - hooks/home.py
   - hooks/navigation.py
   - hooks/place_media.py
+  - hooks/curriculum.py
+  - hooks/transfer.py
   - hooks/finder.py
   - hooks/pagefind.py
 

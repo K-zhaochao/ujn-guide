@@ -116,6 +116,20 @@ class AuditTests(unittest.TestCase):
         _, _, problems = check_links.audit(self.site)
         self.assertEqual(problems, {})
 
+    def test_pdf_page_number_is_not_an_html_anchor(self) -> None:
+        write(self.site, "index.html", """
+            <a href="book.pdf#page=44">经济学</a>
+            <a href="gone.pdf#page=2">缺失</a>
+            <a href="book.pdf#page=0">错误页码</a>
+            <a href="pets/#page=44">网页仍检查锚点</a>
+        """)
+        write(self.site, "book.pdf", "pdf")
+        self.assertEqual(check_links.audit(self.site)[2], {
+            "站内链接指向不存在的文件": ["/ -> gone.pdf#page=2"],
+            "锚点指向的页面不在扫描范围": ["/ -> book.pdf#page=0"],
+            "锚点不存在": ["/ -> pets/#page=44"],
+        })
+
     def test_duplicate_ids_and_named_anchors(self) -> None:
         write(self.site, "index.html", """
             <h2 id="q1">挂失<a id="q1"></a></h2>
