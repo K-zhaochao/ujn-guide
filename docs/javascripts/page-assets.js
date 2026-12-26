@@ -7,7 +7,7 @@
   // 模块取不到时仍保留浏览器的选择器和系统配色。
   if ('showPopover' in HTMLElement.prototype && CSS.supports('position-area: bottom') &&
       !(CSS.supports('appearance: base-select') && CSS.supports('selector(select::picker(select))'))) {
-    window.UJNSelects = root => import('./select-menu.js?v=20261215-1')
+    window.UJNSelects = root => import('./select-menu.js?v=20261226-4')
       .then(module => module.mount(root))
       .catch(error => console.warn('使用系统下拉框', error));
   }

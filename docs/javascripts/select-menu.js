@@ -6,7 +6,9 @@ let serial = 0;
 function createPicker(select) {
   const id = 'ujn-select-' + ++serial;
   const label = select.labels?.[0];
-  const name = select.getAttribute('aria-label') || label?.textContent.trim();
+  const copy = label?.cloneNode(true);
+  copy?.querySelector('select')?.remove();
+  const name = select.getAttribute('aria-label') || copy?.textContent.trim() || select.title;
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.id = id;
@@ -75,6 +77,8 @@ function createPicker(select) {
     if (event.newState === 'open') highlight(active);
   });
   menu.addEventListener('mousedown', event => event.preventDefault());
+  // 嵌在 label 中时，Firefox 会在选项点击后再次激活关联的按钮，把刚关闭的菜单重新打开。
+  menu.addEventListener('click', event => event.preventDefault());
   trigger.addEventListener('keydown', event => {
     const key = event.key;
     const open = menu.matches(':popover-open');

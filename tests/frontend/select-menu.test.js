@@ -43,6 +43,24 @@ afterEach(() => {
 });
 
 describe('下拉框兼容弹层', () => {
+  it('标签内的下拉框仅朗读标签名，点击选项不会再次触发按钮', () => {
+    const label = document.createElement('label');
+    label.innerHTML = '范围<select><option>全部</option><option>考试</option></select>';
+    document.body.append(label);
+    mount(label);
+    const nested = label.querySelector('[role=listbox]');
+    emulatePopover(nested);
+    const button = label.control;
+    expect(button.getAttribute('aria-label')).toBe('范围');
+    nested.showPopover();
+    const reopen = vi.fn();
+    button.addEventListener('click', reopen);
+    nested.lastElementChild.click();
+    expect(reopen).not.toHaveBeenCalled();
+    expect(button.textContent).toBe('考试');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('初次展开就报告选中项，方向键跳过禁用项，Esc 和 Tab 都能取消预选', () => {
     expect(trigger.getAttribute('aria-label')).toBe('选择服务商');
     expect(document.querySelector('label').control).toBe(trigger);
