@@ -187,6 +187,14 @@ export function isCampusTour(query) {
 
 // 全站搜索只补充少量明确的入口，不取代 Pagefind 的全文结果。
 const destinations = new Map([
+  ...['社团', '找社团', '查社团', '社团招新', '学生社团', '社团汇总', '社团与组织', '有哪些社团'].map(word =>
+    [word, ['按兴趣和校区找社团', 'clubs/']]),
+  ...['可以加几个社团', '能加几个社团', '可以加入几个社团', '社团上限', '社团数量限制', '社团怎么退', '退社团'].map(word =>
+    [word, ['学生社团的加入上限与退出规定', 'rules/other/student-organizations/#members']]),
+  ...['社费', '社团会费', '社团收费', '社团经费', '社团赞助'].map(word =>
+    [word, ['社团会费与校外资助规定', 'rules/other/student-organizations/#fees']]),
+  ['校级组织', ['校团委介绍的六个学生组织', 'clubs/organizations/']],
+  ['社团活动', ['学校发布的社团活动报道', 'clubs/societies/#reports']],
   ['课表', ['我的课表与日程', 'tools/timetable/']],
   ['我的课表', ['我的课表与日程', 'tools/timetable/']],
   ['日程', ['我的课表与日程', 'tools/timetable/']],
@@ -316,6 +324,13 @@ export async function shortcuts(query) {
   }
   const target = destinations.get(key.replace(/^(?:济大|济南大学|怎么|如何|申请)转专业$/, '转专业'));
   if (target) return [{ label: '直达', title: target[0], url: new URL(target[1], base).href, exact: target[2] }];
+  if (/社团|(?:协会|剧团|文学社|剧社|学生会|研会|社联|漫画社|动漫社|外语社|纸艺社|青协|青志联|校会|桌游社|羽毛球社?|篮球社?|跑团|足球社?|吉他社?|滑板|轮滑|二次元|摄影|网球社?|话剧|象棋|围棋|乒乓球社?|舞社|桌游|ftf|三国杀|兵棋|tcg|学生组织|志愿服务|志愿者|青年通讯社|国旗护卫队|广播台|挑战杯)$/.test(key)) {
+    try {
+      const clubs = await import('./clubs.js?v=20261226-8');
+      const hits = await clubs.shortcuts(query);
+      if (hits.length) return hits;
+    } catch { /* 原始名单和活动报道仍可通过全文搜索访问。 */ }
+  }
   // 不截获 J10 等教学楼简称，也不把没有明确指向书籍的课程名当馆藏。
   if (!/^(?:j\d|舜耕|东校)/.test(key) &&
       /图书馆|找书|馆藏|索书号|分类号|阅览室|的?书(?:在|哪|怎么|$)|^(?:t[a-z]|i\d|[a-z]\d{2})/.test(key)) {

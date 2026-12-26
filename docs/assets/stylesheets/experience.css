@@ -587,6 +587,36 @@ html:has(body[data-md-color-scheme="slate"]) {
 .md-typeset .ujn-browse .twemoji svg { width: 1.15rem; height: 1.15rem; }
 .ujn-browse li:nth-child(even) .twemoji { background: color-mix(in srgb, var(--ujn-teal) 10%, transparent); color: var(--ujn-teal); }
 .ujn-page:has(.ujn-browse) > h2, .ujn-page .ujn-topics h2 { margin: 1.35rem 0 .65rem; font-size: .95rem; padding: 0; border: none; }
+.ujn-page .club-guides ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.ujn-page .club-guides { container-type: inline-size; }
+@container (min-width: 40rem) {
+  .ujn-page .club-guides ul { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .ujn-page .club-guides a { column-gap: .42rem; padding-inline: .6rem; grid-template-columns: 1.9rem 1fr; }
+  .ujn-page .club-guides a::after { display: none; }
+}
+.ujn-page .club-guides + h2 + p { color: var(--ujn-muted); font: .71rem/1.75 var(--ujn-ui-font); margin-bottom: .4rem; }
+@media (max-width: 600px) {
+  .ujn-page .club-guides ul { gap: .4rem; }
+  .ujn-page .club-guides a {
+    grid-template-columns: 1.6rem 1fr;
+    gap: .26rem .4rem;
+    padding: .65rem .52rem;
+    border-radius: .65rem;
+  }
+  .ujn-page .club-guides a::after { display: none; }
+  .ujn-page .club-guides a strong { font-size: .77rem; }
+  .ujn-page .club-guides a small { grid-column: 1 / -1; font-size: .63rem; }
+  .ujn-page .club-guides a .twemoji { width: 1.6rem; height: 1.6rem; grid-row: 1; }
+  .ujn-page .club-guides a .twemoji svg { width: .98rem; height: .98rem; }
+}
+.ujn-page[data-page-section="clubs"] li[id^="entry-"] { scroll-margin-block: 6rem; }
+.ujn-page[data-page-section="clubs"] li[id^="entry-"]:is(:target, [aria-current=location]) {
+  color: var(--ujn-action);
+  background-color: var(--ujn-soft);
+  border-radius: .25rem;
+  outline: .2rem solid var(--ujn-soft);
+  font-weight: 700;
+}
 .ujn-browse + p { font: .68rem/1.7 var(--ujn-ui-font); color: var(--ujn-muted); }
 .ujn-topics h2 .twemoji { color: var(--ujn-teal); margin-right: .15rem; }
 .md-typeset .ujn-page .ujn-topics :is(ul, li) { padding: 0; list-style: none; margin: 0; }

@@ -48,7 +48,7 @@ class CampusUITests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         folder = site / "assets/campus-ui"
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")
-        for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog"):
+        for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog", "mountClubs"):
             self.assertIn(name, bundle)
         styles = list(folder.glob("*.css"))
         self.assertEqual(len(styles), 1, "异步加载的组件样式会在即时导航中丢失")

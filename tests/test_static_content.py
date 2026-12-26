@@ -111,7 +111,7 @@ class StaticContentTests(unittest.TestCase):
         pages = {page.relative_to(site).as_posix().removesuffix("index.html") for page in site.rglob("index.html")}
         self.assertEqual({p for p in paths if not p or p.endswith("/")}, pages)
         self.assertEqual(info["pages"], len(pages))
-        for required in ["manifest.webmanifest", "phone-book/finder.json", "site-guide/finder.json",
+        for required in ["manifest.webmanifest", "phone-book/finder.json", "site-guide/finder.json", "clubs/finder.json",
                          "pagefind/pagefind-entry.json", "pagefind/pagefind-worker.js", "sitemap.xml",
                          "assets/images/map-main.svg", "javascripts/timetable.js", "javascripts/schedule-clock.js",
                          "assets/library/catalogue.json",

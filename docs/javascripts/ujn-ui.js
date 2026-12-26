@@ -86,6 +86,13 @@ document.addEventListener("DOMContentLoaded", function () {
           window.scrollTo(0, offset);
           return;
         }
+        if (hash.startsWith("#find=") && document.querySelector("[data-club-finder]")) {
+          // 弹层解除滚动锁定后再让社团检索器定位结果，弱网时也能回到原汇总入口。
+          var ready = document.querySelector("[data-club-finder][data-campus-component]");
+          if (ready) window.dispatchEvent(new Event("ujn-fragment"));
+          else document.getElementById("directory")?.scrollIntoView();
+          return;
+        }
         var id = hash.slice(1);
         try { id = decodeURIComponent(id); } catch (error) { /* 保留原始片段 */ }
         var anchor = id && document.getElementById(id);

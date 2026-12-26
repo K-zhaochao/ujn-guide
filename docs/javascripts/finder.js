@@ -1,5 +1,5 @@
-import { isCampusTour, lookup } from './campus-index.js?v=20261226-5';
-import { contacts } from './contacts.js?v=20261226-5';
+import { isCampusTour, lookup } from './campus-index.js?v=20261226-8';
+import { contacts } from './contacts.js?v=20261226-8';
 
 const batch = 10;
 // 只在本标签的即时导航中暂存。搜索词不进入网址、日志或持久存储。

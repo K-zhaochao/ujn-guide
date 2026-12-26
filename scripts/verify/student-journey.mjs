@@ -249,7 +249,7 @@ async function journey(width, scheme) {
       await get('[data-campus-component="' + component + '"]').waitFor({ state: 'attached' });
     }
     const unusedOnHome = await page.evaluate(() => performance.getEntriesByType('resource')
-      .filter(e => /glightbox|photos\.js|lxgw-wenkai|fflate\.js/.test(e.name)).map(e => e.name));
+      .filter(e => /glightbox|photos\.js|lxgw-wenkai|fflate\.js|clubs\/finder\.json|ClubFinder-/.test(e.name)).map(e => e.name));
     assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
     await check(page, '首页');
     if (!mobile) {
@@ -671,6 +671,31 @@ async function journey(width, scheme) {
     }, await major.getAttribute('id'));
     assert(await major.evaluate(el => el.nextElementSibling.textContent.includes('拟接收计划人数')));
 
+    await visit('clubs/');
+    await get('[data-campus-component=ClubFinder]').waitFor();
+    const clubQuery = get('.club-finder input');
+    await clubQuery.fill('耕耘创业者协会');
+    await clubQuery.blur();
+    const results = get('.club-matches li');
+    assert.equal(await results.count(), 1);
+    assert.equal(await results.locator('a').count(), 2);
+    await click('.club-bookmark');
+    await get('.club-bookmark[aria-pressed=true]').waitFor();
+    await check(page, '跨校区的同名社团与收藏');
+    await click('.club-campus button:has-text("舜耕校区")');
+    assert.match(await results.first().textContent(), /科技创新类/);
+    assert.equal(await results.locator('a').count(), 1);
+    await click('.club-matches a');
+    await get('li[id^=entry-][aria-current=location]').waitFor();
+    assert.match(await get('li[aria-current=location]').first().textContent(), /耕耘创业者协会/);
+    await click('[data-open-saved]:visible');
+    await click('#ujn-saved a:has-text("耕耘")');
+    await get('.club-matches li.selected').waitFor();
+    assert.equal(await results.locator('a').count(), 2);
+    assert.equal(await get('.club-matches').evaluate(el => getComputedStyle(el).display), 'grid');
+    await click('.club-bookmark');
+    await get('.club-bookmark[aria-pressed=false]').waitFor();
+
     await visit('');
     await get('.ujn-agenda-strip').waitFor();
     await page.keyboard.press('Control+k');
@@ -741,6 +766,11 @@ async function journey(width, scheme) {
       await get('[data-shelf="607"][aria-current=location]').waitFor();
       await get('[data-shelf-query]').fill('五楼东');
       await get('[data-shelf="501"][aria-current=location]').waitFor();
+      await page.keyboard.press('Control+k');
+      await get('#pagefind-search-input').fill('舜耕羽毛球社');
+      await click('.ujn-search-direct a[href*="/clubs/#club-"]');
+      await get('.club-matches li.selected').waitFor();
+      assert.match(await get('.club-matches li.selected').textContent(), /炫羽羽毛球协会/);
       assert((await visit('green-book/academic/curriculum/')).fromServiceWorker());
       await get('[data-program-search] input').fill('特教 3+2');
       await get('.ujn-program-result').waitFor();

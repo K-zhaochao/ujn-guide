@@ -103,33 +103,44 @@
       }),
       load(tabs, guideTabs),
       load(page.querySelector('.ujn-service-jumps'), nav => enhance(page, 'mountCatalog', nav)),
+      load(page.querySelector('li[id^=entry-]'), async () => (await import('./clubs.js?v=20261226-8')).highlight()),
+      load(page.querySelector('[data-club-finder]'), async host => {
+        try {
+          const [api, saved] = await Promise.all([
+            import('./clubs.js?v=20261226-8'), import('./saved.js?v=20261226-7'),
+          ]);
+          if (await enhance(page, 'mountClubs', host, api, saved)) return;
+        } catch { /* 弱网时保留完整的原始汇总和其他入口。 */ }
+        const status = host.querySelector('[data-club-status]');
+        if (status) status.hidden = false;
+      }),
       load(page.querySelector('[data-quick-edit]'), async () => {
         const quick = await import('./quick-access.js?v=20261226-7');
         if (!await enhance(page, 'mountShortcuts', quick)) quick.mount(page);
       }),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-6')).mount(term);
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-8')).mount(term);
         else {
-          const calendar = await import('./calendar.js?v=20261226-7');
+          const calendar = await import('./calendar.js?v=20261226-8');
           if (!term.hasAttribute('data-ujn-today') || !await enhance(page, 'mountAgenda', term, calendar)) {
             calendar.mount(term);
           }
         }
       }),
-      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-5')).mount(node)),
+      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-8')).mount(node)),
       load(page.querySelector('[data-program-search]'), node =>
         styled(node, 'curriculum.css', import('./curriculum.js?v=20261226-1'))),
       load(page.querySelector('[data-transfer-finder]'), node =>
         styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
       load(page.querySelector('[data-history-link]'), async () =>
         (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
-      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-5')).mount(node)),
+      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-8')).mount(node)),
       load(page.querySelector('[data-room-plan]'), node =>
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-7')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-8')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-ujn-study]'), node =>

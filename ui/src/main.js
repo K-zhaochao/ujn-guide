@@ -73,3 +73,12 @@ export async function mountCatalog(page, nav) {
   nav.before(host);
   return enhance(host, ServiceCatalog, { page, nav });
 }
+
+export async function mountClubs(page, host, api, saved) {
+  const archive = page.querySelector('[data-club-archive]')?.href;
+  if (!archive) return false;
+  const [{ default: ClubFinder }, rows] = await Promise.all([
+    import('./components/ClubFinder.vue'), api.directory(),
+  ]);
+  return enhance(host, ClubFinder, { rows, api, saved, archive });
+}

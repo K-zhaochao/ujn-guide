@@ -27,7 +27,7 @@ function focusItem(items, date, today, now) {
 }
 
 async function lookup(place) {
-  const { mapPoints, venue } = await import('./campus-index.js?v=20261226-5');
+  const { mapPoints, venue } = await import('./campus-index.js?v=20261226-8');
   return venue(await mapPoints(), place);
 }
 

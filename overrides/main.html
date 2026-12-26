@@ -93,7 +93,7 @@ hooks/mathml.py 构建时生成 MathML，docs/javascripts/mathjax.js 仅对旧�
 {{ super() }}
 {# 路径统一交给 Material 的 url 过滤器：手写 {{ base_url }}/xxx 在 404 页（base_url 为 "/"）
    会拼出 //javascripts/... —— 那是「协议相对地址」，浏览器会去找一台叫 javascripts 的主机。 #}
-<script src="{{ 'javascripts/ujn-ui.js?v=20261226-1' | url }}"></script>
+<script src="{{ 'javascripts/ujn-ui.js?v=20261226-8' | url }}"></script>
 <script type="module" src="{{ 'javascripts/saved.js?v=20261226-7' | url }}"></script>
 
 

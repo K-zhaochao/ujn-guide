@@ -23,7 +23,7 @@ PATTERNS = (
     "assets/workbook/fflate.js", "assets/workbook/fflate-LICENSE.txt",
     "assets/campus-ui/*.js", "assets/campus-ui/*.css", "assets/campus-ui/*.txt",
     "assets/zongce-calculator/*.css", "assets/zongce-calculator/*.js", "assets/zongce-calculator/*.txt",
-    "assets/library/catalogue.json", "site-guide/finder.json", "phone-book/finder.json",
+    "assets/library/catalogue.json", "site-guide/finder.json", "phone-book/finder.json", "clubs/finder.json",
     "site-guide/main-campus/library-shelves/rooms.json",
     "green-book/academic/curriculum/programs.json",
     "javascripts/*.js", "pets/gallery.js", "pagefind/pagefind.js", "pagefind/pagefind-worker.js",

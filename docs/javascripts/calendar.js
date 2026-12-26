@@ -1,7 +1,7 @@
 /* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
 import { watchDay } from './schedule-clock.js?v=20261226-6';
 import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, weekday, weekdays } from './schedule.js?v=20261226-6';
-import { agenda, agendaSource } from './agenda.js?v=20261226-7';
+import { agenda, agendaSource } from './agenda.js?v=20261226-8';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
