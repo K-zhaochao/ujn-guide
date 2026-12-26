@@ -62,7 +62,15 @@ async function checkSearch() {
   await cdp.clickAt(...start);
   if (!await until('document.activeElement.id === "pagefind-search-input"')) return '搜索框没有获得焦点';
   await cdp.send('Input.insertText', { text: '综测' });
-  if (!await until('!!document.querySelector("#pagefind-search-more:enabled")')) return '未显示加载更多';
+  if (!await until('!!document.querySelector(\'.ujn-search-direct a[href$="/zongce-calculator/"]\')')) {
+    return '未显示综测计算器直达入口';
+  }
+  // 专用工具的全文结果可能不足一页。换一个跨校区、多栏目都有内容的词实测翻页。
+  await cdp.evaluate('document.activeElement.select()');
+  await cdp.send('Input.insertText', { text: '图书馆' });
+  if (!await until('!!document.querySelector("#pagefind-search-more:enabled")')) {
+    return '未显示加载更多，' + await cdp.evaluate('document.querySelector("#pagefind-search-meta").textContent');
+  }
   const button = await cdp.evaluate(`(() => {
     const scroll = document.querySelector('.md-search__scrollwrap');
     scroll.scrollTop = scroll.scrollHeight;
