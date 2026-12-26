@@ -110,7 +110,8 @@ class StaticContentTests(unittest.TestCase):
         self.assertEqual(info["pages"], len(pages))
         for required in ["manifest.webmanifest", "phone-book/finder.json", "site-guide/finder.json",
                          "pagefind/pagefind-entry.json", "pagefind/pagefind-worker.js", "sitemap.xml",
-                         "assets/images/map-main.svg", "javascripts/timetable.js", "assets/library/catalogue.json",
+                         "assets/images/map-main.svg", "javascripts/timetable.js", "javascripts/schedule-clock.js",
+                         "assets/library/catalogue.json",
                          "assets/stylesheets/calendar-export.css", "javascripts/calendar-export.js",
                          "assets/stylesheets/grade-import.css", "javascripts/grade-import.js",
                          "javascripts/grade-data.js", "javascripts/course-text.js",

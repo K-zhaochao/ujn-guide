@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backup, open, parseSchedule, prepareImport } from '../../docs/javascripts/schedule-transfer.js';
-import { datesOf, iso, schedule } from '../../docs/javascripts/schedule.js?v=20261226-4';
+import { datesOf, iso, schedule } from '../../docs/javascripts/schedule.js?v=20261226-6';
 
 const term = { term: '2026-09-07', weeks: 20 };
 const csv = '\uFEFF课程名,星期,开始时间,结束时间,周次,重复,地点\r\n' +

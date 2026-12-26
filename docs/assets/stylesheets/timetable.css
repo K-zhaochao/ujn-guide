@@ -346,7 +346,16 @@
   .plan-cell .plan-description small { font-size: .6rem; }
   .plan-cell .plan-kind { justify-self: start; font-size: .58rem; }
 }
+@media screen {
+  .ujn-planner .plan-row[data-phase=active] {
+    border-color: color-mix(in srgb, var(--ujn-teal) 42%, var(--ujn-border));
+    background: color-mix(in srgb, var(--ujn-teal) 6%, var(--ujn-surface));
+  }
+  .plan-row .plan-due { color: var(--ujn-action); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .plan-row[data-phase=active] .plan-due { color: var(--ujn-teal); }
+}
 @media print {
+  .plan-due { display: none !important; }
   .md-content__inner:has(.plan-matrix) { margin: 0; border: 0; padding: 0; }
   .ujn-page:has(.plan-matrix) :is(.ujn-context, .plan-toolbar, .plan-jump, .plan-header button,
     .plan-files, .plan-meta, .md-tags, .md-content__button), body:has(.plan-matrix) :is(.md-footer, .ujn-connectivity) {

@@ -1,6 +1,7 @@
 /* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
-import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, watchDay, weekday, weekdays } from './schedule.js?v=20261226-4';
-import { agenda } from './agenda.js?v=20261226-4';
+import { watchDay } from './schedule-clock.js?v=20261226-6';
+import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, weekday, weekdays } from './schedule.js?v=20261226-6';
+import { agenda } from './agenda.js?v=20261226-6';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
@@ -50,7 +51,7 @@ export function mount(root) {
     if (dates.hasAttribute('aria-busy')) return;
     dates.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261226-4');
+      const module = await import('./calendar-export.js?v=20261226-6');
       if (root.isConnected) await module.openSchool(get('[data-export-dialog]'), term, summaries[terms.indexOf(term)]);
     } catch {
       if (root.isConnected) dates.querySelector('span').textContent = '加载失败，点击重试';

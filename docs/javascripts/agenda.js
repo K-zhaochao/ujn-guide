@@ -1,8 +1,7 @@
 /* 首页周条以选中的日期为准。没有私人安排时，展示校历中真正存在的节点。 */
+import { currentSlots, minuteClock } from './schedule-clock.js?v=20261226-6';
 import { element, icon } from './personal.js?v=20261226-1';
-import { beijingInstant, beijingTime, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-4';
-
-let transitionTimer;
+import { byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-6';
 
 function milestone(stamp, terms) {
   const { start, end, exams, name } = termFor(terms, stamp);
@@ -36,37 +35,77 @@ export function agenda(root, terms) {
     return button;
   });
 
-  function select(date) {
-    clearTimeout(transitionTimer);
-    selected = date;
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(first + i * DAY === selected)));
-    const items = days.get(date) || [];
-    let item = items[0];
-    let status = '';
-    if (item && date === today) {
-      const now = Date.now();
-      const clock = beijingTime(now);
-      const next = items.find(entry => entry.end > clock);
-      if (next) {
-        item = next;
-        const active = item.start <= clock;
-        status = active ? '进行中 · ' : '下一项 · ';
-        const transition = beijingInstant(iso(date), active ? item.end : item.start);
-        if (transition > now) {
-          transitionTimer = setTimeout(() => {
-            if (root.isConnected) select(date);
-          }, transition - now);
-        }
-      } else {
-        item = items.reduce((last, entry) => entry.end >= last.end ? entry : last);
-        status = '今日已结束 · ';
-      }
+  const countdown = element('span', 'ujn-agenda-countdown');
+  countdown.setAttribute('role', 'timer');
+  root.querySelector('.ujn-home-heading a').before(countdown);
+  const actions = element('div', 'ujn-agenda-actions');
+  const route = element('a', 'ujn-agenda-route', '看地图');
+  route.prepend(icon('place'));
+  route.hidden = true;
+  add.replaceWith(actions);
+  actions.append(add, route);
+  let lastPlace = '';
+  async function linkMap(place = '') {
+    if (place === lastPlace) return;
+    lastPlace = place;
+    if (document.activeElement === route) summary.focus({ preventScroll: true });
+    route.hidden = true;
+    route.removeAttribute('href');
+    if (!place) return;
+    try {
+      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-5');
+      const match = venue(await mapPoints(), place);
+      if (!root.isConnected || lastPlace !== place || !match) return;
+      route.href = match.url;
+      route.setAttribute('aria-label', '看地图，查看' + match.label);
+      route.hidden = false;
+    } catch {
+      // 离线索引尚未就绪时仍然显示手填地点，只略过跳转按钮。
+      if (lastPlace === place) lastPlace = '';
     }
+  }
+
+  let displayed;
+  const refresh = minuteClock(root, now => {
+    const items = days.get(selected) || [];
+    const live = currentSlots(items, selected, now);
+    let item = live.keys().next().value || items[0];
+    const state = live.get(item);
+    let status = '';
+    if (state) {
+      status = state.active ? '进行中 · ' : '下一项 · ';
+      countdown.textContent = state.active ? '还剩 ' + state.left : state.left + '后';
+    } else if (item && selected === today) {
+      item = items.reduce((last, entry) => entry.end >= last.end ? entry : last);
+      status = '今日已结束 · ';
+    }
+    countdown.hidden = !state;
+    summary.classList.toggle('is-active', Boolean(state?.active));
+    summary.style.setProperty('--agenda-progress', (state?.progress || 0) + '%');
+    // 只在状态或日程变化时重建摘要，避免倒计时每分钟都触发读屏播报。
+    if (!displayed || displayed.item !== item || displayed.status !== status) {
+      displayed = { item, status };
+      showSummary(selected, items, item, status);
+      linkMap(item?.place);
+    }
+    return Boolean(state);
+  });
+
+  function select(date) {
+    selected = date;
+    displayed = null;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(first + i * DAY === selected)));
+    refresh();
+  }
+
+  function showSummary(date, items, item, status) {
     const [title, detail] = item
-      ? [item.title, status + item.start + '–' + item.end + (item.place ? ' · ' + item.place : '')]
+      ? [item.title, status + item.start + '–' + item.end]
       : milestone(date, terms);
     const copy = element('span');
-    copy.append(element('strong', '', title), element('small', '', detail));
+    const info = element('small', '', detail);
+    if (item?.place) info.append(' ', element('span', 'ujn-agenda-place', item.place));
+    copy.append(element('strong', '', title), info);
     summary.href = item ? timetable + '#day-' + iso(date) : calendar;
     summary.replaceChildren(icon(item ? 'clock' : 'calendar'), copy);
     if (items.length > 1) {

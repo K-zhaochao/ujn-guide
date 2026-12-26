@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { shortcuts } from '../../docs/javascripts/campus-index.js';
-import { DAY, beijingInstant, iso, schedule } from '../../docs/javascripts/schedule.js?v=20261226-4';
+import { DAY, beijingInstant, iso, schedule } from '../../docs/javascripts/schedule.js?v=20261226-6';
 import { availableDay, availableWeek, choicesFor, clock, durationLabel, periods } from '../../docs/javascripts/study-time.js';
 import { mount } from '../../docs/javascripts/study.js';
 

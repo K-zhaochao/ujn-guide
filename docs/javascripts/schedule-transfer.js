@@ -3,7 +3,7 @@ import { cells } from './course-text.js?v=20261226-5';
 import { element } from './personal.js?v=20261226-1';
 import {
   datesOf, description, downloadFile, entryId, iso, kinds, overlaps, schedule, validEntry, weekdays, byDay, weekNumbers,
-} from './schedule.js?v=20261226-4';
+} from './schedule.js?v=20261226-6';
 
 const columns = ['课程名', '星期', '开始时间', '结束时间', '周次', '重复', '地点'];
 const headings = {

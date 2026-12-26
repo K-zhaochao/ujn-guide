@@ -1,5 +1,5 @@
 /* 以北京时间的整分钟为边界。合并已占用、赶路和闭馆区间后再判断剩余时长。 */
-import { DAY, beijingInstant, byDay, iso, weekday } from './schedule.js?v=20261226-4';
+import { DAY, beijingInstant, byDay, iso, weekday } from './schedule.js?v=20261226-6';
 
 export const opens = 7 * 60;
 export const closes = 22 * 60;

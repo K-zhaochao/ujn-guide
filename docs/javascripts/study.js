@@ -2,8 +2,8 @@ import { preference } from './arrival.js?v=20261226-1';
 import { element } from './personal.js?v=20261226-1';
 import {
   DAY, beijingDay, entryId, inTerm, iso, schedule, shortDate, termFor, termsOf, weekday, weekdays,
-} from './schedule.js?v=20261226-4';
-import { availableWeek, choicesFor, clock, closes, durationLabel, opens, periods } from './study-time.js?v=20261226-4';
+} from './schedule.js?v=20261226-6';
+import { availableWeek, choicesFor, clock, closes, durationLabel, opens, periods } from './study-time.js?v=20261226-6';
 
 const campuses = { main: '主校区', shungeng: '舜耕校区' };
 const campusInURL = () => Object.hasOwn(campuses, location.hash.slice(1)) ? location.hash.slice(1) : '';

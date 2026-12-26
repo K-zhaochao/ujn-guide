@@ -1,10 +1,11 @@
+import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261226-6';
 import { element, icon, notice } from './personal.js?v=20261226-1';
 import { roomQuery } from './room-index.js?v=20261226-1';
 import {
-  DAY, WEEK, weekdays, watchDay, weekday, monday, termsOf, termFor, examWeek, termWeek, iso, shortDate, validDate,
+  DAY, WEEK, weekdays, weekday, monday, termsOf, termFor, examWeek, termWeek, iso, shortDate, validDate,
   kinds, schedule, validEntry, datesOf, byDay, conflictIds, firstConflict, description, entryId,
   exceptDate, weekDate, weekNumbers,
-} from './schedule.js?v=20261226-4';
+} from './schedule.js?v=20261226-6';
 
 export function mount(root) {
   if (!root?.isConnected || root.dataset.mounted) return;
@@ -56,6 +57,22 @@ export function mount(root) {
   let skipped = new Set();
   let view = 'day';
   let pendingConflict = '';
+  const liveRows = new Map();
+  const refreshClock = minuteClock(root, now => {
+    const live = currentSlots([...liveRows.keys()], today, now);
+    for (const [item, { button, badge }] of liveRows) {
+      const state = live.get(item);
+      if (state) {
+        button.dataset.phase = state.active ? 'active' : 'next';
+        badge.textContent = state.active ? '进行中 · 还剩 ' + state.left : '下一项 · ' + state.left + '后开始';
+      } else {
+        delete button.dataset.phase;
+        badge.textContent = '';
+      }
+      badge.hidden = !state;
+    }
+    return Boolean(live.size);
+  });
 
   const roomDialog = get('.plan-room');
   roomDialog.addEventListener('keydown', event => event.stopPropagation());
@@ -113,6 +130,12 @@ export function mount(root) {
     body.append(name);
     if (detail) body.append(element('small', '', detail));
     if (conflict) body.append(element('small', 'plan-conflict', '时间重叠'));
+    if (view !== 'list' && (stamp ?? selected) === today) {
+      const badge = element('small', 'plan-due');
+      badge.hidden = true;
+      body.append(badge);
+      liveRows.set(entry, { button, badge });
+    }
     button.append(times, body, element('span', 'plan-kind', kinds[entry.kind]), icon('chevron'));
     button.title = '编辑' + entry.title;
     button.addEventListener('click', () => edit(entry, stamp));
@@ -166,6 +189,7 @@ export function mount(root) {
   }
 
   function show(date = selected) {
+    liveRows.clear();
     selected = date;
     const entries = schedule.read();
     const first = monday(selected);
@@ -194,6 +218,7 @@ export function mount(root) {
       entries.sort((a, b) => datesOf(a)[0] - datesOf(b)[0] || a.start.localeCompare(b.start));
       for (const entry of entries) list.append(row(entry, conflicts.has(entry.id)));
       if (!entries.length) list.append(empty());
+      refreshClock();
       return;
     }
 
@@ -235,6 +260,7 @@ export function mount(root) {
     if (view === 'week') {
       label.textContent = '整周安排';
       overview(list, first, days, conflicts);
+      refreshClock();
       return;
     }
     // 从地图返回时还原正在看的那一天。地址里仅保存日期，切换日期不增加历史条目。
@@ -253,6 +279,7 @@ export function mount(root) {
     }
     if (locations.length) connectMap(locations);
     if (!items.length) list.append(empty());
+    refreshClock();
   }
 
   // 常用时段按本学期实际录入频率排列，支持作息表以外的实验课与活动。
@@ -541,7 +568,7 @@ export function mount(root) {
     if (download.hasAttribute('aria-busy')) return;
     download.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261226-4');
+      const module = await import('./calendar-export.js?v=20261226-6');
       if (root.isConnected) await module.openTimetable(get('[data-export-dialog]'), selected, terms);
     } catch {
       if (root.isConnected) notice('暂时无法打开导出选项，请刷新重试。');
@@ -553,7 +580,7 @@ export function mount(root) {
   transfer.addEventListener('click', async () => {
     transfer.disabled = true;
     try {
-      const module = await import('./schedule-transfer.js?v=20261226-5');
+      const module = await import('./schedule-transfer.js?v=20261226-6');
       if (!root.isConnected) return;
       module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods }, items => {
         view = 'list';

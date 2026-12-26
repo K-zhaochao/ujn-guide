@@ -36,18 +36,6 @@ export const termFor = (terms, stamp) => terms.find(item => stamp <= item.end) |
 export const inTerm = (term, stamp) => stamp >= term.start && stamp <= term.end;
 export const examWeek = (term, week) => term.exams > 0 && week >= term.exams;
 
-let midnight;
-export function watchDay(root, callback) {
-  clearTimeout(midnight);
-  function refresh() {
-    if (!root.isConnected) return;
-    const now = Date.now();
-    callback(beijingDay(now));
-    midnight = setTimeout(refresh, DAY - (now + zone) % DAY);
-  }
-  refresh();
-}
-
 export function validDate(value) {
   return typeof value === 'string' && /^(19|20|21)\d\d-\d\d-\d\d$/.test(value)
     && Number.isFinite(Date.parse(value)) && iso(Date.parse(value)) === value;

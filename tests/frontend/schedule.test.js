@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   beijingDay, byDay, conflictIds, datesOf, exceptDate, firstConflict, iso, monday, schedule, toCalendar,
   validDate, validEntry, WEEK, weekNumbers,
-} from '../../docs/javascripts/schedule.js?v=20261226-4';
+} from '../../docs/javascripts/schedule.js?v=20261226-6';
 import { mount } from '../../docs/javascripts/timetable.js';
 import { mount as calendar } from '../../docs/javascripts/calendar.js';
 
@@ -364,22 +364,55 @@ describe('个人课表页面及首页联动', () => {
     Object.assign(root.dataset, term);
     calendar(root);
     const summary = get('.ujn-agenda-summary');
+    const countdown = get('.ujn-agenda-countdown');
     expect(summary.textContent).toContain('英语下一项');
+    expect(countdown.textContent).toBe('1 分钟后');
     vi.advanceTimersByTime(30_000);
     expect(summary.textContent).toContain('英语进行中');
-    vi.advanceTimersByTime(3600_000);
+    const title = summary.querySelector('strong');
+    vi.advanceTimersByTime(1800_000);
+    expect(countdown.textContent).toBe('还剩 30 分钟');
+    expect(summary.style.getPropertyValue('--agenda-progress')).toBe('50%');
+    expect(summary.querySelector('strong')).toBe(title);
+    vi.advanceTimersByTime(1800_000);
     expect(summary.textContent).toContain('程序设计下一项');
     get('.ujn-agenda-strip button:nth-child(2)').click();
+    expect(countdown.hidden).toBe(true);
     vi.advanceTimersByTime(4 * 3600_000);
     expect(summary.textContent).not.toContain('程序设计');
     get('.ujn-agenda-strip button:first-child').click();
     expect(summary.textContent).toContain('程序设计进行中');
     vi.advanceTimersByTime(2 * 3600_000);
     expect(summary.textContent).toContain('程序设计今日已结束');
+    expect(countdown.hidden).toBe(true);
     expect(summary.textContent).toContain('另有 1 项日程');
     schedule.write([single, { ...single, id: 'long', title: '全天实验', start: '07:00', end: '14:00' }]);
     window.dispatchEvent(new StorageEvent('storage', { key: schedule.name }));
     expect(summary.textContent).toContain('全天实验今日已结束');
+  });
+
+  it('整周视图仅标记今天的重复项，切换日期和清空后停止倒计时', () => {
+    vi.setSystemTime(new Date('2026-12-28T07:59:30+08:00'));
+    schedule.write([recurring, single, { ...single, id: 'later', date: '2026-12-29' }]);
+    display();
+    expect(document.querySelectorAll('[data-phase=next]')).toHaveLength(2);
+    const button = get('[data-phase=next]');
+    button.focus();
+    vi.advanceTimersByTime(30000);
+    expect(document.activeElement).toBe(button);
+    expect(button.querySelector('.plan-due').textContent).toContain('还剩 60 分钟');
+    get('[data-week-days] button:nth-child(2)').click();
+    expect(get('.plan-due')).toBeNull();
+    get('[data-view=week]').click();
+    expect(document.querySelectorAll('.plan-column [data-phase=active]')).toHaveLength(2);
+    get('[data-view=list]').click();
+    expect(get('.plan-due')).toBeNull();
+    get('[data-view=week]').click();
+    schedule.write([]);
+    window.dispatchEvent(new StorageEvent('storage', { key: schedule.name }));
+    vi.advanceTimersByTime(0); // 先执行 jsdom 为 localStorage 排队的通知
+    expect(get('.plan-due')).toBeNull();
+    expect(vi.getTimerCount()).toBe(1); // 只剩午夜换日
   });
 
   it('首页初始展示真实校历，选择日期与新增链接联动，跨年午夜刷新', () => {

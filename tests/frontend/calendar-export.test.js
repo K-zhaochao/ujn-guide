@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DAY, WEEK, calendarSelection, iso, schedule, termsOf, toCalendar,
-} from '../../docs/javascripts/schedule.js?v=20261226-4';
+} from '../../docs/javascripts/schedule.js?v=20261226-6';
 import { openSchool, openTimetable, schoolCalendar, schoolEvents } from '../../docs/javascripts/calendar-export.js';
 
 const autumn = Date.parse('2026-09-07');

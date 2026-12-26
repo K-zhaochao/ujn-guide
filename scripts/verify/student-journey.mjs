@@ -185,8 +185,25 @@ async function restoreOnNewDevice(base, json, errors) {
     assert.match(await get('[data-backup-status]').textContent(), /已恢复 6 类/);
     assert(await stored());
     assert(await get('[data-backup-apply]').isDisabled());
+    // 不依赖运行测试时的真实学期。校历首日的两项重叠安排已由导入前的步骤添加。
+    const course = JSON.parse(json).data.timetable.find(item => item.title === '示例课程');
+    await page.clock.setFixedTime(new Date(course.date + 'T08:42:00+08:00'));
     await visit('');
     await get('.ujn-home-quick [data-quick=seat]').waitFor();
+    await get('.ujn-agenda-route').waitFor();
+    assert.equal(await get('.ujn-agenda-countdown').textContent(), '还剩 63 分钟');
+    assert.match(await get('.ujn-agenda-summary').textContent(), /示例课程进行中/);
+    assert.equal(await get('.ujn-agenda-route').getAttribute('href'), new URL('site-guide/map/#main-t10', base).href);
+    assert.equal(await get('[data-quick-colors] #q-pin').count(), 1);
+    await check(page, '恢复后首页实时时间和楼宇链接');
+    await get('.ujn-agenda-summary').click();
+    await get('.plan-row[data-phase=active]').first().waitFor();
+    assert.equal(await get('.plan-row[data-phase=active]').count(), 2);
+    await get('[data-view=week]').click();
+    assert.equal(await get('.plan-column [data-phase=active]').count(), 2);
+    await get('[data-view=list]').click();
+    assert.equal(await get('.plan-due').count(), 0);
+    await visit('');
     await get('[data-open-saved]:visible').first().click();
     assert.match(await get('#ujn-saved li a').textContent(), /第10教学楼/);
     await visit('phone-book/');
