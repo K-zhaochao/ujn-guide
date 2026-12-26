@@ -85,7 +85,8 @@
 .zc-calculator .zc-button-primary { background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
 .zc-calculator .zc-button-primary:hover { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: var(--md-accent-bg-color); }
 .zc-calculator .zc-button:disabled { opacity: .45; cursor: not-allowed; }
-.zc-calculator .zc-file-label { margin-top: .8rem; }
+.zc-calculator [data-zc-choose-sheet] { margin-top: .6rem; }
+.zc-calculator [data-zc-choose-sheet] select { width: 100%; }
 .zc-calculator input[type="file"] { width: 100%; min-width: 0; color: var(--zc-muted); font-size: .64rem; }
 .zc-calculator input[type="file"]::file-selector-button { margin-right: .5rem; padding: .4rem .5rem; border: 1px solid var(--zc-border); border-radius: .3rem; background: var(--zc-soft); color: var(--md-default-fg-color); cursor: pointer; }
 .zc-calculator .zc-import-status { margin: .6rem 0 0; font-size: .65rem; color: var(--zc-accent); white-space: pre-line; overflow-wrap: anywhere; }

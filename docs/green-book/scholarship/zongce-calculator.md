@@ -39,16 +39,20 @@ hide:
       <details class="zc-disclosure zc-import">
         <summary>从表格导入 <span class="zc-summary-hint">Excel / WPS</span></summary>
         <div class="zc-disclosure-content">
-          <p class="zc-help">从 Excel / WPS 复制表格粘贴到下方，或读取 CSV、TXT、TSV 文件。读取会替换当前成绩，表格缺失的项目会清空并提示补填。</p>
+          <p class="zc-help">从 Excel / WPS 复制表格，或选择 XLSX、CSV、TXT、TSV 文件。填入时会替换当前成绩，缺失的项目会清空并提示补填。</p>
+          <label for="zc-import-file">选择本地文件</label>
+          <input type="file" id="zc-import-file" accept=".xlsx,.csv,.txt,.tsv" aria-describedby="zc-file-help">
+          <div data-zc-choose-sheet hidden>
+            <label for="zc-import-sheet">选择工作表</label>
+            <select id="zc-import-sheet"></select>
+          </div>
+          <p class="zc-help" id="zc-file-help">文件仅在本机读取，最大 2 MB。XLSX 先预览再填入，文本文件直接填入。有公式时请复制单元格的值。</p>
           <label for="zc-import-text">粘贴表格内容</label>
           <textarea id="zc-import-text" rows="5" placeholder="学分绩点&#9;3.6524&#10;第二课堂&#9;2.5&#10;公益劳动&#9;4&#10;体测成绩&#9;85&#10;宿舍成绩&#9;92&#10;能力分&#9;38" spellcheck="false"></textarea>
           <div class="zc-actions">
             <button type="button" class="zc-button zc-button-primary" data-zc-action="import">读取并填入</button>
             <button type="button" class="zc-button" data-zc-action="sample">填入示例模板</button>
           </div>
-          <label class="zc-file-label" for="zc-import-file">或读取本地文件</label>
-          <input type="file" id="zc-import-file" accept=".csv,.txt,.tsv" aria-describedby="zc-file-help">
-          <p class="zc-help" id="zc-file-help">文件只在当前浏览器读取。XLSX 请先另存为 CSV，或直接复制单元格粘贴。</p>
           <details class="zc-disclosure zc-format-help">
             <summary>支持哪些表格格式？</summary>
             <div class="zc-disclosure-content zc-help">

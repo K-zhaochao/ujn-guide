@@ -40,6 +40,23 @@
     let courseId = 0;
     let fileReadVersion = 0;
     let importing = false;
+    let workbook;
+    const sheet = query('#zc-import-sheet');
+    function forgetWorkbook() {
+      workbook = null;
+      query('[data-zc-choose-sheet]').hidden = true;
+      sheet.replaceChildren();
+    }
+    function previewSheet() {
+      if (!workbook) return;
+      try {
+        query('#zc-import-text').value = workbook.text(sheet.selectedIndex, 'score');
+        importStatus('已预览「' + workbook.names[sheet.selectedIndex] + '」，核对后点击「读取并填入」。');
+      } catch (error) {
+        query('#zc-import-text').value = '';
+        importStatus(error.message + ' 当前成绩未修改。', true);
+      }
+    }
     let missingImported = new Set();
 
     query('[data-zc-reviews]').innerHTML = core.REVIEW_FIELDS.map(field => `
@@ -192,14 +209,32 @@
       importStatus(messages.join('\n'));
     }
 
-    function readFile(file) {
+    async function readFile(file) {
       const version = ++fileReadVersion;
       if (!file) return;
-      if (!/\.(csv|txt|tsv)$/i.test(file.name)) { importStatus('请选择 CSV、TXT 或 TSV 文件；XLSX 请先另存为 CSV。', true); return; }
+      forgetWorkbook();
+      if (!/\.(xlsx|csv|txt|tsv)$/i.test(file.name)) { importStatus('请选择 XLSX、CSV、TXT 或 TSV 文件。', true); return; }
       if (file.size > 2 * 1024 * 1024) { importStatus('文件过大，请控制在 2 MB 以内。', true); return; }
-      const reader = new FileReader();
       importing = true;
       importStatus('正在本地读取文件…');
+      if (/\.xlsx$/i.test(file.name)) {
+        try {
+          const reader = await import('../../javascripts/workbook.js?v=20261226-1');
+          const result = await reader.openWorkbook(file);
+          if (version !== fileReadVersion || !root.isConnected) return;
+          workbook = result;
+          sheet.replaceChildren(...workbook.names.map((name, index) => new Option(name, index)));
+          query('[data-zc-choose-sheet]').hidden = workbook.names.length < 2;
+          window.UJNSelects?.(form);
+          previewSheet();
+        } catch (error) {
+          if (version === fileReadVersion && root.isConnected) importStatus(error.message + ' 当前成绩未修改。', true);
+        } finally {
+          if (version === fileReadVersion) importing = false;
+        }
+        return;
+      }
+      const reader = new FileReader();
       reader.onload = () => {
         if (version !== fileReadVersion || !root.isConnected) return;
         importing = false;
@@ -226,6 +261,7 @@
     });
     root.addEventListener('change', event => {
       if (event.target.id === 'zc-import-file') readFile(event.target.files[0]);
+      else if (event.target === sheet) previewSheet();
       else if (event.target.matches('[name="zc-quality-mode"], [data-zc-review-mode]')) { invalidatePendingFile(); render(); }
     });
     root.addEventListener('click', event => {
@@ -241,7 +277,7 @@
       } else if (action === 'sample') { query('#zc-import-text').value = core.IMPORT_TEMPLATE; importStatus('示例已填入，点击「读取并填入」即可试算。'); }
       else if (action === 'import') applyImport(query('#zc-import-text').value);
       else if (action === 'reset') {
-        form.reset(); missingImported.clear(); importStatus('');
+        form.reset(); forgetWorkbook(); missingImported.clear(); importStatus('');
         query('[data-zc-courses]').replaceChildren(); addCourse(); render();
       }
     });

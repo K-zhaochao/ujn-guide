@@ -22,6 +22,7 @@ Changes made by 济南大学校园通:
 - Added a mobile score summary tied to the detailed calculation, with
   shortcuts to missing GPA and invalid fields.
 - Added strict numeric input checks and quoted CSV/TSV import handling.
+- Added local XLSX worksheet selection and preview before applying values.
 - Preserved upstream import replacement behavior and mode-specific hints.
 - Added lifecycle handling for Material instant navigation and cancelled
   stale file reads when the user edits, resets, or leaves the page.

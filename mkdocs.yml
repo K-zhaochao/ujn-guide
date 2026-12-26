@@ -70,6 +70,7 @@ markdown_extensions:
 
 # 构建时生成首页更新摘要、处理地点媒体并建立搜索索引
 hooks:
+  - hooks/workbook.py
   - hooks/home.py
   - hooks/navigation.py
   - hooks/place_media.py
