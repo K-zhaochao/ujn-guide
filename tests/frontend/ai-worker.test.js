@@ -13,7 +13,7 @@ new Function('module', 'exports', 'require', moduleSrc)(mod, mod.exports, requir
 const worker = mod.exports;
 
 /** 构造 POST 请求；headers 可覆盖默认的合法 Origin 与 Token */
-function makePost({ origin = 'https://ujn.matehub.top', token = 'REPLACE_WITH_YOUR_ACCESS_TOKEN', body, contentType, contentLength } = {}) {
+function makePost({ origin = 'https://ujn.matehub.top', token = 'test-app', body, contentType, contentLength } = {}) {
   const headers = new Headers();
   if (origin) headers.set('Origin', origin);
   if (token) headers.set('X-Access-Token', token);
@@ -29,6 +29,7 @@ function makePost({ origin = 'https://ujn.matehub.top', token = 'REPLACE_WITH_YO
 /** 构造正常 env：KV 与 AI binding 均可用 */
 function makeEnv({ kvGet = async () => '0', aiRun, kvMissing = false, aiMissing = false } = {}) {
   return {
+    UJN_AI_PUBLIC_ID: 'test-app',
     AI_LIMIT_KV: kvMissing ? null : {
       get: kvGet,
       put: async () => {},
@@ -76,6 +77,20 @@ describe('AI Worker（workers/ai-worker.js）', () => {
     expect(missing.status).toBe(403);
   });
 
+  it('未配置或仍是占位值时拒绝共享问答，允许维护者指定精确来源', async () => {
+    for (const id of ['', 'REPLACE_WITH_YOUR_ACCESS_TOKEN', undefined]) {
+      const res = await worker.fetch(makePost(), { ...makeEnv(), UJN_AI_PUBLIC_ID: id });
+      expect(res.status).toBe(503);
+    }
+    const env = { ...makeEnv(), UJN_AI_ORIGINS: 'https://university.example, https://guide.example' };
+    const blocked = await worker.fetch(makePost(), env);
+    expect(blocked.status).toBe(403);
+    expect(blocked.headers.has('Access-Control-Allow-Origin')).toBe(false);
+    const res = await worker.fetch(makePost({ origin: 'https://guide.example' }), env);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://guide.example');
+    expect(res.headers.get('Vary')).toBe('Origin');
+  });
+
   it('Content-Type 与请求体大小：非 JSON 400、超长 413', async () => {
     const badType = await worker.fetch(makePost({ contentType: 'text/plain' }), makeEnv());
     expect(badType.status).toBe(400);
@@ -90,6 +105,30 @@ describe('AI Worker（workers/ai-worker.js）', () => {
     expect(missingField.status).toBe(400);
     const tooLong = await worker.fetch(makePost({ body: JSON.stringify({ question: 'x'.repeat(2001), context: 'y' }) }), makeEnv());
     expect(tooLong.status).toBe(400);
+  });
+
+  it('缺少长度头时按实际字节限制流式请求，错误响应保留 CORS 头', async () => {
+    const body = JSON.stringify({ question: '借书', context: '济'.repeat(35000) });
+    const res = await worker.fetch(makePost({ body }), makeEnv());
+    expect(res.status).toBe(413);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://ujn.matehub.top');
+    for (const invalid of [null, false, { question: ' ', context: '摘要' }, { question: 1, context: ['内容'] }]) {
+      const invalidRes = await worker.fetch(makePost({ body: JSON.stringify(invalid) }), makeEnv());
+      expect(invalidRes.status).toBe(400);
+    }
+  });
+
+  it('计数读写失败或损坏时不消耗 AI 额度，异常内容不向客户端回显', async () => {
+    let called = 0;
+    const aiRun = async () => { called++; };
+    for (const kvGet of [async () => { throw new Error('secret'); }, async () => 'invalid', async () => null]) {
+      const env = makeEnv({ kvGet, aiRun });
+      env.AI_LIMIT_KV.put = async () => { throw new Error('secret'); };
+      const res = await worker.fetch(makePost(), env);
+      expect(res.status).toBe(500);
+      expect(await res.text()).not.toContain('secret');
+    }
+    expect(called).toBe(0);
   });
 
   it('限流 KV 未就绪：熔断拒绝并返回 500 system_error', async () => {
