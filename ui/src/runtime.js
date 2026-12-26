@@ -7,11 +7,16 @@ const mounted = new Map();
 let sequence = 0;
 
 export function releaseDetached() {
-  for (const [host, app] of mounted) {
-    if (host.isConnected) continue;
-    mounted.delete(host);
-    app.unmount();
-  }
+  for (const host of mounted.keys()) if (!host.isConnected) release(host);
+}
+
+export function release(host) {
+  const app = mounted.get(host);
+  if (!app) return;
+  mounted.delete(host);
+  app.unmount();
+  host.removeAttribute('data-v-app');
+  delete host.dataset.campusComponent;
 }
 
 export function enhance(host, component, props = {}, { replace = false } = {}) {

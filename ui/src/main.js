@@ -9,10 +9,12 @@ import TopNavigation from './components/TopNavigation.vue';
 import MobileDock from './components/MobileDock.vue';
 import ContextToolbar from './components/ContextToolbar.vue';
 import SavedPanel from './components/SavedPanel.vue';
+import { connectSearch } from './search.js';
 
 export function mountShell(page, saved, personal) {
   releaseDetached();
   if (!page.isConnected) return false;
+  connectSearch();
   const top = document.querySelector('.md-header .md-tabs .md-grid');
   if (top) enhance(top, TopNavigation, { links: linkData(top, 'a.md-tabs__link') });
   const dock = document.querySelector('.ujn-dock');

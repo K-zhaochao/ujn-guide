@@ -13,7 +13,7 @@
   const scroll = panel?.querySelector('.md-search__scrollwrap');
   const toggle = document.getElementById('__search');
   const filters = document.getElementById('ujn-search-filters');
-  const areas = [...(filters?.querySelectorAll('button') || [])];
+  const areas = () => [...(filters?.querySelectorAll('button') || [])];
   let area = '';
   const batchSize = 10;
   let loading;
@@ -39,23 +39,39 @@
   }
 
   function excerpt(text) {
-    // 全文摘要只允许高亮标记。解码实体时将尖括号也视为文本，避免解析其他标签。
-    const fragment = document.createDocumentFragment();
+    // 只保留高亮的文本片段。原文、用户输入和索引中的标签都不会作为 Vue 模板或 HTML 注入。
+    const pieces = [];
     const decoder = document.createElement('textarea');
-    let highlighted = false;
+    let highlight = false;
     for (const token of text.slice(0, 250).split(/(<\/?mark>)/i)) {
-      if (/^<\/?mark>$/i.test(token)) {
-        highlighted = token[1] !== '/';
-      } else if (token) {
+      if (/^<\/?mark>$/i.test(token)) highlight = token[1] !== '/';
+      else if (token) {
         decoder.innerHTML = token.replace(/</g, '&lt;');
-        if (highlighted) {
-          const mark = document.createElement('mark');
-          mark.textContent = decoder.value;
-          fragment.append(mark);
-        } else fragment.append(decoder.value);
+        pieces.push({ text: decoder.value, highlight });
       }
     }
-    return fragment;
+    return pieces;
+  }
+
+  function describe(data) {
+    const url = new URL(data.url || siteRoot, location.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith(siteRoot) || url.username || url.password) return null;
+    const title = data.meta?.title || '无标题';
+    const section = data.meta?.section === title ? '' : data.meta?.section;
+    const pieces = data.excerpt ? excerpt(data.excerpt) :
+      data.content ? [{ text: data.content.slice(0, 200), highlight: false }] : [];
+    // 只使用 Pagefind 返回的同篇文章锚点。首页链接和跨站地址不作为小节。
+    const parts = [];
+    for (const part of data.sub_results || []) {
+      if (!part?.title || part.title === title || !part.url || !part.anchor) continue;
+      let target;
+      try { target = new URL(part.url, url); } catch { continue; }
+      if (!target.hash || target.pathname !== url.pathname || target.origin !== url.origin ||
+          target.search || target.username || target.password || parts.some(item => item.url === target.href)) continue;
+      parts.push({ url: target.href, title: part.title });
+      if (parts.length === 2) break;
+    }
+    return { title, section, href: url.href, pieces, parts };
   }
 
   function resultItem(data) {
@@ -64,25 +80,26 @@
     item.innerHTML = '<a class="md-search-result__link">' +
       '<article class="md-search-result__article md-search-result__article--document">' +
       '<h1 class="md-search-result__title"></h1></article></a>';
-    item.firstElementChild.href = data.url || siteRoot;
+    item.firstElementChild.href = data.href;
     const heading = item.querySelector('h1');
-    heading.textContent = data.meta?.title || '无标题';
-    if (data.meta?.section && data.meta.section !== heading.textContent) {
+    heading.textContent = data.title;
+    if (data.section) {
       const section = document.createElement('span');
       section.className = 'ujn-search-section';
-      section.textContent = data.meta.section;
+      section.textContent = data.section;
       heading.before(section);
     }
-    if (data.excerpt || data.content) {
+    if (data.pieces.length) {
       const teaser = document.createElement('p');
       teaser.className = 'md-search-result__teaser';
-      // 仅保留 Pagefind 的 <mark> 高亮，纯文本回退不解析为 HTML。
-      if (data.excerpt) {
-        teaser.append(excerpt(data.excerpt));
-      } else {
-        teaser.textContent = data.content.slice(0, 200);
+      for (const piece of data.pieces) {
+        if (piece.highlight) {
+          const mark = document.createElement('mark');
+          mark.textContent = piece.text;
+          teaser.append(mark);
+        } else teaser.append(piece.text);
       }
-      item.querySelector('article').appendChild(teaser);
+      heading.after(teaser);
     }
     return item;
   }
@@ -130,53 +147,69 @@
     }
   }
 
-  function render(results, signal, query, destination) {
-    let offset = 0;
-    let failed = 0;
+  // Vue 组件尚未到达、加载失败或被浏览器拦截时，沿用原生列表。两者共用同一次查询与分页。
+  function resultsView(signal) {
+    const detail = { signal };
+    list.dispatchEvent(new CustomEvent('ujn-results', { detail }));
+    if (detail.view) return detail.view;
     const row = document.createElement('li');
     row.className = 'md-search-result__item';
     const more = document.createElement('button');
     more.type = 'button';
     more.id = 'pagefind-search-more';
     more.className = 'md-search-result__link ujn-pill';
-    row.appendChild(more);
+    row.append(more);
+    return {
+      direct: hits => list.prepend(quickLinks(hits)),
+      pending() {
+        more.disabled = true;
+        more.textContent = '加载中…';
+      },
+      append(batch, remaining, next) {
+        row.remove();
+        list.append(...batch.map(resultItem));
+        if (!remaining) return;
+        more.disabled = false;
+        more.textContent = '加载更多（剩余 ' + remaining + ' 条）';
+        more.onclick = next;
+        list.append(row);
+      },
+    };
+  }
 
+  function render(results, signal, query, destination, view) {
+    let offset = 0;
+    let failed = 0;
+    let busy = false;
     async function nextBatch() {
-      if (signal.aborted || more.disabled) return;
-      const focusNext = document.activeElement === more;
-      more.disabled = true;
-      more.textContent = '加载中…';
+      if (signal.aborted || busy || offset >= results.length) return;
+      const focusNext = document.activeElement?.id === 'pagefind-search-more';
+      const previous = list.querySelectorAll('.md-search-result__article').length;
+      busy = true;
+      view.pending();
       const batch = results.slice(offset, offset + batchSize);
-      // 只请求当前批摘要。优先显示完整标题或已确认的门牌页面，其余保留原排名。
-      const settled = await Promise.allSettled(batch.map(async hit => hit.data()));
+      const settled = await Promise.allSettled(batch.map(async hit => describe(await hit.data())));
       if (signal.aborted) return;
-      row.remove();
-      const fragment = document.createDocumentFragment();
-      const others = document.createDocumentFragment();
+      const priority = [], others = [];
       for (const hit of settled) {
         if (hit.status !== 'fulfilled' || !hit.value) {
           failed++;
           continue;
         }
-        const title = (hit.value.meta?.title || '').replace(/^[^\p{L}\p{N}]+/u, '');
-        const item = resultItem(hit.value);
-        const matches = title === query || item.firstElementChild.href === destination;
-        (matches ? fragment : others).appendChild(item);
+        const title = hit.value.title.replace(/^[^\p{L}\p{N}]+/u, '');
+        const matches = title === query || hit.value.href === destination;
+        (matches ? priority : others).push(hit.value);
       }
-      fragment.append(others);
-      const firstLink = fragment.querySelector('a');
-      list.appendChild(fragment);
       offset += batch.length;
       meta.textContent = '共 ' + results.length + ' 条结果' + (failed ? '，其中 ' + failed + ' 条加载失败' : '');
-      if (offset < results.length) {
-        more.disabled = false;
-        more.textContent = '加载更多（剩余 ' + (results.length - offset) + ' 条）';
-        list.appendChild(row);
+      await view.append(priority.concat(others), results.length - offset, nextBatch);
+      if (signal.aborted) return;
+      busy = false;
+      if (focusNext) {
+        const first = list.querySelectorAll('.md-search-result__article')[previous]?.closest('a');
+        (first || list.querySelector('#pagefind-search-more') || input).focus();
       }
-      if (focusNext) (firstLink || (row.isConnected ? more : input)).focus();
     }
-
-    more.addEventListener('click', nextBatch);
     return nextBatch();
   }
 
@@ -198,7 +231,8 @@
     let direct = [];
     let empty = false;
     let started = false;
-    const selected = areas.find(button => button.dataset.area === area);
+    const view = !askAI && resultsView(signal);
+    const selected = areas().find(button => button.dataset.area === area);
     const links = !askAI && Promise.resolve(confirmed || shortcuts(query, signal)).then(hits => {
       if (area && selected) hits = hits.filter(hit => hit.external || hit.area ? area === (hit.area || '地点')
         : selected.dataset.paths.split(' ').some(dir => new URL(hit.url, location.href).pathname.includes('/' + dir + '/')));
@@ -209,7 +243,7 @@
         return run(query, false, hits);
       }
       direct = hits;
-      list.prepend(quickLinks(hits));
+      view.direct(hits);
       const hot = document.getElementById('pagefind-hot');
       if (hot) hot.hidden = true;
       if (empty) noPages(direct);
@@ -236,7 +270,7 @@
         if (signal.aborted) return;
         empty = !response.results.length;
         if (empty) noPages(direct);
-        else await render(response.results, signal, query, exact && direct[0].url);
+        else await render(response.results, signal, query, exact && direct[0].url, view);
       }
     } catch (error) {
       if (signal.aborted) return;
@@ -249,7 +283,8 @@
 
   function setArea(value) {
     area = value;
-    for (const button of areas) button.setAttribute('aria-pressed', String(button.dataset.area === value));
+    if (filters?.dataset.campusComponent) filters.dispatchEvent(new CustomEvent('ujn-search-area', { detail: value }));
+    else for (const button of areas()) button.setAttribute('aria-pressed', String(button.dataset.area === value));
   }
 
   function search(submitted, immediate = false) {

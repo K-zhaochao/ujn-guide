@@ -249,6 +249,41 @@ describe('Pagefind 本地搜索', () => {
     expect(list.textContent).toBe('最近更新');
   });
 
+  it('Vue 章节只指向同一篇文章，最多两个去重锚点，换词释放旧列表', async () => {
+    const append = vi.fn();
+    let signal;
+    list.addEventListener('ujn-results', event => {
+      signal = event.detail.signal;
+      event.detail.view = { append, pending: vi.fn(), direct: vi.fn() };
+    }, { once: true });
+    const anchor = { element: 'h2' };
+    lookup.mockResolvedValueOnce({ results: [
+      { data: async () => ({ ...item('不安全链接'), url: 'javascript:void(0)' }) },
+      { data: async () => ({
+        url: '/guide/rules/', meta: { title: '规章' }, excerpt: '<mark>校规</mark>&lt;内容&gt;',
+        sub_results: [
+          { title: '规章', url: '#page-title', anchor }, { title: '站外', url: 'https://example.org/guide/rules/#xx', anchor },
+          { title: '跨页', url: '/guide/other/#other', anchor }, { title: '查询', url: '?query=1#other', anchor },
+          { title: '摘要', url: '#bad' }, { title: '课程', url: '/guide/rules/#course', anchor },
+          { title: '同处', url: '#course', anchor }, { title: '宿舍', url: '#room', anchor },
+          { title: '更多', url: '#more', anchor },
+        ],
+      }) },
+    ] });
+    type('校规');
+    await tick(250);
+    const [batch] = append.mock.calls[0];
+    expect(batch).toHaveLength(1);
+    expect(batch[0].parts).toEqual([
+      { title: '课程', url: 'https://example.test/guide/rules/#course' },
+      { title: '宿舍', url: 'https://example.test/guide/rules/#room' },
+    ]);
+    expect(batch[0].pieces.map(piece => piece.text).join('')).toBe('校规<内容>');
+    expect(signal.aborted).toBe(false);
+    type('电话');
+    expect(signal.aborted).toBe(true);
+  });
+
   it('同名页面通过校区区分，元数据只按文字展示', async () => {
     lookup.mockResolvedValueOnce({ results: ['主校区', '舜耕校区'].map(name => ({
       data: async () => ({ url: '/guide/' + name + '/', meta: { title: '新生入馆指南', section: name + ' · <地点通>' } }),
