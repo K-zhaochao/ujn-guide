@@ -82,6 +82,41 @@ describe('地点通', () => {
 });
 
 describe('电话检索', () => {
+  it('四位精确匹配尾号，五位只匹配校内号，保留校方原始的东、西标记', () => {
+    const data = [{ name: '号码', url: 'organizations/#_3', rows: [
+      ['校园卡服务', ['0531-89736009（西）', '0531-89736033（东）']],
+      ['维修热线', ['0531-82769000']],
+      ['学院办公室', ['0531-82970603']],
+      ['资料室', ['校内 60125（外线请核实）']],
+      ['外线', ['0531-87169072']],
+    ] }];
+    const result = query => findPhones(data, query).map(hit => hit.title);
+    for (const query of ['主校区校园卡', '东校区 一卡通', '校内短号 66009', '尾号6033', '６６０３３', '0531-89736009']) {
+      expect(result(query)).toEqual(['校园卡服务']);
+    }
+    expect(result('69000')).toEqual(['维修热线']);
+    expect(result('60603')).toEqual(['学院办公室']);
+    expect(result('校内 60125')).toEqual(['资料室']);
+    for (const query of ['8276', '69072', '0531', '8973', '97360', '主校区 9000']) {
+      expect(result(query)).toEqual([]);
+    }
+    expect(result('9072')).toEqual(['外线']);
+    for (const key of ['舜耕 校园卡', '66033', '6033', '0531-89736033']) {
+      expect(findPhones(data, key)[0].lines[0]).toBe('0531-89736033（东）');
+    }
+    expect(data[0].rows[0][1][0]).toBe('0531-89736009（西）');
+    const record = [{ name: '校内服务', url: 'organizations/#_2', rows: [
+      ['窗口一', ['0531-82761122'], 'office-0123456789ab'], ['窗口二', ['0531-82762233'], 'http://example.org'],
+    ] }];
+    expect(findPhones(record, '61122')[0].rowUrl).toContain('organizations/#office-0123456789ab');
+    expect(findPhones(record, '62233')[0].rowUrl).toContain('organizations/#_2');
+  });
+  it('搜索应急用语直接到两校区紧急电话面板', async () => {
+    for (const term of ['校医院急诊', '舜耕校区校园报警电话', '校园110', '主校区110报警电话', '报警', '紧急联系']) {
+      const [hit] = await shortcuts(term);
+      expect(hit.url).toMatch(/phone-book\/#urgent$/);
+    }
+  });
   it('能用学生习惯的叫法找服务窗口，合列或不完整的号码不能置顶', () => {
     const data = [{ name: '窗口', url: 'organizations/#_1', rows: [
       ['校园网管理中心（网络运维）西/东', ['0531-12345678（西）', '0531-87654321（东）']],

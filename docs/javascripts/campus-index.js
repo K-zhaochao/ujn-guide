@@ -137,20 +137,28 @@ export function findPlaces(pages, value) {
   return hits.sort((a, b) => a.rank - b.rank);
 }
 
+const phoneIndexes = new WeakMap();
+
+function contact(group, title, lines, anchor) {
+  const url = link('phone', group.url);
+  const rowUrl = anchor && /^office-[0-9a-f]{12}$/.test(anchor) ? new URL('#' + anchor, url).href : url;
+  return { title, lines, detail: group.name, url, rowUrl };
+}
+
 export function findPhones(groups, value) {
-  const { normalize, terms } = window.UJNDirectory;
+  const { normalize, terms, phoneIndex, matchPhone, orderedLines } = window.UJNDirectory;
   const words = terms(value);
   if (!words.length) return [];
   const hits = [];
   for (const group of groups) {
-    const name = normalize(group.name);
-    for (const [title, lines] of group.rows) {
-      const office = normalize(title);
-      const text = [name, office, ...lines.map(normalize)].join('|');
-      if (!words.every(word => text.includes(word))) continue;
+    for (const row of group.rows) {
+      const [title, lines, anchor] = row;
+      if (!phoneIndexes.has(row)) phoneIndexes.set(row, phoneIndex(group.name, title, lines));
+      if (!matchPhone(phoneIndexes.get(row), words)) continue;
       // 按事务搜索时，业务窗口优先于兼任该职的负责人。
-      const rank = words.includes(office) ? 0 : /书记|长室|主任室|副处长/.test(title) ? 2 : 1;
-      hits.push({ title, lines, detail: group.name, url: link('phone', group.url), rank });
+      const rank = words.includes(normalize(title)) || /热线$|急诊电话$|报警电话$/.test(title)
+        ? 0 : /书记|长室|主任室|副处长/.test(title) ? 2 : 1;
+      hits.push({ ...contact(group, title, orderedLines(lines, words), anchor), rank });
     }
   }
   return hits.sort((a, b) => a.rank - b.rank);
@@ -159,8 +167,7 @@ export function findPhones(groups, value) {
 // 仅电话首页使用。沿用搜索索引和真实的部门锚点，号码更新时不必再改快捷入口。
 export async function phoneRows() {
   const groups = await index('phone');
-  return groups.flatMap(group => group.rows.map(([title, lines]) =>
-    ({ title, lines, detail: group.name, url: link('phone', group.url) })));
+  return groups.flatMap(group => group.rows.map(row => contact(group, ...row)));
 }
 
 export async function lookup(kind, value) {
@@ -232,6 +239,7 @@ const destinations = new Map([
   ['综测', ['综测计算器', 'green-book/scholarship/zongce-calculator/']],
   ['电话', ['电话大全', 'phone-book/']],
   ['找电话', ['电话大全', 'phone-book/']],
+  ['通讯录', ['电话大全', 'phone-book/']],
   ['找地点', ['地点通', 'site-guide/']],
   ['新生', ['新生指南', 'campus-life/getting-started/']],
   ['新生报到', ['到校地址和开学清单', 'campus-life/getting-started/']],
@@ -281,6 +289,9 @@ export async function shortcuts(query) {
     return [{ label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true }];
   }
   const key = query.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  if (/^(?:主校区|舜耕(?:校区)?|南院|南苑)?(?:校内|校医院|校园)?(?:急诊|急救|紧急求助|紧急联系|110(?:报警)?|报警)(?:电话)?$/.test(key)) {
+    return [{ label: '电话', title: '校园报警与校医院急诊', url: new URL('phone-book/#urgent', base).href }];
+  }
   const target = destinations.get(key.replace(/^(?:济大|济南大学|怎么|如何|申请)转专业$/, '转专业'));
   if (target) return [{ label: '直达', title: target[0], url: new URL(target[1], base).href, exact: target[2] }];
   const transfer = key.match(/^([\p{Script=Han}a-z]{2,18})转专业(?:名额|方案|条件|要求)?$/u) ||
@@ -306,7 +317,8 @@ export async function shortcuts(query) {
   }
 
   const term = query.replace(/联系电话|电话号码|电话|联系方式/g, '').trim();
-  const phoneIntent = term !== query || /处|办公室|招生|图书馆|医院|保卫|学工|后勤|学院|教务|校园卡|科$|^\d{5,}$/.test(term);
+  const phoneNumber = /^(?:校内(?:短号)?|短号|尾号)?(?:\d{4,5}|\d{8}|0531[-—]?\d{8})$/.test(key);
+  const phoneIntent = phoneNumber || term !== query || /处|办公室|招生|图书馆|医院|保卫|学工|后勤|学院|教务|校园卡|科$/.test(term);
   const [places, phones] = await Promise.all([
     term === query ? lookup('place', query).catch(() => []) : [],
     phoneIntent && term ? lookup('phone', term).catch(() => []) : [],
@@ -320,12 +332,17 @@ export async function shortcuts(query) {
     const exact = byNumber ? numbered[0] : dorm?.find(label => placeTerms(query).includes(clean(label)));
     return { label: hit.campus, title: hit.title, url: hit.url, exact };
   });
-  if (phones.length && phones.every(hit => hit.url === phones[0].url)) {
+  if (phoneNumber && phones.length) {
+    for (const hit of phones.slice(0, 3)) {
+      const office = hit.detail.split(/[ 、（]/)[0] + ' · ' + hit.title;
+      links.push({ label: '电话', title: office + '　' + hit.lines[0], url: hit.rowUrl });
+    }
+  } else if (phones.length && phones.every(hit => hit.url === phones[0].url)) {
     const first = phones[0];
     const group = first.detail.split(/[ 、（]/)[0];
     links.push({
       label: '电话', title: phones.length === 1 && first.title.length < 15 ? first.title : group,
-      url: first.url, exact: query !== term && !query.includes('"') ? query : undefined,
+      url: phones.length === 1 ? first.rowUrl : first.url, exact: query !== term && !query.includes('"') ? query : undefined,
     });
   }
   return links;

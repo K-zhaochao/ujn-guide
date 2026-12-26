@@ -395,6 +395,44 @@ html:has(body[data-md-color-scheme="slate"]) {
 [data-ujn-finder] [data-more] { width: 100%; background: var(--ujn-soft); border-radius: .6rem; margin-top: .65rem; font-size: .72rem; }
 .ujn-finder__number button:hover, [data-ujn-finder] [data-more]:hover { text-decoration: underline; }
 
+.ujn-page .ujn-urgent {
+  --signal: #ab3c36;
+  container-type: inline-size;
+  scroll-margin-block-start: 7rem;
+  margin-top: 1rem;
+  padding: .76rem .95rem 0;
+  border: 1px solid color-mix(in srgb, var(--signal) 21%, var(--ujn-surface));
+  border-radius: .85rem;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--signal) 5%, var(--ujn-surface)), var(--ujn-surface) 86%);
+  color: var(--ujn-head);
+  font: .75rem/1.5 var(--ujn-ui-font);
+}
+[data-md-color-scheme="slate"] .ujn-page .ujn-urgent { --signal: #ffaaa1; }
+.ujn-urgent-title, .ujn-page .ujn-urgent h2, .ujn-urgent a { display: flex; gap: .45rem; align-items: center; }
+.ujn-urgent-title { flex-wrap: wrap; justify-content: space-between; gap: .15rem; color: var(--ujn-muted); font-size: .68rem; }
+.ujn-page .ujn-urgent h2 { margin: 0; color: var(--signal); font: 700 .92rem/1.45 var(--ujn-ui-font); }
+.ujn-urgent svg { width: 1.05rem; flex: none; }
+.ujn-urgent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: .68rem .36rem; }
+.ujn-urgent-grid > div:first-child { padding-right: .92rem; }
+.ujn-urgent-grid > div + div { border-inline-start: 1px solid var(--ujn-border); padding-left: .92rem; }
+.ujn-page .ujn-urgent a { min-height: 44px; color: var(--ujn-action); font-weight: 640; font-variant-numeric: tabular-nums; }
+.ujn-page .ujn-urgent a:hover { text-decoration: underline; }
+.ujn-urgent-grid a { justify-content: space-between; }
+.ujn-urgent a span { font-size: .7rem; font-weight: 500; color: var(--ujn-ink); }
+.ujn-urgent > a { border-top: 1px solid var(--ujn-border); gap: .8rem; }
+@container (max-width: 25rem) {
+  .ujn-urgent-grid > div:first-child { padding-right: .5rem; }
+  .ujn-urgent-grid > div + div { padding-left: .62rem; }
+  .ujn-urgent-grid a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.4; padding-block: .32rem; }
+  .ujn-urgent-grid a span { font-size: .65rem; color: var(--ujn-muted); }
+  .ujn-urgent > a { justify-content: space-between; }
+}
+@media (max-width: 410px) {
+  [data-ujn-finder="phone"] .ujn-finder__picks { column-gap: .23rem; }
+  [data-ujn-finder="phone"] .ujn-finder__picks button { min-width: 44px; padding-inline: .23rem; }
+  .ujn-page .ujn-urgent { padding: .62rem .65rem 0; }
+}
+
 /* 电话大全只推荐通讯录中能明确对应的服务窗口，其他号码沿用原表。 */
 .ujn-contacts { margin-top: 1.35rem; }
 .ujn-contacts-heading, .ujn-contact-title { display: flex; gap: .45rem; align-items: center; justify-content: space-between; }
@@ -658,11 +696,22 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-page table:not([class]) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--md-default-fg-color) 2%, transparent); }
 .ujn-page--directory table:not([class]) { min-width: 0; }
 .ujn-page--directory[data-page-section="phone-book"] td:first-child { width: 52%; }
+.ujn-page--directory tr[id^="office-"] { scroll-margin-block-start: 4rem; }
+.ujn-dial, .ujn-copy-phone { scroll-margin-block: 5rem; }
+.ujn-page--directory tr[id^="office-"]:target td { background: var(--ujn-soft); box-shadow: inset 3px 0 var(--ujn-action); }
 .ujn-page--directory[data-page-section="hometown-groups"] td a { display: inline-flex; align-items: center; gap: .25em; min-height: 2.2rem; }
 .ujn-page--directory td a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 2.2rem; white-space: nowrap; font: 600 .73rem/1.6 var(--ujn-ui-font); font-variant-numeric: tabular-nums; }
+.ujn-page .ujn-finder__number .ujn-dial, .ujn-page--directory td a.ujn-dial[href^="tel:"] {
+  flex-direction: column; align-items: flex-start; justify-content: center; padding-block: .3rem; min-height: 44px; line-height: 1.38; vertical-align: middle;
+}
+.ujn-page .ujn-dial small { color: var(--ujn-muted); font: 480 .65rem/1.5 var(--ujn-ui-font); opacity: 1; }
+.ujn-dial:hover > span { text-decoration: underline; }
+.ujn-page--directory td button.ujn-copy-phone { vertical-align: middle; }
+.ujn-page--directory[data-page-section="phone-book"] td button.ujn-copy-phone { float: right; }
 .ujn-page--directory .ujn-copy-phone { color: var(--ujn-action); min-width: 44px; min-height: 44px; font-size: .65rem; cursor: pointer; border-radius: .4rem; margin-inline: .24rem; padding-inline: .25rem; }
 .ujn-page--directory .ujn-copy-phone:hover { background: var(--ujn-soft); }
 @media (max-width: 580px) {
+  .ujn-page--directory tr[id^="office-"] { scroll-margin-block-start: 5rem; }
   .ujn-page--directory[data-page-section="phone-book"] table:not([class]) { display: block; width: 100%; }
   .ujn-page--directory[data-page-section="phone-book"] table:not([class]) thead {
     position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
@@ -680,6 +729,11 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-directory-search input { flex: 1 1 10rem; min-width: 0; min-height: 2.3rem; padding: .5rem .65rem; border: 1px solid var(--ujn-border); border-radius: .4rem; background: var(--ujn-surface); color: var(--ujn-ink); font: inherit; font-size: 16px; }
 .ujn-directory-search button { padding: .5rem .7rem; min-height: 2.3rem; border: 1px solid var(--ujn-border); border-radius: .4rem; background: var(--ujn-surface); color: var(--ujn-ink); cursor: pointer; }
 .ujn-directory-search__status { display: block; font-size: .65rem; color: var(--ujn-muted); margin-top: .45rem; }
+@media (max-width: 420px) {
+  .ujn-directory-search { padding: .6rem; }
+  .ujn-directory-search input { flex-basis: 7rem; padding-inline: .45rem; }
+  .ujn-directory-search button { padding-inline: .48rem; font-size: .7rem; }
+}
 
 /* Photo-oriented pages remain visual; original aspect ratios and zoom links stay intact. */
 html.glightbox-open { overflow: initial; height: 100%; }

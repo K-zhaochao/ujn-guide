@@ -78,7 +78,7 @@ export function mount(root) {
 
   async function connectMap(rows) {
     try {
-      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-1');
+      const { mapPoints, venue } = await import('./campus-index.js?v=20261226-2');
       const points = await mapPoints();
       for (const [entry, place] of rows) {
         if (!entry.isConnected) continue;

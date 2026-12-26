@@ -1,10 +1,33 @@
 """从发布页提取通讯录和地点。只用实际生成的链接与锚点，兼容增量构建。"""
 
+from collections import Counter
+import hashlib
 import json
 import re
 from pathlib import Path
 
 from selectolax.lexbor import LexborHTMLParser
+
+
+def on_page_content(html, *, page, **kwargs):
+    """用单位与科室名定位具体窗口。号码更新或原表换序后，链接依然指向原科室。"""
+    if not page.file.src_uri.startswith("phone-book/") or "<table" not in html:
+        return html
+    body = LexborHTMLParser(html).body
+    rows = []
+    heading = ""
+    for item in body.css("h2, details tbody tr"):
+        if item.tag == "h2":
+            heading = re.sub(r"^[一二三四五六七八九十]+、", "", item.text(strip=True))
+            continue
+        title = item.css_first("td").text(strip=True)
+        key = (heading + "\n" + title).encode("utf-8")
+        rows.append((item, "office-" + hashlib.sha256(key).hexdigest()[:12]))
+    counts = Counter(anchor for _, anchor in rows)
+    for row, anchor in rows:
+        if counts[anchor] == 1:
+            row.attrs["id"] = anchor
+    return body.inner_html
 
 
 def article(root, path):
@@ -30,7 +53,10 @@ def contacts(page, path):
         for row in table.css("tbody tr"):
             office, numbers = row.css("td")
             # 部分原表将多项业务和多条号码合列，不能推断一一对应关系。
-            rows.append([office.text(strip=True), numbers.text(separator="\n", strip=True).splitlines()])
+            entry = [office.text(strip=True), numbers.text(separator="\n", strip=True).splitlines()]
+            if row.attrs.get("id"):
+                entry.append(row.attrs["id"])
+            rows.append(entry)
         if rows:
             name = re.sub(r"^[一二三四五六七八九十]+、", "", heading.text(strip=True))
             groups.append({"name": name, "url": path + "#" + heading.attrs["id"], "rows": rows})

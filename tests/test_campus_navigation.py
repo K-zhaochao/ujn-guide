@@ -15,6 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinderTests(unittest.TestCase):
+    def test_office_links_survive_number_and_order_changes_without_guessing_duplicate_names(self):
+        page = SimpleNamespace(file=SimpleNamespace(src_uri="phone-book/colleges.md"))
+
+        def anchors(offices):
+            table = "".join(f"<tr><td>{name}</td><td>{num}</td></tr>" for name, num in offices)
+            html = f'<h2 id="_2">一、学院</h2><details><table>{table}</table></details>'
+            result = finder.on_page_content(html, page=page)
+            return [row.attrs.get("id") for row in LexborHTMLParser(result).css("tr")]
+
+        first, second = anchors([("教学管理办公室", "0000"), ("学生工作办公室", "0001")])
+        self.assertRegex(first, "^office-[0-9a-f]{12}$")
+        self.assertNotEqual(first, second)
+        self.assertEqual([second, first], anchors([("学生工作办公室", "0002"), ("教学管理办公室", "0003")]))
+        self.assertEqual([None, None], anchors([("副院长室", "0001"), ("副院长室", "0002")]))
+
     def test_map_ids_coordinates_and_links_are_validated(self):
         point = ["hall", "礼堂", 5, 8, "halls", "北礼堂"]
 
@@ -121,6 +136,9 @@ class FinderTests(unittest.TestCase):
                 for row in entries:
                     path, anchor = row["url"].split("#")
                     self.assertIn(row["name"], tables[path].css_first(f'h2[id="{anchor}"]').text(strip=True))
+                    for office, _, *link in row["rows"]:
+                        if link:
+                            self.assertEqual(tables[path].css_first(f'tr[id="{link[0]}"] td').text(strip=True), office)
 
 
 class NavigationTests(unittest.TestCase):

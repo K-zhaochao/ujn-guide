@@ -16,6 +16,52 @@ function page(section = 'phone-book') {
 }
 beforeEach(() => { document.body.innerHTML = ''; delete window.UJNDirectory; });
 describe('本页通讯录筛选', () => {
+  it('直达指定的窗口时会解除不相干筛选并展开正确的分组', () => {
+    const ui = page();
+    const row = ui.groups[0].rows[0];
+    row.id = 'office-0123456789ab';
+    ui.input.value = '数学';
+    ui.filter();
+    expect(row.hidden).toBe(true);
+    const original = location.href;
+    try {
+      history.replaceState(null, '', '#' + row.id);
+      window.dispatchEvent(new Event('ujn-fragment'));
+      expect(ui.input.value).toBe('');
+      expect(row.hidden).toBe(false);
+      expect(row.closest('details').open).toBe(true);
+    } finally { history.replaceState(null, '', original); }
+  });
+  it('校内短号与备注单独显示，复制和拨号只带外线', async () => {
+    const ui = page();
+    ui.input.value = '校内 69211';
+    expect(ui.filter()).toBe(1);
+    const line = document.querySelector('a[href="tel:053182769211"]');
+    expect(line.querySelector('small').textContent).toBe('主校区（西） · 校内 69211');
+    const value = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    let copied;
+    try {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        async writeText(text) { copied = text; },
+      } });
+      line.nextElementSibling.click();
+      expect(copied).toBe('0531-82769211');
+    } finally {
+      if (value) Object.defineProperty(navigator, 'clipboard', value);
+      else delete navigator.clipboard;
+    }
+    ui.input.value = '8276';
+    expect(ui.filter()).toBe(0);
+  });
+  it('不推测其他座机短号，转接分机不并入外线', () => {
+    page();
+    const table = document.createElement('table');
+    table.innerHTML = '<tr><td>0531-82765916（转 206）<br>0531-87169072<br>校内 60562（外线请核实）</td></tr>';
+    window.UJNDirectory.dialLinks(table);
+    expect([...table.querySelectorAll('a')].map(a => a.href)).toEqual(['tel:053182765916', 'tel:053187169072']);
+    expect(table.querySelectorAll('small')).toHaveLength(1);
+    expect(table.querySelector('small').textContent).toContain('转 206');
+  });
   it('手机目录随筛选同步，清除后重新显示所有分组', () => {
     const ui = page();
     const toc = document.createElement('details');

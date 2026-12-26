@@ -241,11 +241,26 @@ async function journey(width, scheme) {
     await get('.ujn-contact').first().waitFor();
     await check(page, '常用电话');
     const query = get('[data-ujn-finder] input');
+    assert.equal(await get('#urgent [data-office="舜耕校区校园110报警电话"]').getAttribute('href'), 'tel:053182769110');
+    await query.fill('校内 66033');
+    const matched = get('[data-ujn-finder] a.ujn-dial').first();
+    assert.equal(await matched.getAttribute('href'), 'tel:053189736033');
+    assert.match(await matched.textContent(), /舜耕校区.*66033/);
+    await check(page, '校内短号与分校区拨号链接');
     await query.fill('教学运行科');
     await click('[data-ujn-finder] [data-pin]');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await get('.ujn-contact:first-child [data-pin][aria-pressed=true]').waitFor();
     assert.match(await get('.ujn-contact:first-child a[href^="tel:"]').first().getAttribute('href'), /^tel:0531\d{8}$/);
+    await click('.ujn-contact:first-child a[href*="#office-"]');
+    const office = get('tr[id^="office-"]:target');
+    await office.waitFor();
+    assert.match(await office.textContent(), /教学运行科/);
+    await page.waitForFunction(() => {
+      const rect = document.querySelector('tr[id^="office-"]:target')?.getBoundingClientRect();
+      return rect?.top >= 54 && rect.bottom < innerHeight - 50;
+    });
+    await check(page, '定位到置顶的教学运行科');
 
     await page.keyboard.press('Control+k');
     await get('#pagefind-search-input').fill('J10-302');

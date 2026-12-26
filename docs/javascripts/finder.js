@@ -1,5 +1,5 @@
-import { isCampusTour, lookup } from './campus-index.js?v=20261226-1';
-import { contacts } from './contacts.js?v=20261226-1';
+import { isCampusTour, lookup } from './campus-index.js?v=20261226-2';
+import { contacts } from './contacts.js?v=20261226-2';
 
 const batch = 10;
 // 只在本标签的即时导航中暂存。搜索词不进入网址、日志或持久存储。
@@ -98,7 +98,7 @@ export function mount(root) {
     list.replaceChildren();
     if (!query) {
       status.textContent = label ? '已选' + label + '，输入关键词或点选常用' + (isPhone ? '业务。' : '地点。')
-        : isPhone ? '可组合搜「文学院 教学」，点号码拨号。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
+        : isPhone ? '试试「文学院 教学」或校内短号「69000」。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
       return;
     }
     // 漫游卡片紧接搜索框，不重复插入结果，也无需等待地点索引。

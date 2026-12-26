@@ -10,29 +10,69 @@
       .replace(/后勤处/g, '后勤管理处').replace(/招生办(?!公室)/g, '招生办公室')
       .replace(/宿管|宿舍管理|寝室管理/g, '公寓管理').replace(/一卡通/g, '校园卡')
       .replace(/(?:校园网|网络)(?:故障|报修)|断网/g, '网络运维')
-      .replace(/(?:宿舍|后勤)?报修/g, '维修').replace(/心理咨询/g, '心理指导');
+      .replace(/(?:宿舍|后勤|寝室)?报修/g, '维修').replace(/心理咨询|心理求助/g, '心理指导')
+      .replace(/东校区|东校/g, '舜耕校区').replace(/西校区|西校|中心校区/g, '主校区')
+      .replace(/南苑/g, '南院').replace(/校内110|校园报警|校内报警/g, '校园110');
   }
   function terms(value) {
-    return normalize(value).trim().split(/\s+/).filter(Boolean);
+    return normalize(value).replace(/(?:校内(?:短号)?|短号|尾号)\s*(?=\d{4,5}\b)/g, '')
+      .replace(/(主校区|舜耕(?:校区)?|南院|医院)/g, ' $1 ').trim().split(/\s+/).filter(Boolean);
   }
-  function addCopy(tel) {
+  // 学校只公布了三种校内拨入规则。其他座机、校外电话和手机号不反推内线。
+  function extension(digits) {
+    return /^0531(?:8276[1-57-9]|89736|82970)\d{3}$/.test(digits) ? '6' + digits.slice(-4) : '';
+  }
+  function phoneIndex(name, title, lines) {
+    const values = lines.map(normalize);
+    const fields = [normalize(name), normalize(title), ...values];
+    if (title === '校园110报警电话') fields.push('主校区');
+    if (values.some(line => line.includes('(西)'))) fields.push('主校区');
+    if (values.some(line => line.includes('(东)'))) fields.push('舜耕校区');
+    const numbers = new Set();
+    for (const value of values) {
+      const digits = value.match(/^0531\d{8}(?!\d)|^1[3-9]\d{9}(?!\d)/)?.[0];
+      const short = digits ? extension(digits) : value.match(/^校内\s*(6\d{4})(?!\d)/)?.[1];
+      if (digits) numbers.add(digits.slice(-4));
+      if (short) {
+        numbers.add(short);
+        numbers.add(short.slice(-4));
+      }
+    }
+    return { text: fields.join('|'), numbers };
+  }
+  function matchPhone(index, words) {
+    return words.every(word => /^\d{4,5}$/.test(word) ? index.numbers.has(word) : index.text.includes(word));
+  }
+  // 同一窗口可能有东西校区两条线。查询具体号码或校区时，先展示匹配的那条。
+  function orderedLines(lines, words) {
+    if (lines.length < 2) return lines;
+    const number = words.find(word => /^\d{4,12}$/.test(word));
+    const campus = words.find(word => /^(主校区|舜耕(?:校区)?)$/.test(word));
+    if (!number && !campus) return lines;
+    const match = lines.findIndex(line => matchPhone(phoneIndex('', '', [line]), [number || campus]));
+    if (match <= 0) return lines;
+    return [lines[match], ...lines.slice(0, match), ...lines.slice(match + 1)];
+  }
+  function addCopy(tel, value) {
     const copy = document.createElement('button');
     copy.className = 'ujn-copy-phone';
     copy.textContent = '复制';
     copy.type = 'button';
-    copy.setAttribute('aria-label', '复制 ' + tel.textContent);
+    copy.setAttribute('aria-label', '复制 ' + value.textContent);
+    let timer;
     copy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(tel.textContent);
+        await navigator.clipboard.writeText(value.textContent);
         copy.textContent = '已复制';
       } catch {
-        window.getSelection()?.selectAllChildren(tel);
+        window.getSelection()?.selectAllChildren(value);
         copy.textContent = '请手动复制';
       }
-      copy.setAttribute('aria-label', copy.textContent + ' ' + tel.textContent);
-      setTimeout(() => {
+      copy.setAttribute('aria-label', copy.textContent + ' ' + value.textContent);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
         copy.textContent = '复制';
-        copy.setAttribute('aria-label', '复制 ' + tel.textContent);
+        copy.setAttribute('aria-label', '复制 ' + value.textContent);
       }, 2400);
     });
     tel.after(copy);
@@ -47,13 +87,13 @@
       nodes.forEach(function (node) {
         var text = node.textContent;
         // Only explicit full landlines/mobile numbers. Preserve prefixes, notes and <br>.
-        var matches = Array.from(text.matchAll(/(?<!\d)(?:0531[-－ ]\d+|0\d{2,3}[-－ ]\d{7,8}|1[3-9]\d{9})(?!\d)/g));
+        var matches = Array.from(text.matchAll(/(?<!\d)(0531[-－ ]\d+|0\d{2,3}[-－ ]\d{7,8}|1[3-9]\d{9})(?!\d)(（(?:西|东|舜耕|转 \d{3})）)?/g));
         if (!matches.length) return;
         var fragment = document.createDocumentFragment();
         var end = 0;
         matches.forEach(function (match) {
           fragment.appendChild(document.createTextNode(text.slice(end, match.index)));
-          var digits = match[0].replace(/[-－ ]/g, '');
+          var digits = match[1].replace(/[-－ ]/g, '');
           if (digits.startsWith('0531') && digits.length !== 12) {
             var warning = document.createElement('span');
             warning.className = 'ujn-unverified';
@@ -62,10 +102,22 @@
           } else {
             var a = document.createElement('a');
             a.href = 'tel:' + digits;
-            a.textContent = match[0];
-            a.setAttribute('aria-label', '拨打 ' + match[0]);
+            var value = document.createElement('span');
+            value.textContent = match[1];
+            a.appendChild(value);
+            var short = extension(digits);
+            var label = match[2] || '';
+            if (label === '（西）') label = '主校区' + label;
+            if (label === '（东）') label = '舜耕校区' + label;
+            if (short || label) {
+              var note = document.createElement('small');
+              note.textContent = [label, short && '校内 ' + short].filter(Boolean).join(' · ');
+              a.appendChild(note);
+            }
+            a.className = 'ujn-dial';
+            a.setAttribute('aria-label', '拨打 ' + a.textContent);
             fragment.appendChild(a);
-            addCopy(a);
+            addCopy(a, value);
           }
           end = match.index + match[0].length;
         });
@@ -86,7 +138,7 @@
       var name = previous ? previous.textContent : '';
       var index = rows.map(function (row) {
         var cells = Array.from(row.cells, cell => Array.from(cell.childNodes, node => node.textContent).join('|'));
-        return normalize([name, ...cells].join('|'));
+        return phone ? phoneIndex(name, cells[0], cells.slice(1).join('|').split('|')) : normalize([name, ...cells].join('|'));
       });
       return { table, block, heading: previous, rows, index, open: block.tagName === 'DETAILS' ? block.open : null };
     });
@@ -102,7 +154,7 @@
     controls.className = 'ujn-directory-search__controls';
     var input = document.createElement('input');
     input.type = 'search'; input.id = label.htmlFor; input.autocomplete = 'off';
-    input.placeholder = phone ? '搜部门、业务或号码' : '搜省份或群信息';
+    input.placeholder = phone ? '搜部门、业务或短号' : '搜省份或群信息';
     input.setAttribute('aria-describedby', 'ujn-directory-status');
     var reset = document.createElement('button');
     reset.type = 'button'; reset.textContent = '清除';
@@ -125,7 +177,7 @@
       groups.forEach(function (g) {
         var found = 0;
         g.rows.forEach(function (row, i) {
-          var matches = words.every(word => g.index[i].includes(word));
+          var matches = phone ? matchPhone(g.index[i], words) : words.every(word => g.index[i].includes(word));
           row.hidden = !matches;
           if (matches) found++;
         });
@@ -165,13 +217,15 @@
   function openSection() {
     if (!location.hash) return;
     var heading = document.getElementById(location.hash.slice(1));
-    if (!heading?.matches('.ujn-page--directory h2')) return;
-    if (heading.hidden) {
+    if (!heading?.matches('.ujn-page--directory h2, .ujn-page--directory tr[id^="office-"]')) return;
+    const row = heading.tagName === 'TR';
+    if (heading.hidden || heading.closest('[hidden]')) {
       var input = document.getElementById('ujn-directory-query');
       if (input) { input.value = ''; input.dispatchEvent(new Event('input')); }
     }
-    var details = heading.nextElementSibling;
+    var details = row ? heading.closest('details') : heading.nextElementSibling;
     if (details?.tagName === 'DETAILS') details.open = true;
+    if (row) heading.scrollIntoView?.({ block: 'center' });
   }
   window.addEventListener('hashchange', openSection);
   window.addEventListener('ujn-fragment', openSection);
@@ -187,5 +241,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
   else sync();
   if (typeof document$ !== 'undefined' && document$.subscribe) document$.subscribe(sync);
-  window.UJNDirectory = { init: init, sync: sync, dialLinks: dialLinks, normalize, terms };
+  window.UJNDirectory = { init, sync, dialLinks, normalize, terms, phoneIndex, matchPhone, orderedLines };
 })();

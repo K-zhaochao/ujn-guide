@@ -1,4 +1,4 @@
-import { mapPoints, filterPoints } from './campus-index.js?v=20261226-1';
+import { mapPoints, filterPoints } from './campus-index.js?v=20261226-2';
 import { roomQuery } from './room-index.js?v=20261226-1';
 import { element } from './personal.js?v=20261226-1';
 
