@@ -107,6 +107,19 @@ export function mount(root) {
     window.UJNSelects?.(root);
   }
 
+  function reveal(block) {
+    const box = block.getBoundingClientRect();
+    if (box.top < 65 || box.bottom > window.innerHeight - 70) {
+      block.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  function preview(value) {
+    selectStart(value);
+    // 窄屏上筛选区在前，点空档或时段后把选中的时间和确认按钮一起带到可见区域。
+    reveal(get('choice'));
+  }
+
   function drawGaps(count) {
     get('date').textContent = shortDate(selected) + ' 周' + weekdays[weekday(selected)];
     get('amount').textContent = day.gaps.length + ' 段空档';
@@ -117,7 +130,7 @@ export function mount(root) {
       return bar;
     }));
     get('gaps').replaceChildren(...day.gaps.map(([from, until]) => {
-      const item = button('', () => selectStart(from));
+      const item = button('', () => preview(from));
       item.append(element('strong', '', range(from, until)), element('span', '', durationLabel(until - from)));
       item.setAttribute('aria-label', item.textContent + '，选择 ' + clock(from) + ' 开始');
       return item;
@@ -237,7 +250,8 @@ export function mount(root) {
     receipt = { entry, saved: schedule.write([...entries, entry]) };
     status.textContent = '';
     render();
-    get('result-heading').focus();
+    get('result-heading').focus({ preventScroll: true });
+    reveal(get('result'));
   }
 
   function undo() {
@@ -287,7 +301,7 @@ export function mount(root) {
     if (activeGap !== -1) (get('gaps').children[activeGap] || dayButtons[week.indexOf(day)]).focus({ preventScroll: true });
   });
   get('parts').replaceChildren(...periods.map(period => button(period.label, () =>
-    selectStart(choicesFor(day.starts, period).suggested))));
+    preview(choicesFor(day.starts, period).suggested))));
   for (const name of ['duration', 'walk']) get(name).addEventListener('change', edit);
   startInput.addEventListener('change', () => selectStart(+startInput.value));
   get('add').addEventListener('click', save);

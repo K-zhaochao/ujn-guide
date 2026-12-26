@@ -108,11 +108,13 @@ describe('自习助手与本机课表', () => {
     localStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(morning);
+    Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('fetch', vi.fn());
   });
   afterEach(() => {
     document.body.replaceChildren();
     vi.useRealTimers();
+    delete Element.prototype.scrollIntoView;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     history.replaceState({}, '', '/');
