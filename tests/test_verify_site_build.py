@@ -6,10 +6,32 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.verify_site_build import REQUIRED_FILES, SITE_DIR, ZONGCE_PAGE, SiteBuildVerificationError, verify_site
+from scripts.verify_site_build import REQUIRED_FILES, SITE_DIR, ZONGCE_PAGE, SiteBuildVerificationError, verify_content, verify_site
 
 
 class VerifySiteBuildTests(unittest.TestCase):
+    def test_protect_routes_and_every_binary_including_new_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline, docs, site = root / "paths.txt", root / "docs", root / "site"
+            baseline.write_text("index.md\n文化/社团.md\n", encoding="utf-8")
+            (docs / "文化").mkdir(parents=True)
+            (site / "文化/社团").mkdir(parents=True)
+            (docs / "index.md").write_text("# 目录", encoding="utf-8")
+            with self.assertRaisesRegex(SiteBuildVerificationError, "缺少原有内容"):
+                verify_content(site, docs, baseline)
+            (docs / "文化/社团.md").write_text("# 社团", encoding="utf-8")
+            (site / "index.html").write_text("<div data-pagefind-body>目录</div>", encoding="utf-8")
+            with self.assertRaisesRegex(SiteBuildVerificationError, "未发布正文"):
+                verify_content(site, docs, baseline)
+            (site / "文化/社团/index.html").write_text("<div data-pagefind-body>社团</div>", encoding="utf-8")
+            (docs / "照片.webp").write_bytes(b"abc")
+            (site / "照片.webp").write_bytes(b"xyz")
+            with self.assertRaisesRegex(SiteBuildVerificationError, "与源文件不符"):
+                verify_content(site, docs, baseline)
+            (site / "照片.webp").write_bytes(b"abc")
+            self.assertEqual(verify_content(site, docs, baseline), (2, 1))
+
     def create_valid_site(self, root: Path) -> Path:
         site_dir = root / "site"
         (site_dir / "pets").mkdir(parents=True)

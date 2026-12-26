@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from filecmp import cmp
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -58,6 +59,29 @@ class SiteBuildVerificationError(RuntimeError):
     """Raised when a required static-site artifact is missing or malformed."""
 
 
+def verify_content(site: Path, docs: Path, baseline: Path) -> tuple[int, int]:
+    """保留 Vue 迁移前的固定地址，同时核验本次构建中新增的页面和附件。"""
+    sources = {p.relative_to(docs) for p in docs.rglob("*")
+               if p.is_file() and p.suffix not in {".js", ".css"} and not p.name.startswith(".")}
+    # 用 POSIX 名称比较，避免 Windows 不区分大小写而漏报对 Pages 地址的更改。
+    expected = set(baseline.read_text(encoding="utf-8").splitlines())
+    lost = sorted(expected - {p.as_posix() for p in sources})
+    if lost:
+        raise SiteBuildVerificationError("缺少原有内容或路径已改变：" + "、".join(lost[:10]))
+
+    pages = 0
+    for path in sorted(sources):
+        if path.suffix == ".md":
+            output = path.with_suffix(".html") if path.name == "index.md" else path.with_suffix("") / "index.html"
+            target = site / output
+            if not target.is_file() or "data-pagefind-body" not in target.read_text(encoding="utf-8"):
+                raise SiteBuildVerificationError(f"未发布正文：{path.as_posix()}")
+            pages += 1
+        elif not (site / path).is_file() or not cmp(docs / path, site / path, shallow=False):
+            raise SiteBuildVerificationError(f"附件未发布或与源文件不符：{path.as_posix()}")
+    return pages, len(sources) - pages
+
+
 class CalculatorPageParser(HTMLParser):
     """Inspect elements, not escaped HTML accidentally rendered as code blocks."""
 
@@ -106,10 +130,13 @@ def verify_site(site_dir: Path = SITE_DIR) -> int:
 def main() -> None:
     try:
         file_count = verify_site()
+        pages, assets = verify_content(SITE_DIR, PROJECT_ROOT / "docs",
+                                        PROJECT_ROOT / "tests/fixtures/content-paths.txt")
     except SiteBuildVerificationError as error:
         print(f"[verify-site] {error}", file=sys.stderr)
         raise SystemExit(1) from error
     print(f"[verify-site] 通过，{file_count} 个 Pagefind 文件，已检查地图、课表、成绩规划、离线包、图鉴与综测计算器")
+    print(f"[verify-site] 保留原有地址，{pages} 页正文已发布，{assets} 个静态文件和附件逐字节一致")
 
 
 if __name__ == "__main__":
