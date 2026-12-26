@@ -51,7 +51,7 @@
       if (available && node.isConnected) await feature.mount(node);
     }
     await Promise.all([
-      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-1')).mount(page)),
+      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-2')).mount(page)),
       load(page.querySelector('[data-term-start]'), async term => {
         if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-2')).mount(term);
         else (await import('./calendar.js?v=20261226-1')).mount(term);
@@ -70,6 +70,8 @@
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-2')).mount(node)),
+      load(page.querySelector('[data-ujn-support]'), node =>
+        styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-zc-calculator]'), async () => {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
         await import('../assets/zongce-calculator/calculator.js?v=20261226-1');

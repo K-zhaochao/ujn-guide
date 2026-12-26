@@ -20,7 +20,7 @@
 {% elif src == 'changelog.md' %}{% set kind = 'updates' %}
 {% elif src == 'green-book/academic/curriculum.md' or src.startswith('green-book/academic/curriculum/') %}{% set kind = 'curriculum' %}
 {% elif src == 'green-book/major-transfer/guide.md' %}{% set kind = 'transfer' %}
-{% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md', 'tools/timetable.md', 'tools/targets.md', 'tools/offline.md', 'tools/backup.md'] %}{% set kind = 'tool' %}
+{% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md', 'tools/timetable.md', 'tools/targets.md', 'tools/offline.md', 'tools/backup.md', 'tools/support.md'] %}{% set kind = 'tool' %}
 {% elif src == 'campus-life/getting-started.md' %}{% set kind = 'reading' %}
 {% elif group in ['site-guide', 'green-book', 'phone-book', 'clubs', 'rules'] and src.endswith('/index.md') %}{% set kind = 'hub' %}
 {% endif %}
@@ -51,6 +51,8 @@
 <link rel="stylesheet" href="{{ 'assets/stylesheets/offline.css?v=20261226-1' | url }}">
 {% elif src == 'tools/backup.md' %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/backup.css?v=20261226-1' | url }}">
+{% elif src == 'tools/support.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/support.css?v=20261226-2' | url }}">
 {% elif src == 'site-guide/map.md' %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/campus-map.css?v=20261226-1' | url }}">
 {% endif %}
@@ -97,6 +99,7 @@
   'rules': '规章', 'campus-life': '生活', 'pets': '生活', 'clubs': '生活',
   'school-calendar': '生活', 'hometown-groups': '生活'
 }.get(group, '其他') %}
+{% if src == 'tools/support.md' %}{% set area = '生活' %}{% endif %}
 <div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body data-pagefind-meta="section:{{ scope }}" data-pagefind-filter="area:{{ area }}">
   {% if kind != 'home' %}
   <nav class="ujn-context" aria-label="页面位置" data-pagefind-ignore>

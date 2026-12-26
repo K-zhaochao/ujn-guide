@@ -32,6 +32,8 @@ hide: [footer, toc]
 
 - [:material-bookshelf: **济大资料库** <small>按课程名或简称查找试卷、习题和复习资料</small>](library.md)
 
+- [:material-tools: **报修与校园网** <small>找维修热线、整理故障说明，查上网和校外访问方法</small>](support.md)
+
 - [:material-cloud-download-outline: **离线使用** <small>下载指南、地图与搜索索引，把校园通添加到主屏幕</small>](offline.md)
 
 - [:material-backup-restore: **备份与恢复** <small>换设备时带走课表、收藏、电话置顶和首页设置</small>](backup.md)
@@ -68,6 +70,10 @@ hide: [footer, toc]
 - [主校区快递](../site-guide/main-campus/express.md)
 - [舜耕校区快递](../site-guide/shungeng-campus/express.md)
 - [电话大全](../phone-book/index.md)
+- [紧急联系](../phone-book/index.md#urgent)
+- [设施报修](support.md#repair)
+- [校园网排障](support.md#network)
+- [校外访问指南](support.md#remote)
 - [校园卡挂失](../site-guide/main-campus/campus-card-guide.md#q1)
 - [校园卡补办](../site-guide/main-campus/campus-card-guide.md#replace)
 - [校园卡充值](../site-guide/main-campus/campus-card-guide.md#q2)

@@ -246,5 +246,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
   else sync();
   if (typeof document$ !== 'undefined' && document$.subscribe) document$.subscribe(sync);
-  window.UJNDirectory = { init, sync, dialLinks, normalize, terms, phoneIndex, matchPhone, orderedLines };
+  window.UJNDirectory = { init, sync, dialLinks, normalize, terms, phoneIndex, matchPhone, orderedLines, addCopy };
 })();

@@ -66,3 +66,17 @@ class PhoneBookTests(unittest.TestCase):
             number, = rows[link.attrs["data-office"]]
             self.assertEqual(link.attrs["href"], "tel:" + number.replace("-", ""))
             self.assertIn(number, link.text())
+        support = LexborHTMLParser((sync.ROOT.parent / "tools/support.md").read_bytes())
+        lines = support.css(".support-panel a[data-office]")
+        self.assertEqual(len(lines), 3)
+        self.assertFalse(support.css(".support-panel[hidden], .support-panel form"))
+        for link in lines:
+            numbers, = rows[link.attrs["data-office"]]
+            number = link.text(strip=True)
+            self.assertIn(number, numbers)
+            self.assertEqual(link.attrs["href"], "tel:" + number.replace("-", ""))
+            self.assertIn("校内 6" + number[-4:], link.parent.text())
+        for link in support.css('.support-panel a[href^="http"]'):
+            self.assertRegex(link.attrs["href"], r"^https://[a-z.]+\.ujn\.edu\.cn/")
+            self.assertEqual(link.attrs["target"], "_blank")
+            self.assertEqual(set(link.attrs["rel"].split()), {"noopener", "noreferrer"})

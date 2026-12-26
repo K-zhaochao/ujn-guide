@@ -200,7 +200,7 @@
     let started = false;
     const selected = areas.find(button => button.dataset.area === area);
     const links = !askAI && Promise.resolve(confirmed || shortcuts(query, signal)).then(hits => {
-      if (area && selected) hits = hits.filter(hit => hit.external ? area === (hit.area || '地点')
+      if (area && selected) hits = hits.filter(hit => hit.external || hit.area ? area === (hit.area || '地点')
         : selected.dataset.paths.split(' ').some(dir => new URL(hit.url, location.href).pathname.includes('/' + dir + '/')));
       if (signal.aborted || !hits.length) return;
       // 慢网下，门牌号可能在全文查询启动后才确认。仅重查一次，保留已在阅读的列表和焦点。

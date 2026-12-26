@@ -206,6 +206,15 @@
       <path d="m24 42 13-18" stroke="#82eeb1" stroke-width="3.5" stroke-linecap="round"/>
     </g>
   </symbol>
+  <symbol id="support" viewBox="0 0 64 64">
+    <path d="M16 30 7 14l3-7 8 4 8 17" fill="#ffbb41"/>
+    <path d="m48 3-3 10 8 3 5-8a12 12 0 0 1-7 18L41 42l-10-7 10-14A13 13 0 0 1 48 3" fill="#63a6fd"/>
+    <path d="M23 33V22q0-4 4-4h10q4 0 4 4v11" fill="none" stroke="#2057c2" stroke-width="5"/>
+    <rect x="5" y="27" width="54" height="31" rx="6" fill="#215bd4"/>
+    <path d="M4 32q0-6 6-6h44q6 0 6 6v8H4Z" fill="#458cff"/>
+    <path d="M14 36h7v10h-7zm29 0h7v10h-7z" fill="#ffdd7b"/>
+    <path d="M27 47h10" stroke="white" stroke-linecap="round" stroke-width="4"/>
+  </symbol>
   <symbol id="rules" viewBox="0 0 64 64">
     <path d="M12 9h39v45H12z" fill="#cff1ff"/>
     <path d="M17 16h28m-28 7h18m-18 7h13" stroke="#65aaff" stroke-width="4" stroke-linecap="round"/>

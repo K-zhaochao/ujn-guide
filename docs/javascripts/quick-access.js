@@ -17,6 +17,7 @@ export const entries = new Map([
   ['arrival', ['新生清单', 'campus-life/getting-started/']],
   ['express', ['主校快递', 'site-guide/main-campus/express/', '主校区快递站']],
   ['shungeng', ['舜耕快递', 'site-guide/shungeng-campus/express/']],
+  ['support', ['报修上网', 'tools/support/', '维修热线、校园无线网与校外访问']],
   ['major', ['转专业', 'green-book/major-transfer/guide/']],
   ['curriculum', ['培养方案', 'green-book/academic/curriculum/', '按专业和课程查找培养方案']],
   ['award', ['奖学金', 'green-book/scholarship/honor-award/']],

@@ -59,7 +59,7 @@ description: 核对济南大学主校区和舜耕校区地址，查看到校路�
 
 - <span data-arrival="shared-card"></span>**熟悉证件办理**　查看[校园卡充值与挂失](../site-guide/main-campus/campus-card-guide.md)和[学生证办理与补办](../green-book/academic/student-id.md)。
 - <span data-arrival="shared-week"></span>**排好第一周**　用[校历](../school-calendar/index.md)核对周次，把课程记入[我的课表](../tools/timetable.md)。在[济大资料库](../tools/library.md)查找复习资料。
-- <span data-arrival="shared-contact"></span>**记下常用电话**　查看[学院电话](../phone-book/colleges.md)或[学校部门电话](../phone-book/organizations.md)，可以收藏常用分组。
+- <span data-arrival="shared-contact"></span>**记下常用电话**　保存[校内报警及急诊电话](../phone-book/index.md#urgent)，从[学院电话](../phone-book/colleges.md)查找日常办事窗口。宿舍设施或上网遇到问题，可看[报修与校园网](../tools/support.md)。
 - <span data-arrival="shared-clubs"></span>**认识新朋友**　看看[社团与组织](../clubs/index.md)和[老乡群](../hometown-groups/index.md)。
 
 ### 常用校方指引

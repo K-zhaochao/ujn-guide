@@ -283,12 +283,25 @@ const official = [
   ['一网通办指南', 'https://cio.ujn.edu.cn/info/1109/1861.htm', '生活', ['一网通办', '办事大厅', '一网通办登录']],
 ];
 
+// 后勤网站把在线维修称为“网络报修”，同学也会用它来描述上网故障。
+const help = [
+  ['repair', '设施报修与后勤维修热线', ['报修', '报修与校园网', '后勤', '宿舍报修', '寝室报修', '教室报修', '水电报修', '后勤报修',
+    '设施报修', '报修电话', '后勤维修', '维修热线', '漏水', '水管漏水', '宿舍漏水', '停电', '宿舍停电', '网络报修', '报修上网']],
+  ['network', '校园网连接、排障与运维电话', ['校园网', '校园网报修', '网络报修', '校园网故障', '上网', '断网', '宿舍断网', '宿舍宽带',
+    '校园网怎么连', '校园网怎么登录', '校园网密码', '校园网连不上', '连不上网', '上不了网', '无线网', '校园无线网', 'wifi', 'wi-fi', 'ujn-campus', 'ujn校网']],
+  ['remote', '校外访问数据库与 WebVPN', ['webvpn', '校外上网', '校外访问指南', '校外怎么上知网', '校外用知网', '校外查论文', '校外访问校园网']],
+];
+
 export async function shortcuts(query) {
   if (query.length < 2 || query.length > 32) return [];
   if (isCampusTour(query)) {
     return [{ label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true }];
   }
   const key = query.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const support = help.filter(([, , names]) => names.includes(key.replace(/^(?:主校区|舜耕(?:校区)?)/, '')));
+  if (support.length) return support.map(([anchor, title]) => ({
+    label: '生活', area: '生活', title, url: new URL('tools/support/#' + anchor, base).href,
+  }));
   if (/^(?:主校区|舜耕(?:校区)?|南院|南苑)?(?:校内|校医院|校园)?(?:急诊|急救|紧急求助|紧急联系|110(?:报警)?|报警)(?:电话)?$/.test(key)) {
     return [{ label: '电话', title: '校园报警与校医院急诊', url: new URL('phone-book/#urgent', base).href }];
   }
