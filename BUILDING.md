@@ -5,9 +5,9 @@
 ```powershell
 python -m pip install -r requirements.txt
 npm ci
-npm run test:build
 npm run test:frontend
 npm run build
+npm run test:build
 ```
 
 ## 综测计算器
@@ -26,7 +26,7 @@ npm run build
 
 脚本通过 Material 的 `document$` 初始化每次即时导航后的表单。成绩只留在当前页面内存，
 不使用 localStorage、Cookie 或 API 保存；导入会替换当前成绩，按所选模式提示缺失字段。
-CSV/TXT/TSV 在浏览器本地读取，XLSX 需另存为 CSV 或复制表格文本。
+导入文件大小上限为 2 MB。CSV、TXT 和 TSV 在本机直接读取并填入，XLSX 先选工作表、核对预览，再点“读取并填入”。
 GPA 直接使用教务处给出的值；能力分使用学院审核值，不在此工具中推断奖学金资格。
 
 修改计算或导入逻辑后运行 `npm run test:frontend` 与 `npm run build`，并核对直接访问、
@@ -70,12 +70,56 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 用 `npm run test:frontend -- library.test.js` 运行本地模拟测试。
 浏览器验收应覆盖首页进入、返回后重新进入、断网重试和窄屏布局，首页不应请求课程目录。
 
+## 首页与学校服务
+
+- 默认 7 个入口保留在 `docs/index.md`，无需 JavaScript。编辑功能使用 `docs/javascripts/quick-access.js` 的服务目录，图标由 `docs/assets/images/shortcuts.svg` 提供。更改默认入口时同时更新两处，运行 `npm run test:frontend -- quick-access.test.js` 确认图标和页面存在。
+- 保持服务标识稳定。本机保存标识和顺序，“全部服务”始终在最后一格。无效值、重复值会被过滤，空位由默认项补齐。图标引用使用 `xlink:href`，避免 Material 的即时导航把 SVG 的 `href` 当作普通链接改写。
+- 学校入口列表在 `docs/tools/index.md`，准确名称与搜索别名在 `campus-index.js`。添加时应核对学校来源、最终地址和 HTTPS。站外链接在新标签页打开，标记 `rel="noopener noreferrer"`。搜索时只匹配本地关键词。
+- 两个校区的 `library-guide.md` 和 `library-faq.md` 保留馆方规定链接。规则更新时分别核实适用校区，分楼层开放时间表目前只列出主校区。
+
 ## 校历与教学周
 
-校历维护在 `docs/school-calendar/index.md`。更换学期时，按校历原图核对报到、上课和考试日期。
-`data-term-start` 是第一周的周一（YYYY-MM-DD），`data-term-weeks` 是总周数，`data-term-exams`
-是集中考试开始的周次。当前校历的考试周持续至学期结束。`hooks/home.py` 将同一份配置带到首页。
-`calendar.js` 按北京时间切换日期，学期外只提供查看校历的入口。不开脚本也能阅读关键日期和原图。
+在 `docs/school-calendar/index.md` 中按时间顺序维护每个学期的 `data-term-summary` 与官网链接。第一个学期的属性放在外层 `.ujn-term`，后续学期放在各自的摘要块。以北京时间计算周次，非教学期间预览下个学期。没有脚本时仍能读到所有关键日期和作息。
+
+| 字段 | 维护方式 |
+| --- | --- |
+| `data-term-start` | 第一周的周一，YYYY-MM-DD |
+| `data-term-name` | 例如秋季、春季、夏季 |
+| `data-term-weeks` | 总周数，1 至 52 周 |
+| `data-term-exams` | 从该周至学期结束为集中考试周。未安排集中考试周时填写 0 |
+| `data-term-end` | 可省略，默认到末周周日。2027 年暑期学校到 7 月 23 日周五 |
+| `data-class-period` | 一节课一条，依次写节次和两个 `time` 元素中的 24 小时时刻 |
+
+`hooks/home.py` 检查日期顺序、末周范围、考试周次和作息表，再把校历注入首页和课表。2026 年秋季 20 周，第 19 周开始集中考试。2027 年春季 19 周，第 18 周开始集中考试。暑期学校 3 周。换学期时请同步核对报到日期、教学安排、原图和引用来源。
+
+### 个人课表与成绩规划
+
+- `schedule.js` 统一处理北京时间、教学周、单双周、冲突检测与 iCalendar 导出。重复项保存录入时的学期，换校历后仍按原日期展开。相邻时段可首尾相接。跨午夜的活动应分两天记录。
+- `timetable.js` 支持按天、整周、全部三种视图。可按教务处作息表选节次，常用时段取自本人录入的日程。日视图只为唯一匹配的建筑添加地图链接，不把教室号写进链接。整周按开始时间划分上午、下午和晚间，打印时隐藏操作控件。首页的 `agenda.js` 在日程开始、结束和零点重算摘要。没有日程时展示校历节点。
+- `schedule-transfer.js` 在打开“导入与备份”时加载。可选择 8 MB 以内的 XLSX、CSV、TXT、TSV 和课表 JSON 文件，也可以复制 Excel 或 WPS 的表格。表格使用导入面板中选定的学期，一次最多 500 行。导入前预览、去重、显示重叠项，保留原有记录。JSON 备份保留原学期，`.ics` 用于系统日历。
+- 表格每行一门课。无表头时按课程名、星期、开始时间、结束时间、周次、重复、地点排列，末两列可省略。有表头时可打乱顺序，课程名、星期、周次和时间信息为必填。支持“上课地点”“教室”“单双周”等别名。起止时间可填 08:00 和 09:45，或分别填 1 和 2 表示第 1–2 节。也可用一列“节次”填写“第 1–2 节”或“08:00–09:45”。周次中的“1-16周（双）”与“重复”列如有冲突会提示核对。
+- 课表与综测使用同一个 `workbook.js`。选择 XLSX 才加载 `fflate`。运行 `npm ci` 安装锁定版本，构建时 `hooks/workbook.py` 将其浏览器模块与 MIT 许可证复制到 `assets/workbook/`，离线包也会包含这两份文件。使用 DOMParser 在本机读取 UTF-8 的工作表数据，只显示可见工作表与非隐藏行。公式、错误值、加密或损坏的工作簿需要用户另行处理，可直接复制单元格的值。单份 XML 最多 4 MiB，相关 XML 合计最多 12 MiB。单张表最多 2000 个非空行、64 列、16000 个非空单元格。
+- 分段周次可填 `1-6、8-16`。重复日程中的 `skip` 按升序保存排除的教学周。单次调课在原日程排除对应日期，把新安排保存为独立记录。按实际日期检查冲突，导出日历时用 `EXDATE` 排除范围中的停课日。含例外的备份使用格式 2，读取仍兼容格式 1。
+- 新生指南的校区地址与校区总览共用同一组高德链接。修改地址时请比对学校、商学院网站和对应校区通知。校园卡挂失、补办和充值说明按信息管理处公开办事流程核对，若有新版通知需同步调整指南及电话大全。
+- `targets.js` 在页面内换算期末目标与下一阶段所需的平均绩点。按输入的权重、绩点上限和学分计算，给出可达性提示。不要在成绩规则未核实的情况下把百分制自动换算成绩点。
+- 课表、收藏、首页入口、置顶电话和新生清单由 `personal.js` 写入按站点子路径隔离的 `localStorage`。浏览器拒绝保存时会提示改为当前标签页临时保存。成绩规划不持久化输入。分享链接会去掉查询参数，地图链接只包含公开点位 ID。
+- `backup.js` 处理“备份与恢复”的明文 JSON。迁移项限于课表、收藏、置顶电话、清单进度、校区和首页偏好。恢复时重新校验数据，优先保留已有记录。时间冲突或替换偏好须手动选择。预览后其他标签页修改了数据时需要重新确认，存储失败时会尝试撤销本批写入。备份不含密钥、登录信息、成绩或离线包。
+
+## 培养方案
+
+在 `docs/green-book/academic/curriculum.md` 维护学院入口，在同名目录的学院页面维护专业名称和下载表格。一个专业方向占一行，同一版的 PDF 与 DOCX 可以放在同一行。合集链接可加 `#page=44` 指向 PDF 文件的第 44 页，页码按阅读器的文件页序计算。旅游管理专业保留原有的 11 页图片入口与旧锚点。
+
+`hooks/curriculum.json` 保存从原件核对过的专业代码、学制、学位、学分和专业核心课程。版本只记录有明确标注的年份。没有列出的课程或学位留空，专本贯通需注明学分对应的阶段。更新附件时，保留原有专业的 `id` 以兼容收藏，核对摘要后再更新 `sha256`。多文件按表格链接或图片的显示顺序依次送入同一个摘要计算器。单个文件可运行 `sha256sum 文件名` 获取校验值。
+
+构建时，`hooks/curriculum.py` 为学院页生成可直接阅读的专业卡，再从发布页生成 `programs.json`。原件变更后旧摘要自动隐藏，链接继续可用。重新构建后执行 `npm run test:build`，核对每份原件的收录、摘要、锚点和跳转页码。离线包只收录文字和索引。培养方案与转专业共用 `docs/javascripts/major-names.js` 里的专业简称、学院名和方向筛选规则。
+
+## 转专业
+
+在 `docs/green-book/major-transfer/guide.md` 更新通知、适用年级、时间和办理步骤。最新一轮的学院方案链接位于 `ujn-transfer-start` 与 `ujn-transfer-end` 两条注释之间。每个学院一条教务处原始下载链接，`data-school` 应与历史汇总里的学院全称一致。更新轮次时同步修改 `hooks/transfer.py` 里的显示年份和无障碍标签。需验证码的附件由读者在教务处页面下载。
+
+历年汇总按学院使用二级标题，按专业使用三级标题，专业名下面紧接一行数据的三列表格。按顺序填写“专业或大类”“2024级在校生人数”“拟接收计划人数”，其中年级按通知替换。只在核过表头和数字后新增记录。缺少资料的年份显示“未收录”，数字 0 仅表示原件明确给出的零计划，录取结果不能填作计划。
+
+将核过的历史年份与文件名加入 `hooks/transfer.py` 的 `HISTORY`，按年份从新到旧排列。构建脚本从发布页读取实际锚点和数据，把检索列表写入指南，离线和禁用脚本时也能展开各学院。测试用 `npm run test:build` 和 `npm run test:frontend -- transfer.test.js`，在浏览器里复测“计科转专业”、当年计划、原文考核要求和“查历年方案”。
 
 ## 电话与地点索引
 
@@ -83,32 +127,52 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 入口页的 `[data-finder-browse]` 链接指向各个分类或校区。电话页保留二级标题、折叠块、两列表格，
 多个号码用 `<br>` 分隔。以 0531 开头且本地号码不是八位的条目提示核实，保留原文。
 同一行合列多个部门和多个号码时，索引沿用原分组。
+`contacts.js` 从这份索引里按科室名选择常用窗口。个人置顶仅保存分组名和科室名，重访时再从索引读取号码。分组或科室名称变化时请核对默认窗口。无法明确对应、号码位数异常或部门重名的记录不作为快捷窗口。
 
 在校区页的 `.ujn-place-list` 内添加原生链接，`strong` 写名称，`small` 可补充地标。
 地点详情页的二级标题会成为可直达的小节，楼层说明等非地点标题用 `{ data-finder-ignore="true" }` 跳过。
-`campus-index.js` 供全站搜索和两个入口页共用。修改它时，同步更新 `search.js` 和 `finder.js`
-中的导入版本，再递增对应加载器和模板的版本。检索词由浏览器本地处理。
+`campus-index.js` 供全站搜索、校区地图和两个入口页共用，支持 J10、十教、学十二、宿舍和食堂简称。修改它时，同步更新 `search.js`、`campus-map.js` 和 `finder.js` 中的导入版本，再递增对应加载器和模板的版本。检索词由浏览器本地处理。
+
+### 校区示意图
+
+`hooks/campus-points.json` 使用仓库内两张原图的像素坐标。主校区画布为 2400 × 1234，舜耕校区为 1600 × 788。每条记录依次为点位 ID、显示名称、x、y、地点文件名（不含扩展名）和可选的小节标题。例如 `["t10","第10教学楼",1433,645,"teaching-10"]`。左上角是原点。修改建筑后要同步核对 `docs/assets/images/map-*.svg` 底图和原始地图。
+
+构建时 `hooks/finder.py` 校验点位、坐标和详情锚点，写入同一份地点索引。浏览器通过 `#main-t10` 一类稳定片段定位。点位 ID 已用于收藏和分享，移动地点时应保留原 ID。示意图不访问地理定位权限，不能用于计算距离或提供实时路线。
+
+### 十教楼层图
+
+`docs/javascripts/room-index.js` 按 `docs/site-guide/main-campus/teaching-10.md` 引用的六张楼层原图记录 117 个门牌和两处未标号场所。坐标从图左上角的第 1 列、第 1 行起算，朝右、朝下递增。楼梯、花园和卫生间等参照物在 `room-plan.js`。楼层不同的房间单独记录，不能依据其他楼层补号。调整时请一并核对 `tests/frontend/room-plan.test.js` 的原图约束。
+
+全站入口和地点通需要明确楼名。教十页面支持独立门牌、`#floor-3` 和 `#room-302`，可通过收藏直接访问。课表只在弹窗中预览门牌，跨页链接仅携带公开楼栋编号。六层示意图可以离线使用，查看原图需要网络。
 
 ## 按页面加载资源
 
 `docs/javascripts/page-assets.js` 在初次打开和 Material 即时导航后检查正文标记。
-综测、图鉴、留言、更新和地图脚本都通过动态导入加载一次，后续切页由各模块的
-`document$` 订阅处理。更新模块时，在加载器里递增对应的 `?v=`，再更新
-`mkdocs.yml` 中加载器的版本。计算器样式在 `overrides/partials/page-layout.html` 中单独引入。
+地图、课表、成绩规划、离线包、综测、图鉴、留言和更新脚本都通过动态导入加载。新模块以 `mount(root)` 初始化当前节点，保留的老模块自行订阅 `document$`。更新模块时，在加载器里递增对应的 `?v=`，再更新 `mkdocs.yml` 中加载器的版本。专用样式在 `overrides/partials/page-layout.html` 中按页面引入。图标使用 `<use xlink:href="#…">`，避免主题把 SVG 动画属性当成页面链接重写。
 
 地点通的地图继续写在折叠块的 `.iframe-wrapper` 中，并在容器外保留高德外链。
 `hooks/place_media.py` 在构建时将地图容器包进 `template`，首次展开才创建 iframe。
-本地照片默认延迟加载。安装 Pillow 后构建还会读取照片尺寸，给图片预留空间。
+本地照片默认延迟加载。构建使用标准库解析 WebP 的 VP8、VP8L 和 VP8X 头部，按原始尺寸预留空间。
+相册沿用 mkdocs-glightbox 的原图链接和本地库，在正文包装后关闭插件的全局脚本注入。只有带相册的页面加载专用样式和 `photos.js`。升级插件时应验证从首页进入照片页、切换图片、关闭后焦点、返回页面和再次打开。贡献者与动态样式也只在对应栏目加载。
 
 由于历史提交会反复提及办事事项，更新页只索引标题和简介。`data-pagefind-body` 只标记正文，公告、页脚和 404 页不进入索引。
 `docs/javascripts/search.js` 在第一次查询时加载 Pagefind，每批按排名取 10 条摘要。
 快捷入口和全文检索分别返回，两个索引任一失败时仍然展示另一方的结果。
-输入只触发本地检索。开启 AI 后，提交或点击快捷问题才会发起 AI 请求，失焦不会提交。
+输入只触发本地检索。开启 AI 后，提交或点击快捷问题才会发起 AI 请求，失焦不会提交。共享服务需要设置公开的 `UJN_AI_WORKER_URL` 和 `UJN_AI_PUBLIC_ID`，配置详见 [Worker 说明](workers/README.md)。自带 Key 默认使用会话存储，允许用户明确选择持久化。更换服务商会清空输入框。
 首页搜索按钮和 Ctrl+K / ⌘K 共用页头搜索框。推荐词与结果放在同一滚动区域，Tab 可进入设置，
 Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空和继续输入都会取消旧请求。
 更新脚本时同时修改搜索模板中的版本。
 
-## 公式渲染与即时导航
+## 离线包与主屏幕应用
+
+1. `docs/manifest.webmanifest` 使用相对路径，可部署在域名根目录或子路径。服务器必须以 HTTPS（本机可用 HTTP）提供 `campus-sw.js`，脚本和应用在同一目录。保持 Service Worker 的 JavaScript MIME 类型。站点通过 CSP 限制加载源时，允许同源脚本、Worker、清单和连接。
+2. `hooks/offline.py` 在 Pagefind 完成后按白名单读取已生成的文件，将目录页、字体、CSS、脚本、校区示意图、资料目录及索引写入 `site/campus-pack.bin` 和 `site/campus-pack.json`。前者是应用自行解压的 gzip 字节流，请勿手动添加 `Content-Encoding: gzip`。后者含文件数、大小、版本摘要。两者必须与静态站一起发布。运行 `node scripts/site/refresh_library.mjs` 刷新已构建目录后，执行 `python hooks/offline.py` 重打包。Pages 工作流已包含此步骤。
+3. 只有用户在“离线使用”点击下载后才注册 Service Worker。浏览器需支持 Cache Storage、Web Crypto 和 DecompressionStream。下载校验通过后逐条解压到独立版本的缓存，完整写入后切换版本。取消、配额不足或文件损坏应保留先前版本。不得将个人数据、带凭据的接口响应或站外资料写入公开构建包。
+4. 联网优先访问在线站点，断网时从校验过的本地副本读取。实拍大图、PDF、3D 漫游、实时信息及 AI 需要网络。删除离线包只移除当前部署创建的缓存与注册，不清空 `localStorage` 或其他应用的缓存。
+
+## 公式、流程与即时导航
+
+`hooks/mathml.py` 在构建时将常用公式转换为经过标签和属性校验的 MathML，并保留原始 TeX。支持原生排版的浏览器离线也可阅读。无法转换的公式继续保留 `.arithmatex`。绿皮书的办事流程使用有序列表与 `.ujn-steps`，分支和期限写在文字中，不依赖在线图表脚本。
 
 主站保留 Material 的 `navigation.instant`。`docs/javascripts/mathjax.js` 在页尾先写好
 `window.MathJax` 配置，**引擎按需加载**：只有当前页面真的出现 `.arithmatex` 公式时才注入
@@ -133,6 +197,7 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
   会引入一个阻塞渲染的外部样式表（fonts.googleapis.com），国内网络下经常挂起，还会把访客
   IP 交给 Google；关掉后走系统字体栈，中文由 PingFang SC / 微软雅黑 / Noto Sans CJK 渲染。
 - **公式只在需要的页面加载引擎**，见上一节；不要再往 `main.html` 里加回引擎 `<script>`。
+- **地点实景用预览图**。图片处理统一使用 `npm ci` 安装的 sharp。构建时 `hooks/place_media.py` 和 `scripts/images/place-previews.mjs` 把地点照片转换成宽度不超过 960 像素的 WebP。只有尺寸和体积均减小且正文带原图入口时才替换。楼层图、培养方案和相册放大仍用原件。缓存位于 `.cache/place-previews/`，以原图内容、版本和转换参数区分，丢弃后下次构建会自动生成。原图和预览图均不放入离线包。
 - **大图先压缩**。检查并转换超过 200 KB 的位图：
 
   ```powershell
@@ -140,8 +205,7 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
   python scripts/images/optimize_assets.py --apply --max-width 2400
   ```
 
-  脚本会转成 WebP、按 `--max-width` 缩放、改写 `docs/**/*.md` 里的引用，并在体积确实变小时
-  删除原图（git 历史仍保留）。校区地图从 14261px / 4.88 MB 降到 2400px / 0.24 MB，属于这类
+  脚本会转成 WebP、按 `--max-width` 缩放、改写 `docs/**/*.md` 里的引用。只在引用已改写且体积变小时删除原图，传入 `--keep-original` 可保留原图。已有同名目标和重复的文件名会跳过。只处理已核对过的本地素材。校区地图从 14261px / 4.88 MB 降到 2400px / 0.24 MB，属于这类
   素材的典型处理方式；PDF 等文档不在此脚本范围内。
 - **卡牌封面用缩略图**。猫猫原图常见 1600~2133px（单张最大 2 MB），而卡牌只有两三百像素宽：
 
@@ -150,10 +214,9 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
   python scripts/images/build_thumbs.py --check  # CI：缺失或过期即失败
   ```
 
-  缩略图是**提交进仓库的产物**，站点构建不需要 Pillow；换图后要重新生成，否则
+  宠物缩略图是**提交进仓库的产物**，换图后要重新生成，否则
   `scripts/pets/build_gallery.py` 会明确报错，`npm run test:build` 也会失败。
-- **外部运行时依赖保持最小**：目前只剩自托管 Umami、jsdelivr（按需的 MathJax）与 unpkg
-  （仅图表页的 mermaid）。新增第三方 CDN 前先确认国内可达性，优先自托管。
+- **外部运行时依赖保持最小**。仅在正式域名加载自托管 Umami，尊重 DNT 和 GPC 信号，排除查询和地址片段。jsDelivr 上的 MathJax 只用于回退。优先自托管静态资源，外部实时目录、反馈、地图和 AI 分别验证失败时的界面。
 
 ## 样式与脚本放在哪里
 
@@ -163,9 +226,12 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
 | --- | --- |
 | `docs/assets/stylesheets/ujn.css` | 站点自定义样式（公告栏、QQ 群入口、页脚、两个弹窗）。改完**必须递增 `mkdocs.yml` 里的 `?v=`**，否则访客继续用缓存。 |
 | `docs/assets/stylesheets/search.css` | 搜索面板、热搜词和 AI 助手的样式，版本在 `mkdocs.yml` 中维护。 |
+| `docs/assets/stylesheets/navigation.css` 与 `docs/javascripts/navigation.js` | 顶栏、手机抽屉、底栏和键盘焦点。配合 `overrides/partials/header.html`、`mobile-nav.html`、`ujn-icons.html` 使用。 |
+| `docs/assets/stylesheets/home.css` 与 `docs/index.md` | 首页插画、快捷服务、指南分组和日程面板。其他专用样式包括 `campus-map.css`、`timetable.css`、`targets.css` 和 `offline.css`。 |
+| `docs/javascripts/saved.js` 与 `overrides/partials/saved.html` | 同源页面、地图点位、地点和通讯录小节的收藏、筛选与分享。 |
 | `docs/javascripts/ujn-ui.js` | 首页弹窗与即时导航滚动。首次点击才创建弹窗，打开对应页签才请求该平台的二维码。 |
 | `overrides/partials/copyright.html` | 静态页脚签名、参与和联系入口。站内链接用 Material 的 `url` 过滤器处理站点子路径。 |
-| `docs/javascripts/mobile-toc.js` | 根据右侧目录栏的实际可见性，在窄屏插入本页目录，收录带锚点的 h2/h3。跨过断点即更新。 |
+| `hooks/navigation.py` | 将旧的返回链接合入路径导航。带锚点的 h2/h3 在构建时生成窄屏本页目录，60em 起切换到主题的侧边目录。 |
 | `docs/javascripts/hot-search.js` | 搜索推荐词。点击后填入查询词并派发一次 `input` 事件。无结果时 `UJNHotSearch.suggest` 重新显示推荐词。 |
 | `overrides/main.html` | 公告和共享脚本。仅 `extra.announce` 非空时显示公告。 |
 | `docs/changelog.md` | `scripts/site/build_changelog.py` 在构建时从完整的非合并提交生成。仓库保留上次生成的版本，供单独运行 MkDocs 时读取。 |
@@ -270,19 +336,16 @@ python scripts/site/check_links.py --external   # 再探一遍外链（需要网
 
 ## 无头浏览器验收
 
-	ests/ 里的单元测试管不到「界面还是原来那样吗」「手机上会不会溢出」这类问题，
-所以另有一套基于无头 Chrome 的验收脚本，放在 scripts/verify/，用法与经验见那里的 README：
+用本机 HTTP 服务提供构建后的 `site/`。地址、Chrome 路径和调试端口的设置见 [验收工具说明](scripts/verify/README.md)。验收使用测试数据和独立浏览器配置，避免影响日常浏览。
 
-`powershell
-npm run verify:ui          # 截图 + computed style 指纹（改前 before / 改后 after）
-npm run verify:ui:compare  # 两次指纹逐像素、逐属性比对
-npm run verify:responsive  # 13 个页面 × 4 个宽度扫横向溢出
-npm run verify:hit         # 命中检测：真实鼠标坐标点击，抓「被透明层挡住、点不到」
-npm run verify:links       # 站内链接 / 锚点 / 资源（也已接进 npm run build）
-`
-
-它们抓到过的真问题（404 页脚本地址、桌面目录栏消失、搜索面板透明、胶囊组件状态漂移）
-都记在那个 README 里——那几条正是「只跑单元测试不会发现」的典型。
+```bash
+npm run verify:campus       # 手机和桌面的学生操作流程、离线重启、axe 无障碍规则
+npm run verify:responsive   # 320、390、768、1024、1440 像素下的横向溢出检查
+npm run verify:hit          # 检查真实坐标的点击命中
+npm run verify:ui -- after  # 关键页面截图和样式记录
+npm run verify:ui:compare   # 比较 before 和 after
+npm run verify:links        # 站内页面、锚点与资源链接，构建时自动执行
+```
 
 ## 本地预览
 站点是**纯静态**的，本地预览不需要任何后端：
@@ -328,7 +391,7 @@ token；私有仓库必须带 token，而 token 不能放在静态页面里）�
 
 `npm run test:frontend` 使用 Vitest + jsdom 运行前端脚本测试：猫猫图鉴的分页与相册弹窗、
 反馈页的 GitHub issue 列表（用假 fetch）、综测计算器、MathJax 的按需加载与即时导航排版、
-AI 助手与 Cloudflare AI Worker（源码在 `workers/ai-worker.js`）。它不访问真实 API。
+AI 助手与 Cloudflare AI Worker（源码在 `workers/ai-worker.js`）。另外覆盖检索、收藏、置顶、新生清单、地图、课表、备份恢复、成绩和离线包校验。这些测试不访问真实 API。
 
 ## 宠物后台归档
 
@@ -338,6 +401,8 @@ AI 助手与 Cloudflare AI Worker（源码在 `workers/ai-worker.js`）。它不
 
 ## 统一验证
 
+激活虚拟环境后运行 `npm run verify`，会按当前系统调用下面的脚本。装好依赖后可用 `npm run verify -- --skip-install`。默认先运行前端测试，再严格构建并检查链接，最后运行 Python 测试与审计。这样新工作区的生成物测试可以读取本轮页面、专业索引和离线包。
+
 ```powershell
 .\verify.ps1 -Target site
 ```
@@ -346,7 +411,7 @@ AI 助手与 Cloudflare AI Worker（源码在 `workers/ai-worker.js`）。它不
 ./verify.sh --target site
 ```
 
-默认验证目标为主站，不再调用移除的私有后端。入口执行构建单元测试、前端测试、严格构建与依赖审计。`-SkipInstall` 用于依赖已安装后的本地复测；`-SkipAudit` 仅用于排障。测试报告写入被 Git 忽略的 `reports/site/`。
+默认验证目标为主站。排障时可使用 `--skip-audit`，直接调用 PowerShell 脚本时对应参数为 `-SkipInstall`、`-SkipAudit`。报告写入被 Git 忽略的 `reports/site/`。
 
 
 ## 更新记录与反馈展示
@@ -429,9 +494,9 @@ jobs:
 
 验证需覆盖 360 / 390 / 768 / 桌面宽度、浅深两色、菜单与目录、通讯录无结果及清空恢复、照片相册、计算器输入和提交；不要把维护测试文案写进读者页面。
 
-正文和标题使用霞鹜文楷。导航、工具和表单使用 `--ujn-ui-font` 系统字体，代码区保留等宽字体。
+长文正文使用霞鹜文楷，标题、导航、首页、工具和表单使用系统字体，代码区保留等宽字体。窄屏导航和浏览器标签共用应用小图标，桌面页头保留原站标。
 
-首页保留静态双栏和内联 SVG 校园插画。手机将插画放到标题旁，搜索框与五个快捷入口占满下一行。
+首页使用静态 SVG 图书馆插画、搜索框、热门词和八个快捷入口。手机快捷入口分两排，底栏可进入首页、地点、工具、校历和收藏。首页的校园指南按常用、学业和生活分组，本周有日程时手机优先展示日程面板。
 常用服务包含新生指南、校园跳蚤市场、学业与办事、校园生活。跳蚤市场使用键盘可操作的微信与 QQ 页签，
 每次只显示一张二维码。关闭弹窗时恢复滚动位置和入口焦点。更新摘要和站点介绍位于常用服务下方。
 装饰图标不进入读屏内容，动效遵循 `prefers-reduced-motion`。
@@ -443,6 +508,6 @@ jobs:
 
 ### 全站共享布局与原生滚动条
 
-全站使用同一个居中宽屏容器（桌面最大 80rem、占可用宽度 94%），页眉、导航、主内容外层与页脚边界保持一致，避免首页切换到栏目页时导航缩进。渐变背景、滚动条、字体与间距共用；非首页使用统一的主题化内容面板，手机去掉面板边框和额外内边距。文章仍以 78ch 控制行长，图鉴仍为桌面四列、手机两列，工具与表格在内容面板内自适应。桌面保留有效的栏目侧栏与多级目录，单一目录锚点或顶层单页不额外占据整列；手机抽屉导航完整保留。
+全站使用同一个居中宽屏容器（桌面最大 64rem、占可用宽度 94%），页眉、导航、主内容外层与页脚边界保持一致。非首页使用统一的主题化内容面板，手机去掉面板边框和额外内边距。文章以 78ch 控制行长，图鉴为桌面四列、手机两列，工具与表格在内容面板内自适应。桌面保留有效的栏目侧栏与多级目录。手机抽屉导航支持 Tab、左方向键和 Escape。
 
 右侧保留浏览器原生滚动条：Chromium 使用 10px 圆角轨道与滑块，Firefox 使用标准细滚动条；深浅色由页面主题切换，强制高对比度使用系统色。无需滚动模拟脚本，仍支持拖动、滚轮与键盘。

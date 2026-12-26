@@ -3,7 +3,7 @@
  * 这些脚本靠一个开着远程调试端口的 Chrome 工作，启动方式见同目录 README.md。
  */
 
-export async function connect({ port = 9222 } = {}) {
+export async function connect({ port = Number(process.env.UJN_CDP_PORT || 9222) } = {}) {
   const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const target = list.find(item => item.type === 'page');
   if (!target) throw new Error('没有找到可用的页面目标，Chrome 起了吗？');

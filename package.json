@@ -16,6 +16,7 @@
     "verify:ui": "node scripts/verify/fingerprint.mjs",
     "verify:ui:compare": "python scripts/verify/compare_fingerprint.py",
     "verify:responsive": "node scripts/verify/responsive-sweep.mjs",
+    "verify:campus": "node scripts/verify/student-journey.mjs",
     "verify:links": "python scripts/site/check_links.py",
     "verify:hit": "node scripts/verify/hit-test.mjs"
   },
@@ -24,8 +25,8 @@
     "fflate": "0.8.4",
     "jsdom": "29.1.1",
     "pagefind": "1.5.2",
-    "vitest": "4.1.12"
     "playwright-core": "1.62.1",
     "sharp": "0.35.6",
+    "vitest": "4.1.12"
   }
 }

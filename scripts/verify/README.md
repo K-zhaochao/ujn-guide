@@ -1,27 +1,54 @@
 # 无头浏览器验收工具
 
-这些脚本用一个开着远程调试端口的 Chrome，对**构建产物**做自动验收。它们不是单元测试
-（那部分在 `tests/`），而是回答「改完之后界面还是原来那样吗」「手机上会不会溢出」这类问题。
+这些脚本对实际的静态产物执行操作、量取布局和保存界面截图。学生流程验收使用独立浏览器。截图、响应式和点击命中脚本需要单独启动带调试端口的 Chrome。
 
 ## 准备环境
 
-```powershell
-# 1) 构建产物，并用一个静态服务器把它跑起来（用子路径模拟 GitHub Pages 更贴近线上）
-npm run build
+激活主站 Python 环境，运行 `npm ci`。推荐先在根路径测试。使用两个终端，在第一个终端构建并提供本机预览。
 
-# 2) 起一个带远程调试端口的无头 Chrome
+```bash
+export SITE_URL=http://127.0.0.1:8100/
+npm run build
+python -m http.server 8100 --bind 127.0.0.1 --directory site
+```
+
+在第二个终端设定同一地址（结尾不加斜杠）。PowerShell 可用 `$env:SITE_URL="http://127.0.0.1:8100/"` 和 `$env:UJN_BASE_URL="http://127.0.0.1:8100"`。
+
+```bash
+export UJN_BASE_URL=http://127.0.0.1:8100
+npm run verify:campus
+```
+
+模拟 GitHub Pages 时，将构建地址设为 `http://127.0.0.1:8100/ujn-guide/`，并将 `site/` 挂载到服务器的 `/ujn-guide/` 目录。脚本的默认地址是 `http://127.0.0.1:8100/ujn-guide`。构建和验收地址应一致，确保站点地图、404 和即时导航使用同一前缀。发布前按实际站点地址重新构建。
+
+## 学生流程验收
+
+`npm run verify:campus` 通过 Playwright Core 启动本机 Chrome 或 Chromium，必要时设置 `UJN_CHROME_PATH` 为可执行文件的路径。脚本仅在本机预览站运行，使用一次性浏览器上下文和合成数据。无需登录，不会拨号或调用外部 AI。
+
+如需跨浏览器复测，可用 `npx playwright-core install firefox webkit` 安装对应版本，再分别运行 `UJN_BROWSER=firefox npm run verify:campus` 和 `UJN_BROWSER=webkit npm run verify:campus`。自备 Playwright 兼容的二进制时可设 `UJN_BROWSER_PATH`。Chromium 测试会模拟设备断网，Firefox 和 WebKit 测试会在临时本机端口切断站点连接，确保设备仍显示在线时也能读取已保存的内容。
+
+浅色手机和深色桌面均测试首页自定义、站内搜索、AI 设置、电话置顶、按节次录课、日程冲突、地图往返、收藏、日历导出、跨学期表格导入、分段周次、临时调课、停课、成绩示例、校区清单和备份。使用构造的 XLSX 测试多工作表、乱序表头、数字时间与取消预览。
+
+搜 `J10-302` 验证十教门牌详情，在同一页切换楼层和收藏，打开本层原图并用方向键翻页，退出后检查焦点。另从校区地图直达教室，核对手机和桌面目录切换，并验证在线和断网时的课表教室预览均无需离开课表。
+
+学业部分会比较两份培养方案，检查全站搜索在同学院内跳转到专业的定位。从转专业指南再次全站搜“计科转专业”，检查两年拟接收计划并跳到对应的原文。断网后核对专本贯通的学分和往年未收录提示，不自动下载学校附件。
+
+手机验收还会在独立浏览器环境打开下载的备份，检查预览、冲突提示和六类本机记录恢复，再下载离线包、关闭页面、断网重开、搜索、打开课表，首次读取 XLSX，最后检查删除离线包后课表仍在。关键页面用 axe-core 检查访问性规则。自动检查通过后仍需人工确认视觉层次、真实触屏手感、读屏顺序等细节。
+
+## 截图、响应式与命中检查
+
+下面三个脚本复用指定调试端口的浏览器，请使用独立的测试目录。在 Chrome 所在的终端启动浏览器，保留上述静态服务器。
+
+```powershell
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
   --headless=new --disable-gpu --hide-scrollbars --no-first-run `
   --remote-debugging-port=9222 --user-data-dir="$env:TEMP\uin-cdp" `
   --window-size=1440,950 about:blank
 ```
 
-默认访问 `http://127.0.0.1:8100/ujn-guide`（子路径部署的样子）。
-换地址或输出目录用环境变量：`UJN_BASE_URL`、`UJN_OUT_DIR`、`UJN_SITE_DIR`。
+可通过 `UJN_CDP_PORT`（默认 9222）、`UJN_BASE_URL`、`UJN_OUT_DIR`、`UJN_SITE_DIR` 配置调试端口、站点地址、截图目录和静态文件目录。
 
-## 三个脚本
-
-### 1. 像素 + 样式指纹 —— 「看着一模一样」的证明
+### 1. 截图与样式指纹
 
 ```powershell
 node scripts/verify/fingerprint.mjs before     # 改代码之前
@@ -30,9 +57,7 @@ node scripts/verify/fingerprint.mjs after
 python scripts/verify/compare_fingerprint.py before after
 ```
 
-覆盖 6 个页面/视口（首页桌面/手机/深色、跳蚤市场弹窗、赞助弹窗、宠物收集录）的截图，
-以及 11 个关键元素的 16 项 computed style。**两边都要比**：截图对颜色微调不敏感，
-computed style 对「形状变了但颜色没变」不敏感。
+覆盖 8 个场景（首页桌面、手机和深色，跳蚤市场、赞助弹窗、手机地图、课表和宠物收集录），并为 15 类关键元素记录 16 项 computed style。像素比对脚本使用可选图片依赖，安装前请阅读 [BUILDING.md](../../BUILDING.md) 中的图片维护说明。
 
 > 基线必须取自「改动前的当前提交」。拿几天前的指纹去比，会把别人的改动算进来——
 > 我踩过这个坑，白查了半天。工作区已经改了代码时，用 `git stash` 收起来再取基线。

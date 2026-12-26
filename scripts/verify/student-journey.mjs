@@ -1,0 +1,524 @@
+/**
+ * 在全新的临时浏览器中验证跨页操作。仅连接本机静态站，不复用个人资料或调用外部服务。
+ * 用法见 scripts/verify/README.md。Chrome 路径可由 UJN_CHROME_PATH 指定。
+ */
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { strToU8, zipSync } from 'fflate';
+import { chromium, firefox, webkit } from 'playwright-core';
+import { BASE_URL } from './cdp.mjs';
+
+const source = new URL(BASE_URL.replace(/\/?$/, '/'));
+assert(['localhost', '127.0.0.1'].includes(source.hostname), '请在本机预览地址上运行验收');
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const executablePath = [
+  process.env.UJN_CHROME_PATH, '/usr/bin/chromium', '/usr/bin/google-chrome',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`,
+].find(path => path && existsSync(path));
+const engine = process.env.UJN_BROWSER || 'chromium';
+assert(['chromium', 'firefox', 'webkit'].includes(engine), 'UJN_BROWSER 可用 chromium、firefox 或 webkit');
+const browser = engine === 'chromium' ? await chromium.launch({
+  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
+  headless: true,
+  args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],
+}) : await ({ firefox, webkit })[engine].launch({ headless: true, executablePath: process.env.UJN_BROWSER_PATH });
+console.log('测试浏览器', engine, browser.version());
+
+// 部分浏览器的 setOffline 会在 Service Worker 接手前阻止 goto。
+// 在本机单独开一个只读入口，断开此入口即可验证“有 Wi-Fi 但站点不可达”的真实回退。
+async function switchableServer() {
+  let disconnected = false;
+  const server = createServer(async (request, response) => {
+    if (disconnected) return request.socket.destroy();
+    try {
+      const url = new URL(request.url, source);
+      if (url.origin !== source.origin || !url.pathname.startsWith(source.pathname) || request.method !== 'GET') {
+        response.writeHead(403).end();
+        return;
+      }
+      const data = await fetch(url, { redirect: 'manual' });
+      const body = Buffer.from(await data.arrayBuffer());
+      response.writeHead(data.status, {
+        'Content-Type': data.headers.get('content-type') || 'application/octet-stream',
+        'Cache-Control': 'no-store',
+      }).end(body);
+    } catch { response.writeHead(502).end(); }
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return {
+    base: new URL(source.pathname, 'http://127.0.0.1:' + server.address().port),
+    disconnect(value) { disconnected = value; server.closeAllConnections(); },
+    close() { server.close(); server.closeAllConnections(); },
+  };
+}
+
+async function check(page, name) {
+  await page.evaluate(() => document.fonts.ready);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+    name + ' 页面出现横向溢出');
+  if (!await page.evaluate(() => Boolean(window.axe))) await page.addScriptTag({ path: axe });
+  const issues = await page.evaluate(async () => {
+    const results = await window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+      resultTypes: ['violations'],
+    });
+    return results.violations.map(item => [item.id, item.nodes[0].target, item.nodes[0].failureSummary]);
+  });
+  assert.deepEqual(issues, [], name + ' 无障碍检查发现问题\n' + JSON.stringify(issues, null, 2));
+  console.log('  通过', name);
+}
+
+async function fileText(page, button) {
+  const download = page.waitForEvent('download');
+  await button.click();
+  const stream = await (await download).createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+// 动态构造最小工作簿。首张表是说明，第二张使用乱序列、数值时间和分段教学周。
+async function previewWorkbook(page) {
+  const row = values => '<row>' + values.map(value => typeof value === 'number'
+    ? '<c><v>' + value + '</v></c>' : '<c t="inlineStr"><is><t>' + value + '</t></is></c>').join('') + '</row>';
+  const sheet = data => strToU8('<worksheet><sheetData>' + data + '</sheetData></worksheet>');
+  const files = {
+    'xl/workbook.xml': strToU8('<workbook xmlns:r="urn:example"><sheets>' +
+      '<sheet r:id="r1" name="说明"/><sheet r:id="r2" name="上课安排"/></sheets></workbook>'),
+    'xl/_rels/workbook.xml.rels': strToU8('<Relationships>' +
+      '<Relationship Id="r2" Target="worksheets/sheet2.xml"/>' +
+      '<Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>'),
+    'xl/worksheets/sheet1.xml': sheet(row(['请切换到上课安排'])),
+    'xl/worksheets/sheet2.xml': sheet(row(['开始时间', '教室', '课程名称', '星期', '上课周次', '结束时间']) +
+      row([10.25 / 24, '十教 403', '工作簿实验课', '周二', '1-5、7-10周（双）', .5])),
+  };
+  const get = selector => page.locator(selector);
+  await get('[data-transfer]').click();
+  await get('[data-import-term]').selectOption({ index: 0 });
+  await get('[data-file]').setInputFiles({
+    name: '校园课表.xlsx', buffer: Buffer.from(zipSync(files)),
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  await get('[data-import-sheet]').selectOption({ label: '上课安排' });
+  await get('[data-read]').click();
+  await get('[data-import-rows] li').waitFor();
+  assert.match(await get('[data-import-rows]').textContent(), /工作簿实验课.*10:15–12:00.*十教 403.*双周.*跳过第 6 周/);
+  await check(page, '多工作表 Excel 预览');
+  await get('[data-transfer-close]').last().click();
+  assert(!await page.evaluate(() => JSON.stringify(localStorage).includes('工作簿实验课')));
+}
+
+// 新建不共享存储的上下文，模拟把个人文件带到另一台设备。先检查预览，再检查落盘与去重。
+async function restoreOnNewDevice(base, json, errors) {
+  const second = await browser.newContext({
+    viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', reducedMotion: 'reduce',
+  });
+  try {
+    await second.route('**/*', route => {
+      const request = route.request();
+      if (request.method() !== 'GET') errors.push(request.method() + ' ' + request.url());
+      return request.url().startsWith(base.origin + '/') && request.method() === 'GET' ? route.continue() : route.abort();
+    });
+    const page = await second.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    const get = selector => page.locator(selector);
+    const visit = path => page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
+    await visit('tools/backup/#restore');
+    await get('[data-backup-pick]').waitFor();
+    await get('[data-backup-file]').setInputFiles({
+      name: 'campus.json', mimeType: 'application/json', buffer: Buffer.from(json),
+    });
+    await get('[data-backup-list] input[value=timetable]').waitFor();
+    const stored = () => page.evaluate(() => JSON.stringify(localStorage).includes('示例课程'));
+    assert(!await stored(), '预览时不得提前修改课表');
+    assert.equal(await get('[data-backup-list] input').count(), 6);
+    const timetable = get('[data-backup-list] input[value=timetable]');
+    assert(!await timetable.isChecked(), '有冲突的日程需要本人确认');
+    await timetable.check();
+    await check(page, '换机恢复预览');
+    await get('[data-backup-apply]').click();
+    assert.match(await get('[data-backup-status]').textContent(), /已恢复 6 类/);
+    assert(await stored());
+    assert(await get('[data-backup-apply]').isDisabled());
+    await visit('');
+    await get('.ujn-home-quick [data-quick=seat]').waitFor();
+    await get('[data-open-saved]:visible').first().click();
+    assert.match(await get('#ujn-saved li a').textContent(), /第10教学楼/);
+    await visit('phone-book/');
+    await get('.ujn-contact:first-child [data-pin][aria-pressed=true]').waitFor();
+    await visit('campus-life/getting-started/');
+    await get('#arrival-shungeng-class').waitFor();
+    assert(await get('#arrival-shungeng-class').isChecked());
+  } finally { await second.close(); }
+}
+
+async function journey(width, scheme) {
+  const mobile = width < 900;
+  const context = await browser.newContext({
+    viewport: { width, height: mobile ? 844 : 960 }, isMobile: mobile && engine !== 'firefox',
+    hasTouch: mobile, locale: 'zh-CN',
+    timezoneId: 'Asia/Shanghai', colorScheme: scheme, reducedMotion: 'reduce',
+  });
+  context.setDefaultTimeout(15000);
+  const server = mobile && engine !== 'chromium' ? await switchableServer() : null;
+  const base = server?.base || source;
+  const errors = [];
+  context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
+  // 同源请求也只允许读取静态资源。测试使用合成日程，绝不拨号。
+  await context.route('**/*', route => {
+    const request = route.request();
+    if (!['GET', 'HEAD'].includes(request.method())) errors.push(request.method() + ' ' + request.url());
+    return request.url().startsWith(base.origin + '/') && request.method() === 'GET'
+      ? route.continue() : route.abort();
+  });
+
+  let page = await context.newPage();
+  const get = selector => page.locator(selector);
+  const click = selector => get(selector).first().click();
+  const visit = async path => {
+    const response = await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
+    assert(response?.ok(), '页面不可用 ' + path);
+    return response;
+  };
+  try {
+    await visit('');
+    await get('.ujn-agenda-strip').waitFor();
+    const unusedOnHome = await page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(e => /glightbox|photos\.js|lxgw-wenkai|fflate\.js/.test(e.name)).map(e => e.name));
+    assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
+    await check(page, '首页');
+    await click('.ujn-home-quick [data-quick=all]');
+    await click('.ujn-tools-title [data-quick-edit]');
+    await get('.quick-editor[open]').waitFor();
+    await check(page, '首页入口设置');
+    await click('.quick-library [data-quick=seat]');
+    await click('.quick-order [data-after]');
+    await click('.quick-actions [data-apply]');
+    await click('.ujn-context a');
+    await get('.ujn-home-quick [data-quick=seat]').waitFor();
+    const second = get('.ujn-home-quick a').nth(1);
+    assert.equal(await second.getAttribute('href'), 'https://seat.ujn.edu.cn/');
+    assert.equal(await second.getAttribute('rel'), 'noopener noreferrer');
+    await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')].filter(node => node.getBBox().width > 0).length === 8);
+    if (mobile) {
+      await click('[data-ujn-menu]');
+      await get('[data-ujn-menu][aria-expanded=true]').waitFor();
+      await page.keyboard.press('Tab');
+      assert(await get('.md-nav--primary').evaluate(nav => nav.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      assert(await get('[data-ujn-menu]').evaluate(button => document.activeElement === button));
+    }
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('图书馆');
+    await click('[data-area="电话"]');
+    await get('.md-search-result__item a[href*="phone-book/"]').first().waitFor();
+    await check(page, '电话搜索');
+    await click('#ai-settings-btn');
+    await click('[name=ai-mode][value=byok]');
+    await get('#ai-api-key-input').fill('sample-only');
+    if (await get('#ai-provider-select').isVisible()) {
+      await get('#ai-provider-select').selectOption('openai');
+    } else {
+      await click('#ai-provider-select + .ujn-select-trigger');
+      await get('#ai-settings-panel .ujn-select-menu [role=option]').filter({ hasText: /^OpenAI$/ }).click();
+    }
+    assert.equal(await get('#ai-api-key-input').inputValue(), '');
+    await check(page, 'AI 问答设置');
+    await page.keyboard.press('Escape');
+    await get('#ai-settings-panel').waitFor({ state: 'detached' });
+    await click('[data-area="学业"]');
+    await get('#pagefind-search-input').fill('约座');
+    await get('.ujn-search-direct a[href="https://seat.ujn.edu.cn/"]').waitFor();
+    await page.keyboard.press('Escape');
+
+    await click('.ujn-home-quick a[href*="phone-book/"]');
+    await get('.ujn-contact').first().waitFor();
+    await check(page, '常用电话');
+    const query = get('[data-ujn-finder] input');
+    await query.fill('教学运行科');
+    await click('[data-ujn-finder] [data-pin]');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await get('.ujn-contact:first-child [data-pin][aria-pressed=true]').waitFor();
+    assert.match(await get('.ujn-contact:first-child a[href^="tel:"]').first().getAttribute('href'), /^tel:0531\d{8}$/);
+
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('J10-302');
+    await click('.ujn-search-direct a[href$="#room-302"]');
+    const selectedRoom = id => get('.room-unit[aria-pressed=true][data-room="' + id + '"]').waitFor();
+    await selectedRoom('302');
+    assert.match(await get('.room-info').textContent(), /304/);
+    await check(page, '十教楼层图');
+    await click('[data-save-page]');
+    await click('[data-floor="2"]');
+    await click('[data-room=hall-5]');
+    assert.match(await get('.room-info').textContent(), /第五学术报告厅/);
+    await click('[data-open-saved]:visible');
+    await click('#ujn-saved a[href$="#room-302"]');
+    await selectedRoom('302');
+    await get('[data-save-page][aria-pressed=true]').waitFor();
+    await click('[data-save-page]');
+    await page.waitForFunction(() => typeof window.GLightbox === 'function');
+    await click('[data-floor-photo]');
+    await page.waitForFunction(() => document.querySelector('.gslide.current img')?.naturalWidth > 0);
+    assert.match(await get('.ujn-photo-caption').textContent(), /3楼/);
+    await check(page, '楼层原图相册');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.querySelector('.ujn-photo-caption')?.textContent.includes('4楼'));
+    await page.keyboard.press('Escape');
+    await get('.glightbox-container').waitFor({ state: 'detached' });
+    assert(await get('[data-floor-photo]').evaluate(a => document.activeElement === a));
+    await click('[data-room-campus]');
+    await get('[data-map-detail][href$="teaching-10/"]').waitFor();
+    await get('[data-campus-map] input').fill('十教 504');
+    await click('[data-map-detail][href$="#room-504"]');
+    await selectedRoom('504');
+    await click('.ujn-context a[href$="main-campus/"]');
+    await get('.ujn-mobile-toc').waitFor({ state: 'attached' });
+    assert.equal(await get('.ujn-mobile-toc').isVisible(), mobile);
+    if (mobile) {
+      await click('.ujn-mobile-toc summary');
+      const section = await get('.ujn-mobile-toc li a').first().evaluate(link => link.hash);
+      await click('.ujn-mobile-toc li a');
+      await page.waitForURL(url => url.hash === section);
+      assert.equal(await get('.ujn-mobile-toc').getAttribute('open'), null);
+    }
+
+    await click(mobile ? '.ujn-dock a' : '.ujn-context a');
+    await click('.ujn-home-agenda a[href$="tools/timetable/"]');
+    await get('[data-planner-ready]').waitFor();
+    const date = await get('[data-ujn-timetable]').getAttribute('data-term-start');
+    await click('[data-new]');
+    const field = name => get('.plan-edit [name=' + name + ']');
+    await field('title').fill('示例课程');
+    await field('place').fill('十教 302');
+    await field('date').fill(date);
+    await field('lesson').selectOption('08:00–09:45');
+    assert.equal(await field('start').inputValue(), '08:00');
+    assert.equal(await field('end').inputValue(), '09:45');
+    await check(page, '按节次添加日程');
+    await click('.plan-edit [type=submit]');
+    await get('.plan-map').waitFor();
+    assert.match(await get('.plan-map').getAttribute('href'), /\/map\/#main-t10$/);
+    const scheduleAddress = page.url();
+    await click('.plan-find-room');
+    await selectedRoom('302');
+    await click('.plan-room [data-room="304"]');
+    await selectedRoom('304');
+    await click('[data-room-origin]');
+    await selectedRoom('302');
+    await check(page, '课表内查看教室');
+    await click('[data-close-room]');
+    assert.equal(page.url(), scheduleAddress, '课表中的教室和时间不应出现在浏览地址中');
+    await click('.plan-map');
+    await get('[data-map-detail][href*="teaching-10/"]').waitFor();
+    assert(!page.url().includes('302'));
+    await click('[data-save-page]');
+    await check(page, '地图');
+    await page.goBack();
+    await get('.plan-map').waitFor();
+    assert.equal(await get('.plan-description strong').textContent(), '示例课程');
+    await click('[data-new]');
+    await field('title').fill('同一时间的事项');
+    await click('[data-slots] button');
+    await click('.plan-edit [type=submit]');
+    assert.match(await get('[data-warning]').textContent(), /时间重叠/);
+    await click('.plan-edit [type=submit]');
+    await click('[data-view=week]');
+    assert.equal(await get('.plan-conflict').count(), 2);
+    assert.equal(await get('.plan-column').count(), 7);
+    await check(page, '整周课表');
+    const ics = await fileText(page, get('[data-download]'));
+    assert.equal(ics.split('BEGIN:VEVENT').length - 1, 2);
+    assert(ics.includes('LOCATION:十教 302'));
+
+    await visit('school-calendar/');
+    const tabs = get('[data-term-switch] button');
+    await tabs.nth(1).click();
+    await get('[data-jump-week]').selectOption('1');
+    const firstDay = await get('[data-week-view] li time').first().getAttribute('datetime');
+    await check(page, '按学期查看校历');
+    await click('[data-open-week]');
+    await get('[data-planner-ready]').waitFor();
+    await click('[data-transfer]');
+    await get('[data-transfer-dialog][open]').waitFor();
+    assert.equal(await get('[data-import-term]').inputValue(), firstDay);
+    await get('[data-paste]').fill('示例春季课程,周三,3,4,1-5、7-10,双周,十一教');
+    await click('[data-read]');
+    assert.match(await get('[data-import-rows]').textContent(), /10:15–12:00/);
+    await check(page, '跨学期导入预览');
+    await click('[data-apply]');
+    assert.equal(await get('.plan-row').count(), 3);
+    assert.match(await get('[data-events]').textContent(), /跳过第 6 周/);
+    await click('[data-view=day]');
+    await click('.plan-row');
+    assert.equal(await get('[data-scope=one]').getAttribute('aria-pressed'), 'true');
+    await check(page, '单次调课');
+    await click('[data-scope=all]');
+    await click('[data-choose-weeks]');
+    assert.equal(await get('[data-week="6"]').getAttribute('aria-pressed'), 'false');
+    await click('[data-week="8"]');
+    assert.equal(await get('[data-week="8"]').getAttribute('aria-pressed'), 'false');
+    await check(page, '自选上课周');
+    await click('.plan-edit [type=submit]');
+    await click('.plan-row');
+    await field('place').fill('十教 302');
+    await click('.plan-edit [type=submit]');
+    assert.match(await get('.plan-description').textContent(), /十教 302/);
+    await click('[data-view=list]');
+    assert.equal(await get('.plan-row').count(), 4);
+    assert.match(await get('[data-events]').textContent(), /跳过第 2、6、8 周/);
+    await click('[data-view=day]');
+    await click('[data-later]');
+    assert.equal(await get('.plan-row').count(), 0);
+    await click('[data-later]');
+    assert.match(await get('.plan-description').textContent(), /十一教/);
+    await click('.plan-row');
+    page.once('dialog', dialog => dialog.accept());
+    await click('[data-remove]');
+    assert.equal(await get('.plan-row').count(), 0);
+    await click('[data-view=list]');
+    assert.match(await get('[data-events]').textContent(), /跳过第 2、4、6、8 周/);
+    if (!mobile) await previewWorkbook(page);
+
+    await visit('tools/targets/');
+    await click('[data-example]');
+    assert.equal(await get('[data-result]').textContent(), '77 分');
+    await click('[data-mode=gpa]');
+    await click('[data-example]');
+    assert.equal(await get('[data-result]').textContent(), '3.90');
+    await check(page, '成绩规划');
+    await click('[data-open-saved]:visible');
+    assert.match(await get('#ujn-saved li a').textContent(), /第10教学楼/);
+    await page.keyboard.press('Escape');
+
+    await visit('campus-life/getting-started/#arrival-main');
+    await get('#arrival-main [data-address-copy]').waitFor();
+    await click('.tabbed-labels label:nth-child(2)');
+    await get('#arrival-shungeng-class').check();
+    assert.match(await get('[data-arrival-count]').textContent(), /舜耕校区.*1 \/ 8/);
+    await check(page, '新生指南与校区切换');
+    await visit('tools/backup/');
+    await get('[data-backup-list] input:checked').first().waitFor();
+    assert.equal(await get('[data-backup-list] input:checked').count(), 6);
+    await check(page, '本机备份');
+    const json = await fileText(page, get('[data-backup-apply]'));
+    assert(!json.includes('sample-only'));
+    assert.equal(JSON.parse(json).data.timetable.length, 4);
+    if (mobile) await restoreOnNewDevice(base, json, errors);
+
+    await visit('green-book/academic/curriculum/');
+    await get('[data-program-controls]').waitFor();
+    await check(page, '培养方案与学院入口');
+    await get('[data-program-search] input').fill('网工');
+    assert.equal(await get('.ujn-program-result').count(), 2);
+    await click('.ujn-program-result button');
+    await click('.ujn-program-result button[aria-pressed=false]');
+    const pair = get('.ujn-program-table');
+    await pair.waitFor();
+    assert.match(await pair.textContent(), /168 学分160 学分/);
+    await check(page, '专业对比');
+    await click('.ujn-program-table a[href$="#major-080903-joint"]');
+    await get('#major-080903-joint [data-save-section]').waitFor();
+    await click('[data-program]:has(#major-080903-joint) summary');
+    await check(page, '可展开的专业核心课程');
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('计科培养方案');
+    if (mobile) await page.waitForFunction(() => document.body.hasAttribute('data-md-scrolllock'));
+    await click('.ujn-search-direct a[href$="#major-080901"]');
+    await page.waitForFunction(() => {
+      const top = document.getElementById('major-080901')?.getBoundingClientRect().top;
+      return location.hash === '#major-080901' && top >= 44 && top < 250 &&
+        !document.body.hasAttribute('data-md-scrolllock');
+    });
+    // 窄屏搜索收起后，主题仍可能异步恢复之前的滚动位置。
+    await check(page, '同学院专业锚点');
+    assert(await get('#major-080901').evaluate(el => el.getBoundingClientRect().top > 40));
+
+    await visit('green-book/major-transfer/guide/');
+    const transferInput = get('[data-transfer-controls] input');
+    await transferInput.fill('信息学院');
+    const initialControls = await transferInput.elementHandle();
+    assert.equal(await get('.ujn-transfer-school[open]').count(), 1);
+    await page.keyboard.press('Control+k');
+    await get('#pagefind-search-input').fill('计科转专业');
+    if (mobile) await page.waitForFunction(() => document.body.hasAttribute('data-md-scrolllock'));
+    await click('.ujn-search-direct a[href*="/major-transfer/guide/#find="]');
+    await page.waitForFunction(() => document.querySelector('[data-transfer-controls] input')?.value === '计科');
+    const plan = get('.ujn-transfer-row:visible');
+    await plan.waitFor();
+    assert.equal(await plan.count(), 1);
+    assert(await initialControls.evaluate(el => el.isConnected), '同页查询不应重新加载正文');
+    assert.match(await plan.textContent(), /2025 春 · 11 人2024 春 · 6 人/);
+    await check(page, '转专业往年计划');
+    await plan.locator('a').first().click();
+    const major = get('h3[data-history-major="2025"]').filter({ hasText: '计算机科学与技术' });
+    await major.locator('[data-save-section]').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(id => {
+      const top = document.getElementById(id)?.getBoundingClientRect().top;
+      return top >= 44 && top < 250;
+    }, await major.getAttribute('id'));
+    assert(await major.evaluate(el => el.nextElementSibling.textContent.includes('拟接收计划人数')));
+
+    if (mobile) {
+      await visit('tools/offline/');
+      await click('[data-pack-save]');
+      await get('[data-pack-remove]').waitFor({ timeout: 60000 });
+      await check(page, '离线包');
+      await page.close();
+      if (server) server.disconnect(true);
+      else await context.setOffline(true);
+      page = await context.newPage();
+      assert((await visit('')).fromServiceWorker(), '断网后未命中离线包');
+      await get('.ujn-connectivity').waitFor();
+      await get('.ujn-home-quick [data-quick=seat]').waitFor();
+      await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')].filter(node => node.getBBox().width > 0).length === 8);
+      await page.keyboard.press('Control+k');
+      await get('#pagefind-search-input').fill('图书馆');
+      await get('.md-search-result__item article').first().waitFor();
+      assert((await visit('green-book/academic/curriculum/')).fromServiceWorker());
+      await get('[data-program-search] input').fill('特教 3+2');
+      await get('.ujn-program-result').waitFor();
+      assert.match(await get('.ujn-program-result').textContent(), /本科阶段 56.5 学分/);
+      assert((await visit('green-book/major-transfer/guide/')).fromServiceWorker());
+      await get('[data-transfer-controls] input').fill('人工智能');
+      await get('.ujn-transfer-row:visible').waitFor();
+      assert.match(await get('.ujn-transfer-row:visible').textContent(), /2024 春 · 未收录/);
+      assert((await visit('tools/timetable/#day-' + date)).fromServiceWorker());
+      await get('.plan-map').waitFor();
+      await click('.plan-find-room');
+      await selectedRoom('302');
+      await click('[data-close-room]');
+      await previewWorkbook(page);
+      assert((await visit('tools/offline/')).fromServiceWorker());
+      if (server) {
+        server.disconnect(false);
+        await visit('tools/offline/');
+        await get('.ujn-connectivity').waitFor({ state: 'hidden' });
+      } else await context.setOffline(false);
+      await get('[data-pack-remove]').waitFor();
+      page.once('dialog', dialog => dialog.accept());
+      await click('[data-pack-remove]');
+      await get('[data-pack-save]').waitFor();
+      assert(await page.evaluate(() => JSON.stringify(localStorage).includes('示例课程')));
+    }
+    assert.deepEqual(errors, []);
+    console.log('通过', width, scheme, '首页设置、搜索、置顶、地图、室内门牌、相册、收藏、调课、导入导出、培养方案、转专业、成绩、清单、备份及无障碍', mobile ? '和换机、离线重启' : '');
+  } finally {
+    server?.close();
+    await context.close();
+  }
+}
+
+try {
+  await journey(390, 'light');
+  await journey(1440, 'dark');
+} finally {
+  await browser.close();
+}

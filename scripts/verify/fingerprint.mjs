@@ -7,11 +7,11 @@
  *   python scripts/verify/compare_fingerprint.py before after     # 逐像素与逐属性比对
  *
  * 它做两件事：
- *   1. 6 个页面/视口 —— 首页（桌面/手机/深色）、跳蚤市场弹窗、赞助弹窗、宠物收集录；
- *   2. 11 个关键元素的 computed style（含两个弹窗的圆角、宽度、内边距）。
+ *   1. 首页（桌面/手机/深色）、跳蚤市场弹窗、赞助弹窗、手机地图、课表、宠物收集录。
+ *   2. 关键元素的 computed style（含两个弹窗的圆角、宽度、内边距）。
  * 光看截图会漏掉「颜色变了但形状没变」这类问题，所以两边都要比。
  *
- * 比对放在 Python 里做（Pillow 本来就是本仓库图片脚本的依赖），Node 这边只负责截图。
+ * Python 汇总差异，截图的像素数据使用 npm ci 安装的 sharp 读取。
  *
  * 注意：基线必须取自「改动前的当前提交」。拿几天前的指纹去比，会把别人的改动算进来——
  * 我踩过这个坑，白查了半天。
@@ -26,7 +26,8 @@ const PROPS = ['display', 'position', 'backgroundColor', 'color', 'borderRadius'
   'opacity', 'zIndex'];
 
 const SELECTORS = [
-  '.md-banner', '.md-header', '.md-header__qq-group', '.md-tabs__list', '.md-content__inner',
+  '.md-banner', '.md-header', '.ujn-header-actions', '.md-tabs__list', '.md-content__inner',
+  '.ujn-home-search', '.ujn-home-quick', '.ujn-home-agenda', '.ujn-dock',
   '.md-footer-meta__inner', '.ujn-footer-signature',
   '#donate-modal-overlay .donate-card', '#flea-modal-overlay .flea-card',
   '#pet-deck .pet-card', '.ujn-contributors',
@@ -42,6 +43,9 @@ async function capture(label) {
     { name: 'home-donate', page: '/', viewport: { width: 1440, height: 950 }, act: 'open-donate' },
     { name: 'home-dark', page: '/', viewport: { width: 1440, height: 950, scheme: 'dark' }, act: null },
     { name: 'home-mobile', page: '/', viewport: { width: 390, height: 844, mobile: true }, act: null },
+    { name: 'map-mobile', page: '/site-guide/map/', viewport: { width: 390, height: 844, mobile: true }, act: null },
+    { name: 'room-mobile', page: '/site-guide/main-campus/teaching-10/#room-302', viewport: { width: 390, height: 844, mobile: true }, act: null },
+    { name: 'week-mobile', page: '/tools/timetable/', viewport: { width: 390, height: 844, mobile: true }, act: null },
     { name: 'pets-mobile', page: '/pets/', viewport: { width: 390, height: 844, mobile: true }, act: null },
   ];
 

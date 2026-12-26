@@ -15,18 +15,26 @@ import { BASE_URL, connect, sleep } from './cdp.mjs';
 
 // 每个宽度下要检查的「应该能点到」的元素。选择器写成列表，命中就通过。
 const TARGETS = [
-  { name: '页头 · 交流群', selector: '.md-header__qq-group' },
-  { name: '页头 · GitHub', selector: '.md-header__repo[href*="github"]' },
-  { name: '页头 · Gitee', selector: '.md-header__repo[href*="gitee"]' },
-  { name: '页头 · 主题切换', selector: '.md-header__option label.md-header__button:not([hidden])' },
+  { name: '页脚 · 交流群', selector: '.ujn-footer-links a[href*="qm.qq.com"]', required: true },
+  { name: '页脚 · GitHub', selector: '.ujn-footer-links a[href*="github"]', required: true },
+  { name: '页脚 · Gitee', selector: '.ujn-footer-links a[href*="gitee"]', required: true },
+  { name: '页头 · 搜索', selector: '.md-header [data-ujn-open-search]', required: true },
+  { name: '页头 · 主题切换', selector: '.md-header__option label.md-header__button:not([hidden])', required: true },
   { name: '顶栏 · 最后一个标签', selector: '.md-tabs__item:last-child .md-tabs__link' },
   // 排除 Material 的标题锚点 .headerlink：它平时不可见（悬停才显形），不是给读者点的
   { name: '正文 · 第一个链接', selector: '.md-content__inner a[href]:not(.headerlink)' },
   { name: '首页 · 搜索框', selector: '[data-ujn-search]', required: true },
   { name: '首页 · 跳蚤市场', selector: '[data-ujn-modal="flea"]', required: true },
+  { name: '首页 · 教学周', selector: '.ujn-home-eyebrow', required: true },
+  { name: '首页 · 添加日程', selector: '[data-add-event]', required: true },
+  { name: '首页 · 本周日期', selector: '.ujn-agenda-strip button', required: true },
+  { name: '首页 · 学业分类', selector: '.ujn-services-nav button:nth-child(2)', required: true },
   { name: '页脚 · 免责声明', selector: '.ujn-footer-links a[href*="disclaimer"]', required: true },
   ...['查资料', '算综测', '找电话', '找地点', '看校历'].map((name, i) => ({
     name, selector: '.ujn-home-shortcuts a:nth-child(' + (i + 1) + ')', required: true,
+  })),
+  ...['校园卡', '我的课表', '全部服务'].map((name, i) => ({
+    name, selector: '.ujn-home-more a:nth-child(' + (i + 1) + ')', required: true,
   })),
 ];
 
@@ -83,7 +91,8 @@ for (const view of VIEWPORTS) {
     return !!title && title.scrollWidth <= title.clientWidth + 1;
   })`) !== true) problems.push(view.label + ' 顶栏站名被裁剪');
   // 只跳过当前视口未显示的可选控件。
-  for (const target of TARGETS) {
+  const saved = view.mobile ? '.ujn-dock [data-open-saved]' : '.md-header [data-open-saved]';
+  for (const target of [...TARGETS, { name: '我的收藏', selector: saved, required: true }]) {
     const center = await cdp.centerOf(target.selector);
     if (!center) {
       if (target.required) problems.push(view.label + ' 缺少 ' + target.name);
