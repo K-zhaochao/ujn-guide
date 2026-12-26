@@ -57,7 +57,8 @@ async function openReader() {
   <div class="ujn-page-actions">
     <button v-if="showReader" type="button" class="reader-opener" data-open-reader aria-haspopup="dialog"
             :aria-busy="pending" title="阅读设置" aria-label="阅读设置" @click="openReader">Aa</button>
-    <ElButton text data-save-page :aria-pressed="active" :title="hint" :aria-label="hint" :hidden="!pageItem">
+    <ElButton text data-save-page :aria-pressed="active" :title="hint" :hidden="!pageItem"
+              :aria-label="active ? '已收藏 ' + pageItem?.title + '，点击取消收藏' : hint">
       <SiteIcon name="bookmark" /><span>{{ active ? '已收藏' : '收藏' }}</span>
     </ElButton>
     <ElButton text data-share-page aria-label="分享本页" title="分享本页"><SiteIcon name="share" /></ElButton>

@@ -66,7 +66,7 @@
         if (grades.hasAttribute('aria-busy')) return;
         grades.setAttribute('aria-busy', 'true');
         try {
-          const mod = await import('./grade-import.js?v=20261226-5');
+          const mod = await import('./grade-import.js?v=20261226-7');
           if (page.isConnected) mod.openGrades(page.querySelector('[data-grade-dialog]'));
         } catch {
           const message = page.querySelector('[data-grade-status]');

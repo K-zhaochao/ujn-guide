@@ -220,7 +220,8 @@ function bind(dialog) {
     input.value = gpa.toFixed(4);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     dialog.close();
-    input.scrollIntoView?.({ block: 'center' });
+    // 综测表单已为固定页头和底部试算栏预留滚动边距。输入框可见时保持原位置。
+    input.scrollIntoView?.({ block: calculator ? 'nearest' : 'center' });
   }
 
   get('pick').addEventListener('click', () => file.click());
