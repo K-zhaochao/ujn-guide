@@ -127,16 +127,21 @@ def verify_site(site_dir: Path = SITE_DIR) -> int:
     return len(pagefind_files)
 
 
+def verify_release() -> int:
+    file_count = verify_site()
+    pages, assets = verify_content(SITE_DIR, PROJECT_ROOT / "docs",
+                                   PROJECT_ROOT / "tests/fixtures/content-paths.txt")
+    print(f"[verify-site] 保留原有地址，{pages} 页正文已发布，{assets} 个静态文件和附件逐字节一致")
+    return file_count
+
+
 def main() -> None:
     try:
-        file_count = verify_site()
-        pages, assets = verify_content(SITE_DIR, PROJECT_ROOT / "docs",
-                                        PROJECT_ROOT / "tests/fixtures/content-paths.txt")
+        file_count = verify_release()
     except SiteBuildVerificationError as error:
         print(f"[verify-site] {error}", file=sys.stderr)
         raise SystemExit(1) from error
     print(f"[verify-site] 通过，{file_count} 个 Pagefind 文件，已检查地图、课表、成绩规划、离线包、图鉴与综测计算器")
-    print(f"[verify-site] 保留原有地址，{pages} 页正文已发布，{assets} 个静态文件和附件逐字节一致")
 
 
 if __name__ == "__main__":

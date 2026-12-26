@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from verify_site_build import SiteBuildVerificationError, verify_site
+from verify_site_build import SiteBuildVerificationError, verify_release
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -67,7 +67,7 @@ def main() -> None:
     if run_build() != 0:
         raise SystemExit(1)
     try:
-        file_count = verify_site()
+        file_count = verify_release()
     except SiteBuildVerificationError as error:
         print(f"[build-site] {error}", file=sys.stderr)
         raise SystemExit(1) from error
