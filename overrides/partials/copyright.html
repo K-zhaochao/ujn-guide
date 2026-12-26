@@ -1,5 +1,9 @@
 <nav class="ujn-footer-links" aria-label="参与与联系">
+  {% if config.extra.qq_group_url %}
+  <a href="{{ config.extra.qq_group_url | e }}" target="_blank" rel="noopener noreferrer">QQ 交流群</a>
+  {% endif %}
   <a href="{{ 'contribute/' | url }}">反馈与贡献</a>
+  <a href="{{ 'tools/offline/' | url }}">离线使用</a>
   <a href="{{ config.extra.contact_url }}" target="_blank" rel="noopener noreferrer">联系作者</a>
   <a href="{{ 'disclaimer/' | url }}">免责声明</a>
   <a href="{{ config.extra.github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>

@@ -166,14 +166,13 @@ hide:
 }
 
 #pet-deck .pet-card__name {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--md-default-fg-color);
   font-size: .68rem;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 
 /* ---------- 分页条 ---------- */

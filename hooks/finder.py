@@ -60,6 +60,33 @@ def places(root, campus):
     return result
 
 
+def add_map_points(pages, maps):
+    """原图坐标 → 相对位置。用真实标题解析锚点，改名或移除地点时在构建期报错。"""
+    by_path = {page["url"]: page for page in pages}
+    ids = set()
+    for campus, data in maps.items():
+        width, height = data["width"], data["height"]
+        for category, points in data["points"].items():
+            for code, label, x, y, slug, *heading in points:
+                key = f"{campus}-{code}"
+                path = f"{campus}-campus/{slug}/"
+                page = by_path.get(path)
+                if (not page or not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", code)
+                        or not label.strip() or key in ids):
+                    raise ValueError(f"校园地图的标识或目标无效 {key} → {path}")
+                ids.add(key)
+                if not (0 < x < width and 0 < y < height):
+                    raise ValueError(f"校园地图的标记超出边界 {key}")
+                anchors = [anchor for name, anchor in page["sections"] if heading == [name]]
+                if heading and len(anchors) != 1:
+                    raise ValueError(f"校园地图找不到唯一的地点小节 {path} {heading}")
+                point = {"id": key, "name": label, "group": category,
+                         "x": round(x / width, 5), "y": round(y / height, 5)}
+                if anchors:
+                    point["section"] = anchors[0]
+                page.setdefault("points", []).append(point)
+
+
 def on_post_build(config, **kwargs):
     for directory in ("phone-book", "site-guide"):
         root = Path(config["site_dir"]) / directory
@@ -73,6 +100,9 @@ def on_post_build(config, **kwargs):
                 records.extend(places(root, path))
         if not records:
             raise ValueError(f"{directory} 没有可供查找的入口")
+        if directory == "site-guide":
+            data = Path(__file__).with_name("campus-points.json").read_text(encoding="utf-8")
+            add_map_points(records, json.loads(data))
         (root / "finder.json").write_text(
             json.dumps(records, separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
         )

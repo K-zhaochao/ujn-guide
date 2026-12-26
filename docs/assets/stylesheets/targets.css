@@ -1,0 +1,116 @@
+/* 期末成绩与目标 GPA 在同一页面试算，表单与结果在窄屏上下排列。 */
+.ujn-targets {
+  --target-warn: #aa321b;
+  font: .76rem/1.65 var(--ujn-ui-font);
+  font-variant-numeric: tabular-nums;
+}
+[data-md-color-scheme="slate"] .ujn-targets { --target-warn: #ffb29c; }
+.ujn-targets [hidden] { display: none; }
+.ujn-targets button { cursor: pointer; color: var(--ujn-action); min-height: 44px; font-size: .72rem; }
+.ujn-targets button:hover { text-decoration: underline; text-underline-offset: .22rem; }
+.ujn-targets :is(button, input[type=range]):focus-visible {
+  outline: 2px solid var(--ujn-action);
+  outline-offset: 1px;
+  border-radius: .4rem;
+}
+.target-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: .85rem;
+  margin: .9rem 0;
+  color: var(--ujn-ink);
+}
+.target-inputs, .target-output {
+  border-radius: .9rem;
+  border: 1px solid var(--ujn-border);
+  background: var(--ujn-surface);
+  padding: .8rem 1.1rem 1rem;
+  min-width: 0;
+  box-shadow: var(--ujn-card-shadow);
+}
+.ujn-targets p { color: var(--ujn-muted); font-size: .7rem; margin: .48rem 0 0; }
+.target-heading, .target-output :is(label, .target-scale, .target-preview) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+.target-heading strong, [data-result-label] { font-size: .82rem; color: var(--ujn-head); }
+.target-field {
+  display: grid;
+  grid-template-columns: minmax(5.6rem, .9fr) minmax(0, 1.45fr);
+  gap: 0 .35rem;
+  align-items: center;
+  margin: .6rem 0;
+}
+.target-field label { font-weight: 550; }
+.target-value {
+  display: flex;
+  align-items: center;
+  background: var(--ujn-page-bg);
+  border: 1px solid var(--ujn-border);
+  border-radius: .55rem;
+  padding: 0 .6rem;
+  color: var(--ujn-muted);
+  font-size: .7rem;
+}
+.target-value:focus-within { outline: 2px solid var(--ujn-action); outline-offset: 1px; }
+.target-value:has([aria-invalid=true]) { border-color: var(--target-warn); }
+.target-value input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: max(.83rem, 16px);
+  color: var(--ujn-head);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: .4rem 0;
+}
+.target-value input::placeholder { color: var(--ujn-muted); font-size: .73rem; opacity: 1; }
+.target-error { grid-column: 2; color: var(--target-warn); font-size: .67rem; }
+.target-error:not(:empty) { padding-top: .2rem; }
+.ujn-targets :is(.ujn-switch, .target-inputs, .target-output) { scroll-margin-top: 3.5rem; }
+.target-output {
+  position: relative;
+  background: linear-gradient(137deg, var(--ujn-soft), var(--ujn-surface));
+  padding-top: 1.3rem;
+}
+.target-art { position: absolute; width: min(4rem, 19%); right: 1rem; top: 1rem; color: var(--ujn-action); }
+[data-result-label] { display: block; max-width: 80%; }
+.target-result { font-size: 1.92rem; line-height: 1.3; color: var(--ujn-action); font-weight: 760; margin: .36rem 0; }
+.target-result.unreachable { color: var(--target-warn); font-size: 1.12rem; }
+[data-simulation] { border-top: 1px solid var(--ujn-border); padding-top: .78rem; margin-top: .85rem; }
+[data-simulation] label, .target-preview { font-size: .72rem; }
+[data-range-value] { color: var(--ujn-action); }
+.ujn-targets input[type=range] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 44px;
+  appearance: auto;
+  cursor: pointer;
+  accent-color: var(--ujn-action);
+}
+.target-scale { color: var(--ujn-muted); line-height: 1; font-size: .65rem; margin-top: -.25rem; }
+.target-preview { margin-top: .73rem; flex-wrap: wrap; }
+.target-preview strong { color: var(--target-warn); }
+.target-preview .meets-target { color: var(--ujn-teal); }
+.md-typeset .target-formulas, .target-formulas + p { font: .72rem/1.8 var(--ujn-ui-font); }
+.target-formulas + p { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+@media (max-width: 600px) {
+  .target-layout { margin-top: .65rem; gap: .68rem; }
+  .target-inputs, .target-output { padding: .48rem .8rem .9rem; }
+  .target-output { padding-top: .87rem; }
+  .target-field { margin: .4rem 0; }
+  .target-art { top: .65rem; right: .72rem; }
+  .target-heading button { min-width: 44px; }
+}
+@media (max-width: 360px) {
+  .target-error { grid-column: 1 / -1; }
+  .target-field { grid-template-columns: 4.4rem minmax(0, 1fr); }
+  .target-value { padding: 0 .42rem; }
+  .target-result.unreachable { font-size: .95rem; }
+}

@@ -1,0 +1,17 @@
+{% set src = page.file.src_uri if page and page.file else '' %}
+{% set group = src.split('/')[0] %}
+<nav class="ujn-dock" aria-label="常用导航">
+  {% for href, icon, name, active in [
+    ('.', 'home', '首页', src == 'index.md'),
+    ('site-guide/', 'place', '地点', group == 'site-guide'),
+    ('tools/', 'tools', '工具', group == 'tools' or src.endswith('/zongce-calculator.md')),
+    ('school-calendar/', 'calendar', '校历', group == 'school-calendar')
+  ] %}
+    <a href="{{ href | url }}"{% if active %} aria-current="page"{% endif %}>
+      <svg aria-hidden="true"><use xlink:href="#ujn-i-{{ icon }}"/></svg>{{ name }}
+    </a>
+  {% endfor %}
+  <button type="button" data-open-saved aria-haspopup="dialog" aria-controls="ujn-saved" hidden>
+    <svg aria-hidden="true"><use xlink:href="#ujn-i-bookmark"/></svg>收藏
+  </button>
+</nav>

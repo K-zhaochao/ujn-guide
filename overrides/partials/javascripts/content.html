@@ -1,0 +1,25 @@
+{# 对应 Material 9 的标签页恢复。只在存在锚点时查找控件，避免给 getElementById 传空字符串。 #}
+<script>
+(() => {
+  {% if "content.tabs.link" in features %}
+  const tabs = __md_get("__tabs")
+  if (Array.isArray(tabs)) {
+    for (const set of document.querySelectorAll(".tabbed-set")) {
+      const labels = set.querySelector(".tabbed-labels")?.querySelectorAll("label")
+      if (!labels) continue
+      for (const tab of tabs) {
+        const label = Array.from(labels).find(item => item.htmlFor && item.innerText.trim() === tab)
+        const input = label && document.getElementById(label.htmlFor)
+        if (input) {
+          input.checked = true
+          break
+        }
+      }
+    }
+  }
+  {% endif %}
+  const id = location.hash.slice(1)
+  const target = id && document.getElementById(id)
+  if (target?.name?.startsWith("__tabbed_")) target.checked = true
+})()
+</script>

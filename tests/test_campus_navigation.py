@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from xml.etree import ElementTree
 
 from selectolax.lexbor import LexborHTMLParser
 
@@ -14,6 +15,37 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinderTests(unittest.TestCase):
+    def test_map_ids_coordinates_and_links_are_validated(self):
+        point = ["hall", "礼堂", 5, 8, "halls", "北礼堂"]
+
+        def attach(*points):
+            pages = [{"url": "main-campus/halls/", "sections": [["北礼堂", "north"]]}]
+            finder.add_map_points(pages, {
+                "main": {"width": 10, "height": 40, "points": {"生活": points}},
+            })
+            return pages[0]["points"]
+
+        self.assertEqual(attach(point), [{
+            "id": "main-hall", "name": "礼堂", "group": "生活",
+            "x": .5, "y": .2, "section": "north",
+        }])
+        self.assertNotIn("section", attach(point[:-1])[0])
+        with self.assertRaises(ValueError):
+            attach(point, point)
+        for pos, value in [(0, "../"), (0, ""), (1, " "), (2, 0), (2, 11), (3, 40),
+                           (4, "removed"), (5, "改名后的地点")]:
+            with self.subTest(pos=pos, value=value), self.assertRaises(ValueError):
+                attach([*point[:pos], value, *point[pos + 1:]])
+
+    def test_map_coordinates_use_the_actual_campus_artwork(self):
+        maps = json.loads((ROOT / "hooks/campus-points.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(maps), {"main", "shungeng"})
+        for campus, data in maps.items():
+            drawing = ElementTree.parse(ROOT / f"docs/assets/images/map-{campus}.svg").getroot()
+            self.assertEqual(drawing.get("viewBox"), f"0 0 {data['width']} {data['height']}")
+            self.assertEqual(set(data["points"]), {"教学", "生活", "公寓", "运动", "餐饮"})
+            self.assertTrue(all(data["points"].values()))
+
     def test_contacts_preserve_groups_line_breaks_and_notes(self):
         page = LexborHTMLParser("""
             <h2 id="_8">十六、文学院</h2>
@@ -65,10 +97,23 @@ class FinderTests(unittest.TestCase):
                 targets = {campus + a.attrs["href"] for campus in links
                            for a in finder.article(folder, campus).css(".ujn-place-list a[href]")}
                 self.assertEqual(targets, {row["url"] for row in entries})
+                points = set()
                 for row in entries:
                     page = finder.article(folder, row["url"])
                     for label, anchor in row["sections"]:
                         self.assertEqual(page.css_first(f'h2[id="{anchor}"]').text(strip=True), label)
+                    for point in row.get("points", []):
+                        self.assertNotIn(point["id"], points)
+                        points.add(point["id"])
+                        self.assertTrue(point["id"].startswith(row["url"].split("-campus/")[0] + "-"))
+                        if "section" in point:
+                            self.assertIn(point["section"], [anchor for _, anchor in row["sections"]])
+                maps = json.loads((ROOT / "hooks/campus-points.json").read_text(encoding="utf-8"))
+                self.assertEqual(points, {
+                    campus + "-" + point[0] for campus, data in maps.items()
+                    for group in data["points"].values() for point in group
+                })
+                self.assertTrue({"main-t10", "main-library", "shungeng-library", "shungeng-arts"} <= points)
             else:
                 tables = {path: finder.article(folder, path) for path in links}
                 count = sum(len(page.css("tbody tr")) for page in tables.values())
@@ -106,9 +151,33 @@ class NavigationTests(unittest.TestCase):
                 today = LexborHTMLParser(markup).css_first("[data-ujn-today]")
                 keys = {"data-term-start", "data-term-weeks", "data-term-exams"}
                 old = LexborHTMLParser(html).css_first("[data-ujn-today]")
-                self.assertEqual(set(today.attributes), set(old.attributes) | keys)
+                self.assertEqual(set(today.attributes), set(old.attributes) | keys | {"data-terms"})
+                self.assertEqual(len(json.loads(today.attrs["data-terms"])), 3)
                 for key in keys:
                     self.assertEqual(today.attrs[key], term.attrs[key])
+        page.file.src_uri = "tools/timetable.md"
+        planner = (ROOT / "docs/tools/timetable.md").read_text(encoding="utf-8")
+        result = home.on_page_content(planner, page=page, files=files)
+        target = LexborHTMLParser(result).css_first("[data-ujn-timetable]")
+        for key in keys:
+            self.assertEqual(target.attrs[key], term.attrs[key])
+        self.assertEqual(target.attrs["data-terms"], today.attrs["data-terms"])
+        periods = json.loads(target.attrs["data-periods"])
+        self.assertEqual(len(periods), 11)
+        self.assertEqual(periods[0], ["08:00", "08:50"])
+        self.assertEqual(periods[-1], ["20:55", "21:45"])
+
+    def test_calendar_rejects_overlap_partial_week_errors_and_out_of_order_periods(self):
+        fall = '<div data-term-start="2026-09-07" data-term-weeks="20" data-term-exams="19"></div>'
+        summer = '<div data-term-start="2027-07-05" data-term-end="2027-07-23" data-term-weeks="3" data-term-exams="0"></div>'
+        periods = '<p data-class-period>第 1 节<time>08:00</time><time>08:50</time></p>'
+        terms, slots = home.read_calendar(fall + summer + periods)
+        self.assertEqual(terms[-1]["until"], "2027-07-23")
+        self.assertEqual(slots, [["08:00", "08:50"]])
+        for bad in [fall + fall, summer + fall, summer.replace("07-23", "07-26"), periods + periods,
+                    periods.replace("08:50", "07:55"), periods + periods.replace("第 1", "第 2")]:
+            with self.assertRaises(ValueError):
+                home.read_calendar(bad)
 
     def test_invalid_calendar_configuration_fails_build(self):
         page = SimpleNamespace(file=SimpleNamespace(src_uri="index.md"))
@@ -117,3 +186,46 @@ class NavigationTests(unittest.TestCase):
             files = SimpleNamespace(get_file_from_path=lambda path: SimpleNamespace(content_string=data))
             with self.assertRaises(ValueError):
                 home.on_page_content(home.MARKER, page=page, files=files)
+
+
+class MobileContentsTests(unittest.TestCase):
+    article = ('<h1>地点通</h1><h2 id="first">第一节<a class="headerlink" href="#first">¶</a></h2>'
+               '<h3 id="子标题">位置 &amp; 交通</h3><h2>无锚点</h2><h4 id="x">四级</h4>'
+               '<h2 id="last">&lt;最后&gt;</h2>')
+
+    def render(self, src="site-guide/main-campus/index.md", html=None, **meta):
+        page = SimpleNamespace(file=SimpleNamespace(src_uri=src), meta=meta,
+                               content=self.article if html is None else html)
+        for _ in range(2):
+            navigation.on_page_context({}, page=page)
+        return page.content
+
+    def test_real_sections_after_title_without_permalinks_or_search_noise(self):
+        content = self.render()
+        tree = LexborHTMLParser(content)
+        self.assertEqual(len(tree.css(".ujn-mobile-toc")), 1)
+        menu = tree.css_first("h1 + details.ujn-mobile-toc[data-pagefind-ignore]")
+        self.assertNotIn("open", menu.attrs)
+        self.assertEqual(menu.css_first("summary").text(), "本页目录 · 3 节")
+        self.assertEqual([a.attrs["href"] for a in menu.css("a")], ["#first", "#子标题", "#last"])
+        self.assertEqual([a.text() for a in menu.css("a")], ["第一节", "位置 & 交通", "<最后>"])
+        self.assertEqual(menu.css_first("li.ujn-mobile-toc__sub").text(), "位置 & 交通")
+        self.assertIn(self.article.split("</h1>")[1], content)
+
+    def test_no_clutter_on_interactive_or_short_pages(self):
+        for src in ["tools/index.md", "tools/timetable.md", "index.md", "pets/index.md",
+                    "green-book/scholarship/zongce-calculator.md"]:
+            self.assertNotIn("ujn-mobile-toc", self.render(src))
+        for html in ["", "<h1>第一篇</h1><h2 id='one'>一节</h2>", self.article[12:],
+                     self.article + '<div data-room-plan></div>',
+                     self.article + '<div class="ujn-card-links"></div>',
+                     self.article + '<div data-arrival-progress></div>']:
+            self.assertEqual(self.render(html=html), html)
+        self.assertEqual(self.render(hide=["toc"]), self.article)
+
+    def test_hidden_toc_cannot_override_dynamic_fragments(self):
+        page = SimpleNamespace(file=SimpleNamespace(src_uri="site-guide/main-campus/teaching-10.md"),
+                               meta={"hide": ["toc"]}, content=self.article, toc=["chapter"])
+        navigation.on_page_context({}, page=page)
+        self.assertEqual(page.toc, [])
+        self.assertEqual(page.content, self.article)

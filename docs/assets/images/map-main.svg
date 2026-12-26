@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1234">
+  <title>济南大学主校区南北苑示意图</title>
+  <defs>
+    <path id="north" d="M169 127 447 166 495 225 422 294 392 358 728 389 746 334 1060 348 1097 406Q1200 508 1322 477L1424 451 1471 391 1676 393 1691 466 1932 430 1974 291 2243 336 2175 601 1837 664 1633 691 1296 738 1002 708 999 761 820 758 820 660 782 671 771 785 287 784 314 676 384 657 258 618 105 544Z"/>
+    <path id="south" d="M303 959H605V819H799V938L994 925Q1144 956 1213 1016L1185 1058 922 1067 778 1079 641 1118 558 1135V1204H307Z"/>
+    <g id="tree"><circle cx="1" cy="3" r="8" fill="#6db493"/><circle r="8" fill="#8cce9c"/><circle cx="-2" cy="-2" r="4.5" fill="#a0dcaf"/></g>
+    <pattern id="woods" width="58" height="50" patternUnits="userSpaceOnUse">
+      <use href="#tree" x="9" y="12"/><use href="#tree" x="40" y="35"/>
+    </pattern>
+    <g id="pitch">
+      <rect width="99" height="151" rx="48" fill="#efaa91"/>
+      <rect x="6" y="6" width="87" height="139" rx="43" fill="none" stroke="#ffddcb" stroke-width="2"/>
+      <rect x="14" y="14" width="71" height="123" rx="35" fill="#8bce99"/>
+      <g stroke="white" opacity=".85" fill="none" stroke-width="1.6">
+        <path d="M24 34h51v84H24ZM24 76h51M37 34v15h25V34m0 84v-15H37v15"/>
+        <circle cx="49.5" cy="76" r="11"/>
+      </g>
+    </g>
+    <g id="court"><rect width="34" height="58" rx="3" fill="#f7bb96"/><path d="M5 5h24v48H5zM5 29h24" stroke="#fff1d4" stroke-width="1.6" fill="none"/><circle cx="17" cy="29" r="5" stroke="#fff1d4" fill="none"/></g>
+    <g id="block"><rect y="3" width="66" height="18" rx="3" fill="#cbd6e3"/><rect width="66" height="18" rx="3" fill="#e0e7f0" stroke="#cbd6e3" stroke-width="1.5"/></g>
+  </defs>
+  <rect width="2400" height="1234" fill="#edf1f5"/>
+  <g fill="none" stroke="#fff" stroke-width="15"><path d="M0 53L2400 242M2220 0 2280 1234M70 0 289 1050M0 931H597M1200 1234V673M1508 1234 1412 0M1924 1190 1829 429M50 335H2313M32 1090 2400 918"/></g>
+  <g fill="#f6f7ef" stroke="#c9d9d3" stroke-width="4" stroke-dasharray="9 5"><use href="#north"/><use href="#south"/></g>
+  <g fill="#c2e9bf">
+    <path d="M786 417H975V485L937 551H873V460H786Z"/>
+    <path id="forest" d="M989 417H1076Q1156 486 1254 512V575H983L940 561Z"/>
+    <path d="M357 706 462 603 645 539 763 558V770H520L445 727H357Z"/>
+    <path d="M1279 619 1360 592V665H1302ZM1426 465 1458 445 1551 456V538H1469L1437 520Z"/>
+    <rect x="1532" y="532" width="168" height="128" rx="8"/>
+    <rect x="555" y="1005" width="153" height="55" rx="5"/>
+    <rect x="309" y="494" width="60" height="82" rx="8"/>
+    <path d="M1332 717 1521 677 1530 652 1584 668 1470 700Z"/>
+    <path d="M1703 504 1829 471 1931 465 1906 549 1827 582 1717 577Z"/>
+  </g>
+  <g fill="url(#woods)" opacity=".7">
+    <use href="#forest"/>
+    <path d="M467 654 509 610 569 664 425 706Z M677 573H764V621H677Z M1228 559 1289 545 1348 605 1301 646Z"/>
+    <rect x="1529" y="561" width="48" height="86"/><rect x="1651" y="560" width="43" height="83"/>
+    <rect x="830" y="869" width="375" height="47"/>
+    <rect x="557" y="1009" width="148" height="46" opacity=".55"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round">
+    <path d="M142 339 751 397 978 403 1078 410 1252 505 1410 468 1462 443 1586 455 1696 447M261 152 251 271 244 351 266 444 254 489M151 245 447 273M372 199 351 349M160 404 359 421M128 496 375 523M109 547 430 597 440 623M297 372 314 591M368 373V561H480V377"/>
+    <path d="M482 423H615M530 394V527M607 394V539M495 469H776M699 441V517M778 340V654M779 408H975M840 343V407M973 364V481L921 585 1004 615M980 408 992 543 1218 549 1255 505M1110 434 1078 553"/>
+    <path d="M315 692H452L568 678H761M393 669V773M454 609 601 704 465 729M595 700 750 602 918 583M723 764V615M642 673V757M781 578H1278L1301 665H1883M836 562V749M911 580V758M1001 629V751M821 666H1264M1168 590V735M1274 601 1442 581 1548 551M1365 583V685M1516 564V680M1697 438V680"/>
+    <path d="M1255 505 1289 550 1409 513 1467 466M1556 451V538M1673 447V544M1582 541V650M1654 541V671M1536 587H1692M1534 623H1684M1706 581H1900L1968 360 2194 395M1858 663 1939 424 2168 457M1864 552H2197M2090 614 2136 306"/>
+    <path d="M315 966 912 967 986 977 1190 1037M463 967V1201M556 970V1124M557 1003H719V1061H562M793 949V1064M618 819V989M711 937H614"/>
+  </g>
+  <path d="M0 556Q265 668 400 634L617 536Q701 563 788 550T991 578Q1144 624 1322 579L1453 518 1519 540 1529 522" fill="none" stroke="#80ceec" stroke-width="36"/>
+  <path d="M0 543Q265 655 400 621L617 523Q701 550 788 537T991 565Q1144 611 1322 566L1453 505 1509 527 1519 509" fill="none" stroke="#a9e5fa" stroke-width="4"/>
+  <g fill="none" stroke-linecap="round">
+    <path id="roads" d="M167 0 14 1234M0 811Q810 824 1360 749L2396 690M2251 0 2244 1234"/>
+    <use href="#roads" stroke="#edcf96" stroke-width="42"/><use href="#roads" stroke="#ffeab9" stroke-width="37"/>
+    <use href="#roads" stroke="white" opacity=".95" stroke-width="2.5" stroke-dasharray="14 8"/>
+    <path d="M408 569 494 656M620 502V591M920 594 957 538M1257 555V611M1514 496 1510 565M784 728V876" stroke="#fff" stroke-width="12"/>
+  </g>
+  <use href="#pitch" x="380" y="391"/><use href="#pitch" x="350" y="983"/>
+  <g><use href="#court" x="495" y="432"/><use href="#court" x="495" y="492"/><use href="#court" x="379" y="1144"/><use href="#court" x="415" y="1144"/><use href="#court" x="693" y="829"/><use href="#court" x="731" y="829"/><use href="#court" x="328" y="384"/><use href="#court" x="858" y="706"/><use href="#court" x="1481" y="401"/><use href="#court" x="1519" y="401"/></g>
+  <g stroke="#bbcee9" fill="#d6e5fb" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M312 703h67v21h-67ZM306 748h74v18h-74ZM155 446l54 9-3 19-54-8ZM174 282v22l68 9-4 16-81-12 4-34ZM401 733h26v10h25v17h-51ZM460 743h50v20h-50Z"/>
+    <path d="M528 647h28v-16l84-22v27l-82 18v12h-30ZM649 681h55v12h9v37h-64ZM697 634h73v21h-73ZM1366 628h65v-24h57v32h17v25h-87v19h-52Z"/>
+    <path d="M1269 527q105 5 163-58l19 20q-60 60-180 61ZM1560 470h113v23h-113ZM1564 505h108v10h9v15h-9v9h-108v-9h-7v-15h7ZM1876 604h42v-44l104 12v22l-65-6v36h-81Z"/>
+    <path d="M1985 330l31 5 5-11 66 9v9l25 3-6 27-128-17ZM1927 515h36l3-88 124 19-5 28-96-7-1 42h75v30h-136ZM2157 331l70 13-6 20-35-5-3 18 34 6-6 22-64-11Z"/>
+    <path d="M326 443h37v45h-37ZM327 562h35v-7h-35ZM183 224v-55l74 8 2-15-88-10-5 71Z"/>
+  </g>
+  <g fill="#facd9d" stroke="#efb67f" stroke-width="2">
+    <rect x="626" y="433" width="69" height="38" rx="4"/><rect x="923" y="630" width="60" height="34" rx="4"/>
+    <rect x="300" y="245" width="84" height="29" rx="5" transform="rotate(5 339 259)"/><rect x="1051" y="621" width="112" height="39" rx="5"/>
+    <rect x="720" y="983" width="63" height="65" rx="5"/>
+  </g>
+  <g>
+    <use href="#block" x="498" y="398"/><use href="#block" x="538" y="433"/>
+    <use href="#block" x="841" y="586"/><use href="#block" x="841" y="631"/><use href="#block" x="843" y="675"/>
+    <use href="#block" x="930" y="677"/><use href="#block" x="922" y="721"/>
+    <use href="#block" x="1010" y="680"/><use href="#block" x="1093" y="680"/>
+    <use href="#block" x="1191" y="631"/><use href="#block" x="1199" y="673"/><use href="#block" x="1199" y="713"/>
+    <use href="#block" x="188" y="262"/><use href="#block" x="292" y="292"/>
+    <use href="#block" x="188" y="200"/><use href="#block" x="147" y="360"/><use href="#block" x="413" y="220"/>
+    <use href="#block" x="478" y="1120"/><use href="#block" x="478" y="1074"/><use href="#block" x="478" y="1022"/>
+    <use href="#block" x="478" y="976"/><use href="#block" x="562" y="976"/><use href="#block" x="643" y="976"/>
+    <use href="#block" x="565" y="1084"/><use href="#block" x="658" y="1070"/>
+    <use href="#block" x="902" y="944"/><use href="#block" x="977" y="952"/><use href="#block" x="1050" y="971"/>
+    <use href="#block" x="1109" y="1016"/><use href="#block" x="810" y="989"/><use href="#block" x="810" y="1024"/>
+    <use href="#block" x="790" y="455"/><use href="#block" x="790" y="489"/><use href="#block" x="790" y="523"/>
+    <use href="#block" x="796" y="355"/><use href="#block" x="875" y="355"/><use href="#block" x="994" y="355"/>
+    <use href="#block" x="796" y="381"/><use href="#block" x="875" y="381"/><use href="#block" x="994" y="381"/>
+    <use href="#block" x="262" y="172"/><use href="#block" x="337" y="182"/><use href="#block" x="262" y="205"/><use href="#block" x="337" y="215"/>
+    <use href="#block" x="128" y="512"/><use href="#block" x="209" y="522"/><use href="#block" x="254" y="540"/>
+    <use href="#block" x="1748" y="608"/><use href="#block" x="1732" y="633"/>
+  </g>
+  <g fill="#e6d7fc" stroke="#ccb8ee" stroke-width="2">
+    <rect x="745" y="487" width="22" height="51" rx="5"/><rect x="365" y="573" width="50" height="32" rx="5"/>
+    <rect x="1596" y="433" width="73" height="21" rx="4"/><rect x="212" y="422" width="48" height="33" rx="4"/>
+  </g>
+  <g font-family="sans-serif" fill="#508764" font-weight="600" font-size="20" text-anchor="middle">
+    <text x="927" y="470">齐园</text><text x="626" y="1039">芙蓉园</text>
+    <text x="1120" y="602" fill="#267ebb">甲 子 湖</text>
+    <text x="1613" y="613" font-size="17">升华广场</text>
+    <text x="599" y="717" font-size="17">绿泉广场</text>
+    <g fill="#8292a7" font-size="42" letter-spacing="12" opacity=".8"><text x="1083" y="195">北苑</text><text x="817" y="1183">南苑</text></g>
+  </g>
+</svg>

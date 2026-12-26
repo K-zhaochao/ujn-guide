@@ -1,8 +1,43 @@
-"""把正文开头独立的旧返回链接合并到模板的路径导航，不改动正文里的链接。"""
+"""生成路径导航和窄屏正文目录，避免即时导航时在标题下方插入内容。"""
 
+from html import escape
 from urllib.parse import urljoin
 
 from selectolax.lexbor import LexborHTMLParser
+
+
+def on_page_context(context, *, page, **kwargs):
+    """在正文处理完毕后读取真实锚点。折叠目录不影响全文检索或桌面侧栏。"""
+    source = page.file.src_uri
+    # 主题会跟踪被隐藏的目录，在滚动时用章节锚点覆盖门牌、日期等交互状态。
+    # 对明确关闭目录的页面，不再向模板提供目录，正文里的原始锚点仍可访问。
+    if "toc" in (page.meta.get("hide") or []):
+        page.toc = []
+        return context
+    html = page.content or ""
+    if (source in {"index.md", "green-book/scholarship/zongce-calculator.md"}
+            or source.startswith(("tools/", "pets/"))
+            or "</h1>" not in html or "ujn-mobile-toc" in html):
+        return context
+    tree = LexborHTMLParser(html)
+    if tree.css_first("[data-arrival-progress], .ujn-card-links, [data-room-plan]"):
+        return context
+    links = []
+    for heading in tree.css("h2[id], h3[id]"):
+        for mark in heading.css(".headerlink"):
+            mark.decompose()
+        title = " ".join(heading.text().split())
+        anchor = heading.attrs["id"]
+        if not title or not anchor:
+            continue
+        level = ' class="ujn-mobile-toc__sub"' if heading.tag == "h3" else ""
+        links.append(f'<li{level}><a href="#{escape(anchor)}">{escape(title)}</a></li>')
+    if len(links) >= 2:
+        menu = ('<details class="ujn-mobile-toc" data-pagefind-ignore>'
+                f'<summary>本页目录 · {len(links)} 节</summary><ul>{"".join(links)}</ul></details>')
+        # 只插入新目录，不重新序列化公式、SVG、图片及代码示例。
+        page.content = html.replace("</h1>", "</h1>" + menu, 1)
+    return context
 
 
 def on_page_content(html, *, page, **kwargs):

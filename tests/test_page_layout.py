@@ -22,10 +22,15 @@ class PageLayoutTests(unittest.TestCase):
         cases = {'index.md':'home', 'site-guide/index.md':'hub',
                  'site-guide/main-campus/canteen-1.md':'place',
                  'green-book/academic/score-rules.md':'reading',
+                 'green-book/academic/curriculum.md':'curriculum',
+                 'green-book/academic/curriculum/business-school.md':'curriculum',
+                 'green-book/major-transfer/guide.md':'transfer',
                  'phone-book/colleges.md':'directory', 'hometown-groups/index.md':'directory',
                  'campus-life/index.md':'hub', 'clubs/societies/index.md':'hub', 'rules/teaching/student-status.md':'reading',
                  'pets/index.md':'gallery', 'school-calendar/index.md':'calendar',
-                 'tools/index.md':'hub', 'tools/library.md':'tool', 'contribute/index.md':'community',
+                 'tools/index.md':'hub', 'tools/library.md':'tool', 'tools/timetable.md':'tool',
+                 'tools/backup.md':'tool', 'tools/targets.md':'tool', 'tools/offline.md':'tool',
+                 'contribute/index.md':'community',
                  'changelog.md':'updates', 'green-book/scholarship/zongce-calculator.md':'tool'}
         for src, kind in cases.items():
             with self.subTest(src=src):
@@ -33,6 +38,8 @@ class PageLayoutTests(unittest.TestCase):
                 self.assertIn(f'data-page-kind="{kind}"', html)
                 self.assertIn('data-pagefind-body', html)
                 self.assertEqual('calculator.css?' in html, src.endswith('/zongce-calculator.md'))
+                self.assertEqual('community.css?' in html, kind in ['community', 'updates'])
+                self.assertEqual('ujn-contributors.css?' in html, kind == 'community')
                 self.assertIn('<h1>原始标题</h1><p>原始正文</p>', html)
                 self.assertNotIn('<script', html)
 
@@ -116,10 +123,16 @@ class PageLayoutTests(unittest.TestCase):
         self.assertTrue(set('腾讯频道二维码长按保存识别闲置流转') <= set(page_text()))
 
     def test_home_showcase_reflows_and_respects_reduced_motion(self):
-        css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')
+        css = (ROOT / 'docs/assets/stylesheets/home.css').read_text(encoding='utf-8')
+        self.assertIn('assets/stylesheets/home.css?v=', self.render('index.md'))
+        self.assertNotIn('assets/stylesheets/home.css', self.render('tools/timetable.md'))
+        self.assertIn('assets/stylesheets/timetable.css?v=', self.render('tools/timetable.md'))
         self.assertIn('max-width: 740px', css)
+        self.assertIn('prefers-reduced-motion: reduce', css)
         self.assertIn('.ujn-home-campus__cloud, .ujn-home-campus__plane { animation: none; }', css)
         self.assertIn('grid-template-columns: minmax(0, 1fr)', css)
+        self.assertIn('grid-template-columns: repeat(8, minmax(0, 1fr))', css)
+        self.assertIn('grid-template-columns: repeat(4, minmax(0,1fr))', css)
         self.assertNotIn('backdrop-filter', css)
 
     def test_motion_and_mobile_styles_are_present(self):
@@ -134,15 +147,18 @@ class PageLayoutTests(unittest.TestCase):
 
     def test_all_pages_share_chrome_while_reading_width_stays_comfortable(self):
         css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')
-        self.assertIn('.md-grid { max-width: min(80rem, 94%); }', css)
+        self.assertIn('.md-grid { max-width: min(64rem, 94%); }', css)
         self.assertNotIn('body:has(.ujn-page--home) .md-grid', css)
         self.assertIn('@media (min-width: 76.25em)', css)
         self.assertIn('.ujn-page--home { max-width: none;', css)
-        self.assertIn('justify-self: center; max-height: 15rem;', css)
-        self.assertIn('aspect-ratio: 1.35', css)
-        self.assertIn('.ujn-home-campus { position: absolute; inset: 0;', css)
+        home = (ROOT / 'docs/assets/stylesheets/home.css').read_text(encoding='utf-8')
+        self.assertIn('max-height: 15rem;', home)
+        self.assertIn('aspect-ratio: 860/360', home)
+        self.assertIn('.ujn-home-campus { position: absolute; inset: 0;', home)
+        self.assertIn('campus-library.svg', home)
+        self.assertIn('viewBox="0 0 860 360"', (ROOT / 'docs/assets/images/campus-library.svg').read_text(encoding='utf-8'))
         self.assertIn('.ujn-page--reading { max-width: 78ch;', css)
-        self.assertNotIn('.ujn-home-hero::before', css)
+        self.assertNotIn('.ujn-home-hero::before', home)
         self.assertIn('.md-main { background: var(--ujn-surface); background: radial-gradient', css)
         self.assertNotIn('body:has(.ujn-page--home) .md-main { background:', css)
 

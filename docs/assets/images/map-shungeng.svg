@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 788">
+  <title>济南大学舜耕校区示意图</title>
+  <defs>
+    <g id="tree"><circle cx="1" cy="3" r="8" fill="#73b59a"/><circle r="8" fill="#95cfa1"/><circle cx="-2" cy="-2" r="4" fill="#a9dfae"/></g>
+    <pattern id="trees" width="64" height="56" patternUnits="userSpaceOnUse">
+      <use href="#tree" x="12" y="14"/><use href="#tree" x="45" y="38"/>
+    </pattern>
+    <g id="court"><rect width="86" height="48" rx="5" fill="#f3b18d"/><path d="M6 5H80V43H6ZM43 5V43" stroke="#fff6e4" stroke-width="2" fill="none"/><circle cx="43" cy="24" r="8" stroke="#fff6e4" fill="none"/></g>
+  </defs>
+  <rect width="1600" height="788" fill="#edf1f5"/>
+  <g stroke="white" stroke-width="15" fill="none"><path d="M0 33 1593 71M41 0 4 788M161 20 150 786M0 373 1600 456M0 728H1599M532 0V788M1042 0 973 788M1379 0 1154 788"/></g>
+  <path d="M88 48 1590 93 1406 666 83 637Z" fill="#f5f6ee" stroke="#c9d9d3" stroke-width="4" stroke-dasharray="9 5"/>
+  <g fill="#c1e8bc">
+    <path d="M450 235H711V192H982V387L672 374V529H450Z"/>
+    <path d="M713 187 731 93H850V184ZM861 224H975V390H861Z"/>
+    <path d="M980 271H1211V213H1416L1363 387 1264 429 979 405Z"/>
+    <path d="M1416 375 1512 181Q1558 143 1545 237L1413 650 1294 640Z"/>
+    <path d="M682 526H849V592H680Z"/>
+  </g>
+  <g fill="url(#trees)" opacity=".8">
+    <path d="M455 240H629V304H456ZM461 417H627V527H460ZM691 207H842V236H690ZM699 337H833V368H699Z"/>
+    <path d="M1010 303H1194V407H1010ZM1233 232H1398L1318 394H1233ZM1400 437 1511 203 1531 247 1450 419ZM1375 475 1455 503 1393 619 1327 630Z"/>
+    <path d="M711 535H840V590H711Z"/>
+  </g>
+  <path d="M1444 84 1412 289 1344 393 1308 527 1252 788" stroke="#82ceee" stroke-width="41" fill="none"/>
+  <g stroke="white" fill="none" stroke-width="10">
+    <path d="M98 191H661L664 543M299 276H428V538M284 475H428M458 93H672V375M451 231H646M448 398 669 377 857 381 1220 413 1394 456 1489 470"/>
+    <path d="M678 193H1216V420M853 95V607M981 191V601M854 401V523H675V370M641 541H451M1000 515H1224M1127 421V528M110 596H1369"/>
+    <path d="M1434 457a35 35 0 1 1-70 0 35 35 0 1 1 70 0ZM1000 402 1202 274M1008 275 1206 394M765 188V373M680 280H859M706 273 766 237 814 284 763 321Z"/>
+    <path d="M442 86 445 618M100 98H412M92 535H290M678 372V581M125 608 365 628H637M993 418 970 581"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path id="roads" d="M84 58 69 774M10 658 1432 683 1628 49M44 43 1610 77"/>
+    <use href="#roads" stroke="#efcd90" stroke-width="36"/><use href="#roads" stroke="#ffeab9" stroke-width="32"/>
+    <use href="#roads" stroke="white" stroke-width="2" stroke-dasharray="14 8"/>
+  </g>
+  <path d="M334 611V719M1312 446 1475 470" stroke="white" stroke-width="14"/>
+  <g fill="#efb39d">
+    <rect x="139" y="197" width="148" height="326" rx="75"/>
+    <rect x="150" y="207" width="126" height="306" rx="65" fill="none" stroke="#ffe4d5" stroke-width="2"/>
+    <rect x="160" y="217" width="106" height="286" rx="52" fill="#90d09f"/>
+    <path d="M173 258h80V462H173ZM173 360H253M191 258V288H236V258M191 462V432H236V462" fill="none" stroke="white" stroke-width="2"/>
+    <circle cx="213" cy="360" r="18" fill="none" stroke="white" stroke-width="2"/>
+  </g>
+  <use href="#court" x="1001" y="135"/><use href="#court" x="1099" y="135"/>
+  <use href="#court" x="875" y="208"/><use href="#court" x="875" y="268"/><use href="#court" x="875" y="328"/>
+  <g fill="#d4e3fc" stroke="#b7cee7" stroke-width="2.5">
+    <path d="M548 352 600 287 625 310 606 331H623V401H605L584 422 544 376Z"/>
+    <path d="M469 126H605V162H490V180H602V210H469Z M612 145H643V205H612ZM682 442Q763 482 846 442V513H682ZM1011 217H1165V251H1197V276H1138V252H1011Z"/>
+    <path d="M160 111h65v77h-65ZM233 111h61v77h-61ZM299 324H407V463H299Z"/>
+  </g>
+  <g fill="#dfe5ef" stroke="#c2d0e2" stroke-width="2">
+    <path d="M310 201 329 184 362 213 393 184 412 201 384 230 411 257 389 274 363 250 337 274 311 257 340 228Z"/>
+    <path d="M457 544H552V586H457ZM1022 426H1115V467H1022ZM1136 441H1200V474H1136ZM1028 529H1109V578H1028ZM1137 534H1196V556H1137ZM1202 522H1226V592H1202ZM1139 598H1221V626H1139ZM1038 597H1118V626H1038Z"/>
+    <path d="M1243 161h129v42h-24v-21h-76v21h-29Z M100 570H280V588H100ZM1021 99H1308V117H1021ZM153 70H417V92H153ZM468 84H655V109H468Z"/>
+  </g>
+  <g fill="#facd9d" stroke="#efb67f" stroke-width="2"><path d="M892 446H967V482H892ZM309 486 417 487 403 520 416 550 375 560 372 577H342V558L302 547 319 517Z"/><rect x="867" y="563" width="112" height="23" rx="6"/></g>
+  <g fill="#e6d7fc" stroke="#ccb8ee" stroke-width="2"><path d="M859 108H880V163H953V190H859ZM897 493H913V533H897ZM775 611H846V638H775ZM860 609H932V642H860ZM958 610H1024V640H958Z"/></g>
+  <g font-family="sans-serif" text-anchor="middle" font-size="20" font-weight="600" fill="#4e895e">
+    <text x="768" y="287">中心花坛</text>
+    <text x="1356" y="365" fill="#276e9f" transform="rotate(-57 1356 365)">历 阳 河</text>
+    <text x="322" y="636" fill="#575b76">西南门</text><text x="1459" y="482" fill="#575b76">东门</text>
+    <text x="613" y="680" fill="#936b2b" letter-spacing="24">舜玉路</text>
+  </g>
+</svg>

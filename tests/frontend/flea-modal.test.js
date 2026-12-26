@@ -88,6 +88,37 @@ describe('即时导航定位', () => {
     await new Promise(resolve => win.setTimeout(resolve, 1));
     expect(win.scrollTo).toHaveBeenCalledWith(0, 2200);
   });
+  it.each(['shift', 'rounded', 'anchored', 'scrolled', 'replaced'])('长文异步换字体只修正仍在阅读的锚点 %s', async mode => {
+    const heading = doc.createElement('h3');
+    heading.id = 'cs';
+    heading.scrollIntoView = vi.fn();
+    let top = 68;
+    heading.getBoundingClientRect = () => ({ top });
+    doc.body.append(heading);
+    let loaded;
+    doc.fonts = { status: 'loading', ready: new Promise(resolve => { loaded = resolve; }) };
+    win.history.replaceState({}, '', '/ujn-guide/transfer/#cs');
+    subscribers[0]();
+    await new Promise(resolve => win.setTimeout(resolve, 1));
+    expect(heading.scrollIntoView).toHaveBeenCalledOnce();
+    if (mode !== 'anchored') top += 1100;
+    if (mode === 'rounded') win.scrollY = 1;
+    if (mode === 'scrolled') win.scrollY = 320;
+    if (mode === 'replaced') heading.remove();
+    loaded();
+    await doc.fonts.ready;
+    expect(heading.scrollIntoView).toHaveBeenCalledTimes(['shift', 'rounded'].includes(mode) ? 2 : 1);
+  });
+  it('专业检索处理过的片段不会被延时定位覆盖', async () => {
+    doc.body.innerHTML = '<div data-transfer-finder></div>';
+    win.scrollTo = vi.fn();
+    win.history.replaceState({}, '', '/ujn-guide/guide/#find=CS');
+    subscribers[0]();
+    win.history.replaceState({}, '', '#plans');
+    await new Promise(resolve => win.setTimeout(resolve, 1));
+    expect(win.location.hash).toBe('#plans');
+    expect(win.scrollTo).not.toHaveBeenCalled();
+  });
 });
 
 describe('responsive flea-market dialog', () => {

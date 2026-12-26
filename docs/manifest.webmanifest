@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "济南大学校园通",
+  "short_name": "济大校园通",
+  "lang": "zh-CN",
+  "description": "济大学生共同维护的校园指南、双校区地图、电话和个人课表。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1e67ee",
+  "icons": [
+    { "src": "assets/images/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/images/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "我的课表", "url": "tools/timetable/" },
+    { "name": "校区地图", "url": "site-guide/map/" },
+    { "name": "电话大全", "url": "phone-book/" },
+    { "name": "查看校历", "url": "school-calendar/" }
+  ]
+}

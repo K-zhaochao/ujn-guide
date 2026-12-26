@@ -1,76 +1,124 @@
-/* 校历按北京时间计算。在其他时区打开也应得到同一教学周。 */
-const day = 86400000;
-const zone = 8 * 3600000;
-const days = ['一', '二', '三', '四', '五', '六', '日'];
-let midnight;
+/* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
+import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, watchDay, weekday, weekdays } from './schedule.js?v=20261226-1';
+import { agenda } from './agenda.js?v=20261226-1';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
   return (d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日';
 }
 
+function homeCalendar(root, terms) {
+  const panel = root.closest('.ujn-page')?.querySelector('[data-home-agenda]');
+  const updateAgenda = panel && agenda(panel, terms);
+  watchDay(root, today => {
+    const term = termFor(terms, today);
+    const week = termWeek(today, term.start);
+    const active = inTerm(term, today);
+    root.textContent = dateLabel(today) + ' 周' + weekdays[weekday(today)] +
+      ' · ' + (active ? '第 ' + week + ' 周' : '查看校历');
+    if (active) {
+      const kind = document.createElement('span');
+      const exam = examWeek(term, week);
+      kind.className = 'ujn-week-kind' + (exam ? ' is-exam' : '');
+      kind.textContent = exam ? ' 集中考试周' : week % 2 ? ' 单周' : ' 双周';
+      root.append(kind);
+    }
+    if (updateAgenda) updateAgenda(today);
+  });
+}
+
 export function mount(root) {
   if (!root?.isConnected || root.dataset.weekReady) return;
-  const start = Date.parse(root.dataset.termStart);
-  const weeks = Number(root.dataset.termWeeks);
-  const exams = Number(root.dataset.termExams);
+  const terms = termsOf(root);
   const home = root.hasAttribute('data-ujn-today');
   const viewer = root.querySelector('[data-week-view]');
-  if (!Number.isFinite(start) || !weeks || (!home && !viewer)) return;
+  if (!terms.length || (!home && !viewer)) return;
   root.dataset.weekReady = 'true';
-  let today, current, selected;
-  const prev = viewer?.querySelector('[data-prev]');
-  const next = viewer?.querySelector('[data-next]');
-  const reset = viewer?.querySelector('[data-today]');
+  if (home) return homeCalendar(root, terms);
+
+  const get = selector => viewer.querySelector(selector);
+  const prev = get('[data-prev]');
+  const next = get('[data-next]');
+  const reset = get('[data-today]');
+  const jump = get('[data-jump-week]');
+  const open = get('[data-open-week]');
+  const switches = root.querySelector('[data-term-switch]');
+  const summaries = root.querySelectorAll('[data-term-summary]');
+  const tabs = [];
+  let today, current, selected, term;
+  if (switches && terms.length > 1) {
+    for (const item of terms) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.addEventListener('click', () => choose(item));
+      tabs.push(button);
+      switches.append(button);
+    }
+    switches.hidden = false;
+  }
+
+  function choose(item) {
+    term = item;
+    const index = terms.indexOf(term);
+    summaries.forEach((panel, i) => { panel.hidden = index !== i; });
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(index === i)));
+    if (jump) {
+      jump.replaceChildren();
+      for (let n = 1; n <= term.weeks; n++) {
+        jump.add(new Option('第 ' + n + ' 周' + (examWeek(term, n) ? ' · 考试' : ''), n));
+      }
+    }
+    show(termWeek(today, term.start));
+  }
 
   function show(week) {
-    const active = current >= 1 && current <= weeks;
-    const label = '第 ' + week + ' 周';
-    const type = week >= exams ? '集中考试周' : (week % 2 ? '单周' : '双周');
-    if (home) {
-      const weekday = days[(new Date(today).getUTCDay() + 6) % 7];
-      root.textContent = dateLabel(today) + ' 周' + weekday + ' · ' + (active ? label + ' ' + type : '查看校历');
-      return;
-    }
-    selected = Math.max(1, Math.min(weeks, week));
-    const monday = start + (selected - 1) * 7 * day;
-    const status = viewer.querySelector('[role=status]');
-    status.querySelector('strong').textContent = label + ' · ' + type;
-    status.querySelector('span').textContent = dateLabel(monday) + ' — ' + dateLabel(monday + 6 * day);
-    const list = viewer.querySelector('ol');
-    list.replaceChildren(...days.map((name, i) => {
-      const stamp = monday + i * day;
+    selected = Math.max(1, Math.min(term.weeks, week));
+    if (jump) jump.value = String(selected);
+    const monday = term.start + (selected - 1) * WEEK;
+    const type = examWeek(term, selected) ? '集中考试周' : (selected % 2 ? '单周' : '双周');
+    const status = get('[role=status]');
+    status.querySelector('strong').textContent = '第 ' + selected + ' 周 · ' + type;
+    status.querySelector('span').textContent = dateLabel(monday) + ' — ' + dateLabel(Math.min(term.end, monday + 6 * DAY));
+    get('ol').replaceChildren(...weekdays.map((name, i) => {
+      const stamp = monday + i * DAY;
       const li = document.createElement('li');
       const text = document.createElement('span');
       text.textContent = name;
+      li.append(text);
+      if (stamp > term.end) {
+        li.append('—');
+        return li;
+      }
       const date = document.createElement('time');
-      date.dateTime = new Date(stamp).toISOString().slice(0, 10);
+      date.dateTime = iso(stamp);
       date.textContent = new Date(stamp).getUTCDate();
       date.setAttribute('aria-label', dateLabel(stamp) + ' 星期' + name);
       if (stamp === today) date.setAttribute('aria-current', 'date');
-      li.append(text, date);
+      li.append(date);
       return li;
     }));
     prev.disabled = selected === 1;
-    next.disabled = selected === weeks;
-    reset.disabled = !active || selected === current;
-    reset.textContent = !active ? (current < 1 ? '此学期尚未开始' : '此学期已结束')
-      : selected === current ? '本周 · 共 ' + weeks + ' 周' : '回到本周';
+    next.disabled = selected === term.weeks;
+    const inCurrentWeek = current === term && selected === termWeek(today, term.start);
+    reset.disabled = current === term && (!inTerm(term, today) || inCurrentWeek);
+    reset.textContent = inCurrentWeek && inTerm(term, today) ? '本周 · 共 ' + term.weeks + ' 周'
+      : current !== term ? (inTerm(current, today) ? '回到本周' : '回到' + current.name)
+      : today < term.start ? '此学期尚未开始' : today > term.end ? '此学期已结束' : '回到本周';
+    if (open) open.hash = 'day-' + iso(inCurrentWeek && inTerm(term, today) ? today : monday);
     viewer.hidden = false;
   }
 
-  function update() {
-    if (!root.isConnected) return;
-    const now = Date.now() + zone;
-    today = Math.floor(now / day) * day;
-    const follow = !selected || selected === current;
-    current = Math.floor((today - start) / (7 * day)) + 1;
-    show(follow ? Math.max(1, Math.min(weeks, current)) : selected);
-    midnight = setTimeout(update, day - now % day);
-  }
-  prev?.addEventListener('click', () => show(selected - 1));
-  next?.addEventListener('click', () => show(selected + 1));
-  reset?.addEventListener('click', () => show(current));
-  clearTimeout(midnight);
-  update();
+  jump?.addEventListener('change', () => show(Number(jump.value)));
+  prev.addEventListener('click', () => show(selected - 1));
+  next.addEventListener('click', () => show(selected + 1));
+  reset.addEventListener('click', () => choose(current));
+  watchDay(root, stamp => {
+    const follow = !term || (term === current &&
+      selected === Math.max(1, Math.min(term.weeks, termWeek(today, term.start))));
+    today = stamp;
+    current = termFor(terms, today);
+    if (follow) choose(current);
+    else show(selected);
+  });
 }

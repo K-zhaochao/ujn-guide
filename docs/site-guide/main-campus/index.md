@@ -16,6 +16,8 @@ tags:
     </div>
     [🔗 在高德地图中打开](https://surl.amap.com/2aWqcPwM9is){ target="_blank" }
 
+[在校区地图上找地点](../map.md#main){ .md-button }
+
 ![主校区地图](../../assets/images/地点通/济大主校区建筑/主校区地图.webp)
 
 ---
@@ -42,7 +44,7 @@ tags:
 
 - [:material-school: **第9教学楼（水利与环境学院）**](teaching-9.md)
 
-- [:material-school: **第10教学楼**](teaching-10.md)
+- [:material-school: **第10教学楼** <small>按门牌找教室、六层平面图</small>](teaching-10.md)
 
 - [:material-school: **第11教学楼**](teaching-11.md)
 

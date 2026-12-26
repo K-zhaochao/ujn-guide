@@ -1,5 +1,5 @@
 # 站点构建依赖。修改版本后运行严格构建、测试和审计。图片工具使用 package-lock.json 锁定的 sharp。
 mkdocs-material==9.7.7
-mkdocs-mermaid2-plugin==1.2.3
 mkdocs-glightbox==0.5.2
+latex2mathml==3.81.1
 pymdown-extensions==11.0.1

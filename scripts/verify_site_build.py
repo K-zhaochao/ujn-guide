@@ -18,8 +18,34 @@ REQUIRED_FILES = (
     SITE_DIR / "pagefind" / "pagefind.js",
     SITE_DIR / "site-guide" / "finder.json",
     SITE_DIR / "phone-book" / "finder.json",
-    SITE_DIR / "assets" / "images" / "campus-tour.svg",
-    *(SITE_DIR / "javascripts" / name for name in ("finder.js", "campus-index.js", "calendar.js", "select-menu.js")),
+    SITE_DIR / "green-book" / "academic" / "curriculum" / "programs.json",
+    SITE_DIR / "site-guide" / "map" / "index.html",
+    SITE_DIR / "site-guide" / "main-campus" / "teaching-10" / "index.html",
+    SITE_DIR / "tools" / "timetable" / "index.html",
+    SITE_DIR / "tools" / "targets" / "index.html",
+    SITE_DIR / "tools" / "offline" / "index.html",
+    SITE_DIR / "tools" / "backup" / "index.html",
+    SITE_DIR / "assets" / "workbook" / "fflate.js",
+    SITE_DIR / "assets" / "workbook" / "fflate-LICENSE.txt",
+    SITE_DIR / "campus-pack.bin",
+    SITE_DIR / "campus-pack.json",
+    SITE_DIR / "campus-sw.js",
+    SITE_DIR / "manifest.webmanifest",
+    *(SITE_DIR / "assets" / "images" / name for name in (
+        "campus-tour.svg", "campus-library.svg", "map-main.svg", "map-shungeng.svg", "map-card.svg",
+        "app-192.png", "app-512.png", "app-icon.svg", "shortcuts.svg",
+    )),
+    *(SITE_DIR / "assets" / "stylesheets" / name for name in (
+        "home.css", "navigation.css", "campus-map.css", "timetable.css", "targets.css",
+        "offline.css", "backup.css", "quick-access.css", "room-plan.css", "curriculum.css", "transfer.css",
+    )),
+    *(SITE_DIR / "javascripts" / name for name in (
+        "finder.js", "campus-index.js", "calendar.js", "select-menu.js", "search.js", "personal.js",
+        "saved.js", "agenda.js", "arrival.js", "schedule.js", "timetable.js", "campus-map.js", "targets.js",
+        "offline.js", "offline-pack.js", "schedule-transfer.js", "navigation.js", "contacts.js",
+        "backup.js", "workbook.js", "quick-access.js", "directory.js", "photos.js",
+        "room-plan.js", "room-index.js", "curriculum.js", "major-names.js", "transfer.js",
+    )),
     SITE_DIR / ZONGCE_PAGE,
     *(SITE_DIR / "assets" / "zongce-calculator" / name for name in (
         "calculator-core.js", "calculator.js", "calculator.css",
@@ -83,7 +109,7 @@ def main() -> None:
     except SiteBuildVerificationError as error:
         print(f"[verify-site] {error}", file=sys.stderr)
         raise SystemExit(1) from error
-    print(f"[verify-site] 通过：{file_count} 个 Pagefind 文件，已验证宠物页与综测计算器")
+    print(f"[verify-site] 通过，{file_count} 个 Pagefind 文件，已检查地图、课表、成绩规划、离线包、图鉴与综测计算器")
 
 
 if __name__ == "__main__":

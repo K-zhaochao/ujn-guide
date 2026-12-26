@@ -1,4 +1,6 @@
 /* 门牌号只作完整的数字匹配。例：一教 ≠ 十一教，学1 ≠ 学10。 */
+import { building, roomQuery, positionOf } from './room-index.js?v=20261226-1';
+
 const cache = new Map();
 const base = new URL('../', import.meta.url);
 const folders = { phone: 'phone-book/', place: 'site-guide/' };
@@ -35,6 +37,11 @@ function number(text) {
 
 function clean(text) {
   return text.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+    .replace(/^j0?(\d{1,2})$/, '$1教')
+    .replace(/([一二三四五六七八九]|\d+)餐(?:厅)?$/g, '$1食堂')
+    .replace(/寝室|宿舍楼/g, '宿舍')
+    .replace(/(?:学|宿舍|公寓)([一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九])(?:号楼)?$/g,
+      (_, numeral) => '公寓' + number(numeral))
     .replace(/([一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九])(?=教|食堂|学术报告厅|号楼)/g, number)
     .replace(/第(?=\d)/g, '').replace(/(教学楼|食堂)(\d+)/g, '$2$1')
     .replace(/(\d+)教(?:学楼)?/g, '$1教学楼')
@@ -50,7 +57,60 @@ function placeTerms(value) {
     .split(/\s+/).filter(Boolean).map(clean);
 }
 
+// 地图和地点检索共享别名、门牌边界与同一份构建索引。
+export async function mapPoints() {
+  const pages = await index('place');
+  return pages.flatMap(page => (page.points || []).map(point => {
+    const label = page.sections.find(([, id]) => id === point.section)?.[0] || '';
+    return {
+      ...point, campus: page.campus,
+      detail: link('place', page.url + (point.section ? '#' + point.section : '')),
+      keywords: [point.name, point.group, page.name.includes('其他') ? '' : page.name,
+        point.group === '公寓' ? '' : label, page.campus, point.section ? '' : page.note],
+    };
+  }));
+}
+
+export function filterPoints(points, query) {
+  if (roomQuery(query)) return points.filter(point => point.id === 'main-t10');
+  const terms = placeTerms(query);
+  return points.filter(point => {
+    const labels = point.keywords.map(clean);
+    return terms.every(term => labels.some(label => label.includes(term)));
+  });
+}
+
+// 课表只链接到唯一匹配的公开建筑。教室号和自由填写的文字留在当前页面。
+export function venue(points, value) {
+  const text = value.normalize('NFKC').trim().replace(/^中心校区/, '主校区')
+    .replace(/^舜耕(?!校区)/, '舜耕校区');
+  const campus = text.match(/^(主校区|舜耕校区)/)?.[0];
+  const building = text.slice(campus?.length || 0).trim()
+    .replace(/(?:[\s·#-]+|(?<=[教楼馆]))[A-Za-z]?\d{2,5}(?:室|教室)?$/i, '');
+  const name = clean(building);
+  if (!name) return null;
+  const matches = points.filter(p => (!campus || p.campus === campus) && clean(p.name) === name);
+  if (matches.length !== 1) return null;
+  const point = matches[0];
+  return { label: point.campus + ' · ' + point.name, url: link('place', 'map/#' + point.id) };
+}
+
+function mapUrl(page, words, section) {
+  let candidates = (page.points || []).filter(point => point.section === section);
+  if (candidates.length > 1) candidates = candidates.filter(p => words.some(word => clean(p.name) === word));
+  if (candidates.length !== 1) return undefined;
+  return link('place', 'map/#' + candidates[0].id);
+}
+
 export function findPlaces(pages, value) {
+  const target = roomQuery(value);
+  if (target) {
+    const page = pages.find(p => p.url === building);
+    if (!page) return [];
+    return [{ campus: page.campus, title: page.name + ' · ' + target.title,
+      detail: target.room ? target.floor + ' 楼 · ' + positionOf(target) : '查看门牌和楼梯位置',
+      url: link('place', page.url + '#' + target.fragment), map: mapUrl(page, []), rank: 0 }];
+  }
   const words = placeTerms(value);
   if (!words.length) return [];
   const hits = [];
@@ -66,10 +126,12 @@ export function findPlaces(pages, value) {
     });
     if (parts.length) {
       for (const [label, id] of parts) {
-        hits.push({ campus, title: label, detail: name, url: link('place', url + '#' + id), rank: 0 });
+        hits.push({ campus, title: label, detail: name, url: link('place', url + '#' + id),
+          map: mapUrl(page, words, id), rank: 0 });
       }
     } else if (titleMatch || matches(clean(name + ' ' + note))) {
-      hits.push({ campus, title: name, detail: note, url: link('place', url), rank: titleMatch ? 0 : 1 });
+      hits.push({ campus, title: name, detail: note, url: link('place', url),
+        map: mapUrl(page, words), rank: titleMatch ? 0 : 1 });
     }
   }
   return hits.sort((a, b) => a.rank - b.rank);
@@ -94,6 +156,13 @@ export function findPhones(groups, value) {
   return hits.sort((a, b) => a.rank - b.rank);
 }
 
+// 仅电话首页使用。沿用搜索索引和真实的部门锚点，号码更新时不必再改快捷入口。
+export async function phoneRows() {
+  const groups = await index('phone');
+  return groups.flatMap(group => group.rows.map(([title, lines]) =>
+    ({ title, lines, detail: group.name, url: link('phone', group.url) })));
+}
+
 export async function lookup(kind, value) {
   const data = await index(kind);
   return kind === 'phone' ? findPhones(data, value) : findPlaces(data, value);
@@ -111,25 +180,130 @@ export function isCampusTour(query) {
 
 // 全站搜索只补充少量明确的入口，不取代 Pagefind 的全文结果。
 const destinations = new Map([
-  ['转专业', ['转专业须知', 'green-book/major-transfer/guide/']],
+  ['课表', ['我的课表与日程', 'tools/timetable/']],
+  ['我的课表', ['我的课表与日程', 'tools/timetable/']],
+  ['日程', ['我的课表与日程', 'tools/timetable/']],
+  ['离线', ['离线包与添加到主屏幕', 'tools/offline/']],
+  ['离线包', ['下载校园通离线包', 'tools/offline/']],
+  ['添加到主屏幕', ['把校园通添加到主屏幕', 'tools/offline/']],
+  ['安装校园通', ['把校园通添加到主屏幕', 'tools/offline/']],
+  ['地图', ['主校区和舜耕校区地图', 'site-guide/map/']],
+  ['校区地图', ['主校区和舜耕校区地图', 'site-guide/map/']],
+  ['校园地图', ['主校区和舜耕校区地图', 'site-guide/map/']],
+  ['主校区地图', ['主校区地图', 'site-guide/map/#main']],
+  ['舜耕校区地图', ['舜耕校区地图', 'site-guide/map/#shungeng']],
+  ['补考', ['缓补考与重修须知', 'green-book/academic/retake/']],
+  ['挂科', ['缓补考与重修须知', 'green-book/academic/retake/']],
+  ['重修', ['缓补考与重修须知', 'green-book/academic/retake/']],
+  ['绩点', ['成绩与绩点规则', 'green-book/academic/score-rules/']],
+  ['成绩规划', ['期末分数与目标 GPA 试算', 'tools/targets/']],
+  ['期末', ['期末要考多少分', 'tools/targets/']],
+  ['期末成绩', ['期末要考多少分', 'tools/targets/']],
+  ['期末要考多少分', ['期末要考多少分', 'tools/targets/']],
+  ['总评', ['期末要考多少分', 'tools/targets/']],
+  ['绩点规划', ['目标 GPA 试算', 'tools/targets/#gpa']],
+  ['目标绩点', ['目标 GPA 试算', 'tools/targets/#gpa']],
+  ['gpa', ['目标 GPA 试算', 'tools/targets/#gpa']],
+  ['目标gpa', ['目标 GPA 试算', 'tools/targets/#gpa']],
+  ['培养方案', ['各学院培养方案', 'green-book/academic/curriculum/']],
+  ['核心课程', ['按核心课程查专业', 'green-book/academic/curriculum/']],
+  ['专业代码', ['查专业代码与培养方案', 'green-book/academic/curriculum/']],
+  ['毕业学分', ['按专业查培养方案和学分', 'green-book/academic/curriculum/']],
+  ['校园卡', ['校园卡使用指南', 'site-guide/main-campus/campus-card-guide/']],
+  ['校园卡挂失', ['校园卡挂失与补办', 'site-guide/main-campus/campus-card-guide/#q1']],
+  ['校园卡丢了', ['挂失电话与补办流程', 'site-guide/main-campus/campus-card-guide/#q1']],
+  ['一卡通挂失', ['挂失电话与补办流程', 'site-guide/main-campus/campus-card-guide/#q1']],
+  ['校园卡补办', ['校园卡补办流程和地点', 'site-guide/main-campus/campus-card-guide/#replace']],
+  ['补卡', ['校园卡补办流程和地点', 'site-guide/main-campus/campus-card-guide/#replace']],
+  ['校园卡余额', ['查余额和消费流水', 'site-guide/main-campus/campus-card-guide/#account']],
+  ['校园卡密码', ['校园卡密码与消费上限', 'site-guide/main-campus/campus-card-guide/#account']],
+  ['校园卡充值', ['校园卡充值', 'site-guide/main-campus/campus-card-guide/#q2']],
+  ['圈存', ['校园卡充值与圈存机位置', 'site-guide/main-campus/campus-card-guide/#q2']],
+  ['查资料', ['济大资料库', 'tools/library/']],
+  ['历年真题', ['济大资料库', 'tools/library/']],
+  ['转专业', ['转专业指南与历年方案', 'green-book/major-transfer/guide/']],
+  ['转专业条件', ['转专业申请条件', 'green-book/major-transfer/guide/#requirements']],
+  ['转专业要求', ['转专业申请条件', 'green-book/major-transfer/guide/#requirements']],
+  ['转专业申请', ['转专业办理流程', 'green-book/major-transfer/guide/#apply']],
+  ['转专业流程', ['转专业办理流程', 'green-book/major-transfer/guide/#apply']],
+  ['转专业方案', ['按专业查学院方案和往年计划', 'green-book/major-transfer/guide/#plans']],
+  ['转专业名额', ['查转专业历年拟接收计划', 'green-book/major-transfer/guide/#plans']],
   ['奖学金', ['荣誉评选与奖金', 'green-book/scholarship/honor-award/']],
   ['综测', ['综测计算器', 'green-book/scholarship/zongce-calculator/']],
   ['电话', ['电话大全', 'phone-book/']],
   ['找电话', ['电话大全', 'phone-book/']],
   ['找地点', ['地点通', 'site-guide/']],
   ['新生', ['新生指南', 'campus-life/getting-started/']],
+  ['新生报到', ['到校地址和开学清单', 'campus-life/getting-started/']],
+  ['开学清单', ['新生指南', 'campus-life/getting-started/']],
+  ['换设备', ['备份与恢复', 'tools/backup/']],
+  ['备份', ['备份与恢复', 'tools/backup/']],
+  ['恢复备份', ['恢复本机记录', 'tools/backup/#restore']],
+  ['备份与恢复', ['备份与恢复', 'tools/backup/']],
+  ['主校区地址', ['主校区地址与地图', 'campus-life/getting-started/#arrival-main']],
+  ['中心校区地址', ['主校区地址与地图', 'campus-life/getting-started/#arrival-main']],
+  ['舜耕校区地址', ['舜耕校区地址与地图', 'campus-life/getting-started/#arrival-shungeng']],
+  ['学校地址', ['校区地址与报到清单', 'campus-life/getting-started/']],
+  ['入校路线', ['入校路线攻略', 'campus-life/getting-started/#route']],
+  ['到校路线', ['入校路线攻略', 'campus-life/getting-started/#route']],
   ['校历', ['学期周次与考试周', 'school-calendar/', '校历']],
+  ['作息', ['上课时间表', 'school-calendar/#periods']],
+  ['作息时间', ['上课时间表', 'school-calendar/#periods']],
+  ['作息时间表', ['上课时间表', 'school-calendar/#periods']],
+  ['上课时间', ['上课时间表', 'school-calendar/#periods']],
+  ['上课时间表', ['上课时间表', 'school-calendar/#periods']],
+  ['节次', ['上课时间表', 'school-calendar/#periods']],
+  ['几节课', ['上课时间表', 'school-calendar/#periods']],
+  ['学校线上服务', ['学校线上服务', 'tools/#official']],
   ['考试周', ['集中考试周', 'school-calendar/']],
   ['第几周', ['查看教学周', 'school-calendar/']],
 ]);
+
+// 只认固定的学校网址与精确别名。输入搜索词时不向这些站点发送请求。
+const official = [
+  ['智慧济大', 'https://portal.ujn.edu.cn/', '生活', ['智慧济南大学', '智慧济大门户', '学校门户', '统一身份认证']],
+  ['图书馆约座', 'https://seat.ujn.edu.cn/', '学业', ['座位预约', '预约座位', '图书馆座位预约', '图书馆预约', '约座', '选座', '预约自习室', 'seat']],
+  ['教务处官网', 'https://jwc.ujn.edu.cn/', '学业', ['教务处网站']],
+  ['学生办事指南', 'https://jwc.ujn.edu.cn/fwzq/xsfw/bszn.htm', '学业', ['教务处办事指南', '教务办事指南']],
+  ['图书馆官网', 'https://library.ujn.edu.cn/', '学业', ['图书馆网站', '济南大学图书馆官网']],
+  ['主校区开馆时间', 'https://library.ujn.edu.cn/rgzn/kfsj.htm', '学业', ['主校区图书馆时间', '主校区图书馆开放时间', '主校图书馆时间', '主校区图书馆几点开门']],
+  ['校外访问数据库', 'https://library.ujn.edu.cn/sjkdh/CARSIzy.htm', '学业', ['校外访问', '校外访问知网', 'carsi']],
+  ['校园 VPN', 'https://cio.ujn.edu.cn/vpn.htm', '生活', ['济大vpn', '学校vpn', 'vpn']],
+  ['学校官网', 'https://www.ujn.edu.cn/', '生活', ['济大官网', '济南大学官网', '学校网站']],
+  ['本科招生网', 'https://admission.ujn.edu.cn/', '学业', ['本科招生', '招生网', '济大招生网']],
+  ['企业微信激活', 'https://cio.ujn.edu.cn/index/zhjdAPP/qywxjh.htm', '生活', ['智慧济大激活', '企业微信', '激活企业微信', '智慧济大微校园']],
+  ['一网通办指南', 'https://cio.ujn.edu.cn/info/1109/1861.htm', '生活', ['一网通办', '办事大厅', '一网通办登录']],
+];
 
 export async function shortcuts(query) {
   if (query.length < 2 || query.length > 32) return [];
   if (isCampusTour(query)) {
     return [{ label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true }];
   }
-  const target = destinations.get(query);
+  const key = query.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const target = destinations.get(key.replace(/^(?:济大|济南大学|怎么|如何|申请)转专业$/, '转专业'));
   if (target) return [{ label: '直达', title: target[0], url: new URL(target[1], base).href, exact: target[2] }];
+  const transfer = key.match(/^([\p{Script=Han}a-z]{2,18})转专业(?:名额|方案|条件|要求)?$/u) ||
+    query.normalize('NFKC').trim().match(/^转专业\s+([\p{Script=Han}a-zA-Z]{2,18})$/u);
+  if (transfer && !['如何', '怎么', '可以', '能否', '申请', '关于', '济大', '济南大学'].includes(transfer[1])) {
+    const url = new URL('green-book/major-transfer/guide/', base);
+    url.hash = 'find=' + encodeURIComponent(transfer[1]);
+    return [{ label: '转专业', title: '查“' + transfer[1] + '”学院方案与历年计划', url: url.href }];
+  }
+  if (/培养方案|核心课程|毕业学分|专业代码/.test(key)) {
+    try {
+      const mod = await import('./curriculum.js?v=20261226-1');
+      const programs = await mod.programShortcuts(query);
+      if (programs.length) return programs;
+    } catch { /* 原件目录和正文仍可通过全文检索访问。 */ }
+  }
+
+  const service = official.find(([name, , , aliases]) =>
+    key === name.toLowerCase().replace(/\s+/g, '') || aliases.includes(key));
+  if (service) {
+    const [title, url, area] = service;
+    return [{ label: '校方网站', title, url, area, external: true }];
+  }
 
   const term = query.replace(/联系电话|电话号码|电话|联系方式/g, '').trim();
   const phoneIntent = term !== query || /处|办公室|招生|图书馆|医院|保卫|学工|后勤|学院|教务|校园卡|科$|^\d{5,}$/.test(term);

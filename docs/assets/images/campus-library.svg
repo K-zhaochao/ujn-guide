@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" fill="none">
+  <title>济南大学主校区图书馆与广场</title>
+  <defs>
+    <linearGradient id="mountain" x2="0" y2="1">
+      <stop stop-color="#88bbeb"/><stop offset="1" stop-color="#c8f2f2"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".1" y2="1">
+      <stop stop-color="#2374bf"/><stop offset=".43" stop-color="#58b2f6"/><stop offset="1" stop-color="#1760a8"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".9" y2=".3">
+      <stop stop-color="#da2437"/><stop offset=".21" stop-color="#ff5a47"/><stop offset=".64" stop-color="#f83726"/><stop offset="1" stop-color="#bc1830"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".9" y2=".4">
+      <stop stop-color="#b4e792"/><stop offset=".7" stop-color="#79d37b"/><stop offset="1" stop-color="#47bf88"/>
+    </linearGradient>
+    <linearGradient id="tree" x2=".35" y2="1">
+      <stop stop-color="#9ad87f"/><stop offset=".55" stop-color="#4cc392"/><stop offset="1" stop-color="#11928e"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="1" y2=".45">
+      <stop stop-color="#e4f0ff"/><stop offset=".7" stop-color="#fffbee"/>
+    </linearGradient>
+    <pattern id="wing" patternUnits="userSpaceOnUse" width="28" height="99">
+      <path fill="#77aeda" d="M0 0h28v99H0z"/>
+      <path fill="url(#glass)" d="M9 0h18v99H9z"/>
+      <path d="M9 6h18m-18 17h18M9 42h18M9 61h18M9 80h18" stroke="#265f96" stroke-width="3"/>
+      <path d="M9 8h18m-18 17h18M9 44h18M9 63h18M9 82h18M18 0v99" stroke="#c8edff" stroke-width="1.2"/>
+      <path fill="#eff7ff" d="M0 0h7v99H0z"/>
+      <path fill="#98c6eb" d="M7 0h3v99H7z"/>
+      <path stroke="#b3cfe9" stroke-width=".6" d="M0 23h8M0 42h8M0 61h8M0 80h8"/>
+    </pattern>
+    <pattern id="panes" width="13" height="15" patternUnits="userSpaceOnUse">
+      <path d="M0 15V0h13" stroke="#d7f6ff" stroke-width="1.6"/>
+      <path d="M2 15V2h11" stroke="#145895" stroke-width=".8"/>
+    </pattern>
+    <pattern id="grille" width="23" height="14" patternUnits="userSpaceOnUse">
+      <path fill="#2668a8" d="M0 0h23v14H0z"/>
+      <path stroke="#9dd6fd" stroke-width="1" d="M0 3h23M0 6h23M0 9h23M0 12h23"/>
+      <path fill="#c3e4ff" d="M0 0h2v14H0z"/>
+    </pattern>
+    <pattern id="side" width="13" height="20" patternUnits="userSpaceOnUse">
+      <path fill="#2864a5" d="M0 0h13v20H0z"/>
+      <path fill="#619cd3" d="M0 0h13v6H0zM0 6h3v14H0z"/>
+      <path stroke="#c0ebff" d="M0 1h13M0 8h13"/>
+    </pattern>
+    <pattern id="stairs" width="12" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h12v4H0z" fill="#93bce1"/><path d="M0 1h12" stroke="white" stroke-width="1.8"/>
+    </pattern>
+    <g id="tower">
+      <path d="M0 0h33v79H0z" fill="#e2f2ff"/><path d="M33 0h13v79H33z" fill="#98c6ee"/>
+      <path d="M3 0v-4h28v4" fill="#add6fa"/>
+      <path d="M2 7h29M2 14h29M2 21h29M2 28h29M2 35h29M2 42h29M2 49h29M2 56h29M2 63h29M2 70h29" stroke="#82b5eb" stroke-width="3.5" stroke-dasharray="5 2"/>
+      <path d="M37 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6m-6 7h6" stroke="#659fde" stroke-width="4"/>
+    </g>
+    <g id="bush">
+      <path d="M0 14Q0 7 7 8 12 1 17 5 25-5 31 4 39-2 44 6 50 4 51 10 58 9 59 15v6H0Z" fill="currentColor"/>
+      <path d="M2 11q2-5 7-3 4-6 8-3Q26-6 32 4q6-6 12 2 5 0 6 4-9-4-15 0-6-3-10 1-5-3-8 0-7-3-15 0Z" fill="#e1fa8d" opacity=".45"/>
+    </g>
+    <g id="deciduous">
+      <path fill="url(#tree)" d="M0 0c-11 2-18-7-16-14-13-2-13-18-5-24-3-10 0-16 7-19-2-10 4-16 9-15 3-12 18-10 20 2 6 1 10 7 8 15 11 5 11 17 7 22 10 13 4 22-5 24C23-1 16 2 9-1Z"/>
+      <path fill="#cff294" d="M-20-38q-5-15 6-19-3-13 10-16Q3-89 14-72 0-73 2-63q-8-2-8 9-11 0-14 16Z"/>
+      <path fill="#117e85" opacity=".52" d="M-14-11Q-3-5 3-17q9 8 12-7 10 0 14-10 13 18-4 25Q21 6 7-1-9 3-14-11Z"/>
+      <path d="m3 23 2-75M4-19l14-17M4-8l-14-17M5-32l-10-13" stroke="#246782" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="m-9-34 2-5m-6 7-3-1M15-54l3-5M15-44l5-2M7-63l2-2M-3-17l-4-3" stroke="#ade78a" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g id="poplar">
+      <path fill="currentColor" d="M0 0c-10-1-14-11-9-22-2-14 4-27 5-33Q0-84 5-55c4 14 4 20 4 25C14-13 12-2 0 0"/>
+      <path d="M0 10V-43M0-17l7-12M0-9l-7-10" stroke="#147688" stroke-width="1.6"/>
+      <path d="M-9-22Q-9-47 0-66L-3-35Z" fill="#e1faaa" opacity=".6"/>
+    </g>
+    <g id="lamp">
+      <path d="M0 0v-58" stroke="#46668b" stroke-width="2"/>
+      <path d="M0-40q0-12-8-11m8 11q0-12 8-11" stroke="#46668b" stroke-width="1.5"/>
+      <circle cy="-59" r="4.8" fill="#fffce6"/><circle cx="-8" cy="-52" r="3.9" fill="#fffce6"/><circle cx="8" cy="-52" r="3.9" fill="#fffce6"/>
+    </g>
+  </defs>
+  <!-- 雨后晴空与济南南部群山 -->
+  <path fill="#fff" opacity=".84" d="M109 134q14-11 32-8 18-30 44-17 18-37 53-23 49-49 83 5 21-6 26 14 46-9 64 19l-130 2-19 8ZM488 63q8-10 29-11 14-23 34-15 28-45 64-4 20-8 29 10 13-3 18 7l38 3-94 5H553l-15 5ZM700 123q12-23 28-17 19-35 40-21 20-48 58-18 14-16 34-16v74Z"/>
+  <path d="m198 141 96-3 38 3h74m-2-69 65-1m136-5 110-3M65 149h74M704 135h100" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path fill="url(#mountain)" d="M0 231q41-30 65-29l54-30 28 6 44-17 16 3 17-9 13 3 17-4 24 7 37-17 150 46 169-45 31 2 12-8 26-4 19 7 38-15 18 4 27-8 15 6 19-3 21 9v143H0Z"/>
+  <path fill="#8acbe0" d="m0 254 42-15 33-4 37-14 29 2 52-28 31 5 38-20 18 6 21-18 140 41 160-5 54-32 23 2 26-11 22 1 24-12 12 5 21-5 15 6 27-12 35 4v105H0Z"/>
+  <path fill="#73c5b7" d="m0 265 58-4 155-36 62-21 176 25 147-18 49-26 75 2 59-15 79 8v123H0Z"/>
+  <g opacity=".87">
+    <use href="#tower" transform="translate(213 183) scale(.73)"/>
+    <use href="#tower" transform="translate(172 204) scale(.74)"/>
+    <use href="#tower" x="737" y="149"/>
+    <use href="#tower" transform="translate(775 119) scale(1 1.32)"/>
+    <use href="#tower" transform="translate(821 140) scale(.95 1.3)"/>
+    <use href="#tower" x="686" y="171"/>
+  </g>
+  <path fill="#fffef8" d="M252 213h544v65H252z"/><path fill="url(#side)" opacity=".67" d="M252 217h544v60H252z"/>
+  <path fill="#81bfde" d="M47 276h813v84H0z"/>
+  <path fill="#a8edef" d="M35 277h825v83H0z"/>
+  <g stroke="#f9ffff" stroke-linecap="round" opacity=".85">
+    <path d="M22 295h143m12 0h17M93 303h126m-92 9h68m28-13h23M16 337h114m43-10h16" stroke-width="3"/>
+    <path d="M60 301h68m52 17h96m-227 7h89m-20 19h87M6 286h184M61 329h55"/>
+  </g>
+  <path fill="#eff3dd" d="m276 263 584 5v92H92Z"/>
+  <path fill="#b6ddf1" d="m300 272 560 1v9l-477 10-135 68h-42l143-72-198 72h-34z"/>
+  <path fill="#d8e9f6" d="m535 271 325 12v77H232Z"/>
+  <path fill="#fdf7e9" d="m545 273 129 4-21 83H362Z"/>
+  <path stroke="#80acd6" stroke-width="1" opacity=".6" d="m215 336 645-7m-579-27 571-4M387 360l140-84m73 0-81 84m128-84 28 84"/>
+  <!-- 图书馆的挑檐、玻璃中庭、立柱与台阶 -->
+  <g transform="translate(327 92) skewY(3)">
+    <path fill="#78a9d8" d="M-73 57 0 6v161l-73 8z"/>
+    <g transform="matrix(1 -.47 0 .84 -73 57)">
+      <path fill="url(#side)" d="M0 0h72v126H0z"/>
+      <path d="M2 0v128m35-146v157M63-23v165" stroke="#9ecaf0" stroke-width="4"/>
+    </g>
+    <path fill="url(#stone)" d="M0 13h332v144H0z"/>
+    <path fill="#6e9bd3" d="M0 16h332v23H0z"/>
+    <path fill="url(#grille)" d="M0 18h332v13H0z" opacity=".85"/>
+    <path fill="url(#wing)" d="M4 41h110v84H4zM218 41h109v84H218z"/>
+    <path fill="#98bcdc" d="M0 124h332v15H0z"/>
+    <path fill="#346da7" d="M6 130h108v20H6zM217 130h108v16H217z"/>
+    <path d="M27 130v20m30-20v20m30-20v20m150-20v20m30-20v20m30-20v20" stroke="#b5d8ee" stroke-width="3"/>
+    <path fill="#86b7e2" d="M118 25h98v116h-98z"/>
+    <path fill="#16497d" d="M125 22h84v116h-84z"/>
+    <path fill="url(#glass)" d="M128 39h78v74h-78z"/>
+    <path fill="#b1e8ff" opacity=".68" d="m128 74 35-35h16l-51 51zm0 22 57-57h5l-62 62zm27 17 51-49v22l-29 27z"/>
+    <path fill="url(#panes)" d="M128 36h78v77h-78z"/>
+    <path fill="#d8eefe" d="M126 111h82v5h-82z"/>
+    <path fill="#387cb9" d="M138 120h24v17h-24zM172 120h24v17h-24z"/>
+    <path d="M150 120v18m34-18v18" stroke="#effbff" stroke-width="2"/>
+    <path stroke="#fffaee" stroke-width="8" d="M3 33v118M64 33v102m49-112v128m105-128v128M270 33v104m59-104v120"/>
+    <path stroke="#cce5f5" stroke-width="3" d="M7 34v116m61-116v106m49-116v116M222 24v116m52-106v106m59-106v102"/>
+    <path d="M0 35h112M215 35h118M0 125h110m111 0h113" stroke="white" stroke-width="5"/>
+    <path fill="#235084" opacity=".24" d="M-1 14h334v10L10 32l-11 13z"/>
+    <path fill="#3775ad" d="m-14 0-68 54 10 12L4 21z"/>
+    <path fill="#effaff" d="m-14-3-72 56h4l74-51z"/>
+    <path fill="#154684" d="M-14 0h365l-13 22H-3z"/>
+    <path fill="url(#grille)" d="M-13 1h364l-11 15H-6z"/>
+    <path fill="#a0ceec" d="M-6 15h346l-2 5H-4z"/>
+    <path fill="#fff" d="M-17-4h372l-4 6H-13z"/>
+    <path fill="#639dd1" d="M-16-8h367l4 4H-17Z"/>
+    <path stroke="#fbf6dc" stroke-width="2" d="M-4 19h341"/>
+    <path fill="#174980" d="M126 2h79v13h-79z"/>
+    <text x="166" y="12.6" font-size="10" font-weight="bold" letter-spacing="4.4" text-anchor="middle" fill="#fff5cd" font-family="sans-serif">图书馆</text>
+    <path fill="#558dc1" d="M76 138h187v23H76z"/>
+    <path fill="url(#stairs)" d="M124 138h90l24 26H95z"/>
+    <path fill="#28639f" d="M81 144h31l-18 17H81zm145 0h30v17h-15z"/>
+    <path stroke="#fffff4" stroke-width="4" d="M73 139h52l-28 26m164-26h-46l23 26"/>
+  </g>
+  <!-- 广场绿化 -->
+  <g color="#36a993">
+    <use href="#poplar" x="134" y="261"/><use href="#poplar" x="149" y="252"/>
+    <use href="#poplar" x="246" y="252"/><use href="#poplar" x="260" y="257"/>
+    <use href="#poplar" x="334" y="239"/><use href="#poplar" x="347" y="246"/>
+    <use href="#poplar" x="618" y="250"/><use href="#poplar" x="633" y="248"/>
+    <use href="#poplar" x="752" y="254"/><use href="#poplar" x="767" y="249"/>
+    <use href="#deciduous" transform="translate(230 238) scale(.87)"/>
+    <use href="#deciduous" transform="translate(170 249) scale(.62)"/>
+    <use href="#deciduous" transform="translate(289 238) scale(.62)"/>
+    <use href="#deciduous" transform="translate(311 248) scale(.72)"/>
+    <use href="#deciduous" transform="translate(664 245) scale(.9)"/>
+    <use href="#deciduous" transform="translate(782 240) scale(1.2)"/>
+    <use href="#deciduous" transform="translate(833 214) scale(1.4)"/>
+    <use href="#bush" x="77" y="250"/><use href="#bush" x="141" y="251"/><use href="#bush" x="195" y="249"/>
+    <use href="#bush" x="250" y="248"/><use href="#bush" x="296" y="249"/><use href="#bush" x="348" y="246"/>
+    <use href="#bush" x="606" y="252"/><use href="#bush" x="645" y="251"/><use href="#bush" x="693" y="249"/>
+    <use href="#bush" x="749" y="254"/><use href="#bush" x="798" y="248"/>
+  </g>
+  <path d="M10 271h366l-61 9H10ZM610 268h250v27l-268-20Z" fill="#68c374"/>
+  <path d="m66 270 317-1-21 4H70Zm548 0 246 9v4l-260-9Z" fill="#d3f286"/>
+  <use href="#lamp" transform="translate(368 267) scale(.72)"/>
+  <use href="#lamp" transform="translate(604 266) scale(.65)"/>
+  <use href="#lamp" transform="translate(270 278) scale(.96)"/>
+  <g transform="translate(727 292)">
+    <ellipse fill="#6894b6" opacity=".4" rx="89" ry="9" cx="28" cy="5"/>
+    <path fill="#84a7c1" d="M-53-6H50V5L-53 6z"/>
+    <ellipse rx="53" ry="4.5" cy="-6" cx="-1" fill="#fdf6d9"/>
+    <!-- 红色飘带雕塑 -->
+    <g transform="translate(-7 -8) scale(.65)">
+      <path fill="#901938" d="m-36-88-5-105Q-68-268-36-300l57-12q34-2 36 37l3 67-14 6-5-71q-40-7-70 40 18 38 16 78L-8 0h-23Z"/>
+      <path fill="#fb392e" d="M-36-275q-11-17-6-36 5 24 55 26l28 21-4 13Z"/>
+      <path fill="#b91431" d="M-32-204q-8-71 33-85l38-21v33l-65 55L-6 0h-23Z"/>
+      <path fill="url(#red)" d="M-60-240c-4-62 71-61 94-86 5 44-76 25-94 86Z"/>
+      <path fill="url(#red)" d="M-58-218c-4-62 68-65 94-86 5 41-78 31-94 86Z"/>
+      <path fill="url(#red)" d="M-55-195c-5-58 67-67 94-86 2 42-72 28-82 89l15 192h-14Z"/>
+      <path fill="#ff6a4c" d="m-45-1-12-200 5-20L-33 0Z"/>
+      <path fill="#aa1730" d="M-19 0v-163q0-48 97-65l1 32q2 23-4 41l-5 9q-34 4-26 52L52-1Z"/>
+      <path fill="url(#red)" d="M-25 0q-9-166-6-168c6-64 64-63 110-77l-1 20c-60 18-97 20-93 90L-9 0Z"/>
+      <path fill="url(#red)" d="M-6 0q-7-148-2-156c7-49 57-50 89-65v20c-36 15-77 14-72 77L12 0Z"/>
+      <path fill="url(#red)" d="M15 0q-5-114-2-134c3-41 47-45 69-62l1 21c-24 17-59 10-55 66L33 0Z"/>
+      <path fill="url(#red)" d="m36 0-4-116q0-36 49-52v17q-33 15-30 47L55 0Z"/>
+    </g>
+  </g>
+  <!-- 路边的同学与自行车 -->
+  <g transform="translate(447 287)">
+    <ellipse cy="4" rx="22" ry="2.5" fill="#6aabc9" opacity=".5"/>
+    <path d="M0-18-4 3M1-19 6 3" stroke="#213f80" stroke-width="4"/>
+    <path d="M-9-26h-1l-2 12m19-14 3 13" stroke="#efa265" stroke-width="3" stroke-linecap="round"/>
+    <path fill="#ffc67c" d="M-4-41h9l-1 9h-7z"/>
+    <path fill="#224377" d="M-5-36q-6-11 6-10 8 0 4 7l-6 1-1 3Z"/>
+    <path fill="#2764d7" d="M-11-26q2-9 10-9 11 0 11 10H7v10H-8v-11Z"/>
+    <rect x="-6" y="-33" width="11" height="15" rx="4" fill="#ff9142"/>
+    <path d="M-4-24h7" stroke="#ffe3a0" stroke-width="2"/>
+  </g>
+  <g transform="translate(473 286) scale(.86)">
+    <path d="m-4-15 1 20m7-20L8 5" stroke="#244679" stroke-width="3.3"/>
+    <path fill="#ffca85" d="M-4-41h9l-1 9h-7z"/>
+    <path fill="#fff9f2" d="M-12-20q1-16 10-15 10-2 13 15H8v4H-9v-4Z"/>
+    <path fill="#245698" d="M-7-20H6l6 11H-11Z"/>
+    <path fill="#193c70" d="M-4-25q-12-22 4-22 6 0 6 7 0 10 4 15Z"/>
+    <path d="m9-20 2 16" stroke="#f29a6a" stroke-width="2"/>
+    <rect x="6" y="-12" width="11" height="10" rx="1" fill="#ffb440"/>
+  </g>
+  <g transform="translate(555 310)">
+    <ellipse cy="9" rx="41" ry="3" fill="#7daccd" opacity=".56"/>
+    <g stroke="#254879" stroke-width="2.2">
+      <circle cx="-16" cy="-2" r="11"/><circle cx="17" cy="-2" r="11"/>
+      <path d="m-16-2 9-16L0-2h-16m16 0 12-14-19-2M17-2l-8-22h6m-25 5h6"/>
+    </g>
+    <path d="m-8-21 7 5 3 11m-6-15-4 7 6 12" stroke="#274985" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m-2-33 6 10 8-1" stroke="#ffac6d" stroke-width="3.7" stroke-linecap="round"/>
+    <circle cx="1" cy="-42" r="5.3" fill="#fbbe79"/>
+    <path fill="#204075" d="M-3-39q-9-11 9-9l2 4-6 1-1 4Z"/>
+    <path d="M-11-20q1-17 9-18 9 2 4 9l-4 10Z" fill="#f26239"/>
+    <rect x="-13" y="-36" width="6.5" height="13" rx="3.2" transform="rotate(12 -13 -36)" fill="#faae32"/>
+  </g>
+  <path d="M0 349q223-63 398-60-146 19-220 71H0Z" fill="url(#grass)"/>
+  <path d="M123 360q126-44 268-69l-11 7q-123 23-205 62Z" fill="#32b38b"/>
+  <path fill="url(#grass)" d="M389 360q139-36 248-41L588 288q202 14 272 47v25Z"/>
+  <path fill="#1a9d89" d="M467 360q44-21 258-16l135-25v41Z"/>
+  <path fill="#ffedb2" d="M517 360q119-29 185-15-89 4-128 15Z"/>
+  <g color="#28ad83">
+    <use href="#bush" transform="translate(665 312) scale(1.65)"/>
+    <use href="#bush" transform="translate(789 298) scale(1.9)"/>
+    <use href="#bush" transform="translate(136 312) scale(1.8)"/>
+    <use href="#bush" transform="translate(233 307) scale(1.3)"/>
+  </g>
+  <g color="#108e83">
+    <use href="#bush" transform="translate(733 313) scale(2.2)"/>
+    <use href="#bush" transform="translate(165 326) scale(1.75)"/>
+    <use href="#bush" transform="translate(615 340) scale(1.8)"/>
+  </g>
+  <g fill="#fff3b3">
+    <circle cx="689" cy="335" r="2.7"/><circle cx="702" cy="342" r="2.2"/><circle cx="677" cy="340" r="1.9"/>
+    <circle cx="604" cy="345" r="1.9"/><circle cx="620" cy="338" r="2.5"/><circle cx="610" cy="332" r="1.7"/>
+    <circle cx="790" cy="338" r="3"/><circle cx="801" cy="331" r="2.6"/><circle cx="810" cy="340" r="1.9"/>
+  </g>
+  <path d="M745 32q7-4 13 3 0-7 9-9m16 17q6-2 9 3 2-6 7-6M391 49q8-4 11 3 2-6 10-6m15-18q6 1 7 6 3-5 9-4" stroke="#3978c9" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

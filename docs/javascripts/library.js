@@ -126,7 +126,7 @@
     loading.hidden = false;
     try {
       // 发布时若已确认资料站不允许本站跨域读取，就直接展示当次同步的站内目录。
-      const localFirst = root.dataset.ujnLibrary === 'snapshot';
+      const localFirst = root.dataset.ujnLibrary === 'snapshot' || navigator.onLine === false;
       let directory;
       try {
         directory = await read(localFirst);

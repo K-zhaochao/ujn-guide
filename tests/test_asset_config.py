@@ -21,8 +21,11 @@ class AssetConfigTests(unittest.TestCase):
     def test_css_are_individual_existing_paths(self):
         config = load_config(str(ROOT / "mkdocs.yml"))
         css = config["extra_css"]
-        self.assertTrue(any(p.startswith("assets/stylesheets/ujn-contributors.css?") for p in css))
-        for asset in css:
+        template = (ROOT / "overrides/partials/page-layout.html").read_text(encoding="utf-8")
+        scoped = re.findall(r"'(assets/[^']+\.css\?[^']+)'", template)
+        self.assertTrue(any(p.startswith("assets/stylesheets/ujn-contributors.css?") for p in scoped))
+        self.assertFalse(any("community.css" in path or "ujn-contributors.css" in path for path in css))
+        for asset in [*css, *scoped]:
             self.assertNotIn(" - ", asset)
             self.assertTrue((ROOT / "docs" / asset.split("?")[0]).is_file(), asset)
 

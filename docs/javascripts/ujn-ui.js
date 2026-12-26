@@ -17,6 +17,34 @@ var UJN_SITE_ROOT = (function () {
 })();
 
 document.addEventListener("DOMContentLoaded", function () {
+  var usingCopy = false;
+  // 某些浏览器的隐私设置会让读取 serviceWorker 本身抛出 SecurityError。
+  var worker;
+  try { worker = navigator.serviceWorker; } catch { /* 其余入口照常使用 */ }
+  function tellWorker(message) {
+    try { worker?.controller?.postMessage(message); } catch { /* 控制器可能刚刚被移除 */ }
+  }
+  function connectivity() {
+    var hint = document.querySelector(".ujn-connectivity");
+    if (!hint) return;
+    hint.hidden = navigator.onLine !== false && !usingCopy;
+    hint.textContent = navigator.onLine === false ? "当前离线 · 查看离线包" : "正在使用离线副本 · 检查更新";
+  }
+  connectivity();
+  window.addEventListener("online", function () {
+    usingCopy = false;
+    connectivity();
+    tellWorker("ujn-online");
+  });
+  window.addEventListener("offline", connectivity);
+  if (worker) {
+    worker.addEventListener("message", function (event) {
+      if (event.source !== worker.controller || event.data?.type !== "ujn-cache-status") return;
+      usingCopy = Boolean(event.data.active);
+      connectivity();
+    });
+    tellWorker("ujn-cache-status");
+  }
 
   /* ===== 修复 navigation.instant 滚动位置问题 ===== */
   if (typeof document$ !== "undefined") {
@@ -33,10 +61,20 @@ document.addEventListener("DOMContentLoaded", function () {
     window.location$?.subscribe(function (url) {
       if (url.pathname !== visiblePath && destination?.path !== url.pathname) {
         destination = { path: url.pathname, hash: url.hash };
+      } else if (url.pathname === visiblePath) {
+        // 同页链接也可能只经 pushState 更新，浏览器不会为它触发 hashchange。
+        queueMicrotask(function () {
+          if (location.pathname === visiblePath) window.dispatchEvent(new Event("ujn-fragment"));
+        });
       }
     });
     var unlock;
     function positionPage(path, hash, offset) {
+      // 专业查询由页面控件消费一次。不要在控件清除查询后把它写回网址或覆盖其定位。
+      if (hash.startsWith("#find=") && document.querySelector("[data-program-search], [data-transfer-finder]")) {
+        if (hash !== location.hash) history.replaceState(history.state, "", hash);
+        return;
+      }
       function scroll() {
         if (location.pathname !== path) return;
         if (hash !== location.hash) {
@@ -53,6 +91,27 @@ document.addEventListener("DOMContentLoaded", function () {
         var anchor = id && document.getElementById(id);
         if (anchor) {
           anchor.scrollIntoView();
+          // 长文换用阅读字体后，前面数百段的行数变化可能让标题偏移一整屏。
+          // 只在当前标题仍有效且读者没有滚动时校正。原生滚动锚定成功则无需处理。
+          var styles = anchor.closest(".ujn-page")?.parentElement?.querySelectorAll('link[rel="stylesheet"]');
+          var pending = Array.from(styles || []).filter(function (style) { return !style.sheet; });
+          if (document.fonts?.status === "loading" || pending.length) {
+            var y = window.scrollY;
+            var top = anchor.getBoundingClientRect().top;
+            function align() {
+              // Firefox 完成原生片段定位时，可能再把子像素坐标舍入一像素。
+              if (anchor.isConnected && location.pathname === path && location.hash === hash &&
+                  Math.abs(window.scrollY - y) <= 2 && !document.body.hasAttribute("data-md-scrolllock") &&
+                  Math.abs(anchor.getBoundingClientRect().top - top) > 2) {
+                anchor.scrollIntoView();
+                y = window.scrollY;
+              }
+            }
+            if (document.fonts?.status === "loading") document.fonts.ready.then(align);
+            pending.forEach(function (style) {
+              style.addEventListener("load", align, { once: true });
+            });
+          }
         } else {
           window.scrollTo(0, 0);
         }

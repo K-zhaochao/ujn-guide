@@ -7,6 +7,12 @@ tags:
 # 电话大全
 
 <div data-ujn-finder="phone" data-pagefind-ignore hidden>
+  <div class="ujn-switch" role="group" aria-label="按电话类别筛选">
+    <button type="button" data-scope="" aria-pressed="true">全部</button>
+    <button type="button" data-scope="organizations" aria-pressed="false">组织机构</button>
+    <button type="button" data-scope="colleges" aria-pressed="false">学院</button>
+    <button type="button" data-scope="research-platforms" aria-pressed="false">科研平台</button>
+  </div>
   <div class="ujn-finder__field">
     <input type="search" aria-label="查找电话" placeholder="搜部门、学院、业务或电话号码" autocomplete="off" maxlength="80" enterkeyhint="search">
     <button type="button" data-clear aria-label="清除电话搜索" hidden>×</button>
@@ -21,6 +27,14 @@ tags:
   <ul></ul>
   <button type="button" data-more hidden>显示更多</button>
 </div>
+
+<section class="ujn-contacts" data-contacts data-pagefind-ignore hidden aria-label="常用电话">
+  <div class="ujn-contacts-heading">
+    <h2>常用电话</h2>
+    <span>点图钉置顶到本机</span>
+  </div>
+  <div class="ujn-contact-grid"></div>
+</section>
 
 ## 按类别查看
 

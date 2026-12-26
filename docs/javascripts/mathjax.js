@@ -10,7 +10,8 @@
   var renderedArticle = null;
   var renderQueue = Promise.resolve();
 
-  // 引擎按需加载：只有当前页面真的出现公式时才去 CDN 取 MathJax（约 1 MB）。
+  // 大多数浏览器直接显示构建时生成的 MathML。旧浏览器和未转换的复杂公式才需加载引擎。
+  var nativeMath = typeof window.MathMLElement !== "undefined" && window.CSS?.supports("math-style: normal");
   // 地址与 SRI 只在这里维护一份；overrides/main.html 不再无条件引入引擎。
   var ENGINE = {
     id: "mathjax-script",
@@ -25,7 +26,8 @@
 
   function pageHasMath() {
     var article = currentArticle();
-    return !!(article && article.querySelector(".arithmatex"));
+    return !!(article && (article.querySelector(".arithmatex") ||
+      (!nativeMath && article.querySelector("[data-ujn-tex]"))));
   }
 
   function loadEngine() {
@@ -69,6 +71,13 @@
       mathjax.typesetClear();
       mathjax.texReset();
 
+      if (article && !nativeMath) {
+        // 引擎就绪后再替换，网络不可用时仍有静态内容。
+        article.querySelectorAll("[data-ujn-tex]").forEach(function (node) {
+          node.classList.add("arithmatex");
+          node.textContent = node.dataset.ujnTex;
+        });
+      }
       // 无公式页面也清理旧记录，但不启动排版。
       if (!article || !article.querySelector(".arithmatex")) {
         renderedArticle = article;

@@ -49,6 +49,39 @@ describe('Pagefind 本地搜索', () => {
     win.loadCampusIndex = async () => ({ shortcuts });
   }
 
+  it('当前专业列表直接接收新检索词，避免重新加载打断已有的对比', async () => {
+    win.document.body.insertAdjacentHTML('beforeend', '<div data-transfer-controls></div>');
+    win.history.replaceState({}, '', '/guide/?view=compact');
+    withCampusIndex(async () => [{ label: '转专业', title: '计科转专业', url: '/guide/#find=CS' }]);
+    const receive = vi.fn();
+    win.addEventListener('ujn-fragment', receive);
+    type('计科转专业');
+    await tick(350);
+    const click = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+    list.querySelector('.ujn-search-direct a').dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(receive).toHaveBeenCalledOnce();
+    expect(win.location.href).toBe('https://example.test/guide/?view=compact#find=CS');
+  });
+
+  it('站内跳转前释放窄屏滚动锁，防止原位置覆盖章节；新标签页操作保留滚动锁', async () => {
+    withCampusIndex(async () => [shortcut]);
+    type('学12');
+    await tick(350);
+    const body = win.document.body;
+    const link = list.querySelector('.ujn-search-direct a');
+    body.style.top = '-684px';
+    body.setAttribute('data-md-scrolllock', '');
+    win.scrollTo = vi.fn();
+    link.addEventListener('click', event => event.preventDefault());
+    link.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    expect(body.hasAttribute('data-md-scrolllock')).toBe(true);
+    link.click();
+    expect(body.hasAttribute('data-md-scrolllock')).toBe(false);
+    expect(body.style.top).toBe('');
+    expect(win.scrollTo).toHaveBeenCalledWith({ top: 684, behavior: 'instant' });
+  });
+
   it('3D 站外入口标明新标签页，普通站内结果在当前页打开', async () => {
     withCampusIndex(async () => [{
       label: '主校区', title: '3D 视角走济大', url: 'https://3d.济大资料.cc/', external: true,
@@ -63,6 +96,22 @@ describe('Pagefind 本地搜索', () => {
     expect(link.getAttribute('aria-label')).toContain('新标签页');
     expect(link.textContent).toContain('↗');
     expect(list.querySelector('a:not([target]) h1').textContent).toBe('地点通');
+  });
+
+  it('站外服务按对应栏目筛选，学业入口不会出现在地点搜索里', async () => {
+    withCampusIndex(async () => [{
+      label: '校方网站', title: '图书馆约座', url: 'https://seat.ujn.edu.cn/', area: '学业', external: true,
+    }]);
+    type('约座');
+    await tick(300);
+    const direct = () => list.querySelector('.ujn-search-direct a');
+    expect(direct().hostname).toBe('seat.ujn.edu.cn');
+    win.document.querySelector('[data-area="地点"]').click();
+    await tick(300);
+    expect(direct()).toBeNull();
+    win.document.querySelector('[data-area="学业"]').click();
+    await tick(300);
+    expect(direct().href).toBe('https://seat.ujn.edu.cn/');
   });
 
   it('先收到直达入口时可立即使用，精确词只查一次，全文到达后不重复入口', async () => {
@@ -263,13 +312,65 @@ describe('Pagefind 本地搜索', () => {
     expect(more()).toBeNull();
   });
 
-  it('回车立即执行一次，结果展示后回车仍交给 Material 打开第一条', async () => {
+  it('回车立即执行一次，结果展示后回车只打开第一条', async () => {
     type('电话');
     expect(key(input, 'Enter')).toBe(false);
     await tick(500);
     expect(lookup).toHaveBeenCalledOnce();
     expect(titles()).toEqual(['电话']);
-    expect(key(input, 'Enter')).toBe(true);
+    const open = vi.spyOn(list.querySelector('a'), 'click').mockImplementation(() => {});
+    expect(key(input, 'Enter')).toBe(false);
+    expect(open).toHaveBeenCalledOnce();
+    expect(lookup).toHaveBeenCalledOnce();
+  });
+
+  it('切换范围通过 Pagefind 过滤全量结果，同时排除其他分类的直达链接', async () => {
+    withCampusIndex(async () => [
+      { title: '教务处', label: '电话', url: '/guide/phone-book/organizations/#_2' },
+      { title: '图书馆', label: '主校区', url: '/guide/site-guide/main-campus/library/' },
+    ]);
+    type('图书馆');
+    await tick(260);
+    const buttons = win.document.getElementById('ujn-search-filters');
+    expect(buttons.hidden).toBe(false);
+    buttons.querySelector('[data-area="地点"]').click();
+    await tick();
+    expect(lookup).toHaveBeenLastCalledWith('图书馆', { filters: { area: '地点' } });
+    expect(list.querySelector('.ujn-search-direct').textContent).toBe('主校区图书馆');
+    lookup.mockResolvedValueOnce({ results: [] });
+    buttons.querySelector('[data-area="学业"]').click();
+    await tick();
+    expect(meta.textContent).toContain('切换到全部');
+    expect(list.querySelectorAll('a')).toHaveLength(0);
+    type('');
+    expect(buttons.hidden).toBe(true);
+    expect(buttons.querySelector('[data-area=""]').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('输入法组词期间不发起搜索，方向键在输入框与结果中循环', async () => {
+    input.value = '课';
+    input.dispatchEvent(new win.InputEvent('input', { isComposing: true, bubbles: true }));
+    await tick(300);
+    expect(lookup).not.toHaveBeenCalled();
+    input.dispatchEvent(new win.Event('compositionend'));
+    await tick(300);
+    expect(lookup).toHaveBeenCalledOnce();
+    input.focus();
+    key(input, 'ArrowDown');
+    expect(win.document.activeElement).toBe(list.querySelector('a'));
+    key(win.document.activeElement, 'ArrowUp');
+    expect(win.document.activeElement).toBe(input);
+  });
+
+  it('摘要中的标记和文字可以显示，其他 HTML 不创建节点', async () => {
+    lookup.mockResolvedValueOnce({ results: [
+      { data: async () => ({ ...item('校历'), excerpt: '<mark>校历</mark>&amp;活动 <img src="bad">' }) },
+    ] });
+    type('校历');
+    await tick(260);
+    expect(list.querySelector('mark').textContent).toBe('校历');
+    expect(list.textContent).toContain('&活动');
+    expect(list.querySelector('img')).toBeNull();
   });
 
   it('单个分片加载失败不妨碍其余命中，摘要保留高亮', async () => {

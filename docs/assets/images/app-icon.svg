@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>济大校园通</title>
+  <defs>
+    <linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#4c9dff"/><stop offset="1" stop-color="#154cec"/></linearGradient>
+    <linearGradient id="paper" x2=".24" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0efff"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h512v512H0z"/>
+  <path opacity=".17" fill="#fff" d="M0 315C141 230 350 311 512 144v368H0Z"/>
+  <path fill="#164cc3" d="M70 184q98-5 186 40 84-45 186-40v184q-120 1-186 50-66-49-186-50Z"/>
+  <path fill="#96dbff" d="M72 173q97-4 184 39 82-43 184-39v178q-123 4-184 48-62-44-184-48Z"/>
+  <path fill="url(#paper)" d="M97 141q92 4 159 53v182q-74-47-159-49Z"/>
+  <path fill="white" d="M414 141q-93 4-158 53v182q69-44 158-49Z"/>
+  <path fill="none" stroke="#639dff" stroke-width="17" stroke-linecap="round" d="M137 202q41 7 79 30m-79 27q41 8 79 29"/>
+  <path fill="#faac2b" d="M293 115q31-14 81-18v149l-38-22-43 44z"/>
+  <path fill="#ffd968" d="M293 115q31-14 81-18v40l-81 69z"/>
+</svg>

@@ -7,10 +7,35 @@
     return value.normalize('NFKC').toLowerCase()
       .replace(/(\d)[\s–—-]+(?=\d)/g, '$1').replace(/校医院/g, '医院')
       .replace(/保卫处/g, '保卫部').replace(/学工处/g, '学生工作部')
-      .replace(/后勤处/g, '后勤管理处').replace(/招生办(?!公室)/g, '招生办公室');
+      .replace(/后勤处/g, '后勤管理处').replace(/招生办(?!公室)/g, '招生办公室')
+      .replace(/宿管|宿舍管理|寝室管理/g, '公寓管理').replace(/一卡通/g, '校园卡')
+      .replace(/(?:校园网|网络)(?:故障|报修)|断网/g, '网络运维')
+      .replace(/(?:宿舍|后勤)?报修/g, '维修').replace(/心理咨询/g, '心理指导');
   }
   function terms(value) {
     return normalize(value).trim().split(/\s+/).filter(Boolean);
+  }
+  function addCopy(tel) {
+    const copy = document.createElement('button');
+    copy.className = 'ujn-copy-phone';
+    copy.textContent = '复制';
+    copy.type = 'button';
+    copy.setAttribute('aria-label', '复制 ' + tel.textContent);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(tel.textContent);
+        copy.textContent = '已复制';
+      } catch {
+        window.getSelection()?.selectAllChildren(tel);
+        copy.textContent = '请手动复制';
+      }
+      copy.setAttribute('aria-label', copy.textContent + ' ' + tel.textContent);
+      setTimeout(() => {
+        copy.textContent = '复制';
+        copy.setAttribute('aria-label', '复制 ' + tel.textContent);
+      }, 2400);
+    });
+    tel.after(copy);
   }
   function dialLinks(root) {
     root.querySelectorAll('td, .ujn-finder__number').forEach(function (cell) {
@@ -40,6 +65,7 @@
             a.textContent = match[0];
             a.setAttribute('aria-label', '拨打 ' + match[0]);
             fragment.appendChild(a);
+            addCopy(a);
           }
           end = match.index + match[0].length;
         });
@@ -148,11 +174,13 @@
     if (details?.tagName === 'DETAILS') details.open = true;
   }
   window.addEventListener('hashchange', openSection);
+  window.addEventListener('ujn-fragment', openSection);
   function sync() {
-    document.querySelectorAll('.md-typeset__scrollwrap').forEach(function (wrap) {
+    document.querySelectorAll('.md-typeset__scrollwrap').forEach(function (wrap, i) {
       wrap.tabIndex = 0;
       wrap.setAttribute('role', 'region');
-      wrap.setAttribute('aria-label', '数据表格（宽表可横向滚动）');
+      var title = wrap.querySelector('caption, th')?.textContent.trim().slice(0, 30);
+      wrap.setAttribute('aria-label', '表 ' + (i + 1) + (title ? ' ' + title : '') + '（宽表可横向滚动）');
     });
     return init(document.querySelector('.ujn-page--directory'));
   }

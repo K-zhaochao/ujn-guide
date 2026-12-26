@@ -1,0 +1,145 @@
+/* 校园示意图保留统一的浅色底图与分类色。可缩放的图层不改变正文宽度。 */
+.ujn-map { font: .74rem/1.6 var(--ujn-ui-font); }
+.ujn-map button { cursor: pointer; color: inherit; }
+.ujn-map button:disabled { color: var(--ujn-muted); cursor: default; opacity: .65; }
+.map-toolbar { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.map-toolbar .ujn-finder__field { flex: 1 1 13rem; }
+.map-toolbar .ujn-finder__field input { min-height: 2.4rem; }
+.map-toolbar .ujn-finder__field button { min-height: 44px; color: var(--ujn-action); }
+.map-toolbar [data-campus] { scroll-margin-top: 6rem; }
+.ujn-map .map-count { color: var(--ujn-muted); font-size: .68rem; margin-block: .5rem 0; }
+.map-frame {
+  position: relative;
+  isolation: isolate;
+  margin-top: .8rem;
+  border-radius: .83rem;
+  border: 1px solid var(--ujn-border);
+  background: #edf1f5;
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+}
+.map-viewport {
+  overflow: auto;
+  height: clamp(17rem, 45vh, 22rem);
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+.map-viewport:focus-visible { outline: 2px solid var(--ujn-action); outline-offset: -2px; }
+.map-viewport:active { cursor: grabbing; }
+.map-viewport::-webkit-scrollbar { display: none; }
+.map-layer {
+  margin: auto;
+  position: relative;
+  top: max(0px, (100% - var(--layer-height)) / 2);
+  background: center / 100% 100% no-repeat;
+}
+.map-layer[data-plan=main] { background-image: url("../images/map-main.svg?v=20261226-1"); }
+.map-layer[data-plan=shungeng] { background-image: url("../images/map-shungeng.svg?v=20261226-1"); }
+.ujn-map .map-spot {
+  --spot: #225eb5;
+  position: absolute;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  padding: 3px;
+  min-height: 26px;
+  font: 650 13px/1.3 var(--ujn-ui-font);
+  white-space: nowrap;
+  color: var(--spot);
+  border-radius: 8px;
+  text-shadow: 1px 1px 0 white, 1px -1px 0 white, -1px 1px 0 white, -1px -1px 0 white;
+}
+.map-spot[data-group=餐饮] { --spot: #b04e0c; }
+.map-spot[data-group=运动] { --spot: #007454; }
+.map-spot[data-group=公寓] { --spot: #455b7f; }
+.map-spot[data-group=生活] { --spot: #713db0; }
+.map-spot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--spot);
+  box-shadow: 0 0 0 2px white;
+  border-radius: 50%;
+}
+.map-spot:hover { background: white; box-shadow: 0 3px 12px #263c6828; }
+.map-spot[aria-pressed=true] {
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 12px));
+  text-shadow: none;
+  background: #1b5fe2;
+  padding: 7px 11px;
+  font-size: 14px;
+  color: white;
+  box-shadow: 0 3px 12px #10307845;
+}
+.map-spot[aria-pressed=true]::before {
+  position: absolute;
+  bottom: -18px;
+  background: #1456d0;
+  box-shadow: 0 0 0 2px white, 0 0 0 8px #246cef30;
+}
+.map-spot[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: inherit;
+}
+.map-zoom, .ujn-map [data-center] {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  background: var(--ujn-surface);
+  box-shadow: 0 .1rem .6rem #16346027;
+  border-radius: .6rem;
+  overflow: hidden;
+}
+.ujn-map [data-center] { left: .6rem; right: auto; }
+.ujn-map .map-zoom button, .ujn-map [data-center] { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.1rem; color: var(--ujn-ink); }
+.ujn-map .map-zoom button:focus-visible { outline-offset: -3px; }
+.ujn-map .map-zoom button:enabled:hover, .ujn-map [data-center]:hover { color: var(--ujn-action); background: var(--ujn-soft); }
+.map-zoom button + button { border-top: 1px solid var(--ujn-border); }
+.ujn-map .map-zoom [data-zoom=fit] { font: 550 .67rem/1.4 var(--ujn-ui-font); }
+.map-current { display: flex; align-items: center; gap: .38rem; color: var(--ujn-head); padding: .35rem 0; }
+.map-current > svg { color: var(--ujn-action); flex: none; }
+.map-current span { font-weight: 650; }
+.map-current a { display: flex; align-items: center; flex-shrink: 0; gap: .13rem; margin-left: auto; font-size: .7rem; min-height: 44px; }
+.map-current a svg { width: .72rem; }
+.map-groups { border-top: 1px solid var(--ujn-border); display: flex; gap: .28rem; padding-block: .45rem; }
+.map-groups button { padding: .35rem .75rem; border-radius: .49rem; min-height: 44px; color: var(--ujn-muted); font-size: .72rem; }
+.map-groups [aria-pressed=true] { background: var(--ujn-soft); color: var(--ujn-action); font-weight: 650; }
+.map-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.7rem), 1fr)); gap: .42rem; }
+.map-results button { min-height: 44px; font-size: .69rem; border: 1px solid var(--ujn-border); border-radius: .5rem; background: var(--ujn-surface); padding: .3rem; }
+.map-results [aria-pressed=true], .map-results button:hover { color: var(--ujn-action); border-color: var(--ujn-ring); background: var(--ujn-soft); }
+.ujn-map .map-note { margin-block: 1rem .1rem; font-size: .67rem; color: var(--ujn-muted); }
+.map-originals { display: flex; flex-wrap: wrap; column-gap: .85rem; }
+.map-originals a { display: inline-flex; align-items: center; font-size: .67rem; min-height: 44px; }
+@media (max-width: 660px) {
+  .map-viewport { height: clamp(14rem, 36dvh, 18rem); }
+  .map-toolbar { gap: .55rem; }
+  .map-toolbar .ujn-switch { width: 100%; }
+  .map-toolbar .ujn-switch button { flex: 1; }
+  .map-frame { margin-top: .6rem; }
+  .map-current { font-size: .69rem; padding: .2rem 0; }
+  .map-groups { justify-content: space-between; padding-block: .32rem; gap: .1rem; }
+  .map-groups button { flex: 1; padding-inline: .12rem; font-size: .67rem; }
+  .map-results { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .map-results button { font-size: .65rem; }
+  .map-originals { column-gap: .58rem; }
+  .map-zoom, .ujn-map [data-center] { bottom: .43rem; }
+  .map-zoom { right: .43rem; }
+  .ujn-map [data-center] { left: .43rem; }
+}
+@media (max-width: 355px) {
+  .map-current { font-size: .65rem; gap: .2rem; }
+  .map-current > .ujn-icon { display: none; }
+  .map-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

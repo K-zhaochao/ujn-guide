@@ -12,12 +12,17 @@ const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 let win, input;
 const select = selector => win.document.querySelector(selector);
 
-async function setup(mode = 'free') {
+async function setup(mode = 'free', options = {}) {
   vi.useFakeTimers();
-  win = new JSDOM(template, { runScripts: 'outside-only', url: 'https://example.test/' }).window;
+  win = new JSDOM('<input type="checkbox" id="__search" checked>' + template, {
+    runScripts: 'outside-only', url: 'https://example.test/',
+  }).window;
   Object.assign(win, { setTimeout, clearTimeout, TextDecoder });
-  Object.defineProperty(win.document, 'currentScript', { value: { src: 'https://example.test/javascripts/search.js' } });
-  win.localStorage.setItem('ujn_ai_config', JSON.stringify({ mode, provider: 'deepseek', apiKey: 'test' }));
+  const dataset = options.config ?? { aiWorker: 'https://assistant.example.test/', aiPublicId: 'test-app' };
+  Object.defineProperty(win.document, 'currentScript', { value: { src: 'https://example.test/javascripts/search.js', dataset } });
+  win.localStorage.setItem('ujn_ai_config', JSON.stringify({ mode, provider: 'deepseek', apiKey: 'test', ...options.saved }));
+  win.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  win.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new win.Event('close')); };
   win.__pagefindReady = true;
   win.__pagefindMod = {
     search: vi.fn(async query => ({
@@ -51,6 +56,94 @@ afterEach(() => {
 });
 
 describe('AI 与本地搜索共用面板', () => {
+  it.each([
+    {}, { aiWorker: 'https://assistant.example.test', aiPublicId: 'REPLACE_WITH_YOUR_ACCESS_TOKEN' },
+    { aiWorker: 'http://example.test/', aiPublicId: 'not-secure' },
+  ])('站点未配置共享问答时保留本地搜索，开启 AI 先要求选择服务 %o', async config => {
+    await setup('free', { config, saved: { apiKey: '' } });
+    type('校历');
+    enter();
+    await tick(500);
+    expect(select('#ai-ask').hidden).toBe(true);
+    expect(win.fetch).not.toHaveBeenCalled();
+    select('#ai-toggle-switch').click();
+    expect(select('#ai-settings-panel').open).toBe(true);
+    expect(select('#ai-shared-option').hidden).toBe(true);
+    expect(select('#ai-remember').checked).toBe(false);
+    expect(select('#ai-byok-config').hidden).toBe(false);
+    win.__saveAISettings();
+    expect(select('#ai-settings-error').hidden).toBe(false);
+    expect(win.UJNAI.enabled()).toBe(false);
+    expect(win.fetch).not.toHaveBeenCalled();
+  });
+
+  it('自带 Key 只在当前标签页保存，切换服务商时清空，确认后只发给选中的服务商', async () => {
+    await setup('byok');
+    win.__openAISettings();
+    expect(select('#ai-api-key-input').value).toBe('test');
+    expect(select('#ai-remember').checked).toBe(true);
+    const provider = select('#ai-provider-select');
+    provider.value = 'openai';
+    provider.dispatchEvent(new win.Event('change'));
+    expect(select('#ai-remember').checked).toBe(false);
+    expect(select('#ai-api-key-input').value).toBe('');
+    expect(select('#ai-key-link').hostname).toBe('platform.openai.com');
+    win.__saveAISettings();
+    expect(select('#ai-settings-error').textContent).toContain('OpenAI');
+    select('#ai-api-key-input').value = '  example-tab-key  ';
+    win.__saveAISettings();
+    expect(win.localStorage.getItem('ujn_ai_config')).toBeNull();
+    expect(JSON.parse(win.sessionStorage.getItem('ujn_ai_config')).apiKey).toBe('example-tab-key');
+    expect(win.fetch).not.toHaveBeenCalled();
+    type('上课时间');
+    enter();
+    await tick();
+    const [url, init] = win.fetch.mock.calls[0];
+    expect(url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(init.headers.Authorization).toBe('Bearer example-tab-key');
+    expect(init.referrerPolicy).toBe('no-referrer');
+    expect(init.redirect).toBe('error');
+    expect(init.body).not.toContain('example-tab-key');
+    win.__openAISettings();
+    select('#ai-forget').click();
+    expect(win.sessionStorage.getItem('ujn_ai_config')).toBeNull();
+    expect(JSON.parse(win.localStorage.getItem('ujn_ai_config')).apiKey).toBe('');
+    expect(init.signal.aborted).toBe(true);
+    expect(win.UJNAI.enabled()).toBe(false);
+  });
+
+  it('仅在主动选择后将 Key 留在设备，服务商返回的敏感提示不展示', async () => {
+    await setup('off', { config: {}, saved: { apiKey: '' } });
+    select('#ai-toggle-switch').click();
+    select('#ai-api-key-input').value = 'example-device-key';
+    select('#ai-remember').click();
+    win.__saveAISettings();
+    expect(win.sessionStorage.getItem('ujn_ai_config')).toBeNull();
+    expect(JSON.parse(win.localStorage.getItem('ujn_ai_config')).apiKey).toBe('example-device-key');
+    win.fetch.mockResolvedValueOnce(new Response('{"error":{"message":"wrong example-device-key"}}', { status: 401 }));
+    type('宿舍');
+    enter();
+    await tick();
+    expect(select('.ai-answer-content').textContent).not.toContain('example-device-key');
+    expect(select('.ai-answer-content').textContent).toContain('未接受');
+    win.localStorage.removeItem('ujn_ai_config');
+    win.dispatchEvent(new win.StorageEvent('storage', { key: 'ujn_ai_config' }));
+    expect(select('#ai-toggle-switch').checked).toBe(false);
+  });
+
+  it('兼容 Workers AI 的 response 事件，使用构建参数配置的共享服务', async () => {
+    await setup();
+    win.fetch.mockResolvedValueOnce(new Response('data: {"response":"济大"}\n\ndata: {"response":"校历"}\n\ndata: [DONE]\n'));
+    type('校历');
+    enter();
+    await tick();
+    const [url, init] = win.fetch.mock.calls[0];
+    expect(url).toBe('https://assistant.example.test/api/chat');
+    expect(init.headers['X-Access-Token']).toBe('test-app');
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(select('.ai-answer-content').textContent).toContain('济大校历');
+  });
+
   it('明确开启后可用提问按钮提交，清空和切换模式不会发送问题', async () => {
     await setup('off');
     const ask = select('#ai-ask');
@@ -82,8 +175,11 @@ describe('AI 与本地搜索共用面板', () => {
       expect(target.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))).toBe(true);
     }
     expect(listener).not.toHaveBeenCalled();
+    expect(select('#__search').checked).toBe(true);
     input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(listener).toHaveBeenCalledOnce();
+    expect(select('#__search').checked).toBe(false);
+    expect(select('.md-search').inert).toBe(true);
+    expect(listener).not.toHaveBeenCalled();
   });
 
   it('输入法确认候选词和失焦都不会发送问题', async () => {

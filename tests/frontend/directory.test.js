@@ -48,6 +48,8 @@ describe('本页通讯录筛选', () => {
     window.UJNDirectory.dialLinks(table);
     expect(table.querySelectorAll('.ujn-unverified')).toHaveLength(2);
     expect(table.querySelectorAll('a')).toHaveLength(1);
+    expect(table.querySelectorAll('.ujn-copy-phone')).toHaveLength(1);
+    expect(table.querySelector('.ujn-copy-phone').getAttribute('aria-label')).toBe('复制 0531-12345678');
     expect(table.querySelector('a').getAttribute('href')).toBe('tel:053112345678');
   });
   it('保持所有数据与原始折叠状态，生成带标签和实时提示的筛选框', () => {

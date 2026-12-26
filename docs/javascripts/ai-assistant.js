@@ -15,69 +15,26 @@
   'use strict';
 
   // ==================== 配置 ====================
+  // 仅使用构建时提供的 HTTPS 入口。站点标识是公开信息，不在这里放服务商凭据。
+  const config = document.currentScript?.dataset || {};
+  function endpoint() {
+    try {
+      const url = new URL(config.aiWorker);
+      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
+          !/^[a-z0-9._-]{1,128}$/i.test(config.aiPublicId || '') || /^REPLACE_/i.test(config.aiPublicId)) return '';
+      return url.href.replace(/\/+$/, '') + '/api/chat';
+    } catch { return ''; }
+  }
   const CONFIG = {
-    // Cloudflare Worker 地址（部署后替换为实际地址）
-    WORKER_URL: 'https://ujn-ai-worker.draven323.workers.dev',
-    // 访问校验 Token（与 Worker 中的 ACCESS_TOKEN 保持一致）
-    // 注意：浏览器端代码无法保密，此值不构成安全边界；请在部署时替换为你自己的 Worker Token
-    ACCESS_TOKEN: 'REPLACE_WITH_YOUR_WORKER_ACCESS_TOKEN',
-    // localStorage Key
+    WORKER_URL: endpoint(),
+    PUBLIC_ID: config.aiPublicId,
     STORAGE_KEY: 'ujn_ai_config',
     // 流式文字刷新间隔（ms）
     STREAM_FLUSH_INTERVAL: 50,
   };
 
-  let lastNonOffMode = 'free';
+  let lastNonOffMode = CONFIG.WORKER_URL ? 'free' : 'byok';
   let sessionSettings;
-
-  // ==================== 配置持久化 ====================
-  const Settings = {
-    load() {
-      if (sessionSettings) return sessionSettings;
-      try {
-        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) { /* ignore */ }
-      return { mode: 'off', provider: 'deepseek', apiKey: '' };
-    },
-
-    save(settings) {
-      try {
-        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(settings));
-        sessionSettings = undefined;
-      } catch {
-        // 浏览器禁用本地存储时，设置只对当前标签页生效。
-        sessionSettings = settings;
-      }
-    },
-
-    get() {
-      return this.load();
-    },
-
-    setMode(mode) {
-      const s = this.load();
-      s.mode = mode;
-      this.save(s);
-    },
-
-    setApiKey(key, provider) {
-      const s = this.load();
-      s.apiKey = key;
-      s.provider = provider || 'deepseek';
-      this.save(s);
-    },
-
-    clearApiKey() {
-      const s = this.load();
-      s.apiKey = '';
-      this.save(s);
-    },
-
-    hasApiKey() {
-      return !!this.load().apiKey;
-    }
-  };
 
   // ==================== AI 供应商配置 ====================
   const PROVIDERS = {
@@ -107,14 +64,63 @@
     }
   };
 
+  // 兼容旧版已保存在设备上的设置。不把无法识别来源的 Key 交给默认服务商。
+  function readSettings(storage) {
+    try {
+      const value = JSON.parse(window[storage].getItem(CONFIG.STORAGE_KEY));
+      if (typeof value?.provider !== 'string' || !Object.hasOwn(PROVIDERS, value.provider)) return;
+      const apiKey = typeof value.apiKey === 'string' ? value.apiKey.trim() : '';
+      const mode = (value.mode === 'byok' && apiKey) || (value.mode === 'free' && CONFIG.WORKER_URL)
+        ? value.mode : 'off';
+      return { mode, provider: value.provider, apiKey, remember: !!apiKey && storage === 'localStorage' };
+    } catch { /* 禁用了存储或旧数据损坏时仍然可以本地检索。 */ }
+  }
+  const Settings = {
+    get() {
+      return sessionSettings || readSettings('sessionStorage') || readSettings('localStorage') ||
+        { mode: 'off', provider: 'deepseek', apiKey: '', remember: false };
+    },
+    save(settings) {
+      const tabOnly = settings.apiKey && !settings.remember;
+      // 会话内的设置优先。更改保存范围时只清理本站的 AI 设置。
+      sessionSettings = settings;
+      let stored = true;
+      try {
+        if (tabOnly) localStorage.removeItem(CONFIG.STORAGE_KEY);
+        else localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(settings));
+      } catch { stored = false; }
+      try {
+        if (tabOnly) sessionStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(settings));
+        else sessionStorage.removeItem(CONFIG.STORAGE_KEY);
+      } catch { stored = false; }
+      return stored;
+    },
+    setMode(mode) {
+      this.save({ ...this.get(), mode });
+    },
+  };
+
+  // 设备上保存的设置在其他标签页被删除时，同步停用旧凭据。
+  window.addEventListener('storage', event => {
+    if ((event.key && event.key !== CONFIG.STORAGE_KEY) || readSettings('sessionStorage')) return;
+    // 另一个页面开启问答，不代表正在本页输入的用户同意提交给模型。
+    sessionSettings = { ...(readSettings('localStorage') || { provider: 'deepseek', apiKey: '', remember: false }), mode: 'off' };
+    document.getElementById('ai-settings-panel')?.close();
+    refreshSearch();
+  });
+
   // ==================== Free AI（Level 1）：调 Worker ====================
   async function askFreeAI(question, context, signal) {
-    const response = await fetch(CONFIG.WORKER_URL + '/api/chat', {
+    if (!CONFIG.WORKER_URL) return { type: 'error', message: '本站未开启共享 AI，可直接查看相关文档。' };
+    const response = await fetch(CONFIG.WORKER_URL, {
       method: 'POST',
       signal,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
       headers: {
         'Content-Type': 'application/json',
-        'X-Access-Token': CONFIG.ACCESS_TOKEN,
+        'X-Access-Token': CONFIG.PUBLIC_ID,
       },
       body: JSON.stringify({ question, context }),
     });
@@ -133,7 +139,7 @@
 
   // ==================== BYOK（Level 2）：调用户自己的 API ====================
   async function askBYOK(question, context, settings, signal) {
-    const provider = PROVIDERS[settings.provider] || PROVIDERS.deepseek;
+    const provider = PROVIDERS[settings.provider];
     const systemPrompt = `你是"济南大学校园通"的 AI 助手，专门回答关于济南大学校园生活、学业、制度的问题。
 
 核心原则：
@@ -149,6 +155,9 @@ ${context}`;
     const response = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: 'POST',
       signal,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${settings.apiKey}`,
@@ -165,12 +174,11 @@ ${context}`;
     });
 
     if (!response.ok) {
-      let msg = 'AI 请求失败';
-      try {
-        const data = await response.json();
-        msg = data.error?.message || msg;
-      } catch (e) { /* ignore */ }
-      return { type: 'error', message: msg };
+      // 某些服务商会在错误中回显密钥片段。页面只展示概括后的说明。
+      const message = [401, 403].includes(response.status) ? '服务商未接受此 Key，请核对服务商、Key 和权限。'
+        : response.status === 429 ? '服务商限制了本次请求，请核对账户额度或稍后再试。'
+        : 'AI 服务暂时无法响应，请先查看相关文档。';
+      return { type: 'error', message };
     }
 
     return { type: 'stream', body: response.body };
@@ -274,14 +282,16 @@ ${context}`;
             finished = true;
             break;
           }
-          let choice;
+          let chunk;
           try {
-            choice = JSON.parse(payload).choices?.[0];
+            chunk = JSON.parse(payload);
           } catch {
             continue;
           }
-          if (choice?.delta?.content) {
-            rawText += choice.delta.content;
+          const choice = chunk?.choices?.[0];
+          const delta = choice?.delta?.content ?? chunk?.response;
+          if (typeof delta === 'string' && delta) {
+            rawText += delta;
             resetTimeout();
             // 连续读取响应，只对重新渲染整段 Markdown 限频。
             if (!flushTimer) flushTimer = setTimeout(flush, CONFIG.STREAM_FLUSH_INTERVAL);
@@ -429,7 +439,7 @@ ${context}`;
       if (timedOut || !aiOutput.textContent.trim()) switchTab(container, 'pages');
     } catch (err) {
       if (signal.aborted) return;
-      console.error('AI 搜索失败:', err);
+      // 网络错误可能含上游请求详情，避免把凭据或问题记录到控制台。
       if (container) {
         handleAIError(container, { message: 'AI 回答出错，请稍后重试。' }, question);
         switchTab(container, 'pages');
@@ -594,116 +604,153 @@ ${context}`;
   function showAPIKeyPrompt(container) {
     const status = container.querySelector('.ai-answer-status');
     const content = container.querySelector('.ai-answer-content');
-    if (status) status.style.display = 'none';
-    content.innerHTML = `
-      <div class="ai-limit-card">
-        <div class="ai-limit-title">🔑 需要配置 API Key</div>
-        <div class="ai-limit-desc">你选择了"自带 Key"模式，请先配置你的 API Key。</div>
-        <div class="ai-limit-actions">
-          <button class="ai-btn ai-btn--primary" onclick="window.__openAISettings()">
-            ⚙️ 去配置
-          </button>
-        </div>
-      </div>
-    `;
+    if (status) status.hidden = true;
+    content.textContent = '请先在设置中填写所选服务商的 API Key。';
+    const button = document.createElement('button');
+    button.className = 'ai-btn ai-btn--primary';
+    button.textContent = '打开设置';
+    button.addEventListener('click', () => window.__openAISettings('byok'));
+    content.append(button);
   }
 
-  // ==================== 设置面板 ====================
-
-  function createSettingsUI() {
-    // 检查是否已存在
+  // 只把受信任的静态模板交给 innerHTML。服务商名和 Key 分别写入 textContent 和 value。
+  function createSettingsUI(preferred) {
     if (document.getElementById('ai-settings-panel')) return;
-
     const settings = Settings.get();
-
     const overlay = document.createElement('dialog');
     overlay.setAttribute('aria-labelledby', 'ai-settings-title');
     overlay.id = 'ai-settings-panel';
     overlay.className = 'ai-settings-overlay';
     overlay.innerHTML = `
-      <div class="ai-settings-card">
-        <button class="ai-settings-close" aria-label="关闭设置" onclick="window.__closeAISettings()">✕</button>
+      <form class="ai-settings-card" autocomplete="off">
+        <button type="button" class="ai-settings-close" aria-label="关闭设置" data-cancel>✕</button>
         <div class="ai-settings-title" id="ai-settings-title">AI 问答设置</div>
-
         <div class="ai-settings-section">
           <div class="ai-settings-label" id="ai-mode-title">回答方式</div>
           <div class="ai-mode-options" role="radiogroup" aria-labelledby="ai-mode-title">
-            <label class="ai-mode-option ${settings.mode === 'free' || settings.mode === 'off' ? 'ai-mode--selected' : ''}">
-              <input type="radio" name="ai-mode" value="free" ${settings.mode === 'free' || settings.mode === 'off' ? 'checked' : ''}>
+            <label class="ai-mode-option">
+              <input type="radio" name="ai-mode" value="off">
+              <span class="ai-mode-name">仅站内搜索</span>
+              <span class="ai-mode-desc">使用本地索引，离线也能查</span>
+            </label>
+            <label class="ai-mode-option" id="ai-shared-option">
+              <input type="radio" name="ai-mode" value="free">
               <span class="ai-mode-name">共享 AI</span>
-              <span class="ai-mode-desc">使用站点的免费额度</span>
+              <span class="ai-mode-desc">使用站点的共享额度</span>
             </label>
-            <label class="ai-mode-option ${settings.mode === 'byok' ? 'ai-mode--selected' : ''}">
-              <input type="radio" name="ai-mode" value="byok" ${settings.mode === 'byok' ? 'checked' : ''}>
-              <span class="ai-mode-name">自带 Key</span>
-              <span class="ai-mode-desc">使用个人额度，费用由服务商收取</span>
+            <label class="ai-mode-option">
+              <input type="radio" name="ai-mode" value="byok">
+              <span class="ai-mode-name">自带 API Key</span>
+              <span class="ai-mode-desc">按所选服务商的标准计费</span>
             </label>
           </div>
         </div>
-
-        <div class="ai-settings-section" id="ai-byok-config" style="${settings.mode === 'byok' ? '' : 'display:none'}">
+        <div class="ai-settings-section" id="ai-byok-config" hidden>
           <label class="ai-settings-label" for="ai-provider-select">选择服务商</label>
-          <select id="ai-provider-select" class="ai-input">
-            ${Object.entries(PROVIDERS).map(([key, p]) =>
-              `<option value="${key}" ${settings.provider === key ? 'selected' : ''}>${p.name}</option>`
-            ).join('')}
-          </select>
-          <input type="password" id="ai-api-key-input" class="ai-input"
-            aria-label="API Key" autocomplete="off" placeholder="粘贴你的 API Key"
-            style="margin-top:0.5rem;">
-          <div class="ai-settings-hint">
-            没有 API Key？
-            <a href="${PROVIDERS[settings.provider]?.docs || '#'}" target="_blank" rel="noopener noreferrer" id="ai-key-link">
-              去 ${PROVIDERS[settings.provider]?.name || 'DeepSeek'} 获取 →
-            </a>
+          <select id="ai-provider-select" class="ai-input"></select>
+          <div class="ai-key-label">
+            <label class="ai-settings-label" for="ai-api-key-input">API Key</label>
+            <a target="_blank" rel="noopener noreferrer" id="ai-key-link"></a>
           </div>
+          <input type="password" id="ai-api-key-input" class="ai-input" autocomplete="off"
+            autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="输入此服务商的 Key">
+          <label class="ai-remember">
+            <input type="checkbox" id="ai-remember">
+            在此设备记住 Key（明文存储）
+          </label>
+          <div class="ai-settings-hint">默认仅保留在当前标签页。公共设备请勿勾选。</div>
         </div>
-
+        <div class="ai-settings-hint" id="ai-data-info"></div>
+        <button type="button" id="ai-forget" hidden>清除已保存的 Key 并关闭 AI</button>
+        <div class="ai-settings-hint" id="ai-settings-error" role="alert" hidden></div>
         <div class="ai-settings-actions">
-          <button class="ai-btn ai-btn--primary" onclick="window.__saveAISettings()">保存并开启</button>
-          <button class="ai-btn ai-btn--secondary" onclick="window.__closeAISettings()">取消</button>
+          <button type="button" class="ai-btn ai-btn--secondary" data-cancel>取消</button>
+          <button type="submit" class="ai-btn ai-btn--primary">保存设置</button>
         </div>
-      </div>
+      </form>
     `;
 
-    overlay.querySelector('#ai-api-key-input').value = settings.apiKey || '';
-    overlay.addEventListener('keydown', event => event.stopPropagation());
-    overlay.addEventListener('click', event => {
-      if (event.target === overlay) window.__closeAISettings();
+    const get = selector => overlay.querySelector(selector);
+    const provider = get('#ai-provider-select');
+    const key = get('#ai-api-key-input');
+    const remember = get('#ai-remember');
+    const error = get('#ai-settings-error');
+    const forget = get('#ai-forget');
+    const radios = overlay.querySelectorAll('input[name="ai-mode"]');
+    const selected = () => get('input[name="ai-mode"]:checked').value;
+    get('#ai-shared-option').hidden = !CONFIG.WORKER_URL;
+    get('input[value="free"]').disabled = !CONFIG.WORKER_URL;
+    const initial = preferred === 'byok' ? 'byok' : settings.mode;
+    get('input[value="' + initial + '"]').checked = true;
+    for (const [id, item] of Object.entries(PROVIDERS)) provider.add(new Option(item.name, id));
+    provider.value = settings.provider;
+    key.value = settings.apiKey;
+    remember.checked = settings.remember;
+    forget.hidden = !settings.apiKey;
+    if (settings.apiKey) forget.textContent = '清除已保存的 ' + PROVIDERS[settings.provider].name + ' Key 并关闭 AI';
+
+    function update() {
+      const mode = selected();
+      const current = PROVIDERS[provider.value];
+      for (const radio of radios) radio.parentElement.classList.toggle('ai-mode--selected', radio.checked);
+      get('#ai-byok-config').hidden = mode !== 'byok';
+      get('#ai-key-link').textContent = '前往 ' + current.name + ' 获取 ↗';
+      get('#ai-key-link').href = current.docs;
+      const target = mode === 'free' ? '本站的 Cloudflare AI 服务' : ' ' + current.name;
+      get('#ai-data-info').textContent = mode === 'off'
+        ? (CONFIG.WORKER_URL ? '本地检索不会向 AI 发送问题。' : '本站未开启共享 AI，站内搜索可正常使用。')
+        : '输入时只查本站。提交后，问题和相关文档摘录会发送给' + target + '。请勿填写学号、密码等敏感信息。';
+      get('[type="submit"]').textContent = mode === 'off' ? '保存设置' : '保存并开启';
+      error.hidden = true;
+    }
+    update();
+    provider.addEventListener('change', () => {
+      // 绝不把上一家服务商的密钥带到下一家，即使用户又切回原来的选项。
+      key.value = '';
+      remember.checked = false;
+      update();
     });
-    overlay.addEventListener('close', () => overlay.remove(), { once: true });
+    key.addEventListener('input', () => { error.hidden = true; });
+    radios.forEach(radio => radio.addEventListener('change', update));
+    overlay.querySelectorAll('[data-cancel]').forEach(button => button.addEventListener('click', () => overlay.close()));
+    overlay.addEventListener('keydown', event => event.stopPropagation());
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.close(); });
+    overlay.addEventListener('close', () => {
+      key.value = '';
+      overlay.remove();
+    }, { once: true });
+    function save(next, message) {
+      const stored = Settings.save(next);
+      if (next.mode !== 'off') lastNonOffMode = next.mode;
+      overlay.close();
+      refreshSearch();
+      showToast(stored ? message : '浏览器限制了存储，设置只在本页生效。请检查浏览器的站点数据。');
+    }
+    forget.addEventListener('click', () => {
+      save({ mode: 'off', provider: settings.provider, apiKey: '', remember: false }, '已清除 Key 并关闭 AI');
+    });
+    get('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const mode = selected();
+      const next = { ...settings, mode };
+      if (mode === 'byok') {
+        const apiKey = key.value.trim();
+        if (!apiKey || /\s/.test(apiKey)) {
+          error.textContent = '请填写 ' + PROVIDERS[provider.value].name + ' 的有效 Key，内容不能包含空格。';
+          error.hidden = false;
+          key.focus();
+          return;
+        }
+        Object.assign(next, { provider: provider.value, apiKey, remember: remember.checked });
+      }
+      save(next, mode === 'off' ? '已切换为本地搜索' : mode === 'free' ? '已开启共享 AI' : '已开启 ' + PROVIDERS[next.provider].name + ' 问答');
+    });
     document.body.appendChild(overlay);
     window.UJNSelects?.(overlay);
-
-    // 模式切换联动
-    overlay.querySelectorAll('input[name="ai-mode"]').forEach(radio => {
-      radio.addEventListener('change', function () {
-        overlay.querySelectorAll('.ai-mode-option').forEach(el => {
-          el.classList.toggle('ai-mode--selected', el.querySelector('input').checked);
-        });
-        const byokConfig = overlay.querySelector('#ai-byok-config');
-        byokConfig.style.display = this.value === 'byok' ? '' : 'none';
-      });
-    });
-
-    // 供应商切换联动
-    const providerSelect = overlay.querySelector('#ai-provider-select');
-    if (providerSelect) {
-      providerSelect.addEventListener('change', function () {
-        const link = overlay.querySelector('#ai-key-link');
-        const p = PROVIDERS[this.value];
-        if (link && p) {
-          link.textContent = `去 ${p.name} 获取 →`;
-          link.href = p.docs;
-        }
-      });
-    }
   }
 
-  // ==================== 全局函数（供 HTML onclick 调用） ====================
-
-  window.__openAISettings = function () {
-    createSettingsUI();
+  window.__openAISettings = function (preferred) {
+    createSettingsUI(preferred);
     const panel = document.getElementById('ai-settings-panel');
     if (!panel.open) panel.showModal();
   };
@@ -713,22 +760,7 @@ ${context}`;
   };
 
   window.__saveAISettings = function () {
-    const panel = document.getElementById('ai-settings-panel');
-    if (!panel) return;
-
-    const mode = panel.querySelector('input[name="ai-mode"]:checked')?.value || 'free';
-    const provider = panel.querySelector('#ai-provider-select')?.value || 'deepseek';
-    // 只有在模式为 byok 时才保存 API Key；否则清空密钥（防止隐藏 input 残留旧值）
-    const apiKey = mode === 'byok' ? (panel.querySelector('#ai-api-key-input')?.value || '') : '';
-
-    Settings.save({ mode, provider, apiKey });
-    window.__closeAISettings();
-
-    refreshSearch();
-
-    // 提示用户
-    const modeNames = { off: '📖 本地搜索', free: '✨ 免费 AI', byok: '🔑 自带 Key' };
-    showToast(`已切换为 ${modeNames[mode] || mode} 模式`);
+    document.querySelector('#ai-settings-panel form')?.requestSubmit();
   };
 
   function refreshSearch() {
@@ -753,12 +785,9 @@ ${context}`;
   }
 
   window.__retryWithBYOK = function (question) {
+    if (!Settings.get().apiKey) return window.__openAISettings('byok');
     Settings.setMode('byok');
     refreshSearch();
-    if (!Settings.hasApiKey()) {
-      window.__openAISettings();
-      return;
-    }
     submitQuestion(question);
   };
 
@@ -794,6 +823,7 @@ ${context}`;
 
     const toast = document.createElement('div');
     toast.className = 'ai-toast';
+    toast.setAttribute('role', 'status');
     toast.textContent = msg;
     document.body.appendChild(toast);
 
@@ -878,8 +908,13 @@ ${context}`;
     const toggle = document.getElementById('ai-toggle-switch');
     if (!toggle) return;
     toggle.addEventListener('change', function () {
-      const mode = Settings.get().mode;
-      if (mode !== 'off') lastNonOffMode = mode;
+      const settings = Settings.get();
+      if (settings.mode !== 'off') lastNonOffMode = settings.mode;
+      if (toggle.checked && lastNonOffMode === 'byok' && !settings.apiKey) {
+        toggle.checked = false;
+        window.__openAISettings('byok');
+        return;
+      }
       Settings.setMode(toggle.checked ? lastNonOffMode : 'off');
       refreshSearch();
     });

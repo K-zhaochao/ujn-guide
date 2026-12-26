@@ -1,0 +1,36 @@
+{# 标题、标签与查询共用一行。保留 Material 监听的组件，便于即时导航刷新激活项。 #}
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <label class="md-header__button md-icon" for="__drawer" title="打开导航">
+      {% include ".icons/material/menu.svg" %}
+      <span class="ujn-visually-hidden">打开导航</span>
+    </label>
+    <a href="{{ nav.homepage.url | url }}" class="md-header__button md-logo" aria-label="{{ config.site_name }}首页" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    <a class="md-header__title" data-md-component="header-title" href="{{ nav.homepage.url | url }}" title="返回{{ config.site_name }}首页">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic"><span class="md-ellipsis">{{ config.site_name }}</span></div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">{{ page.title | d('', true) }}</span>
+        </div>
+        <span class="ujn-visually-hidden">，返回首页</span>
+      </div>
+    </a>
+    {% include "partials/tabs.html" %}
+    <div class="ujn-header-actions">
+      <button class="ujn-icon-button" data-ujn-open-search type="button" title="搜索 (Ctrl K)" aria-label="打开搜索" aria-haspopup="dialog" aria-controls="ujn-search">
+        <svg aria-hidden="true"><use xlink:href="#ujn-i-search"/></svg>
+      </button>
+      <button class="ujn-icon-button ujn-header-saved" data-open-saved type="button" title="我的收藏" aria-label="我的收藏" aria-haspopup="dialog" aria-controls="ujn-saved" hidden>
+        <svg aria-hidden="true"><use xlink:href="#ujn-i-bookmark"/></svg>
+      </button>
+      {% include "partials/palette.html" %}
+    </div>
+    {% include "partials/javascripts/palette.html" %}
+    {% include "partials/search.html" %}
+  </div>
+</header>
+<a class="ujn-connectivity" href="{{ 'tools/offline/' | url }}" hidden>当前离线 · 查看离线包</a>
+{% include "partials/ujn-icons.html" %}
+{% include "partials/saved.html" %}

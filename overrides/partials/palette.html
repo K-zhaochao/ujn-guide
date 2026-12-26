@@ -1,58 +1,16 @@
-{#
-页头附加按钮：交流群 + 两个开源仓库。
-放在 Material 主题切换器左侧；三者都用 .md-header__button，尺寸与基线跟主题自带的按钮一致
-（2.4rem 见方、.4rem 内边距、图标 1.2rem），所以看上去是一排整齐的图标。
-QQ 群链接由 mkdocs.yml 的 extra.qq_group_url 提供；留空时只显示待配置占位。
-#}
-{% set qq_group_url = config.extra.qq_group_url | default("", true) %}
-{% set github_url = config.extra.github_url | default("", true) %}
-{% set gitee_url = config.extra.gitee_url | default("", true) %}
-
-{# 交流群：用「群组」图标而不是 QQ 品牌图标——品牌图标容易被看成「加我 QQ」#}
-{% if qq_group_url %}
-<a class="md-header__button md-icon md-header__qq-group" href="{{ qq_group_url | e }}" target="_blank"
-  rel="noopener noreferrer" title="加入 QQ 交流群" aria-label="加入 QQ 交流群">
-  <span class="md-header__qq-icon" aria-hidden="true">
-    {% include ".icons/material/account-group.svg" %}
-  </span>
-</a>
-{% else %}
-<span class="md-header__button md-icon md-header__qq-group md-header__qq-group--placeholder" title="QQ 群链接待配置"
-  aria-label="QQ 群链接待配置" aria-disabled="true">
-  <span class="md-header__qq-icon" aria-hidden="true">
-    {% include ".icons/material/account-group.svg" %}
-  </span>
-</span>
-{% endif %}
-
-{% if github_url %}
-<a class="md-header__button md-icon md-header__repo" href="{{ github_url | e }}" target="_blank"
-  rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（开源）">
-  {% include ".icons/fontawesome/brands/github.svg" %}
-</a>
-{% endif %}
-
-{% if gitee_url %}
-<a class="md-header__button md-icon md-header__repo" href="{{ gitee_url | e }}" target="_blank"
-  rel="noopener noreferrer" title="Gitee 仓库" aria-label="Gitee 仓库（开源）">
-  {% include ".icons/simple/gitee.svg" %}
-</a>
-{% endif %}
-
-<form class="md-header__option" data-md-component="palette">
+<form class="md-header__option" data-md-component="palette" aria-label="选择外观">
   {% for option in config.theme.palette %}
-  {% set scheme = option.scheme | d("default", true) %}
-  {% set primary = option.primary | d("indigo", true) %}
-  {% set accent = option.accent | d("indigo", true) %}
   <input class="md-option" data-md-color-media="{{ option.media }}"
-    data-md-color-scheme="{{ scheme | replace(' ', '-') }}" data-md-color-primary="{{ primary | replace(' ', '-') }}"
-    data-md-color-accent="{{ accent | replace(' ', '-') }}" {% if option.toggle %} aria-label="{{ option.toggle.name }}"
-    {% else %} aria-hidden="true" {% endif %} type="radio" name="__palette" id="__palette_{{ loop.index0 }}">
-  {% if option.toggle %}
+    data-md-color-scheme="{{ option.scheme }}" data-md-color-primary="{{ option.primary }}"
+    data-md-color-accent="{{ option.accent }}" aria-label="{{ '深色模式' if option.scheme == 'slate' else '浅色模式' }}"
+    type="radio" name="__palette" id="__palette_{{ loop.index0 }}">
   <label class="md-header__button md-icon" title="{{ option.toggle.name }}"
     for="__palette_{{ loop.index % loop.length }}" hidden>
-    {% include ".icons/" ~ option.toggle.icon ~ ".svg" %}
+    {% if option.scheme == 'slate' %}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    {% else %}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 13.3A9.4 9.4 0 0 1 10.7 2.8a9.3 9.3 0 1 0 10.5 10.5Z"/></svg>
+    {% endif %}
   </label>
-  {% endif %}
   {% endfor %}
 </form>

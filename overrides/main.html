@@ -47,16 +47,34 @@
 {%- endif -%}
 {%- endblock %}
 
-{% block header %}
-{{ super() }}
+{# 桌面标签已移到页头一行，手机导航跟随正文即时更新。 #}
+{% block tabs %}{% endblock %}
+{% block footer %}
+  {{ super() }}
+  {% include "partials/mobile-nav.html" %}
 {% endblock %}
 
 {% block extrahead %}
-{# Umami 统计：自托管动态脚本，每次构建哈希会变化，无法用 SRI 固定；
-已通过 Nginx CSP 将 script-src 限制为 um.matehub.top，降低被替换风险 #}
-<script defer src="https://um.matehub.top/script.js" data-website-id="7ec2b9a9-781e-4987-8664-60bd987d3a7e"></script>
+<link rel="manifest" href="{{ 'manifest.webmanifest' | url }}">
+<link rel="apple-touch-icon" href="{{ 'assets/images/app-192.png' | url }}">
+<meta name="apple-mobile-web-app-title" content="济大校园通">
+<meta name="mobile-web-app-capable" content="yes">
+{# 只在正式站点加载自托管统计。预览、镜像和选择不跟踪的浏览器跳过请求。 #}
+<script>
+  if (location.hostname === 'ujn.matehub.top' && navigator.onLine !== false &&
+      navigator.doNotTrack !== '1' && window.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+    const stats = document.createElement('script');
+    stats.src = 'https://um.matehub.top/script.js';
+    stats.async = true;
+    stats.referrerPolicy = 'no-referrer';
+    stats.dataset.websiteId = '7ec2b9a9-781e-4987-8664-60bd987d3a7e';
+    stats.dataset.excludeSearch = 'true';
+    stats.dataset.excludeHash = 'true';
+    document.head.append(stats);
+  }
+</script>
 {# MathJax 3.2.2：不再在这里无条件引入（引擎约 1 MB）。
-docs/javascripts/mathjax.js 负责先写好配置，只有当前页面真的出现 .arithmatex 公式时才按需加载引擎，
+hooks/mathml.py 构建时生成 MathML，docs/javascripts/mathjax.js 仅对旧浏览器或复杂公式按需加载引擎，
 地址与 SRI 在该文件顶部维护一份；这样没有公式的页面完全不请求 jsdelivr。 #}
 {# 站点自定义样式已移到 docs/assets/stylesheets/ujn.css ——
    由 mkdocs.yml 的 extra_css 引入，浏览器可缓存、不与模板混在一起。
@@ -67,11 +85,14 @@ docs/javascripts/mathjax.js 负责先写好配置，只有当前页面真的出�
 {{ super() }}
 {# 路径统一交给 Material 的 url 过滤器：手写 {{ base_url }}/xxx 在 404 页（base_url 为 "/"）
    会拼出 //javascripts/... —— 那是「协议相对地址」，浏览器会去找一台叫 javascripts 的主机。 #}
-<script src="{{ 'javascripts/ujn-ui.js?v=20261215-4' | url }}"></script>
+<script src="{{ 'javascripts/ujn-ui.js?v=20261226-1' | url }}"></script>
+<script type="module" src="{{ 'javascripts/saved.js?v=20261226-1' | url }}"></script>
 
 
 <!-- AI 问答助手（改了它也要递增下面的 ?v=，否则访客继续用缓存里的旧脚本） -->
-<script src="{{ 'javascripts/ai-assistant.js?v=20261215-3' | url }}"></script>
+<script src="{{ 'javascripts/ai-assistant.js?v=20261226-1' | url }}"
+        data-ai-worker="{{ config.extra.ai_worker_url | e }}"
+        data-ai-public-id="{{ config.extra.ai_public_id | e }}"></script>
 {% endblock %}
 
 

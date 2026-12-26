@@ -12,6 +12,9 @@
   const panel = form.closest('.md-search');
   const scroll = panel?.querySelector('.md-search__scrollwrap');
   const toggle = document.getElementById('__search');
+  const filters = document.getElementById('ujn-search-filters');
+  const areas = [...(filters?.querySelectorAll('button') || [])];
+  let area = '';
   const batchSize = 10;
   let loading;
   let debounce;
@@ -35,6 +38,26 @@
     return loading;
   }
 
+  function excerpt(text) {
+    // 全文摘要只允许高亮标记。解码实体时将尖括号也视为文本，避免解析其他标签。
+    const fragment = document.createDocumentFragment();
+    const decoder = document.createElement('textarea');
+    let highlighted = false;
+    for (const token of text.slice(0, 250).split(/(<\/?mark>)/i)) {
+      if (/^<\/?mark>$/i.test(token)) {
+        highlighted = token[1] !== '/';
+      } else if (token) {
+        decoder.innerHTML = token.replace(/</g, '&lt;');
+        if (highlighted) {
+          const mark = document.createElement('mark');
+          mark.textContent = decoder.value;
+          fragment.append(mark);
+        } else fragment.append(decoder.value);
+      }
+    }
+    return fragment;
+  }
+
   function resultItem(data) {
     const item = document.createElement('li');
     item.className = 'md-search-result__item';
@@ -55,7 +78,7 @@
       teaser.className = 'md-search-result__teaser';
       // 仅保留 Pagefind 的 <mark> 高亮，纯文本回退不解析为 HTML。
       if (data.excerpt) {
-        teaser.innerHTML = data.excerpt.slice(0, 250).replace(/<(?!\/?mark>)[^>]*>/gi, '');
+        teaser.append(excerpt(data.excerpt));
       } else {
         teaser.textContent = data.content.slice(0, 200);
       }
@@ -89,7 +112,7 @@
   async function shortcuts(query, signal) {
     if (!window.UJNDirectory || query.length < 2) return [];
     try {
-      const mod = await import('./campus-index.js?v=20261215-4');
+      const mod = await import('./campus-index.js?v=20261226-1');
       return signal.aborted ? [] : await mod.shortcuts(query);
     } catch {
       return [];
@@ -99,6 +122,8 @@
   function noPages(links) {
     if (links.length) {
       meta.textContent = '找到 ' + links.length + ' 个快捷入口';
+    } else if (area) {
+      meta.textContent = '「' + area + '」没有匹配内容，试试切换到全部。';
     } else {
       meta.textContent = '未找到相关结果，试试换个关键词？';
       window.UJNHotSearch?.suggest('没找到？这些词也许更合适');
@@ -173,7 +198,10 @@
     let direct = [];
     let empty = false;
     let started = false;
+    const selected = areas.find(button => button.dataset.area === area);
     const links = !askAI && Promise.resolve(confirmed || shortcuts(query, signal)).then(hits => {
+      if (area && selected) hits = hits.filter(hit => hit.external ? area === (hit.area || '地点')
+        : selected.dataset.paths.split(' ').some(dir => new URL(hit.url, location.href).pathname.includes('/' + dir + '/')));
       if (signal.aborted || !hits.length) return;
       // 慢网下，门牌号可能在全文查询启动后才确认。仅重查一次，保留已在阅读的列表和焦点。
       if (started && !confirmed && hits[0].exact && !scroll?.scrollTop && !list.contains(document.activeElement)) {
@@ -204,7 +232,7 @@
         // 只有已命中导航入口的门牌/电话号码才收窄全文查询，其他词保留默认分词。
         const exact = direct[0]?.exact;
         started = true;
-        const response = await mod.search(exact ? '"' + exact + '"' : query, {});
+        const response = await mod.search(exact ? '"' + exact + '"' : query, area ? { filters: { area } } : {});
         if (signal.aborted) return;
         empty = !response.results.length;
         if (empty) noPages(direct);
@@ -219,18 +247,38 @@
     }
   }
 
-  function search(submitted) {
+  function setArea(value) {
+    area = value;
+    for (const button of areas) button.setAttribute('aria-pressed', String(button.dataset.area === value));
+  }
+
+  function search(submitted, immediate = false) {
     // 在输入时立即作废旧搜索，不能等到防抖结束或新请求返回后再处理。
     clear();
     const query = input.value.trim();
+    const local = !window.UJNAI?.enabled();
+    if (filters) filters.hidden = !query || !local;
+    if (!query || !local) setArea('');
     if (!query) return;
-    if (submitted) run(query, window.UJNAI?.enabled());
+    if (submitted || immediate) run(query, submitted && !local);
     else debounce = setTimeout(() => run(query, false), 250);
   }
 
-  input.addEventListener('input', () => search(false));
+  filters?.addEventListener('click', event => {
+    const button = event.target.closest('button[data-area]');
+    if (!button || button.dataset.area === area) return;
+    setArea(button.dataset.area);
+    search(false, true);
+  });
+  input.addEventListener('input', event => {
+    if (event.isComposing) clear();
+    else search(false);
+  });
+  input.addEventListener('compositionend', () => search(false));
   form.addEventListener('reset', () => {
     clear();
+    setArea('');
+    if (filters) filters.hidden = true;
     input.focus();
   });
   form.addEventListener('submit', event => {
@@ -245,18 +293,24 @@
       event.stopPropagation();
       return;
     }
-    // 本地结果已存在时仍由 Material 的 Enter 打开第一条。
-    if (!window.UJNAI?.enabled() && list.querySelector('a')) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat) search(true);
+    if (event.repeat) return;
+    const first = list.querySelector('a[href]');
+    if (!window.UJNAI?.enabled() && first) first.click();
+    else search(true);
   });
 
-  // Material 的全局 Tab 逻辑会关掉搜索，焦点却进了已经隐藏的控件。
-  // 面板内按顺序切换焦点，其他键保留主题原有的搜索快捷键和方向键。
+  // 快捷入口、普通结果和分页按钮共享方向键顺序。Tab 还可进入筛选与 AI 控件。
   panel?.addEventListener('keydown', event => {
+    event.stopPropagation();
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSearch();
+      return;
+    }
     if (event.key === 'Tab') {
-      event.stopPropagation();
       const controls = [...panel.querySelectorAll('input, button:enabled, a[href]')]
         .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
       const first = controls[0];
@@ -267,29 +321,48 @@
       }
       return;
     }
-    if (event.target !== input && event.key !== 'Escape' &&
-        !['ArrowDown', 'ArrowUp'].includes(event.key)) event.stopPropagation();
-    // Material 的方向键循环只识别链接，将「加载更多」按钮接到末尾。
-    const more = list.querySelector('#pagefind-search-more');
-    if (!more) return;
-    const last = more.parentElement.previousElementSibling?.querySelector('a') || input;
-    let target;
-    if (event.target === more) {
-      if (event.key === 'ArrowUp') target = last;
-      if (event.key === 'ArrowDown') target = input;
-    } else if ((event.target === last && event.key === 'ArrowDown') ||
-               (event.target === input && event.key === 'ArrowUp')) {
-      target = more;
-    }
-    if (target) {
+    if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      const controls = [input, ...list.querySelectorAll('a[href], #pagefind-search-more:enabled')];
+      const index = controls.indexOf(event.target);
+      if (index < 0 || controls.length < 2) return;
       event.preventDefault();
-      event.stopPropagation();
-      target.focus();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      controls[(index + direction + controls.length) % controls.length].focus();
     }
   });
 
   // 首页入口和键盘快捷键共用顶栏搜索。单独记录来源，关闭后回到原位置。
   let opener;
+  function closeSearch() {
+    if (toggle?.checked) toggle.click();
+  }
+  panel?.querySelectorAll('[data-close-search]').forEach(button => button.addEventListener('click', closeSearch));
+  list.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+    // 打开站内结果时焦点跟随新内容。回到原入口仅适用于主动关闭搜索。
+    if (link.origin === location.origin && link.target !== '_blank') opener = null;
+    // Material 在手机上固定正文，关闭约 100 ms 后才按 top 恢复原位置。
+    // 在执行站内跳转之前解除固定，避免旧位置覆盖新页面或同页锚点。
+    const body = document.body;
+    if (link.origin === location.origin && link.target !== '_blank' && body.hasAttribute('data-md-scrolllock')) {
+      const offset = -parseFloat(body.style.top);
+      body.removeAttribute('data-md-scrolllock');
+      body.style.top = '';
+      if (offset > 0) window.scrollTo({ top: offset, behavior: 'instant' });
+    }
+    closeSearch();
+    // 首次在专业查询页打开全站检索时，主题可能会把当前页再请求一遍。
+    // 已加载的查询框就地接收检索词，保留已选专业和当前页面的键盘焦点。
+    if (link.origin === location.origin && link.pathname === location.pathname &&
+        link.target !== '_blank' && link.hash.startsWith('#find=') &&
+        document.querySelector('[data-program-controls]:not([hidden]), [data-transfer-controls]:not([hidden])')) {
+      event.preventDefault();
+      event.stopPropagation();
+      history.replaceState(history.state, '', location.pathname + location.search + link.hash);
+      window.dispatchEvent(new Event('ujn-fragment'));
+    }
+  });
   function openSearch(from) {
     opener = from;
     if (toggle && !toggle.checked) toggle.click();
@@ -300,6 +373,7 @@
     const output = panel.querySelector('.md-search__output');
     const syncPanel = () => {
       output.inert = !toggle.checked;
+      panel.inert = !toggle.checked;
       if (!toggle.checked && opener) {
         const previous = opener;
         opener = null;
@@ -310,17 +384,32 @@
     syncPanel();
   }
   document.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-ujn-search]');
-    if (trigger) openSearch(trigger);
+    const trigger = event.target.closest('[data-ujn-search], [data-ujn-open-search]');
+    if (!trigger) return;
+    openSearch(trigger);
+    if (trigger.dataset.query) {
+      setArea('');
+      input.value = trigger.dataset.query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.target.closest?.('dialog[open]')) {
+    if (event.defaultPrevented || event.isComposing || event.altKey || document.querySelector('[data-ujn-menu][aria-expanded=true]') ||
+        event.target.closest?.('dialog[open], [role="dialog"]')) return;
+    const quick = !event.ctrlKey && !event.metaKey && !event.shiftKey && ['/', 's', 'f'].includes(event.key) &&
+      !event.target.closest?.('input, textarea, select, [contenteditable], [role="textbox"]');
+    if (quick || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
       event.preventDefault();
       if (toggle?.checked) input.focus();
       else openSearch(document.activeElement);
     }
   });
 
-  // Material 可能已从链接的 ?q= 预填关键词，只在本地查询。
+  // 支持已有的 ?q= 站内搜索链接，只做本地查询，绝不自动向 AI 提交。
+  const preset = new URLSearchParams(location.search).get('q');
+  if (preset && !input.value) {
+    input.value = preset;
+    openSearch(document.activeElement);
+  }
   if (input.value.trim()) search(false);
 })();

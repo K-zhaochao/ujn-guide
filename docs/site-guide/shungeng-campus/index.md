@@ -14,6 +14,8 @@ tags:
     </div>
     [🔗 在高德地图中打开](https://surl.amap.com/1KrVXW3186Dw){ target="_blank" }
 
+[在校区地图上找地点](../map.md#shungeng){ .md-button }
+
 ![舜耕校区地图](../../assets/images/地点通/济大舜耕校区建筑/舜耕校区地图.webp)
 
 ---

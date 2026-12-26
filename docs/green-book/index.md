@@ -11,6 +11,7 @@ hide: [footer]
 ## :material-school-outline: 学业管理
 
 - [成绩与绩点](academic/score-rules.md)
+- [期末与绩点试算](../tools/targets.md)
 - [缓补考与重修](academic/retake.md)
 - [推免保送](academic/postgraduate-recommendation.md)
 - [各学院培养方案](academic/curriculum.md)
@@ -28,7 +29,7 @@ hide: [footer]
 
 ## :material-swap-horizontal: 转专业
 
-- [转专业条件与流程](major-transfer/guide.md)
+- [申请流程、2026 春学院方案与往年计划](major-transfer/guide.md)
 - [2024–2025 学年第二学期方案](major-transfer/2024-2025-2.md)
 - [2023–2024 学年第二学期方案](major-transfer/2023-2024-2.md)
 
@@ -36,6 +37,7 @@ hide: [footer]
 
 - [学生申诉](appeal/index.md)
 - [济大资料库](../tools/library.md)
+- [我的课表](../tools/timetable.md)
 - [全部实用工具](../tools/index.md)
 
 ## :material-account-group-outline: 团员事务

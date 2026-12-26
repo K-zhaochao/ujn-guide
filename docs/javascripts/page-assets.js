@@ -15,24 +15,71 @@
   async function loadPageAssets() {
     const page = document.querySelector('.ujn-page');
     if (!page) return;
-    try {
-      const term = page.querySelector('[data-term-start]');
-      if (term) (await import('./calendar.js?v=20261215-3')).mount(term);
-      const finder = page.querySelector('[data-ujn-finder]');
-      if (finder) (await import('./finder.js?v=20261215-4')).mount(finder);
-      if (page.querySelector('[data-zc-calculator]')) {
-        await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
-        await import('../assets/zongce-calculator/calculator.js?v=20261215-3');
-      }
-      if (page.querySelector('#pet-deck')) await import('../pets/gallery.js?v=20261009-4');
-      if (page.querySelector('#ujn-changelog')) await import('./changelog.js?v=20261215-3');
-      if (page.querySelector('#gh-issues')) await import('./github-issues.js?v=20261008-1');
-      if (page.querySelector('template[data-ujn-map]')) await import('./place-maps.js?v=20261215-1');
-    } catch (error) {
-      console.error('页面功能加载失败', error);
-      const status = page.querySelector('[data-zc-loading], .gh-issues__status');
-      if (status) status.textContent = '暂时无法加载，请刷新页面重试。';
+    const tabs = page.querySelector('.ujn-services-nav');
+    if (tabs && tabs.hidden) {
+      tabs.addEventListener('click', event => {
+        const selected = event.target.closest('button');
+        if (!selected) return;
+        for (const tab of tabs.querySelectorAll('button')) {
+          tab.setAttribute('aria-pressed', String(tab === selected));
+          document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== selected;
+        }
+      });
+      tabs.hidden = false;
     }
+    // 同一页可能同时含有地图、检索和清单。单个资源失败不应阻断其他工具。
+    async function load(node, task) {
+      if (!node) return;
+      try {
+        await task(node);
+      } catch (error) {
+        console.error('页面功能加载失败', error);
+        if (!page.isConnected) return;
+        const status = node.querySelector('[data-zc-loading], .gh-issues__status, [data-target-loading], [data-map-state], [data-schedule-loading], [data-pack-status], [data-backup-status]');
+        if (status) status.textContent = '暂时无法加载，请刷新页面重试。';
+      }
+    }
+    // 即时导航回访时脚本可能已经缓存，新的网格样式却还没生效。
+    // 先并行加载两者，再显示结果。加载失败仍可使用正文里的学院列表或楼层原图。
+    async function styled(node, filename, module) {
+      const style = page.parentElement?.querySelector('link[href*="/' + filename + '"]');
+      const ready = !style || style.sheet || new Promise(resolve => {
+        style.addEventListener('load', () => resolve(true), { once: true });
+        style.addEventListener('error', () => resolve(false), { once: true });
+      });
+      const [available, feature] = await Promise.all([ready, module]);
+      if (available && node.isConnected) await feature.mount(node);
+    }
+    await Promise.all([
+      load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-1')).mount(page)),
+      load(page.querySelector('[data-term-start]'), async term => {
+        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-1')).mount(term);
+        else (await import('./calendar.js?v=20261226-1')).mount(term);
+      }),
+      load(page.querySelector('[data-ujn-finder]'), async node => (await import('./finder.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-program-search]'), node =>
+        styled(node, 'curriculum.css', import('./curriculum.js?v=20261226-1'))),
+      load(page.querySelector('[data-transfer-finder]'), node =>
+        styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
+      load(page.querySelector('[data-history-link]'), async () =>
+        (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
+      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-room-plan]'), node =>
+        styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
+      load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
+      load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-zc-calculator]'), async () => {
+        await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
+        await import('../assets/zongce-calculator/calculator.js?v=20261226-1');
+      }),
+      load(page.querySelector('#pet-deck'), () => import('../pets/gallery.js?v=20261009-4')),
+      load(page.querySelector('a.glightbox'), async () => (await import('./photos.js?v=20261226-1')).mount(page)),
+      load(page.querySelector('#ujn-changelog'), () => import('./changelog.js?v=20261215-3')),
+      load(page.querySelector('#gh-issues'), () => import('./github-issues.js?v=20261008-1')),
+      load(page.querySelector('template[data-ujn-map]'), () => import('./place-maps.js?v=20261215-1')),
+    ]);
   }
 
   if (typeof document$ !== 'undefined') document$.subscribe(loadPageAssets);

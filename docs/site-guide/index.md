@@ -7,8 +7,13 @@ tags:
 # 地点通
 
 <div data-ujn-finder="place" data-pagefind-ignore hidden>
+  <div class="ujn-switch" role="group" aria-label="按校区筛选">
+    <button type="button" data-scope="" aria-pressed="true">全部校区</button>
+    <button type="button" data-scope="主校区" aria-pressed="false">主校区</button>
+    <button type="button" data-scope="舜耕校区" aria-pressed="false">舜耕校区</button>
+  </div>
   <div class="ujn-finder__field">
-    <input type="search" aria-label="查找两个校区的地点" placeholder="搜楼名、宿舍号或设施，如十教" autocomplete="off" maxlength="80" enterkeyhint="search">
+    <input type="search" aria-label="查找两个校区的地点" placeholder="搜地点或教室，如十教 302" autocomplete="off" maxlength="80" enterkeyhint="search">
     <button type="button" data-clear aria-label="清除地点搜索" hidden>×</button>
   </div>
   <div class="ujn-finder__picks" aria-label="常用地点" role="group">
@@ -23,12 +28,19 @@ tags:
   <button type="button" data-more hidden>显示更多</button>
 </div>
 
+<div class="ujn-map-entries">
+<a class="ujn-map-card" href="map/">
+  <span class="ujn-tour__title"><strong>校区地图</strong> <span>双校区</span></span>
+  <span class="ujn-tour__intro">看楼栋、食堂和公寓的相对位置。</span>
+  <span class="ujn-tour__action">打开地图 <span aria-hidden="true">→</span></span>
+</a>
 <a class="ujn-tour" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer">
   <span class="ujn-tour__title"><strong>3D 视角走济大</strong> <span>主校区</span></span>
   <span class="ujn-tour__intro">从迎旭桥出发，去图书馆、十教和南苑走走。</span>
   <span class="ujn-tour__action">进入漫游 <span aria-hidden="true">↗</span></span>
   <span class="ujn-visually-hidden" data-pagefind-ignore>（在新标签页打开）</span>
 </a>
+</div>
 
 ## 按校区查看
 

@@ -1,0 +1,61 @@
+---
+title: 成绩规划
+description: 输入平时分和期末占比，计算期末要考多少分。也可以按已修学分和计划学分，估算达到目标 GPA 需要的平均绩点。
+hide: [footer, toc]
+---
+
+# 成绩规划
+
+<div class="ujn-targets" data-targets>
+  <p role="status" data-target-loading>正在载入试算工具。也可以按下方公式手动估算。</p>
+  <div hidden data-target-ready data-pagefind-ignore>
+    <div class="ujn-switch" role="group" aria-label="选择试算方式">
+      <button type="button" data-mode="exam" aria-pressed="true">期末要考多少分</button>
+      <button type="button" data-mode="gpa" aria-pressed="false">目标 GPA</button>
+    </div>
+    <div class="target-layout">
+      <div class="target-inputs">
+        <div class="target-heading">
+          <strong data-input-title></strong>
+          <button type="button" data-example>填入示例</button>
+          <button type="button" data-clear hidden>清空</button>
+        </div>
+        <div data-fields></div>
+        <p class="target-hint" data-help></p>
+      </div>
+      <div class="target-output">
+        <svg class="target-art" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+          <circle cx="40" cy="48" r="36" fill="currentColor" opacity=".09"/>
+          <circle cx="40" cy="48" r="27" fill="currentColor" opacity=".19"/>
+          <circle cx="40" cy="48" r="15" fill="currentColor" opacity=".34"/>
+          <circle cx="40" cy="48" r="6" fill="currentColor"/>
+          <path d="M40 48 73 15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="m61 15 12-12v12h12L73 27H61z" fill="currentColor"/>
+        </svg>
+        <div role="status" aria-atomic="true">
+          <strong data-result-label></strong>
+          <div class="target-result" data-result></div>
+          <p data-explain></p>
+        </div>
+        <div data-simulation hidden>
+          <label for="target-estimate"><span data-range-label></span><b data-range-value></b></label>
+          <input type="range" id="target-estimate" min="0" max="100" step="1">
+          <div class="target-scale" aria-hidden="true"><span>0</span><span data-scale-max></span></div>
+          <div class="target-preview" aria-live="polite"><span data-projection-title></span><strong data-projection></strong></div>
+        </div>
+      </div>
+    </div>
+    <p class="target-privacy">仅在本页试算，离开后不会保留成绩。实际结果以课程要求和教务系统为准。</p>
+  </div>
+</div>
+
+<details class="target-formulas" markdown>
+<summary>计算方法与适用范围</summary>
+
+**期末成绩**适用于平时与期末两部分按比例加权的百分制课程。平时成绩填已折算到百分制的分数。所需期末分 =（目标总评 − 平时成绩 × 平时占比）÷ 期末占比，按整数分向上取整。若课程另设卷面及格线，仍须满足该要求。补考等特殊情况请查看[缓补考与重修须知](../green-book/academic/retake.md)。
+
+**目标 GPA** 按计入平均绩点的学分加权。所需新增平均绩点 =（目标 GPA × 总学分 − 当前 GPA × 已修学分）÷ 新增学分。按未舍入的目标估算，向上取到两位小数。已显示的 GPA 可能经过舍入，个别课程的绩点档位也会限制可取得的结果。
+
+</details>
+
+[成绩与绩点规则](../green-book/academic/score-rules.md)　[综测计算器](../green-book/scholarship/zongce-calculator.md)　[查看校历](../school-calendar/index.md)

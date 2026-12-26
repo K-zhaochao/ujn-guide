@@ -1,0 +1,13 @@
+<dialog class="ujn-dialog ujn-saved" id="ujn-saved" aria-labelledby="ujn-saved-title">
+  <header>
+    <h2 id="ujn-saved-title">我的收藏</h2>
+    <button class="ujn-icon-button" type="button" data-saved-close aria-label="关闭收藏" autofocus><svg aria-hidden="true"><use xlink:href="#ujn-i-close"/></svg></button>
+  </header>
+  <div class="ujn-saved__body">
+    <p data-saved-hint></p>
+    <input type="search" maxlength="80" aria-label="筛选收藏" placeholder="在收藏中搜索" hidden>
+    <ul data-saved-list></ul>
+    <p role="status" data-saved-message></p>
+  </div>
+</dialog>
+<div class="ujn-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>

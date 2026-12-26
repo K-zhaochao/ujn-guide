@@ -18,13 +18,47 @@
 {% set kind = section[2] %}
 {% if src == 'index.md' %}{% set kind = 'home' %}
 {% elif src == 'changelog.md' %}{% set kind = 'updates' %}
-{% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md'] %}{% set kind = 'tool' %}
+{% elif src == 'green-book/academic/curriculum.md' or src.startswith('green-book/academic/curriculum/') %}{% set kind = 'curriculum' %}
+{% elif src == 'green-book/major-transfer/guide.md' %}{% set kind = 'transfer' %}
+{% elif src in ['green-book/scholarship/zongce-calculator.md', 'tools/library.md', 'tools/timetable.md', 'tools/targets.md', 'tools/offline.md', 'tools/backup.md'] %}{% set kind = 'tool' %}
 {% elif src == 'campus-life/getting-started.md' %}{% set kind = 'reading' %}
 {% elif group in ['site-guide', 'green-book', 'phone-book', 'clubs', 'rules'] and src.endswith('/index.md') %}{% set kind = 'hub' %}
 {% endif %}
 {# 放在正文中，Material 即时导航替换正文时也会加载对应样式。 #}
+{% if kind in ['updates', 'community'] %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/community.css?v=20261009-1' | url }}">
+{% endif %}
+{% if kind == 'community' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/ujn-contributors.css?v=20261009-1' | url }}">
+{% endif %}
+{% if page.content and 'class="glightbox"' in page.content %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/glightbox.min.css' | url }}">
+{% endif %}
+{% if src in ['index.md', 'tools/index.md'] %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/quick-access.css?v=20261226-1' | url }}">
+{% endif %}
+{% if kind == 'home' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/home.css?v=20261226-1' | url }}">
+{% elif kind == 'curriculum' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/curriculum.css?v=20261226-1' | url }}">
+{% elif src.startswith('green-book/major-transfer/') %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/transfer.css?v=20261226-1' | url }}">
+{% elif src == 'tools/timetable.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/timetable.css?v=20261226-1' | url }}">
+{% elif src == 'tools/targets.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/targets.css?v=20261226-1' | url }}">
+{% elif src == 'tools/offline.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/offline.css?v=20261226-1' | url }}">
+{% elif src == 'tools/backup.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/backup.css?v=20261226-1' | url }}">
+{% elif src == 'site-guide/map.md' %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/campus-map.css?v=20261226-1' | url }}">
+{% endif %}
+{% if src in ['site-guide/main-campus/teaching-10.md', 'tools/timetable.md'] %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/room-plan.css?v=20261226-1' | url }}">
+{% endif %}
 {% if src == 'green-book/scholarship/zongce-calculator.md' %}
-<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261215-2' | url }}">
+<link rel="stylesheet" href="{{ 'assets/zongce-calculator/calculator.css?v=20261226-1' | url }}">
 {% endif %}
 {# 页首只保留真实的上级页面。材料原文保留原来的返回路径。 #}
 {% set trail = [] %}
@@ -47,6 +81,9 @@
 {% elif src.startswith('green-book/academic/curriculum/') %}
   {% set trail = trail + [['培养方案', 'green-book/academic/curriculum/']] %}
   {% set scope = '绿皮书 · 培养方案' %}
+{% elif src.startswith('green-book/major-transfer/') and kind != 'transfer' %}
+  {% set trail = trail + [['转专业', 'green-book/major-transfer/guide/']] %}
+  {% set scope = '绿皮书 · 转专业' %}
 {% elif src.startswith('clubs/') and src != 'clubs/index.md' %}
   {% set trail = trail + [['社团与组织', 'clubs/']] %}
 {% elif '/appendix/' in src %}
@@ -55,7 +92,12 @@
 {% if page.meta and page.meta.ujn_parent and page.meta.ujn_parent[1] not in trail|map(attribute=1)|list %}
   {% set trail = trail + [page.meta.ujn_parent] %}
 {% endif %}
-<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body data-pagefind-meta="section:{{ scope }}">
+{% set area = {
+  'site-guide': '地点', 'phone-book': '电话', 'green-book': '学业', 'tools': '学业',
+  'rules': '规章', 'campus-life': '生活', 'pets': '生活', 'clubs': '生活',
+  'school-calendar': '生活', 'hometown-groups': '生活'
+}.get(group, '其他') %}
+<div class="ujn-page ujn-page--{{ kind }}" data-page-kind="{{ kind }}" data-page-section="{{ group }}" data-pagefind-body data-pagefind-meta="section:{{ scope }}" data-pagefind-filter="area:{{ area }}">
   {% if kind != 'home' %}
   <nav class="ujn-context" aria-label="页面位置" data-pagefind-ignore>
     <a href="{{ '.' | url }}"{% if src == 'disclaimer.md' %} class="back-home-btn"{% endif %}>首页</a>
@@ -63,6 +105,14 @@
       <span aria-hidden="true">/</span>
       <a href="{{ parent[1] | url }}">{{ parent[0] | e }}</a>
     {% endfor %}
+    <div class="ujn-page-actions" hidden>
+      <button type="button" data-save-page aria-pressed="false">
+        <svg aria-hidden="true"><use xlink:href="#ujn-i-bookmark"/></svg><span>收藏</span>
+      </button>
+      <button type="button" data-share-page aria-label="分享本页" title="分享本页">
+        <svg aria-hidden="true"><use xlink:href="#ujn-i-share"/></svg>
+      </button>
+    </div>
   </nav>
   {% endif %}
   {% include "partials/content.html" %}
