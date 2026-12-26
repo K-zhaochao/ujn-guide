@@ -22,7 +22,15 @@ def recent_updates(source: str) -> str:
         if not text:
             continue
         text = escape(text)
-        rows.append(f'<li><time datetime="{day}">{day}</time><span>{text}</span></li>')
+        link = item.css_first(".ujn-change__scope a[href]")
+        href = (link.attrs["href"] or "") if link else ""
+        # 仅复用更新页生成的站内目录链接，换算为从首页出发的相对路径。
+        if re.fullmatch(r"\.\./(?:[\w-]+/)+", href):
+            name = escape(link.text(strip=True))
+            text = f'<a href="{escape(href[3:])}">{text}<span class="ujn-visually-hidden">，查看{name}</span></a>'
+        else:
+            text = f"<span>{text}</span>"
+        rows.append(f'<li><time datetime="{day}">{day}</time>{text}</li>')
         if len(rows) == 3:
             break
     if not rows:

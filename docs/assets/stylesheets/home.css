@@ -363,6 +363,15 @@
 }
 .ujn-home-changes li + li { border-top: 1px dashed var(--ujn-border); }
 .ujn-home-changes time { color: var(--ujn-muted); font-size: .65rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ujn-home-changes a {
+  padding-block: .45rem;
+  margin-block: -.45rem;
+  color: var(--ujn-action);
+  text-decoration: underline;
+  text-decoration-color: var(--ujn-ring);
+  text-underline-offset: .17rem;
+}
+.ujn-home-changes a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 @media (hover: hover) {
   .ujn-home-quick a:hover svg { transform: translateY(-3px) rotate(-3deg); }
   .ujn-service-list > :hover svg { transform: translateY(-3px) rotate(3deg); }

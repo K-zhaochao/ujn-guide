@@ -78,6 +78,30 @@ class ReaderSubjectTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_live_destinations_avoid_retired_pages_and_choose_the_tool_first(self) -> None:
+        titles = changelog.nav_titles()
+        links = changelog.published_links(titles)
+        self.assertNotIn("tools/grade-export.md", links)
+        self.assertNotIn("changelog.md", links)
+        self.assertEqual(links["phone-book/index.md"], "../phone-book/")
+        pages = ["docs/disclaimer.md", "docs/tools/grade-export.md", "docs/tools/targets.md"]
+        result = changelog.scope_links(pages, "成绩规划", titles, links)
+        self.assertTrue(result.startswith('<a href="../tools/targets/">成绩规划</a>'))
+        self.assertIn("成绩导出", result)
+        self.assertNotIn("grade-export", result)
+
+    def test_both_libraries_have_distinct_labels_and_file_names_do_not_leak(self) -> None:
+        titles = changelog.nav_titles()
+        links = changelog.published_links(titles)
+        pages = [f"docs/site-guide/{campus}-campus/library.md" for campus in ("main", "shungeng")]
+        pages.append("docs/site-guide/shungeng-campus/library-faq.md")
+        result = changelog.scope_links(pages, "图书馆", titles, links)
+        self.assertEqual(result.count("href="), 3)
+        self.assertIn(">主校区图书馆</a>", result)
+        self.assertIn(">舜耕校区图书馆</a>", result)
+        self.assertIn(">舜耕图书馆常见问题</a>", result)
+        self.assertEqual(changelog.scope_links(["docs/cats.md"], "标题", {"cats.md": "<foo>"}, {}), "&lt;foo&gt;")
+
     def test_history_does_not_pollute_search_or_display_file_names(self) -> None:
         pages = ["docs/changelog.md", "docs/disclaimer.md", "docs/tools/grade-export.md"]
         block = changelog.render([{"date": "2026-12-15", "subject": "功能：查看校历", "pages": pages}],

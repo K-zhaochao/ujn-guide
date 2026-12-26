@@ -113,6 +113,17 @@ class PageLayoutTests(unittest.TestCase):
         self.assertNotIn('第4条', result)
         self.assertEqual(recent_updates(''), '')
 
+    def test_home_changes_only_forward_relative_site_links(self):
+        def item(url):
+            return ('<li data-change-item><time datetime="2026-12-26"></time><p>查成绩</p>'
+                    f'<span class="ujn-change__scope"><a href="{url}">成绩规划</a></span></li>')
+
+        block = recent_updates(item('../tools/targets/') + item('../../private/') + item('https://example.com/'))
+        tree = LexborHTMLParser(block)
+        self.assertEqual([a.attrs['href'] for a in tree.css('a')], ['tools/targets/'])
+        self.assertIn('查看成绩规划', tree.css_first('a').text())
+        self.assertEqual(len(tree.css('li')), 3)
+
     def test_home_showcase_is_semantic_static_and_not_a_duplicate_menu(self):
         home = (ROOT / 'docs/index.md').read_text(encoding='utf-8')
         self.assertEqual(home.count('<h1 '), 1)

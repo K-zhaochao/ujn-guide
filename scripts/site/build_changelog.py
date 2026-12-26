@@ -7,13 +7,14 @@ import html
 import re
 import subprocess
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PAGE = PROJECT_ROOT / "docs" / "changelog.md"
-CONFIG = PROJECT_ROOT / "mkdocs.yml"
 START = "<!-- changelog:start -->"
 END = "<!-- changelog:end -->"
 PAGE_SIZE = 10
@@ -79,7 +80,7 @@ _Loader.add_multi_constructor("tag:yaml.org,2002:python/name:", lambda loader, s
 def nav_titles(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     """从 mkdocs.yml 的 nav 里取出「文件路径 -> 标题」，让更新记录里的页面名可读。"""
     try:
-        config = yaml.load(CONFIG.read_text(encoding="utf-8"), Loader=_Loader) or {}
+        config = yaml.load((project_root / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_Loader) or {}
     except (OSError, yaml.YAMLError):
         return {}
     # 不在主导航或已经下线的页面，在历史记录里也保留可读的名称。
@@ -87,6 +88,11 @@ def nav_titles(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
         "disclaimer.md": "免责声明",
         "tools/grade-export.md": "成绩导出",
         "clubs/societies/ftf-board-game.md": "FTF 桌游社",
+        "site-guide/main-campus/library.md": "主校区图书馆",
+        "site-guide/shungeng-campus/library.md": "舜耕校区图书馆",
+        "site-guide/shungeng-campus/library-faq.md": "舜耕图书馆常见问题",
+        "site-guide/shungeng-campus/library-guide.md": "舜耕新生入馆指南",
+        "site-guide/shungeng-campus/library-rules.md": "舜耕图书阅览室规则",
     }
 
     def walk(node: object) -> None:
@@ -128,7 +134,49 @@ def reader_subject(subject: str) -> str:
     return text
 
 
-def render(entries: list[dict[str, object]], titles: dict[str, str] | None = None) -> str:
+def published_links(titles: dict[str, str], project_root: Path = PROJECT_ROOT) -> dict[str, str]:
+    """只为站点收录且仍在仓库内的正文生成相对链接。已下线的页面保留名称。"""
+    docs = (project_root / "docs").resolve()
+    current = {}
+    for source in titles:
+        path = (docs / source).resolve()
+        link = page_link("docs/" + source)
+        if (not link or link in {"changelog.md", "contribute.md"} or not path.is_relative_to(docs)
+                or not path.is_file() or ".." in source.split("/")):
+            continue
+        current[source] = "../" + quote(link.removesuffix(".md"), safe="/") + "/"
+    return current
+
+
+def scope_links(pages, subject, titles, links):
+    candidates = []
+    for path in pages:
+        link = page_link(str(path))
+        if not link or link in {"changelog.md", "contribute.md"}:
+            continue
+        source = str(path)[len("docs/"):]
+        label = titles.get(source, Path(link).stem)
+        if not label:
+            continue
+        href = links.get(source)
+        key = re.sub(r"^\W*(?:主校区|舜耕校区)?", "", label)
+        # 一次更新也会改动入口和免责声明。名额有限，先列出与标题最相符的具体页面。
+        shared = SequenceMatcher(None, key, subject).find_longest_match().size
+        rank = (0, source == "disclaimer.md", -shared if shared > 1 else 0,
+                source.endswith("/index.md"), not source.startswith("tools/")) if href else (1,)
+        candidates.append((rank, label, href))
+
+    labels = {}
+    for _, label, href in sorted(candidates, key=lambda item: item[0]):
+        text = html.escape(label)
+        labels.setdefault(label, f'<a href="{html.escape(href, quote=True)}">{text}</a>' if href else text)
+        if len(labels) >= MAX_LINKS:
+            break
+    return " · ".join(labels.values())
+
+
+def render(entries: list[dict[str, object]], titles: dict[str, str] | None = None,
+           links: dict[str, str] | None = None) -> str:
     titles = titles or {}
     selected = [entry for entry in entries if is_reader_relevant(entry)]
     # 保留更新页标题和简介的可检索性，避免历史提交里的关键词挤掉办事指南。
@@ -142,17 +190,11 @@ def render(entries: list[dict[str, object]], titles: dict[str, str] | None = Non
         maintenance = " data-maintenance" if raw.lower().startswith(INTERNAL_PREFIXES) else ""
         subject = reader_subject(raw)
         subject = re.sub(r"^(?:feat|fix|style|refactor|chore|docs|test|ci|build|perf)(?:\([^)]*\))?:\s*", "", subject, flags=re.I)
-        labels = []
-        for path in entry["pages"]:
-            link = page_link(str(path))
-            label = titles.get(str(path)[len("docs/"):], Path(link).stem) if link else None
-            if label and label not in labels and link not in ("changelog.md", "contribute.md"):
-                labels.append(label)
-            if len(labels) >= MAX_LINKS:
-                break
-        scope = ' · '.join(labels)
+        scope = scope_links(entry["pages"], subject, titles, links or {})
         date = html.escape(str(entry['date']), quote=True)
-        body.append(f'<li class="ujn-change" data-change-item{maintenance}><time datetime="{date}">{date}</time><div><p>{html.escape(subject)}</p>' + (f'<span class="ujn-change__scope">{html.escape(scope)}</span>' if scope else '') + '</div></li>')
+        body.append(f'<li class="ujn-change" data-change-item{maintenance}><time datetime="{date}">{date}</time>'
+                    f'<div><p>{html.escape(subject)}</p>' +
+                    (f'<span class="ujn-change__scope">{scope}</span>' if scope else '') + '</div></li>')
     body.extend(['</ol>', '<nav class="ujn-pagination" data-change-pagination aria-label="更新记录分页" hidden></nav>'])
     if not selected:
         body.append('<p>暂时还没有更新记录。</p>')
@@ -200,7 +242,8 @@ def main() -> None:
         print(f"[changelog] 跳过生成：{error}", file=sys.stderr)
         return
 
-    block = render(entries, nav_titles())
+    titles = nav_titles()
+    block = render(entries, titles, published_links(titles))
     updated = replace_block(document, block)
     shown = sum(1 for line in block.splitlines() if 'data-change-item' in line)
     if updated != document:

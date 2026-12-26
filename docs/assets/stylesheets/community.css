@@ -16,6 +16,18 @@
 .ujn-change time { font-size:.66rem; padding-top:.1rem; color:var(--md-default-fg-color); font-variant-numeric:tabular-nums; }
 .md-typeset .ujn-change p { margin:0; line-height:1.65; font-size:.78rem; overflow-wrap:anywhere; }
 .ujn-change__scope { font-size:.62rem; color:var(--md-default-fg-color--light); }
+.ujn-page--updates .ujn-change__scope a {
+  display: inline-block;
+  padding-block: .3rem;
+  min-height: 1.7rem;
+  max-width: 100%;
+  color: var(--ujn-action);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .18rem;
+  text-decoration-color: var(--ujn-ring);
+}
+.ujn-page--updates .ujn-change__scope a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .gh-composer { padding:1rem; margin:1rem 0; border:1px solid var(--md-default-fg-color--lightest); border-radius:.65rem; background:var(--md-code-bg-color); }
 .gh-composer label { display:block; font-size:.7rem; font-weight:600; margin-bottom:.7rem; }
 .gh-composer input,.gh-composer textarea { display:block; box-sizing:border-box; width:100%; margin-top:.3rem; padding:.5rem .65rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:.4rem; background:var(--md-default-bg-color); color:var(--md-default-fg-color); font:inherit; resize:vertical; }
