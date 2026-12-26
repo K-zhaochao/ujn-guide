@@ -21,6 +21,16 @@ class CampusUITests(unittest.TestCase):
         self.assertEqual(assets["imports"], ["assets/campus-ui/" + name for name in ("vue.js", "a.js", "b.js")])
         self.assertEqual(assets["styles"], ["assets/campus-ui/" + name for name in ("base.css", "shared.css", "theme.css")])
 
+    def test_combined_component_css_survives_instant_navigation(self):
+        manifest = {
+            "src/main.js": {"file": "main.js", "dynamicImports": ["later"]},
+            "later": {"file": "later.js"},
+            "style.css": {"file": "style-hash.css"},
+        }
+        assets = initial_assets(manifest)
+        self.assertEqual(assets["styles"], ["assets/campus-ui/style-hash.css"])
+        self.assertEqual(assets["imports"], [])
+
     def test_every_published_page_loads_same_local_vue_entry(self):
         site = Path(__file__).resolve().parents[1] / "site"
         if not (site / "index.html").exists():
@@ -40,6 +50,11 @@ class CampusUITests(unittest.TestCase):
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")
         for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog"):
             self.assertIn(name, bundle)
+        styles = list(folder.glob("*.css"))
+        self.assertEqual(len(styles), 1, "异步加载的组件样式会在即时导航中丢失")
+        css = styles[0].read_text(encoding="utf-8")
+        for selector in (".service-categories", ".el-input", ".ujn-home-quick"):
+            self.assertIn(selector, css)
         notices = (folder / "LICENSES.txt").read_text(encoding="utf-8")
         for dependency in ("@vue/runtime-dom", "element-plus", "@element-plus/icons-vue"):
             self.assertIn(dependency, notices)

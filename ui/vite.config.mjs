@@ -10,6 +10,9 @@ export default defineConfig({
   plugins: [vue()],
   build: {
     target: 'es2022',
+    // Material 即时导航会同步 <head>，丢弃只由 import() 注入的样式。
+    // 将组件样式合并为各页共享的一份 CSS，脚本仍按需加载。
+    cssCodeSplit: false,
     manifest: true,
     license: { fileName: 'LICENSES.txt' },
     modulePreload: { polyfill: false },

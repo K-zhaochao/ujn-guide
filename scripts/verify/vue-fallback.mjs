@@ -67,6 +67,18 @@ try {
           await get('#pagefind-search-list article').first().waitFor();
         }
       }
+      if (mode === 'normal') {
+        // 从首页进入全部服务再原路返回。第二次进入时仍要保留组件的栅格和样式。
+        await page.goto(base.href, { waitUntil: 'domcontentloaded' });
+        for (let visit = 0; visit < 2; visit++) {
+          await get('.ujn-home-quick [data-quick=all]').click();
+          await get('.service-categories').waitFor();
+          assert.equal(await get('.service-categories').evaluate(el => getComputedStyle(el).display),
+            'grid', '回到全部服务时仍应加载 Vue 组件样式');
+          await get('.ujn-context a').first().click();
+          await get('[data-campus-component=DayAgenda]').waitFor();
+        }
+      }
       assert.deepEqual(errors, []);
       console.log('内容与入口通过', mode, checks.length, '页');
     } finally {

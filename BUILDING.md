@@ -12,6 +12,8 @@ npm run test:build
 
 ## Vue 3 与 Element Plus
 
+Vite 按页面拆分脚本，将各组件的 CSS 放在同一份带内容指纹的样式表中。Material 即时导航会替换页面头部，单独通过动态导入插入的样式可能在第二次进入页面时丢失。修改打包方式后需测试站内往返。
+
 `npm run dev:site` 在本机 8787 端口提供预览。保存 `ui/src/` 下的单文件组件时，MkDocs 会重建页面。
 `npm run build:ui` 可单独检查 Vite 编译。完整的 `npm run build` 还会生成原文、搜索索引和离线包。
 

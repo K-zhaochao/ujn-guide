@@ -14,7 +14,7 @@ PREFIX = "assets/campus-ui/"
 
 
 def initial_assets(manifest):
-    """入口和同步依赖预加载。地图、日程等异步组件保留按需加载。"""
+    """即时导航要保留所有组件共用的样式。异步脚本保持按需加载。"""
     seen = set()
     styles, bundles = [], []
 
@@ -31,6 +31,8 @@ def initial_assets(manifest):
         bundles.append(PREFIX + chunk["file"])
 
     visit("src/main.js")
+    if "style.css" in manifest:
+        styles.append(PREFIX + manifest["style.css"]["file"])
     return {"entry": bundles.pop(), "imports": bundles, "styles": styles}
 
 
