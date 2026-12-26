@@ -18,6 +18,7 @@ const TARGETS = [
   { name: '页脚 · 交流群', selector: '.ujn-footer-links a[href*="qm.qq.com"]', required: true },
   { name: '页脚 · GitHub', selector: '.ujn-footer-links a[href*="github"]', required: true },
   { name: '页脚 · Gitee', selector: '.ujn-footer-links a[href*="gitee"]', required: true },
+  { name: '页头 · 校园通站标', selector: '.md-header .md-logo', required: true },
   { name: '页头 · 搜索', selector: '.md-header [data-ujn-open-search]', required: true },
   { name: '页头 · 主题切换', selector: '.md-header__option label.md-header__button:not([hidden])', required: true },
   { name: '顶栏 · 最后一个标签', selector: '.md-tabs__item:last-child .md-tabs__link' },

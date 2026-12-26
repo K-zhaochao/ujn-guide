@@ -36,6 +36,8 @@ REQUIRED_FILES = (
     *(SITE_DIR / "assets" / "images" / name for name in (
         "campus-tour.svg", "campus-library.svg", "map-main.svg", "map-shungeng.svg", "map-card.svg",
         "app-192.png", "app-512.png", "app-icon.svg", "shortcuts.svg",
+        "app-ujn-64.png", "app-ujn-128.png", "app-ujn-180.png", "app-ujn-192.png",
+        "app-ujn-512.png", "app-ujn-maskable.png",
     )),
     *(SITE_DIR / "assets" / "stylesheets" / name for name in (
         "home.css", "navigation.css", "campus-map.css", "timetable.css", "targets.css",

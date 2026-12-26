@@ -8,7 +8,7 @@ hide: [footer, toc]
 
 <div class="ujn-offline" data-offline data-pagefind-ignore>
   <div class="offline-intro">
-    <img class="ujn-app-icon" src="../../assets/images/app-192.png" width="62" height="62" alt="">
+    <img class="ujn-app-icon" src="../../assets/images/app-ujn-192.png" width="62" height="62" alt="">
     <div>
       <strong>校园通离线包</strong>
       <p data-pack-size>保存指南正文、搜索索引和本地工具。</p>

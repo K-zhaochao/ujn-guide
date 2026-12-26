@@ -10,9 +10,9 @@
   "background_color": "#f4f7fc",
   "theme_color": "#1e67ee",
   "icons": [
-    { "src": "assets/images/app-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/images/app-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/images/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "assets/images/app-ujn-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app-ujn-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app-ujn-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     { "name": "我的课表", "url": "tools/timetable/" },

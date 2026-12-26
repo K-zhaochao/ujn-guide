@@ -55,6 +55,14 @@ class StaticContentTests(unittest.TestCase):
         self.assertFalse(mathml.simple_mathml('<math xmlns="http://www.w3.org/1998/Math/MathML">'
                                              '<mi href="https://example.com">x</mi></math>'))
 
+    def test_credit_policy_displays_both_equations_as_scrollable_blocks(self):
+        policy = ROOT / "site/green-book/academic/appendix/济南大学本科学生学分制管理暂行规定/index.html"
+        if not policy.is_file():
+            self.skipTest("请先构建站点")
+        html = policy.read_text(encoding="utf-8")
+        self.assertNotIn('$<span class="ujn-math"', html)
+        self.assertEqual(len(LexborHTMLParser(html).css('div.ujn-math math[display=block]')), 2)
+
     def test_only_selected_public_files_are_packed_and_bytes_are_reproducible(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -103,6 +111,18 @@ class StaticContentTests(unittest.TestCase):
         components = {file.relative_to(site).as_posix() for file in (site / "assets/campus-ui").iterdir() if file.is_file()}
         self.assertIn("assets/campus-ui/LICENSES.txt", components)
         self.assertTrue(components.issubset(paths), components - paths)
+        manifest = json.loads((site / "manifest.webmanifest").read_text(encoding="utf-8"))
+        icons = {icon["src"]: icon for icon in manifest["icons"]}
+        self.assertEqual(icons["assets/images/app-ujn-maskable.png"]["purpose"], "maskable")
+        for kind in (64, 128, 180, 192, 512, "maskable"):
+            name = f"assets/images/app-ujn-{kind}.png"
+            self.assertIn(name, paths)
+            size = 512 if kind == "maskable" else kind
+            header = (site / name).read_bytes()[:24]
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(header[16:24], size.to_bytes(4, "big") * 2)
+            if size >= 192:
+                self.assertEqual(icons[name]["sizes"], f"{size}x{size}")
         # 服务工作线程只代理明确收录的静态 JSON，防止有文件却无法断网查询。
         worker = (site / 'campus-sw.js').read_text(encoding='utf-8')
         for path in paths:

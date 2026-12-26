@@ -52,10 +52,18 @@
   font: 550 .7rem/1.6 var(--ujn-ui-font);
 }
 .md-header__inner { min-height: 3.5rem; padding: 0 .8rem; gap: .5rem; }
-.md-header .md-header__button.md-logo { padding: 0; margin: 0; }
-.md-header .md-header__button.md-logo img { height: 1.9rem; width: 1.9rem; border-radius: 50%; }
+.md-header .md-header__button.md-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+}
+.md-header .md-header__button.md-logo img { height: 2.15rem; width: 2.15rem; }
 .md-logo picture { display: contents; }
-.md-nav .md-logo img { border-radius: .5rem; }
+.md-logo img, .ujn-offline .offline-intro .ujn-app-icon { border-radius: 50%; object-fit: contain; background: #fff; }
 .md-header .md-header__title { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: .01em; color: var(--ujn-head); }
 .md-header .md-header__topic { line-height: 2.4rem; }
 .md-header .md-header__topic:first-child { font-weight: 750; }
@@ -138,6 +146,8 @@
   .md-header__inner { min-height: 2.85rem; padding: 0 .45rem; gap: .3rem; }
   .md-header :is([for=__drawer], [data-ujn-menu]) { margin: 0; padding: .5rem; min-width: 44px; min-height: 44px; }
   .md-header .md-header__title { font-size: .92rem; }
+  .md-header .md-header__button.md-logo { margin-inline: -.24rem -.1rem; }
+  .md-header .md-header__button.md-logo img { width: 1.8rem; height: 1.8rem; }
   .ujn-header-actions { gap: 0; }
   .md-nav--primary .md-nav__title { font-family: var(--ujn-ui-font); }
   .md-nav--primary nav .md-nav__title { color: var(--ujn-head); background: var(--ujn-soft); }
@@ -181,6 +191,8 @@
 @media (max-width: 374px) {
   .md-header__inner { padding-inline: .2rem; gap: .1rem; }
   .md-header .md-header__title { font-size: .81rem; }
+  .md-header .md-header__button.md-logo { margin-inline: 0; }
+  .md-header .md-header__button.md-logo img { width: 1.65rem; height: 1.65rem; }
 }
 .ujn-page-actions { display: flex; align-items: center; margin-left: auto; color: var(--ujn-muted); }
 .ujn-page-actions button { gap: .26rem; font-size: .66rem; padding-inline: .4rem; }
