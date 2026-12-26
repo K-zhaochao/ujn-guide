@@ -102,6 +102,8 @@
         await enhance(page, 'mountShell', saved, personal);
       }),
       load(tabs, guideTabs),
+      load(page.matches('.ujn-page--reading') && page.querySelector('table:not([class]) thead th:nth-child(4)'),
+        () => enhance(page, 'mountTables')),
       load(page.querySelector('.ujn-service-jumps'), nav => enhance(page, 'mountCatalog', nav)),
       load(page.querySelector('li[id^=entry-]'), async () => (await import('./clubs.js?v=20261226-8')).highlight()),
       load(page.querySelector('[data-club-finder]'), async host => {

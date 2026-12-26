@@ -80,5 +80,30 @@ export async function mountClubs(page, host, api, saved) {
   const [{ default: ClubFinder }, rows] = await Promise.all([
     import('./components/ClubFinder.vue'), api.directory(),
   ]);
-  return enhance(host, ClubFinder, { rows, api, saved, archive });
+  return enhance(host, ClubFinder, { rows, api, saved, archive, host });
+}
+
+export async function mountTables(page) {
+  const [{ default: TableReader }, { describeTable, readTable }] = await Promise.all([
+    import('./components/TableReader.vue'), import('./tables.js'),
+  ]);
+  if (!page.isConnected) return false;
+  // 小屏的列表比原表更高。直接进入后续章节时，保留已定位好的标题。
+  let target;
+  if (location.hash) {
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* 无效片段 */ }
+  }
+  const top = target && page.contains(target) && target.getBoundingClientRect().top;
+  for (const table of page.querySelectorAll('table:not([class],[data-table-view])')) {
+    const source = readTable(table);
+    if (!source) continue;
+    const host = document.createElement('div');
+    host.dataset.pagefindIgnore = '';
+    (table.closest('.md-typeset__scrollwrap') || table).before(host);
+    if (!enhance(host, TableReader, { source, title: describeTable(table, page) })) host.remove();
+  }
+  if (top > 0 && top < 230 && Math.abs(target.getBoundingClientRect().top - top) > 2) {
+    target.scrollIntoView();
+  }
+  return true;
 }

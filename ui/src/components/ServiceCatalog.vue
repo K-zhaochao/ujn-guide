@@ -3,13 +3,15 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { ElButton, ElInput } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
+import { listMemory } from '../list-memory.js';
 import { readCatalog, matchService } from '../services.js';
 
 const props = defineProps({ page: HTMLElement, nav: HTMLElement });
 const sections = readCatalog(props.page, props.nav);
 const choices = [{ id: '', title: '全部' }, ...sections];
-const query = ref('');
-const area = ref('');
+const prior = listMemory(props.page, 'services', () => ({ query: query.value, area: area.value }));
+const query = ref(prior?.query || '');
+const area = ref(prior?.area || '');
 const input = ref(null);
 const results = computed(() => sections.map(section => ({
   section,

@@ -3,21 +3,25 @@ import { computed, nextTick, onMounted, ref, shallowRef } from 'vue';
 import { ElButton, ElIcon, ElInput } from 'element-plus';
 import { ArrowDown, Basketball, Cpu, Flag, Reading, Search, Service } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
+import { listMemory } from '../list-memory.js';
 import SiteIcon from './SiteIcon.vue';
 
-const props = defineProps({ rows: Array, api: Object, saved: Object, archive: String });
+const props = defineProps({ rows: Array, api: Object, saved: Object, archive: String, host: HTMLElement });
 const campuses = ['', ...new Set(props.rows.flatMap(row => row.entries.map(entry => entry.campus)))];
 const groups = ['', ...new Set(props.rows.flatMap(row => row.entries.map(entry => entry.group)))];
 const icons = { 理论学习类: Reading, 志愿服务类: Service, 科技创新类: Cpu, 兴趣爱好类: Basketball };
 const step = 12;
 const input = ref(null);
 const list = ref(null);
-const query = ref('');
-const group = ref('');
-const campus = ref('');
+const prior = listMemory(props.host, 'clubs', () => ({
+  query: query.value, group: group.value, campus: campus.value, limit: limit.value, saved: savedOnly.value,
+}));
+const query = ref(prior?.query || '');
+const group = ref(prior?.group || '');
+const campus = ref(prior?.campus || '');
 const selected = ref('');
-const limit = ref(step);
-const savedOnly = ref(false);
+const limit = ref(prior?.limit || step);
+const savedOnly = ref(prior?.saved || false);
 const bookmark = row => ({ path: 'clubs/#' + row.id, title: row.name + ' · 社团与组织' });
 const read = () => new Set(props.saved.collection.read().map(entry => entry.path));
 const savedPaths = shallowRef(read());

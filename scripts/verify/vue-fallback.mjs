@@ -16,6 +16,7 @@ const checks = [
   ['', '.ujn-home-quick a, .ujn-home-services a'],
   ['tools/', '.ujn-browse a, .ujn-topics a'],
   ['green-book/academic/score-rules/', '.ujn-page > p a, .ujn-page h2[id], .ujn-page table'],
+  ['green-book/scholarship/honor-award/', '.ujn-page table, .ujn-page table a[href]'],
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
   ['site-guide/main-campus/teaching-10/', '.ujn-page a.glightbox'],
   ['clubs/', '.ujn-page a[href*="societies/"]'],
@@ -40,6 +41,7 @@ try {
         const response = await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
         assert(response.ok(), path);
         if (mode === 'normal') await get('.md-tabs [data-campus-component=TopNavigation]').waitFor({ state: 'attached' });
+        if (mode === 'normal' && selector.includes('.ujn-page table')) await get('.table-reader').first().waitFor();
         if (mode !== 'static' && !path) await get('.ujn-agenda-strip').waitFor();
         const links = await get(selector).evaluateAll(elements => elements.map(node =>
           node.href || node.id || node.textContent.replace(/\s/g, '')).sort());

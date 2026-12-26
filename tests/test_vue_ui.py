@@ -45,15 +45,19 @@ class CampusUITests(unittest.TestCase):
             self.assertNotIn("//", href, path)
             entries.add(href.split("/")[-1])
             self.assertTrue(tree.css('link[rel=stylesheet][href*="assets/campus-ui/"]'), path)
+            self.assertTrue(tree.css_first('link[rel=icon][href$="/app-ujn-64.png"]'), path)
+            self.assertTrue(tree.css_first('link[rel=apple-touch-icon][href$="/app-ujn-180.png"]'), path)
+            self.assertTrue(tree.css_first('.md-header .md-logo img[src$="assets/ujn-logo.webp"]'), path)
+            self.assertTrue(tree.css_first('.md-header .md-logo source[srcset$="/app-ujn-128.png"]'), path)
         self.assertEqual(len(entries), 1)
         folder = site / "assets/campus-ui"
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")
-        for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog", "mountClubs"):
+        for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog", "mountClubs", "mountTables"):
             self.assertIn(name, bundle)
         styles = list(folder.glob("*.css"))
         self.assertEqual(len(styles), 1, "异步加载的组件样式会在即时导航中丢失")
         css = styles[0].read_text(encoding="utf-8")
-        for selector in (".service-categories", ".el-input", ".ujn-home-quick"):
+        for selector in (".service-categories", ".el-input", ".ujn-home-quick", ".table-grades"):
             self.assertIn(selector, css)
         notices = (folder / "LICENSES.txt").read_text(encoding="utf-8")
         for dependency in ("@vue/runtime-dom", "element-plus", "@element-plus/icons-vue"):

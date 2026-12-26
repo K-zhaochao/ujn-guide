@@ -245,6 +245,13 @@ async function journey(width, scheme) {
   try {
     await visit('');
     await get('.ujn-agenda-strip').waitFor();
+    const logo = get('.md-header .md-logo img');
+    await logo.waitFor();
+    await logo.evaluate(image => image.decode());
+    assert(await logo.evaluate(image => image.currentSrc.endsWith('/app-ujn-128.png') &&
+      image.naturalWidth === 128 && image.clientWidth >= 32 && image.clientWidth === image.clientHeight));
+    assert(await get('link[rel=icon]').evaluate(link => link.href.endsWith('/app-ujn-64.png')));
+    assert(await get('link[rel=apple-touch-icon]').evaluate(link => link.href.endsWith('/app-ujn-180.png')));
     for (const component of ['TopNavigation', 'MobileDock', 'SavedPanel', 'GuideTabs', 'DayAgenda', 'QuickAccess']) {
       await get('[data-campus-component="' + component + '"]').waitFor({ state: 'attached' });
     }
@@ -273,6 +280,15 @@ async function journey(width, scheme) {
     await get('.service-catalog input').fill('一卡通');
     assert.equal(await services.count(), 3);
     await check(page, '全部服务搜索');
+    await get('.service-catalog input').fill('gpa');
+    await services.click();
+    await get('.ujn-page h1:has-text("成绩")').waitFor();
+    await page.goBack();
+    await get('.service-catalog input').waitFor();
+    assert.equal(await get('.service-catalog input').inputValue(), 'gpa');
+    assert(!(await page.evaluate(() => JSON.stringify(localStorage).includes('"query":"gpa"') ||
+      JSON.stringify(sessionStorage).includes('"query":"gpa"'))));
+    assert.equal(await services.count(), 1);
     await get('.service-catalog input').fill('');
     assert.deepEqual(await services.evaluateAll(items => items.map(link => link.href)), before);
     await click('.ujn-tools-title [data-quick-edit]');
@@ -688,6 +704,13 @@ async function journey(width, scheme) {
     await click('.club-matches a');
     await get('li[id^=entry-][aria-current=location]').waitFor();
     assert.match(await get('li[aria-current=location]').first().textContent(), /耕耘创业者协会/);
+    await page.goBack();
+    await clubQuery.waitFor();
+    assert.equal(await clubQuery.inputValue(), '耕耘创业者协会');
+    assert.equal(await results.locator('a').count(), 1);
+    assert.match(await results.first().textContent(), /科技创新类/);
+    await click('.club-matches a');
+    await get('li[id^=entry-][aria-current=location]').waitFor();
     await click('[data-open-saved]:visible');
     await click('#ujn-saved a:has-text("耕耘")');
     await get('.club-matches li.selected').waitFor();
@@ -726,6 +749,40 @@ async function journey(width, scheme) {
     assert.match(await get('#ujn-saved li a').first().textContent(), /成绩规则/);
     await page.keyboard.press('Escape');
     await click('[data-save-page]');
+    const conversion = get('table[data-table-view=grades]');
+    await conversion.waitFor();
+    assert(await conversion.evaluate(table => {
+      const region = table.closest('.md-typeset__scrollwrap');
+      return region.scrollWidth <= region.clientWidth + 1;
+    }));
+    await click('.table-grades button:has-text("五级制")');
+    assert.equal(await conversion.locator('tbody tr:visible').count(), 5);
+    assert.equal(await conversion.locator('td:visible').last().innerText(), '0');
+    await check(page, '按记分制看绩点');
+    await visit('green-book/scholarship/honor-award/');
+    const awards = get('table[data-table-view]').first();
+    await awards.waitFor();
+    assert.equal(await awards.getAttribute('data-table-view'), mobile ? 'list' : 'grid');
+    const allLinks = await get('table[data-table-view] a').evaluateAll(nodes => nodes.map(link => link.href));
+    assert(allLinks.length >= 41);
+    await click('.table-toolbar > button');
+    const filterAward = get('.table-query input').first();
+    await filterAward.fill('国家 １０月');
+    assert.equal(await awards.locator('tbody tr:visible').count(), 2);
+    await filterAward.fill('宋健');
+    await filterAward.press('Enter');
+    assert.match(await page.evaluate(() => document.activeElement.textContent), /宋健/);
+    await page.keyboard.press('Enter');
+    await get('.ujn-page h1:has-text("宋健")').waitFor();
+    await page.goBack();
+    await filterAward.waitFor();
+    assert.equal(await filterAward.inputValue(), '宋健');
+    assert.equal(await awards.locator('tbody tr:visible').count(), 1);
+    await check(page, '从政策原文返回筛选结果');
+    await filterAward.press('Escape');
+    await click('.table-view button:last-child');
+    assert.equal(await awards.locator('tbody tr:visible').count(), 7);
+    assert.deepEqual(await get('table[data-table-view] a').evaluateAll(nodes => nodes.map(link => link.href)), allLinks);
     if (mobile) {
       await visit('tools/offline/');
       await click('[data-pack-save]');

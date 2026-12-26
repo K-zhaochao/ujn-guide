@@ -18,10 +18,13 @@ Vite 按页面拆分脚本，将各组件的 CSS 放在同一份带内容指纹�
 `npm run build:ui` 可单独检查 Vite 编译。完整的 `npm run build` 还会生成原文、搜索索引和离线包。
 
 - `hooks/vue_ui.py` 读取 Vite 清单，预加载入口和同步依赖，发布带内容指纹的资源及 `assets/campus-ui/LICENSES.txt`。组件及图标在本站加载，不依赖外部 CDN。缓存和构建产物不提交。
+- 桌面和手机使用同一个站标源文件 `docs/assets/ujn-logo.webp`。`hooks/app_icons.py` 调用 sharp 生成页头、标签页、苹果主屏幕和 Android 图标，自适应图标的安全边距只在构建时增加。旧版图标保留在原地址。
 - `ui/src/main.js` 提供页面级挂载函数。新组件放在 `ui/src/components/`，由 `docs/javascripts/page-assets.js` 根据页面标记按需启用。通过 `ui/src/runtime.js` 的 `enhance` 挂载到独立区域，`listen` 会在卸载时解绑。请保留 Material 的路由和正文容器，避免在即时导航后丢失事件、历史或焦点。
 - 栏目、章节和服务的原始地址在 Markdown 和模板中维护。首页日程与课表共用 `schedule.js`，主页快捷服务与备份共用 `quick-access.js`，收藏只使用 `saved.js` 校验的站内路径。阅读设置单独保存在当前浏览器，不进入个人备份。
 - `tests/fixtures/content-paths.txt` 记录了 Vue 迁移前提交 `c4bd2f6` 的页面与附件地址。严格构建会报告路径缺失，并对所有现有附件逐字节比对源文件和发布副本。增加页面无需重写这份清单。调整目录时要保留旧入口，注意大小写和中文路径。
 - 本地启动构建好的静态站后执行 `npm run verify:fallback` 与 `npm run verify:campus`。前者检查无脚本和加载失败时的内容，后者核验实际挂载的 Vue 组件、键盘操作、备份与离线重启。
+- `TableReader.vue` 用原表的每个单元格显示列表，保留政策链接，只在屏幕上过滤行。打印仍输出完整原表。带控件、合并单元格或空表头的表格不参与转换。绩点按相邻两列分组，零绩点照常显示，百分制原文的区间重叠不能自行修正。
+- `list-memory.js` 在即时导航时使用内存。浏览器整页跳转且不保留旧页面时，最近一次站内跳转的筛选条件和滚动位置临时放入当前标签页的 `sessionStorage`。仅后退或前进时恢复一次，超过 15 分钟失效。不写入网址、`localStorage` 或个人备份。
 
 ## 综测计算器
 
