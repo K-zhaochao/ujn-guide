@@ -3,6 +3,23 @@
 (function () {
   'use strict';
 
+  // 缓存入口的绝对地址，避免即时换页后从新的子目录寻找同一份组件。
+  const entry = document.querySelector('link[data-campus-ui]')?.href;
+  const components = entry && import(entry).catch(error => {
+    console.warn('Vue 资源暂时不可用，保留静态页面和基础操作', error);
+    return null;
+  });
+  async function enhance(page, method, ...props) {
+    if (!components) return false;
+    try {
+      const ui = await components;
+      if (ui && page.isConnected) return await ui[method](page, ...props);
+    } catch (error) {
+      console.warn('组件未能启用，保留原页面', method, error);
+    }
+    return false;
+  }
+
   // 只有不能绘制原生弹层、但支持带锚点的顶层弹窗时才加载替代控件。
   // 模块取不到时仍保留浏览器的选择器和系统配色。
   if ('showPopover' in HTMLElement.prototype && CSS.supports('position-area: bottom') &&
@@ -69,6 +86,12 @@
       if (available && node.isConnected) await feature.mount(node);
     }
     await Promise.all([
+      load(components && page, async () => {
+        const [saved, personal] = await Promise.all([
+          import('./saved.js?v=20261226-7'), import('./personal.js?v=20261226-1'),
+        ]);
+        await enhance(page, 'mountShell', saved, personal);
+      }),
       load(page.querySelector('[data-quick-edit]'), async () => (await import('./quick-access.js?v=20261226-3')).mount(page)),
       load(page.querySelector('[data-term-start]'), async term => {
         if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261226-6')).mount(term);
@@ -87,7 +110,7 @@
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
       load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-6')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261226-7')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),
       load(page.querySelector('[data-ujn-study]'), node =>

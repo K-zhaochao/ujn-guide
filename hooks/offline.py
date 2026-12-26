@@ -21,6 +21,7 @@ PATTERNS = (
     "assets/images/*.svg", "assets/images/app-*.png", "assets/fonts/*.woff2", "assets/fonts/NOTICE.txt",
     "assets/stylesheets/*.css", "assets/javascripts/bundle.*.js", "assets/javascripts/glightbox*.js",
     "assets/workbook/fflate.js", "assets/workbook/fflate-LICENSE.txt",
+    "assets/campus-ui/*.js", "assets/campus-ui/*.css", "assets/campus-ui/*.txt",
     "assets/zongce-calculator/*.css", "assets/zongce-calculator/*.js", "assets/zongce-calculator/*.txt",
     "assets/library/catalogue.json", "site-guide/finder.json", "phone-book/finder.json",
     "site-guide/main-campus/library-shelves/rooms.json",

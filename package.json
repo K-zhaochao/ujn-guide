@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "python scripts/build_site.py",
+    "build:ui": "vite build --config ui/vite.config.mjs",
     "dev:site": "python -m mkdocs serve --dev-addr 127.0.0.1:8787",
     "test:build": "python -m unittest discover -s tests -p test_*.py",
     "test:frontend": "vitest run",
@@ -21,12 +22,19 @@
     "verify:hit": "node scripts/verify/hit-test.mjs"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
     "axe-core": "4.14.1",
     "fflate": "0.8.4",
     "jsdom": "29.1.1",
     "pagefind": "1.5.2",
     "playwright-core": "1.62.1",
     "sharp": "0.35.6",
+    "vite": "8.4.6",
     "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "2.3.2",
+    "element-plus": "2.14.10",
+    "vue": "3.5.48"
   }
 }

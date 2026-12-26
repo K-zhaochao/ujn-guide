@@ -1,0 +1,73 @@
+/* 共用 Element Plus 变量，正文和原有控件仍采用校园通排版。 */
+[data-campus-component], .campus-ui {
+  --el-font-family: var(--ujn-ui-font);
+  --el-color-primary: var(--ujn-action);
+  --el-color-primary-dark-2: var(--ujn-head);
+  --el-color-primary-light-3: color-mix(in srgb, var(--ujn-action) 80%, var(--ujn-surface));
+  --el-color-primary-light-5: var(--ujn-ring);
+  --el-color-primary-light-7: var(--ujn-ring);
+  --el-color-primary-light-8: var(--ujn-border);
+  --el-color-primary-light-9: var(--ujn-soft);
+  --el-fill-color: var(--ujn-soft);
+  --el-fill-color-light: var(--ujn-soft);
+  --el-fill-color-blank: var(--ujn-surface);
+  --el-bg-color: var(--ujn-surface);
+  --el-bg-color-overlay: var(--ujn-surface);
+  --el-text-color-primary: var(--ujn-head);
+  --el-text-color-regular: var(--ujn-ink);
+  --el-text-color-secondary: var(--ujn-muted);
+  --el-text-color-placeholder: var(--ujn-muted);
+  --el-text-color-disabled: var(--ujn-muted);
+  --el-border-color: var(--ujn-border);
+  --el-border-color-light: var(--ujn-border);
+  --el-border-color-lighter: var(--ujn-border);
+  --el-border-color-hover: var(--ujn-ring);
+  --el-border-radius-base: .55rem;
+  --el-font-size-base: .73rem;
+  --el-component-size: 44px;
+  --el-component-size-large: 48px;
+}
+[data-campus-component] .el-button { min-height: 40px; font-family: var(--ujn-ui-font); font-weight: 600; }
+[data-campus-component] .el-button + .el-button { margin-left: 0; }
+[data-campus-component] .el-button--primary:not(.is-text, .is-link, .is-plain) {
+  --el-button-bg-color: var(--ujn-brand);
+  --el-button-border-color: var(--ujn-brand);
+  --el-button-hover-bg-color: #144fc2;
+  --el-button-hover-border-color: #144fc2;
+  --el-button-active-bg-color: #1249b3;
+  --el-button-active-border-color: #1249b3;
+}
+[data-campus-component] :is(button,a,[tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ujn-action);
+  outline-offset: -2px;
+}
+[data-campus-component] .el-input__wrapper {
+  box-shadow: none;
+  background: var(--ujn-page-bg);
+  border: 1px solid var(--ujn-border);
+  padding: 0 .65rem;
+  border-radius: .65rem;
+  gap: .15rem;
+}
+[data-campus-component] .el-input__wrapper.is-focus {
+  background: var(--ujn-surface);
+  border-color: var(--ujn-action);
+  box-shadow: 0 0 0 3px var(--ujn-soft);
+}
+[data-campus-component] .el-input input.el-input__inner {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ujn-ink);
+  background: transparent;
+  font: 450 max(16px,.76rem)/1.6 var(--ujn-ui-font);
+}
+[data-campus-component] .el-input input.el-input__inner:focus { outline: 0; }
+[data-campus-component] .el-input .el-input__prefix .el-icon { font-size: 1.03rem; color: var(--ujn-muted); }
+[data-campus-component] [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-campus-component] *, .campus-ui * { transition: none !important; animation: none !important; }
+}

@@ -25,6 +25,7 @@ function titleOf(node) {
 function refresh() {
   const saved = new Set(collection.read().map(item => item.path));
   for (const [button, item] of links) {
+    if (button.closest('[data-campus-component]')) continue;
     const active = saved.has(item.path);
     button.setAttribute('aria-pressed', String(active));
     button.title = (active ? '取消收藏' : '收藏') + ' ' + item.title;
@@ -36,10 +37,12 @@ function refresh() {
     opener.hidden = false;
     opener.classList.toggle('has-saved', saved.size > 0);
   }
+  document.dispatchEvent(new Event('ujn-bookmarks'));
   if (dialog?.open) render();
 }
 
-function toggle(item) {
+export function toggle(item) {
+  if (!isBookmark(item)) return;
   const all = collection.read();
   const exists = all.some(saved => saved.path === item.path);
   const next = exists ? all.filter(saved => saved.path !== item.path) : [item, ...all];
@@ -48,7 +51,17 @@ function toggle(item) {
   refresh();
 }
 
+export function restore(item, index) {
+  const all = collection.read();
+  if (!isBookmark(item) || all.some(saved => saved.path === item.path)) return;
+  all.splice(index, 0, item);
+  collection.write(all, '已恢复收藏');
+  document.querySelector('[data-ujn-backup]')?.dispatchEvent(new Event('recordschange'));
+  refresh();
+}
+
 function render() {
+  if (dialog.querySelector('.ujn-saved__body[data-campus-component]')) return;
   const search = dialog.querySelector('input');
   const list = dialog.querySelector('ul');
   const saved = collection.read();
@@ -112,8 +125,11 @@ function useMapLocation(map) {
   if (isBookmark(item)) links.set(save, item);
 }
 
-function mount() {
-  if (dialog.open) dialog.close();
+export function pageItem() {
+  return links.get(document.querySelector('[data-save-page]'));
+}
+
+export function bindPage() {
   links.clear();
   const page = document.querySelector('.ujn-page');
   const actions = page?.querySelector('.ujn-page-actions');
@@ -150,6 +166,11 @@ function mount() {
   refresh();
 }
 
+function mount() {
+  if (dialog.open) dialog.close();
+  bindPage();
+}
+
 if (dialog) {
   document.addEventListener('ujn-restored', refresh);
   document.addEventListener('ujn-mapselect', event => {
@@ -183,7 +204,9 @@ if (dialog) {
     if (links.has(button)) toggle(links.get(button));
     else if (button?.matches('[data-share-page]')) share();
     else if (button?.matches('[data-open-saved]')) {
-      dialog.querySelector('input').value = '';
+      if (dialog.querySelector('.ujn-saved__body[data-campus-component]')) {
+        dialog.dispatchEvent(new Event('ujn-open-bookmarks'));
+      } else dialog.querySelector('input').value = '';
       render();
       dialog.showModal();
     }
