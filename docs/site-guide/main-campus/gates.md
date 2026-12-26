@@ -41,7 +41,7 @@ tags:
 
 > 只能过人，不能过车。（幼儿园上下学期间不能走人）
 
-??? info "📍 查看南苑北门地图"
+??? info "📍 查看北苑老西门地图"
     <div class="iframe-wrapper">
       <iframe src="https://surl.amap.com/mTMQzg1baHL" allowfullscreen></iframe>
     </div>

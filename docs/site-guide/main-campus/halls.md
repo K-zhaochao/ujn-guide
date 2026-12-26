@@ -22,7 +22,7 @@ tags:
 
 > 图书馆下方
 
-??? info "📍 查看第1学术报告厅地图"
+??? info "📍 查看第2学术报告厅地图"
     <div class="iframe-wrapper">
       <iframe src="https://surl.amap.com/m7Y2t5P196my" allowfullscreen></iframe>
     </div>

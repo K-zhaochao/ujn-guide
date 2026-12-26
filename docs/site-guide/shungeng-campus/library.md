@@ -14,6 +14,8 @@ tags:
 
 ## 图书馆指南 { data-finder-ignore="true" }
 
+[预约座位 ↗](https://seat.ujn.edu.cn/){ .md-button target="_blank" rel="noopener noreferrer" } [座位预约规则 ↗](https://library.ujn.edu.cn/bgfw/zwyy.htm){ .md-button target="_blank" rel="noopener noreferrer" }
+
 <div class="ujn-place-list ujn-browse" markdown>
 
 - [:material-book-open-variant: **新生入馆指南** <small>开馆时间、入馆凭证与借阅服务</small>](library-guide.md)
