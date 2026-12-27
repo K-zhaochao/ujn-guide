@@ -300,7 +300,7 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
 | `docs/javascripts/hot-search.js` | 搜索推荐词。点击后填入查询词并派发一次 `input` 事件。无结果时 `UJNHotSearch.suggest` 重新显示推荐词。 |
 | `overrides/main.html` | 公告和共享脚本。仅 `extra.announce` 非空时显示公告。 |
 | `docs/changelog.md` | `scripts/site/build_changelog.py` 在构建时从完整的非合并提交生成。仓库保留上次生成的版本，供单独运行 MkDocs 时读取。 |
-| `ui/src/components/UpdateHistory.vue` | 在原记录上做日期检索、范围选择和分页。浏览器返回时可恢复查询，搜索词不写入网址或标签页存储。组件不可用时由 `changelog.js` 提供基础分页。 |
+| `ui/src/components/UpdateHistory.vue` | 在原记录上做日期检索、范围选择和分页。整页跳转时只暂存公开记录的倒数行号、日期、长度、命中位置和筛选状态。返回时用原记录恢复匹配词，字母大小写和日期格式可能随原文变化。组件不可用时由 `changelog.js` 提供基础分页。 |
 | `hooks/home.py` | 为首页提取最近三条更新，略过标有 `data-maintenance` 的维护提交。完整历史留在更新页。 |
 | 页面里的 `<style>` | `docs/pets/index.md`、`docs/contribute/index.md` 等页面自带的样式是有意内联的：只在当页加载、不影响其它页面；代价是不能缓存，少量规则可以接受。 |
 

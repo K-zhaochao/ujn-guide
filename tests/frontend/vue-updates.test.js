@@ -38,6 +38,7 @@ function setup(rows = entries) {
   return [get('article'), get('section')];
 }
 afterEach(() => {
+  sessionStorage.clear();
   document.body.replaceChildren();
   releaseDetached();
 });
@@ -68,6 +69,7 @@ describe('最近更新的 Vue 增强', () => {
   it('按日期、页面名称和多个词检索，兼容全角数字与中文日期', async () => {
     await mountUpdates(...setup());
     expect(all('select option').map(node => node.value)).toEqual(['', '2026-12', '2026-11', '2026-10']);
+    expect(get('option[value="2026-12"]').textContent).toBe('2026年12月');
     for (const date of ['２０２６／１２／７', '2026年12月07日', '2026-12-07', '2026.12.7']) {
       await type(search(), date + ' 地点 实景');
       expect(shown()).toEqual(['双校区实景']);
@@ -127,6 +129,26 @@ describe('最近更新的 Vue 增强', () => {
     await type(search(), '校门');
     expect(jump().value).toBe('1');
     expect(get('nav').hidden).toBe(true);
+  });
+
+  it('整页离开时仅暂存公开记录位置，不记录输入原文，未命中的词不保存', async () => {
+    await mountUpdates(...setup());
+    await type(search(), '双校区 实景');
+    const target = get('[data-change-item]:not([hidden]) a');
+    target.addEventListener('click', event => event.preventDefault());
+    target.click();
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    expect(sessionStorage.length).toBe(1);
+    const saved = JSON.parse(sessionStorage.getItem(sessionStorage.key(0))).data.history;
+    expect(saved).toMatchObject({ stamp: '2026-12-07', fromEnd: 4, page: 1 });
+    expect(saved.ranges).toMatch(/^\d+:3 \d+:2$/);
+    expect(saved).not.toHaveProperty('query');
+    expect(JSON.stringify([localStorage, sessionStorage, location.href])).not.toMatch(/双校区|实景/);
+    sessionStorage.clear();
+    await type(search(), '不在公开记录里的内容');
+    target.click();
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    expect(sessionStorage.length).toBe(0);
   });
 
   it('只有维护记录时仍可查看，空列表或导航离开时不接管', async () => {

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
-import { ElButton, ElIcon, ElInput } from 'element-plus';
-import { ArrowDown, Search } from '@element-plus/icons-vue';
+import { ElButton, ElInput } from 'element-plus';
+import { Search } from '@element-plus/icons-vue';
 import { normalize } from '../runtime.js';
 import { listMemory } from '../list-memory.js';
 
@@ -12,19 +12,20 @@ const rows = Array.from(list.querySelectorAll('[data-change-item]'), node => {
   const stamp = node.querySelector('time')?.dateTime || '';
   const [year, month, day] = stamp.split('-');
   const date = stamp && (year + '年' + Number(month) + '月' + Number(day) + '日');
+  const source = (node.textContent + ' ' + stamp + ' ' + date).replace(/\s+/g, '');
   return {
-    node, month: stamp.slice(0, 7), maintenance: node.hasAttribute('data-maintenance'),
-    text: normalize(node.textContent + ' ' + stamp + ' ' + date).replace(/\s+/g, ''),
+    node, source, stamp, month: stamp.slice(0, 7), maintenance: node.hasAttribute('data-maintenance'),
+    text: normalize(source),
   };
 });
 const months = [...new Set(rows.map(row => row.month).filter(Boolean))].sort().reverse();
 const visibleScopes = rows.some(row => row.maintenance) && rows.some(row => !row.maintenance);
 const previous = listMemory(host, 'history', () => ({
   month: month.value, query: query.value, all: all.value, page: page.value,
-}), data => data.query ? null : data);
+}), forReload);
 const month = ref(months.includes(previous?.month) ? previous.month : '');
 const all = ref(!visibleScopes || previous?.all === true);
-const query = ref(previous?.query || '');
+const query = ref(previous?.query ?? publicTerms(previous));
 const search = ref(null);
 const summary = ref(null);
 const terms = computed(() => normalize(query.value).trim()
@@ -42,6 +43,31 @@ const typed = ref(String(page.value));
 const error = ref('');
 const filtered = computed(() => Boolean(month.value || query.value));
 const current = computed(() => result.value.slice((page.value - 1) * size, page.value * size));
+
+// Firefox 等浏览器可能整页离开。只记已发布记录中的命中位置，不保存输入原文。
+// 更新从头部插入，倒数行号在新增提交后仍指向原记录。
+function forReload({ month, page, all }) {
+  const filters = { month, page, all };
+  if (!terms.value.length) return filters;
+  const first = current.value[0];
+  if (!first) return null;
+  const ranges = terms.value.map(word => first.text.indexOf(word) + ':' + word.length).join(' ');
+  if (ranges.length > 150) return null;
+  return { ...filters, ranges, fromEnd: rows.length - rows.indexOf(first), stamp: first.stamp, chars: first.text.length };
+}
+
+function publicTerms(data) {
+  if (!Number.isInteger(data?.fromEnd) || data.fromEnd < 1 || typeof data.ranges !== 'string' ||
+      !/^\d+:\d+( \d+:\d+)*$/.test(data.ranges)) return '';
+  const row = rows[rows.length - data.fromEnd];
+  if (!row || row.stamp !== data.stamp || row.text.length !== data.chars) return '';
+  return data.ranges.split(' ').map(range => {
+    const [index, length] = range.split(':').map(Number);
+    const original = row.source.slice(index, index + length);
+    const word = row.text.slice(index, index + length);
+    return normalize(original) === word ? original : word;
+  }).join(' ').slice(0, 96);
+}
 
 function setPage(index) {
   page.value = index;
@@ -118,9 +144,8 @@ onBeforeUnmount(() => {
         <span class="ujn-visually-hidden">按月份筛选更新</span>
         <select v-model="month">
           <option value="">全部月份</option>
-          <option v-for="date in months" :key="date" :value="date">{{ date.slice(0, 4) }} 年 {{ Number(date.slice(5)) }} 月</option>
+          <option v-for="date in months" :key="date" :value="date">{{ date.slice(0, 4) }}年{{ Number(date.slice(5)) }}月</option>
         </select>
-        <ElIcon aria-hidden="true"><ArrowDown /></ElIcon>
       </label>
     </div>
     <div v-if="visibleScopes" class="ujn-change-filter" role="group" aria-label="更新记录范围">
@@ -175,16 +200,11 @@ onBeforeUnmount(() => {
 .updates-query .el-input__wrapper { min-height: 48px; }
 .updates-filter :is(input, select, button), .updates-pages :is(input, button) { scroll-margin-block: 4.5rem; }
 .updates-filter [role=status]:focus-visible { outline: 2px solid var(--ujn-action); outline-offset: .18rem; border-radius: .15rem; }
-.updates-month { display: flex; position: relative; align-items: center; }
-.updates-month select {
-  appearance: none; min-height: 48px; width: 8.4rem;
-  padding: 0 1.5rem 0 .72rem;
-  background: var(--ujn-page-bg); color: var(--ujn-head);
-  border-radius: .65rem; border: 1px solid var(--ujn-border);
-  font: 550 16px var(--ujn-ui-font); cursor: pointer;
+.updates-month { display: flex; align-items: center; }
+.updates-month select { width: 8.4rem; }
+.ujn-page .updates-month select:not([multiple], [size]) {
+  min-height: 48px; padding-inline: .55rem; white-space: nowrap;
 }
-.updates-month select:is(:hover,:focus-visible) { border-color: var(--ujn-action); }
-.updates-month .el-icon { position: absolute; right: .6rem; pointer-events: none; color: var(--ujn-muted); }
 .updates-filter .ujn-change-filter { justify-self: start; gap: .2rem; }
 .updates-filter .ujn-change-filter button { min-height: 44px; font-size: .72rem; }
 .updates-filter .ujn-change-filter .el-button[aria-pressed=true] {
@@ -235,8 +255,8 @@ onBeforeUnmount(() => {
   .updates-filter { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
   .updates-query { gap: .36rem; }
   .updates-query .el-input input.el-input__inner::placeholder { font-size: .68rem; }
-  .updates-month select { width: 7.2rem; padding-left: .5rem; }
-  .updates-month select, .updates-query .el-input__wrapper { background: var(--ujn-surface); }
+  .updates-month select { width: 7.2rem; }
+  .updates-query .el-input__wrapper { background: var(--ujn-surface); }
   .updates-filter .ujn-change-filter { width: 100%; }
   .updates-filter .ujn-change-filter button { flex: 1; min-width: 0; padding-inline: .2rem; font-size: .7rem; }
   .updates-count { margin-top: -.25rem; }

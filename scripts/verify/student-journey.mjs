@@ -228,7 +228,10 @@ async function checkUpdates(page, offline = false) {
   }
   const total = await items.count();
   const day = await items.first().locator('time').getAttribute('datetime');
+  const height = await month.evaluate(node => node.clientHeight);
   await month.selectOption(day.slice(0, 7));
+  assert(await month.evaluate((node, height) => node.clientHeight === height && node.scrollWidth <= node.clientWidth + 1,
+    height), '选中月份后文字溢出或换行');
   await search.fill(day.replaceAll('-', '/'));
   await search.blur();
   assert(await visible.count() > 0);
