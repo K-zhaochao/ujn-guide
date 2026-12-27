@@ -109,6 +109,23 @@ export async function mountCatalog(page, nav) {
   return enhance(host, ServiceCatalog, { page, nav });
 }
 
+export async function mountUpdates(page, host) {
+  if (!host?.isConnected || host.dataset.paginationReady) return false;
+  const { default: UpdateHistory } = await import('./components/UpdateHistory.vue');
+  const list = host.querySelector('.ujn-changelog__list');
+  const nav = host.querySelector('[data-change-pagination]');
+  if (!page.isConnected || !host.isConnected || host.dataset.paginationReady || !nav ||
+      !list?.querySelector('[data-change-item]')) return false;
+  const controls = document.createElement('div');
+  list.before(controls);
+  if (!enhance(controls, UpdateHistory, { host, list, nav })) {
+    controls.remove();
+    return false;
+  }
+  host.dataset.paginationReady = '1';
+  return true;
+}
+
 export async function mountOffline(page, host, offline, app) {
   if (!host?.isConnected || host.dataset.mounted) return false;
   const { default: OfflinePanel } = await import('./components/OfflinePanel.vue');

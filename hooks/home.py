@@ -29,6 +29,8 @@ def recent_updates(source: str) -> str:
         if re.fullmatch(r"\.\./(?:[\w-]+/)+", href):
             name = escape(link.text(strip=True))
             text = f'<a href="{escape(href[3:])}">{text}<span class="ujn-visually-hidden">，查看{name}</span></a>'
+        elif not link and "最近更新" in text:
+            text = f'<a href="changelog/">{text}</a>'
         else:
             text = f"<span>{text}</span>"
         rows.append(f'<li><time datetime="{day}">{day}</time>{text}</li>')

@@ -54,12 +54,13 @@ class CampusUITests(unittest.TestCase):
         folder = site / "assets/campus-ui"
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")
         for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog", "mountClubs",
-                     "mountTables", "mountCalendar", "mountFinder", "mountOffline"):
+                     "mountTables", "mountCalendar", "mountFinder", "mountOffline", "mountUpdates"):
             self.assertIn(name, bundle)
         styles = list(folder.glob("*.css"))
         self.assertEqual(len(styles), 1, "异步加载的组件样式会在即时导航中丢失")
         css = styles[0].read_text(encoding="utf-8")
-        for selector in (".service-categories", ".el-input", ".ujn-home-quick", ".table-grades", ".campus-finder"):
+        for selector in (".service-categories", ".el-input", ".ujn-home-quick", ".table-grades", ".campus-finder",
+                         ".updates-filter"):
             self.assertIn(selector, css)
         notices = (folder / "LICENSES.txt").read_text(encoding="utf-8")
         for dependency in ("@vue/runtime-dom", "element-plus", "@element-plus/icons-vue"):

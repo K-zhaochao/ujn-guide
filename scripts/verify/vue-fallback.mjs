@@ -16,6 +16,7 @@ const checks = [
   ['', '.ujn-home-quick a, .ujn-home-services a'],
   ['tools/', '.ujn-browse a, .ujn-topics a'],
   ['tools/offline/', '.ujn-page a[href*="backup/"], [data-install-guide]'],
+  ['changelog/', '[data-change-item] time, [data-change-item] p, .ujn-change__scope a[href]'],
   ['green-book/academic/score-rules/', '.ujn-page > p a, .ujn-page h2[id], .ujn-page table'],
   ['green-book/scholarship/honor-award/', '.ujn-page table, .ujn-page table a[href]'],
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
@@ -55,6 +56,22 @@ try {
           assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
+        if (path === 'changelog/') {
+          const items = get('[data-change-item]');
+          const total = await items.count();
+          if (mode !== 'static' && total) {
+            await get('#ujn-changelog[data-pagination-ready]').waitFor();
+            assert.equal(await get('[data-campus-component=UpdateHistory]').count(), mode === 'normal' ? 1 : 0);
+            if (await get('.ujn-change-filter').count()) await get('.ujn-change-filter button').last().click();
+            const size = Number(await get('#ujn-changelog').getAttribute('data-page-size'));
+            assert.equal(await get('[data-change-item]:visible').count(), Math.min(total, size));
+            if (total > size) {
+              await get('[data-change-pagination] button:has-text("下一页")').click();
+              assert(await items.first().isHidden() && await items.nth(size).isVisible());
+            }
+          } else assert.equal(await get('[data-change-item]:visible').count(), total);
+          assert.deepEqual(links, originals.get(path));
+        }
         if (mode !== 'static' && path === 'tools/offline/') {
           await get('[data-pack-save]').waitFor();
           assert.equal(await get('[data-campus-component=OfflinePanel]').count(), mode === 'normal' ? 1 : 0);

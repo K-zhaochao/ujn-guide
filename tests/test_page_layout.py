@@ -128,6 +128,13 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('查看成绩规划', tree.css_first('a').text())
         self.assertEqual(len(tree.css('li')), 3)
 
+    def test_home_links_to_update_history_itself_when_it_is_the_subject(self):
+        source = ('<li data-change-item><time datetime="2026-12-27"></time>'
+                  '<p>最近更新 &amp; 按月筛选</p></li>')
+        tree = LexborHTMLParser(recent_updates(source))
+        self.assertEqual(tree.css_first('a[href="changelog/"]').text(), '最近更新 & 按月筛选')
+        self.assertNotIn('<a ', recent_updates(source.replace('最近更新', '其他页面')))
+
     def test_home_showcase_is_semantic_static_and_not_a_duplicate_menu(self):
         home = (ROOT / 'docs/index.md').read_text(encoding='utf-8')
         self.assertEqual(home.count('<h1 '), 1)

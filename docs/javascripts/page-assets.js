@@ -188,7 +188,14 @@
       }),
       load(page.querySelector('#pet-deck'), () => import('../pets/gallery.js?v=20261009-4')),
       load(page.querySelector('a.glightbox'), async () => (await import('./photos.js?v=20261226-1')).mount(page)),
-      load(page.querySelector('#ujn-changelog'), () => import('./changelog.js?v=20261215-3')),
+      load(page.querySelector('#ujn-changelog'), async node => {
+        // 即时返回时先让原列表完成排版，再切换回上次离开时的结果和滚动位置。
+        await stylesheet('community.css');
+        if (!node.isConnected) return;
+        if (!await enhance(page, 'mountUpdates', node) && node.isConnected && !node.dataset.paginationReady) {
+          await import('./changelog.js?v=20261215-3');
+        }
+      }),
       load(page.querySelector('#gh-issues'), () => import('./github-issues.js?v=20261008-1')),
       load(page.querySelector('template[data-ujn-map]'), () => import('./place-maps.js?v=20261215-1')),
     ]);

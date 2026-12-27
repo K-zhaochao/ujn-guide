@@ -214,6 +214,59 @@ async function restoreOnNewDevice(base, json, errors) {
   } finally { await second.close(); }
 }
 
+async function checkUpdates(page, offline = false) {
+  const filters = page.locator('[data-campus-component=UpdateHistory]');
+  await filters.waitFor();
+  const items = page.locator('[data-change-item]');
+  const visible = page.locator('[data-change-item]:visible');
+  const search = filters.locator('input');
+  const month = filters.locator('select');
+  const scopes = filters.locator('.ujn-change-filter button');
+  if (await scopes.count()) {
+    assert.equal(await page.locator('[data-maintenance]:visible').count(), 0);
+    await scopes.last().click();
+  }
+  const total = await items.count();
+  const day = await items.first().locator('time').getAttribute('datetime');
+  await month.selectOption(day.slice(0, 7));
+  await search.fill(day.replaceAll('-', '/'));
+  await search.blur();
+  assert(await visible.count() > 0);
+  assert(await visible.locator('time').evaluateAll((dates, day) => dates.every(t => t.dateTime === day), day));
+  await check(page, offline ? '断网查阅更新记录' : '按月份和日期筛选更新记录');
+  await filters.locator('.updates-count button').click();
+  assert.equal(await month.inputValue(), '');
+  assert.equal(await search.inputValue(), '');
+  assert.equal(await items.count(), total);
+  const size = Number(await page.locator('#ujn-changelog').getAttribute('data-page-size'));
+  if (!offline && total > size) {
+    const jump = page.locator('#ujn-changelog-page');
+    await jump.fill('0');
+    await jump.press('Enter');
+    await page.locator('#ujn-changelog-page-error').waitFor();
+    await jump.fill('2');
+    await jump.press('Enter');
+    await items.nth(size).waitFor();
+    assert(await items.first().isHidden());
+    assert(await filters.locator('[role=status]').evaluate(node => node === document.activeElement));
+    await check(page, '完整历史校验页码并跳转');
+  }
+  // 从已有的服务入口取测试文字，兼容只带部分提交历史的本地构建。
+  const finderLink = 'a[href$="/site-guide/"]';
+  const finderChange = items.filter({ has: page.locator(finderLink) }).first();
+  if (!offline && await finderChange.count()) {
+    const query = (await finderChange.locator('p').textContent()).trim().slice(0, 48);
+    await search.fill(query);
+    await finderChange.locator(finderLink).first().click();
+    await page.locator('[data-campus-component=CampusFinder]').waitFor();
+    await page.goBack();
+    await filters.waitFor();
+    assert.equal(await search.inputValue(), query);
+    assert(await finderChange.isVisible());
+    await check(page, '从地点通返回保留更新筛选');
+  }
+}
+
 async function journey(width, scheme) {
   const mobile = width < 900;
   const context = await browser.newContext({
@@ -846,6 +899,8 @@ async function journey(width, scheme) {
     await click('.table-view button:last-child');
     assert.equal(await awards.locator('tbody tr:visible').count(), 7);
     assert.deepEqual(await get('table[data-table-view] a').evaluateAll(nodes => nodes.map(link => link.href)), allLinks);
+    await visit('changelog/');
+    await checkUpdates(page);
     if (mobile) {
       await visit('tools/offline/');
       await get('[data-campus-component=OfflinePanel] [data-pack-save]').waitFor();
@@ -889,6 +944,8 @@ async function journey(width, scheme) {
       await click('.read-confirm .is-text');
       await click('.read-confirm .el-button--primary');
       assert.equal(await get('[data-read-size]').count(), 0);
+      assert((await visit('changelog/')).fromServiceWorker());
+      await checkUpdates(page, true);
       assert((await visit('school-calendar/#date-2027-07-05')).fromServiceWorker());
       await get('[data-campus-component=SchoolCalendar] [data-jump-month]').waitFor();
       assert.match(await get('.school-event').textContent(), /暑期学校/);

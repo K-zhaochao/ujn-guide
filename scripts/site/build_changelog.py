@@ -21,6 +21,21 @@ PAGE_SIZE = 10
 MAX_LINKS = 3
 MAX_SUBJECT = 80
 
+# 有些功能更新只改了组件和说明页。组件和标题同时匹配时，优先给出实际使用入口。
+# 目标仍须通过 published_links 的发布路径检查，不能从提交标题或文件名拼接网址。
+FEATURE_PAGES = (
+    ("CampusFinder", r"地点|实景|楼宇|门牌", "site-guide/index.md"),
+    ("CampusFinder", r"电话|短号|通讯录", "phone-book/index.md"),
+    ("ClubFinder", r"社团|学生组织", "clubs/index.md"),
+    ("DayAgenda", r"日程|课表", "tools/timetable.md"),
+    ("SchoolCalendar", r"周历|月历|校历|教学周", "school-calendar/index.md"),
+    ("TableReader", r"绩点|成绩规则", "green-book/academic/score-rules.md"),
+    ("TableReader", r"奖项|荣誉|表格检索|奖学金", "green-book/scholarship/honor-award.md"),
+    ("ServiceCatalog", r"服务|工具", "tools/index.md"),
+    ("ShortcutEditor", r"入口|快捷", "tools/index.md"),
+    ("OfflinePanel", r"安装|主屏幕|离线", "tools/offline.md"),
+)
+
 # 首页摘要跳过维护提交，完整更新页仍保留所有非合并提交。
 INTERNAL_PREFIXES = (
     "重构", "测试", "构建", "部署", "性能", "文档", "验证", "维护", "发布",
@@ -59,8 +74,14 @@ def parse_log(raw: str) -> list[dict[str, object]]:
         if len(head) != 2:
             continue
         date, subject = head[0].strip(), head[1].strip()
-        pages = [line.strip() for line in lines[1:] if line.strip().endswith(".md")]
-        entries.append({"date": date, "subject": subject, "pages": pages})
+        paths = [line.strip() for line in lines[1:]]
+        pages = [path for path in paths if path.endswith(".md")]
+        matches = []
+        for component, keywords, destination in FEATURE_PAGES:
+            if f"ui/src/components/{component}.vue" in paths and (match := re.search(keywords, subject)):
+                matches.append((match.start(), destination))
+        features = list(dict.fromkeys(source for _, source in sorted(matches)))
+        entries.append({"date": date, "subject": subject, "pages": pages, "features": features})
     return entries
 
 
@@ -148,7 +169,7 @@ def published_links(titles: dict[str, str], project_root: Path = PROJECT_ROOT) -
     return current
 
 
-def scope_links(pages, subject, titles, links):
+def scope_links(pages, subject, titles, links, features=()):
     candidates = []
     for path in pages:
         link = page_link(str(path))
@@ -172,7 +193,17 @@ def scope_links(pages, subject, titles, links):
         labels.setdefault(label, f'<a href="{html.escape(href, quote=True)}">{text}</a>' if href else text)
         if len(labels) >= MAX_LINKS:
             break
-    return " · ".join(labels.values())
+    # 额外入口不能挤掉历史记录本来带有的正文链接。
+    tools = {}
+    for source in features:
+        if source in titles and source in links:
+            label = titles[source]
+            tools[label] = f'<a href="{html.escape(links[source], quote=True)}">{html.escape(label)}</a>'
+            if len(tools) == 2:
+                break
+    for label, markup in labels.items():
+        tools.setdefault(label, markup)
+    return " · ".join(tools.values())
 
 
 def render(entries: list[dict[str, object]], titles: dict[str, str] | None = None,
@@ -190,7 +221,7 @@ def render(entries: list[dict[str, object]], titles: dict[str, str] | None = Non
         maintenance = " data-maintenance" if raw.lower().startswith(INTERNAL_PREFIXES) else ""
         subject = reader_subject(raw)
         subject = re.sub(r"^(?:feat|fix|style|refactor|chore|docs|test|ci|build|perf)(?:\([^)]*\))?:\s*", "", subject, flags=re.I)
-        scope = scope_links(entry["pages"], subject, titles, links or {})
+        scope = scope_links(entry["pages"], subject, titles, links or {}, entry.get("features", ()))
         date = html.escape(str(entry['date']), quote=True)
         body.append(f'<li class="ujn-change" data-change-item{maintenance}><time datetime="{date}">{date}</time>'
                     f'<div><p>{html.escape(subject)}</p>' +

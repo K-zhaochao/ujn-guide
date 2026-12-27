@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -78,6 +79,51 @@ class ReaderSubjectTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_component_links_lead_to_the_service_without_displacing_original_pages(self) -> None:
+        titles = changelog.nav_titles()
+        links = changelog.published_links(titles)
+        changes = log_entry("2026-12-27", "新增：双校区实景和电话分组", [
+            "ui/src/components/CampusFinder.vue", "docs/tools/offline.md",
+            "docs/site-guide/main-campus/teaching-10.md", "docs/disclaimer.md",
+        ])
+        block = changelog.render(changelog.parse_log(changes), titles, links)
+        self.assertEqual(re.findall(r'href="([^"]+)"', block), [
+            "../site-guide/", "../phone-book/", "../tools/offline/",
+            "../site-guide/main-campus/teaching-10/", "../disclaimer/",
+        ])
+        self.assertNotIn("CampusFinder", block)
+
+    def test_multiple_components_follow_subject_order_and_skip_duplicate_targets(self) -> None:
+        titles = changelog.nav_titles()
+        links = changelog.published_links(titles)
+        changes = log_entry("2026-12-26", "新增：在月历联看课表", [
+            "ui/src/components/DayAgenda.vue", "docs/tools/timetable.md", "docs/disclaimer.md",
+            "ui/src/components/SchoolCalendar.vue",
+        ])
+        block = changelog.render(changelog.parse_log(changes), titles, links)
+        self.assertEqual(re.findall(r'href="([^"]+)"', block),
+                         ["../school-calendar/", "../tools/timetable/", "../disclaimer/"])
+
+    def test_feature_links_require_component_subject_and_published_destination(self) -> None:
+        titles = changelog.nav_titles()
+        links = changelog.published_links(titles)
+        for component, topic, target in (
+            ("ClubFinder", "按兴趣查社团", "clubs/index.md"),
+            ("OfflinePanel", "安装到主屏幕", "tools/offline.md"),
+            ("TableReader", "按赛道查奖项", "green-book/scholarship/honor-award.md"),
+        ):
+            with self.subTest(component):
+                path = f"ui/src/components/{component}.vue"
+                def render(title, source, live):
+                    entries = changelog.parse_log(log_entry("2026-12-27", title, [source]))
+                    return changelog.render(entries, titles, live)
+
+                self.assertIn(f'href="{links[target]}"', render(topic, path, links))
+                self.assertNotIn('href=', render(topic, "private/" + path, links))
+                self.assertNotIn('href=', render("修复：键盘操作", path, links))
+                self.assertNotIn('href=', render(topic, path, {}))
+                self.assertNotIn('<img', render(topic + '<img src="/private">', path, links))
+
     def test_live_destinations_avoid_retired_pages_and_choose_the_tool_first(self) -> None:
         titles = changelog.nav_titles()
         links = changelog.published_links(titles)

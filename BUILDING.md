@@ -300,12 +300,17 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
 | `docs/javascripts/hot-search.js` | 搜索推荐词。点击后填入查询词并派发一次 `input` 事件。无结果时 `UJNHotSearch.suggest` 重新显示推荐词。 |
 | `overrides/main.html` | 公告和共享脚本。仅 `extra.announce` 非空时显示公告。 |
 | `docs/changelog.md` | `scripts/site/build_changelog.py` 在构建时从完整的非合并提交生成。仓库保留上次生成的版本，供单独运行 MkDocs 时读取。 |
+| `ui/src/components/UpdateHistory.vue` | 在原记录上做日期检索、范围选择和分页。浏览器返回时可恢复查询，搜索词不写入网址或标签页存储。组件不可用时由 `changelog.js` 提供基础分页。 |
 | `hooks/home.py` | 为首页提取最近三条更新，略过标有 `data-maintenance` 的维护提交。完整历史留在更新页。 |
 | 页面里的 `<style>` | `docs/pets/index.md`、`docs/contribute/index.md` 等页面自带的样式是有意内联的：只在当页加载、不影响其它页面；代价是不能缓存，少量规则可以接受。 |
 
 搬迁前后用「截图 + computed style」指纹做过对比（6 个页面/视口，含两个弹窗与深色模式），
 像素完全一致。以后再动这类纯搬迁的改动，沿用同样办法验收：先存 before 指纹，改完再比一次。
 注意基线必须取自「改动前的当前提交」——拿几天前的指纹去比，会把别的改动算进来。
+
+### 更新记录的服务链接
+
+涉及 Vue 组件的提交可以在 `scripts/site/build_changelog.py` 的 `FEATURE_PAGES` 中配置使用入口。只有组件文件、提交主题和仍在发布的页面同时匹配才会生成链接。按主题中的出现顺序最多补充两个入口，去重后仍保留原有的正文链接。改动后运行 `python -m unittest tests.test_changelog tests.test_page_layout` 检查首页和完整记录。
 
 ### 设计令牌与组件
 
