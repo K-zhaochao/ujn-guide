@@ -18,6 +18,8 @@ const checks = [
   ['green-book/academic/score-rules/', '.ujn-page > p a, .ujn-page h2[id], .ujn-page table'],
   ['green-book/scholarship/honor-award/', '.ujn-page table, .ujn-page table a[href]'],
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
+  ['site-guide/', '[data-finder-browse] a, .ujn-map-entries a'],
+  ['phone-book/', '[data-finder-browse] a, #urgent a[href^="tel:"]'],
   ['site-guide/main-campus/teaching-10/', '.ujn-page a.glightbox'],
   ['clubs/', '.ujn-page a[href*="societies/"]'],
   ['school-calendar/', '[data-term-summary] a, .ujn-periods p, .ujn-page details a.glightbox'],
@@ -52,6 +54,13 @@ try {
           assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
+        if (mode !== 'static' && selector.includes('data-finder-browse')) {
+          const phone = path === 'phone-book/';
+          await get('[data-ujn-finder] input').fill(phone ? '校内 66033' : '十教 302');
+          const first = get('[data-ujn-finder] ' + (phone ? '.ujn-dial' : 'li a')).first();
+          assert.match(await first.getAttribute('href'), phone ? /^tel:053189736033$/ : /teaching-10\/#room-302$/);
+          assert.equal(await get('[data-campus-component=CampusFinder]').count(), mode === 'normal' ? 1 : 0);
+        }
         if (path === 'school-calendar/') {
           assert.equal(await get('[data-export-dialog]').count(), 1);
           assert.equal(await get('[data-term-summary]').count(), 3);

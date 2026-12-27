@@ -57,13 +57,20 @@ function placeTerms(value) {
     .split(/\s+/).filter(Boolean).map(clean);
 }
 
+function photo(page, section = '') {
+  const id = page.photos?.[section];
+  if (typeof id === 'string' && /^[0-9a-f]{32}$/.test(id)) {
+    return new URL('assets/place-thumbs/' + id + '.webp', base).href;
+  }
+}
+
 // 地图和地点检索共享别名、门牌边界与同一份构建索引。
 export async function mapPoints() {
   const pages = await index('place');
   return pages.flatMap(page => (page.points || []).map(point => {
     const label = page.sections.find(([, id]) => id === point.section)?.[0] || '';
     return {
-      ...point, campus: page.campus,
+      ...point, campus: page.campus, photo: photo(page, point.section),
       detail: link('place', page.url + (point.section ? '#' + point.section : '')),
       keywords: [point.name, point.group, page.name.includes('其他') ? '' : page.name,
         point.group === '公寓' ? '' : label, page.campus, point.section ? '' : page.note],
@@ -109,7 +116,7 @@ export function findPlaces(pages, value) {
     if (!page) return [];
     return [{ campus: page.campus, title: page.name + ' · ' + target.title,
       detail: target.room ? target.floor + ' 楼 · ' + positionOf(target) : '查看门牌和楼梯位置',
-      url: link('place', page.url + '#' + target.fragment), map: mapUrl(page, []), rank: 0 }];
+      url: link('place', page.url + '#' + target.fragment), map: mapUrl(page, []), photo: photo(page), rank: 0 }];
   }
   const words = placeTerms(value);
   if (!words.length) return [];
@@ -127,11 +134,11 @@ export function findPlaces(pages, value) {
     if (parts.length) {
       for (const [label, id] of parts) {
         hits.push({ campus, title: label, detail: name, url: link('place', url + '#' + id),
-          map: mapUrl(page, words, id), rank: 0 });
+          map: mapUrl(page, words, id), photo: photo(page, id), rank: 0 });
       }
     } else if (titleMatch || matches(clean(name + ' ' + note))) {
       hits.push({ campus, title: name, detail: note, url: link('place', url),
-        map: mapUrl(page, words), rank: titleMatch ? 0 : 1 });
+        map: mapUrl(page, words), photo: photo(page), rank: titleMatch ? 0 : 1 });
     }
   }
   return hits.sort((a, b) => a.rank - b.rank);
@@ -168,6 +175,15 @@ export function findPhones(groups, value) {
 export async function phoneRows() {
   const groups = await index('phone');
   return groups.flatMap(group => group.rows.map(row => contact(group, ...row)));
+}
+
+// 空查询只在用户明确选择校区或类别后展开。沿用已校验的地图点和电话原表。
+export async function browseLocations() {
+  const points = await mapPoints();
+  return points.map(point => ({
+    title: point.name, photo: point.photo, detail: point.group, campus: point.campus,
+    url: point.detail, map: link('place', 'map/#' + point.id),
+  }));
 }
 
 export async function lookup(kind, value) {

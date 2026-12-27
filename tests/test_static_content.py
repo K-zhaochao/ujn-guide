@@ -12,6 +12,7 @@ from urllib.parse import unquote
 from selectolax.lexbor import LexborHTMLParser
 
 from hooks import mathml, offline
+from hooks.place_media import webp_size
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -155,6 +156,12 @@ class StaticContentTests(unittest.TestCase):
             self.assertTrue(any(p.endswith(ending) for p in paths))
         self.assertNotIn("campus-sw.js", paths)
         self.assertFalse(any(path.startswith("assets/place-previews/") for path in paths))
+        thumbs = {p.relative_to(site).as_posix() for p in (site / "assets/place-thumbs").glob("*.webp")}
+        self.assertTrue(thumbs)
+        self.assertEqual({p for p in paths if p.startswith("assets/place-thumbs/")}, thumbs)
+        for path in thumbs:
+            self.assertEqual(webp_size(site / path), (176, 132))
+            self.assertLess((site / path).stat().st_size, 32 * 1024)
         home = (site / "index.html").read_text(encoding="utf-8")
         photos = (site / "site-guide/main-campus/teaching-10/index.html").read_text(encoding="utf-8")
         self.assertNotIn("glightbox.min", home)

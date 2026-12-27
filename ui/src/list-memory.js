@@ -47,7 +47,7 @@ document.addEventListener('click', event => {
   leaving = null;
 }, true);
 
-export function listMemory(root, name, read) {
+export function listMemory(root, name, read, forReload = data => data) {
   const key = entry();
   const id = () => entry() + '/' + name;
   const saved = returning === key ? latest.get(id()) : null;
@@ -58,9 +58,12 @@ export function listMemory(root, name, read) {
         target.target && target.target !== '_self' || target.hasAttribute('download') ||
         target.origin !== location.origin || target.pathname === location.pathname) return;
     const data = read();
-    leaving ??= { key: entry(), path: location.pathname, at: Date.now(), y: window.scrollY, data: {} };
-    leaving.data[name] = data;
-    latest.set(id(), { data, y: leaving.y });
+    const persistent = forReload(data);
+    if (persistent) {
+      leaving ??= { key: entry(), path: location.pathname, at: Date.now(), y: window.scrollY, data: {} };
+      leaving.data[name] = persistent;
+    }
+    latest.set(id(), { data, y: window.scrollY });
     if (latest.size > 12) latest.delete(latest.keys().next().value);
   }, true);
   if (saved) {

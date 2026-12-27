@@ -109,6 +109,20 @@ export async function mountCatalog(page, nav) {
   return enhance(host, ServiceCatalog, { page, nav });
 }
 
+export async function mountFinder(page, host, finder) {
+  const { default: CampusFinder } = await import('./components/CampusFinder.vue');
+  if (!host.isConnected || host.dataset.ready) return false;
+  const source = finder.finderSource(host);
+  const align = keepHeading(page);
+  if (!source || !enhance(host, CampusFinder, { host, source })) return false;
+  host.setAttribute('role', 'search');
+  host.setAttribute('aria-label', source.label);
+  host.dataset.ready = 'true';
+  host.hidden = false;
+  align();
+  return true;
+}
+
 export async function mountClubs(page, host, api, saved) {
   const archive = page.querySelector('[data-club-archive]')?.href;
   if (!archive) return false;

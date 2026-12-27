@@ -115,6 +115,22 @@ class FinderTests(unittest.TestCase):
                 "note": "讲座场地", "sections": [["大礼堂", "great-hall"]],
             }])
 
+    def test_covers_choose_local_previews_in_the_correct_section(self):
+        one, two = "1" * 32, "a" * 32
+        base = "../../../assets/place-previews/"
+        page = LexborHTMLParser(f"""
+            <a class="glightbox"><img src="{base}{one}.webp"></a>
+            <a class="glightbox"><img src="{base}{two}.webp" data-finder-cover></a>
+            <h2 id="west">西门</h2><img src="{base}{two}.webp">
+            <a class="glightbox"><img src="https://example.org/assets/place-previews/{one}.webp"></a>
+            <a class="glightbox"><img src="{base}not-a-hash.webp"></a>
+            <h2 id="east">东门</h2>
+            <a class="glightbox"><img src="{base}{one}.webp"></a>
+            <a class="glightbox"><img src="{base}{two}.webp"></a>
+            <h2 id="floor" data-finder-ignore>平面图</h2>
+            <a class="glightbox"><img src="{base}{two}.webp"></a>""")
+        self.assertEqual(finder.covers(page, "main-campus/gates/", {"west", "east"}), {"": two, "east": one})
+
     def test_real_indexes_cover_static_links_and_every_contact(self):
         site = ROOT / "site"
         if not (site / "index.html").exists():
@@ -132,13 +148,20 @@ class FinderTests(unittest.TestCase):
                            for a in finder.article(folder, campus).css(".ujn-place-list a[href]")}
                 self.assertEqual(targets, {row["url"] for row in entries})
                 points = set()
+                illustrated = set()
                 for row in entries:
                     page = finder.article(folder, row["url"])
+                    self.assertEqual(row.get("photos", {}), finder.covers(
+                        page, row["url"], {anchor for _, anchor in row["sections"]}))
+                    for photo in row.get("photos", {}).values():
+                        self.assertTrue((site / "assets/place-thumbs" / (photo + ".webp")).is_file())
                     for label, anchor in row["sections"]:
                         self.assertEqual(page.css_first(f'h2[id="{anchor}"]').text(strip=True), label)
                     for point in row.get("points", []):
                         self.assertNotIn(point["id"], points)
                         points.add(point["id"])
+                        if point.get("section", "") in row.get("photos", {}):
+                            illustrated.add(point["id"])
                         self.assertTrue(point["id"].startswith(row["url"].split("-campus/")[0] + "-"))
                         if "section" in point:
                             self.assertIn(point["section"], [anchor for _, anchor in row["sections"]])
@@ -148,6 +171,8 @@ class FinderTests(unittest.TestCase):
                     for group in data["points"].values() for point in group
                 })
                 self.assertTrue({"main-t10", "main-library", "shungeng-library", "shungeng-arts"} <= points)
+                self.assertGreaterEqual(len(illustrated), 98)
+                self.assertTrue({"main-t10", "main-library", "shungeng-library"} <= illustrated)
             else:
                 tables = {path: finder.article(folder, path) for path in links}
                 count = sum(len(page.css("tbody tr")) for page in tables.values())

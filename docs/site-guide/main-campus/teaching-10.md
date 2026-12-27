@@ -41,7 +41,7 @@ tags:
     [🔗 在高德地图中打开](https://surl.amap.com/nSlCxVXn66Y){ target="_blank" }
 
 ![第10教学楼](../../assets/images/地点通/济大主校区建筑/教学楼/教学楼-第10教学楼.webp)
-![第10教学楼2](../../assets/images/地点通/济大主校区建筑/教学楼/教学楼-第10教学楼2.webp)
+![第10教学楼2](../../assets/images/地点通/济大主校区建筑/教学楼/教学楼-第10教学楼2.webp){ data-finder-cover="true" }
 
 ## 🏠 内部地图 { data-finder-ignore="true" }
 

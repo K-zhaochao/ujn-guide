@@ -68,8 +68,11 @@ async function openReader() {
 </template>
 
 <style>
+/* 与静态按钮等高。即时换页时保持阅读位置，避免在 WebKit 首次测量后收缩。 */
+.ujn-context, .ujn-context a { min-height: 44px; }
 .ujn-context .ujn-page-actions .el-button {
   min-width: 44px;
+  min-height: 44px;
   padding-inline: .4rem;
   color: inherit;
   font-size: .66rem;

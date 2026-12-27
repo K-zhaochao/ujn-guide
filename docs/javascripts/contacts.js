@@ -1,6 +1,6 @@
 /* 只保存分组和科室名。打开电话页时从当前索引取号码，避免把旧电话永久留在置顶列表。 */
 import { element, icon, records } from './personal.js?v=20261226-1';
-import { phoneRows } from './campus-index.js?v=20261226-8';
+import { phoneRows } from './campus-index.js?v=20261227-1';
 
 export const pins = records('pinned-phones-v1', key => {
   if (typeof key !== 'string' || key.length > 1024) return false;
@@ -37,6 +37,7 @@ export function contacts(root, panel) {
   const names = new Map();
   let pinned = new Set(pins.read());
   let show = true;
+  let loading;
 
   function update(button) {
     const active = pinned.has(button.dataset.pin);
@@ -46,7 +47,7 @@ export function contacts(root, panel) {
   }
 
   function pinButton(hit) {
-    if (!directContact(hit) || duplicates.has(keyOf(hit))) return null;
+    if (!directory.has(keyOf(hit)) || !directContact(hit)) return null;
     const button = element('button', 'ujn-icon-button ujn-contact-pin');
     button.type = 'button';
     button.dataset.pin = keyOf(hit);
@@ -92,8 +93,7 @@ export function contacts(root, panel) {
     }
   }
 
-  panel.addEventListener('pinschange', refresh);
-  phoneRows().then(rows => {
+  function populate(rows) {
     if (!panel.isConnected) return;
     const seen = new Set();
     for (const hit of rows) {
@@ -109,10 +109,22 @@ export function contacts(root, panel) {
       if (matches.length === 1) names.set(matches[0][0], label);
     }
     refresh();
-  }).catch(() => { panel.hidden = true; });
+  }
+
+  function load() {
+    // 首次断网后，下一次检索与常用电话一起重试，避免同名科室误置顶。
+    loading ??= phoneRows().then(populate).catch(() => {
+      loading = null;
+      panel.hidden = true;
+    });
+  }
+
+  panel.addEventListener('pinschange', refresh);
+  load();
   return {
     pinButton,
     visible(value) {
+      load();
       show = value;
       panel.hidden = !show || !grid.childElementCount;
     },

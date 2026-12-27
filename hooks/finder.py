@@ -4,9 +4,13 @@ from collections import Counter
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
+from urllib.parse import urljoin
 
 from selectolax.lexbor import LexborHTMLParser
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def on_page_content(html, *, page, **kwargs):
@@ -93,6 +97,36 @@ def shelves(page):
     return result
 
 
+def covers(page, path, sections):
+    """地点首页只取正文实拍。小节没有照片时留空，避免把其他校门或公寓错配过来。"""
+    photos = {}
+    section = ""
+    for node in page.css("h2[id], a.glightbox img[src]"):
+        if node.tag == "h2":
+            section = node.attrs["id"]
+            continue
+        if section and sections and section not in sections:
+            continue
+        src = urljoin("site-guide/" + path, node.attrs["src"])
+        match = re.fullmatch(r"assets/place-previews/([a-f0-9]{32})\.webp", src)
+        if not match:
+            continue
+        if section in sections and (section not in photos or "data-finder-cover" in node.attrs):
+            photos[section] = match[1]
+        if "" not in photos or (not section and "data-finder-cover" in node.attrs):
+            photos[""] = match[1]
+    return photos
+
+
+def thumbnails(root, records):
+    selected = sorted({code for row in records for code in row.get("photos", {}).values()})
+    if not selected:
+        return
+    # 正文预览图有内容指纹，按需生成地点列表用的小图。离线包只包含这一种小图。
+    subprocess.run(["node", "scripts/images/finder-thumbnails.mjs", str(root.resolve())], cwd=ROOT,
+                   input=json.dumps(selected), encoding="utf-8", check=True)
+
+
 def places(root, campus):
     page = article(root, campus)
     name = page.css_first("h1").text(strip=True).split()[-1]
@@ -102,13 +136,18 @@ def places(root, campus):
         title = link.css_first("strong").text(strip=True)
         note = link.css_first("small")
         sections = []
-        for heading in article(root, path).css("h2[id]:not([data-finder-ignore])"):
+        target = article(root, path)
+        for heading in target.css("h2[id]:not([data-finder-ignore])"):
             label = heading.text(strip=True)
             if label == title:
                 continue
             sections.append([label, heading.attrs["id"]])
-        result.append({"campus": name, "url": path, "name": title,
-                       "note": note.text(strip=True) if note else "", "sections": sections})
+        record = {"campus": name, "url": path, "name": title,
+                  "note": note.text(strip=True) if note else "", "sections": sections}
+        photos = covers(target, path, {anchor for _, anchor in sections})
+        if photos:
+            record["photos"] = photos
+        result.append(record)
     if not result:
         raise ValueError(f"{campus} 没有可供查找的地点")
     return result
@@ -157,6 +196,7 @@ def on_post_build(config, **kwargs):
         if directory == "site-guide":
             data = Path(__file__).with_name("campus-points.json").read_text(encoding="utf-8")
             add_map_points(records, json.loads(data))
+            thumbnails(root.parent, records)
             guide = "main-campus/library-shelves/"
             (root / guide / "rooms.json").write_text(
                 json.dumps(shelves(article(root, guide)), separators=(",", ":"), ensure_ascii=False), encoding="utf-8"

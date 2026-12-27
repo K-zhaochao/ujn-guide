@@ -1,8 +1,8 @@
-import { isCampusTour, lookup } from './campus-index.js?v=20261226-8';
-import { contacts } from './contacts.js?v=20261226-8';
+import { browseLocations, isCampusTour, lookup, phoneRows } from './campus-index.js?v=20261227-1';
+import { contacts } from './contacts.js?v=20261227-1';
 
 const batch = 10;
-// 只在本标签的即时导航中暂存。搜索词不进入网址、日志或持久存储。
+// 不加载 Vue 时，基础检索只在本标签的即时导航中暂存。
 const previous = new Map();
 let returning;
 window.addEventListener('popstate', () => { returning = location.pathname; });
@@ -49,6 +49,55 @@ function phone(hit, shelf) {
   return row;
 }
 
+function restoreList(kind) {
+  const record = returning === location.pathname && previous.get(kind);
+  returning = null;
+  previous.delete(kind);
+  return record;
+}
+
+function constrain(results, scope, isPhone) {
+  return scope ? results.filter(hit => isPhone
+    ? new URL(hit.url).pathname.endsWith('/phone-book/' + scope + '/') : hit.campus === scope) : results;
+}
+
+function showCampus(map, scope, label) {
+  if (!map) return;
+  map.hash = scope === '舜耕校区' ? 'shungeng' : scope === '主校区' ? 'main' : '';
+  const badge = map.querySelector('.ujn-tour__title span');
+  if (badge) badge.textContent = label || '双校区';
+}
+
+// Vue 与基础检索共用原文里的预设词、筛选类别、地图入口、校内短号规则和置顶记录。
+export function finderSource(root) {
+  const kind = root.dataset.ujnFinder;
+  const isPhone = kind === 'phone';
+  const panel = root.parentElement.querySelector('[data-contacts]');
+  const tour = root.parentElement.querySelector('a.ujn-tour');
+  const map = root.parentElement.querySelector('.ujn-map-card');
+  const input = root.querySelector('input');
+  const scopes = [...root.querySelectorAll('[data-scope]')].map(node => ({
+    value: node.dataset.scope, title: node.textContent.trim(),
+  }));
+  const picks = [...root.querySelectorAll('.ujn-finder__picks button')].map(node => node.textContent.trim());
+  if (!input || !scopes.length || (isPhone && (!panel || !window.UJNDirectory))) return null;
+  return {
+    kind, isPhone, batch, tour, map, scopes, picks,
+    placeholder: input.placeholder, label: input.getAttribute('aria-label'),
+    clearLabel: root.querySelector('[data-clear]')?.getAttribute('aria-label'),
+    filterLabel: root.querySelector('.ujn-switch')?.getAttribute('aria-label'),
+    picksLabel: root.querySelector('.ujn-finder__picks')?.getAttribute('aria-label'),
+    showCampus: (scope, label) => showCampus(map, scope, label),
+    connect: () => isPhone ? contacts(root, panel) : null,
+    numbers: node => window.UJNDirectory.dialLinks(node),
+    isTour: query => Boolean(tour && isCampusTour(query)),
+    async find(query, scope) {
+      const all = query ? await lookup(kind, query) : await (isPhone ? phoneRows() : browseLocations());
+      return { items: constrain(all, scope, isPhone), total: all.length };
+    },
+  };
+}
+
 export function mount(root) {
   if (!root?.isConnected || root.dataset.ready) return;
   root.dataset.ready = 'true';
@@ -86,11 +135,7 @@ export function mount(root) {
     const active = [...scopes].find(item => item.dataset.scope === scope);
     for (const item of scopes) item.setAttribute('aria-pressed', String(item === active));
     const label = scope ? active.textContent : '';
-    if (map) {
-      map.hash = scope === '舜耕校区' ? 'shungeng' : scope === '主校区' ? 'main' : '';
-      const badge = map.querySelector('.ujn-tour__title span');
-      if (badge) badge.textContent = label || '双校区';
-    }
+    showCampus(map, scope, label);
     input.setAttribute('aria-label', isPhone ? '查找' + label + '电话' : '查找' + (label || '两个校区') + '的地点');
     clear.hidden = !input.value;
     for (const button of picks) button.setAttribute('aria-pressed', String(button.textContent === query));
@@ -110,8 +155,7 @@ export function mount(root) {
     try {
       const results = await lookup(kind, query);
       if (current !== version || !root.isConnected) return;
-      hits = scope ? results.filter(hit => isPhone
-        ? new URL(hit.url).pathname.endsWith('/phone-book/' + scope + '/') : hit.campus === scope) : results;
+      hits = constrain(results, scope, isPhone);
       status.textContent = hits.length
         ? label + '找到 ' + hits.length + ' 条' + (isPhone ? ' · 点击号码拨号' : ' · 点击查看照片和位置')
         : results.length ? '其他' + (isPhone ? '类别' : '校区') + '有 ' + results.length + ' 条结果，可切换到全部查看。'
@@ -158,9 +202,7 @@ export function mount(root) {
   root.setAttribute('role', 'search');
   root.setAttribute('aria-label', input.getAttribute('aria-label'));
   root.hidden = false;
-  const restore = returning === location.pathname && previous.get(kind);
-  returning = null;
-  previous.delete(kind);
+  const restore = restoreList(kind);
   if (restore) {
     input.value = restore.query;
     scope = restore.scope;
