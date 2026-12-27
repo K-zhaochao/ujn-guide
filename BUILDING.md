@@ -232,6 +232,8 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
 2. `hooks/offline.py` 在 Pagefind 完成后按白名单读取已生成的文件，将目录页、字体、CSS、脚本、校区示意图、资料目录及索引写入 `site/campus-pack.bin` 和 `site/campus-pack.json`。前者是应用自行解压的 gzip 字节流，请勿手动添加 `Content-Encoding: gzip`。后者含文件数、大小、版本摘要。两者必须与静态站一起发布。运行 `node scripts/site/refresh_library.mjs` 刷新已构建目录后，执行 `python hooks/offline.py` 重打包。Pages 工作流已包含此步骤。
 3. 只有用户在“离线使用”点击下载后才注册 Service Worker。浏览器需支持 Cache Storage、Web Crypto 和 DecompressionStream。下载校验通过后逐条解压到独立版本的缓存，完整写入后切换版本。取消、配额不足或文件损坏应保留先前版本。不得将个人数据、带凭据的接口响应或站外资料写入公开构建包。
 4. 联网优先访问在线站点，断网时从校验过的本地副本读取。实拍大图、PDF、3D 漫游、实时信息及 AI 需要网络。删除离线包只移除当前部署创建的缓存与注册，不清空 `localStorage` 或其他应用的缓存。
+5. `OfflinePanel.vue` 复用 `offline.js` 的下载任务，即时切换页面时可以回来继续查看或取消。浏览器触发 `beforeinstallprompt` 时才显示安装按钮，每次邀请只使用一次。未收到邀请、取消或安装失败时保留主屏幕操作说明。安装图标不自动下载离线包。
+6. `overrides/main.html` 用构建时的页面标题、摘要和规范地址生成分享信息。`og:image` 使用三猫站标的 512 像素 PNG，绝对地址由 `SITE_URL` 生成。更换域名或部署子目录后要重新构建，确认分享图片和规范地址处于同一前缀。
 
 ## 公式、流程与即时导航
 

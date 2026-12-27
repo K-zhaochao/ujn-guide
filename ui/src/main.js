@@ -109,6 +109,21 @@ export async function mountCatalog(page, nav) {
   return enhance(host, ServiceCatalog, { page, nav });
 }
 
+export async function mountOffline(page, host, offline, app) {
+  if (!host?.isConnected || host.dataset.mounted) return false;
+  const { default: OfflinePanel } = await import('./components/OfflinePanel.vue');
+  const logo = host.querySelector('.ujn-app-icon')?.src;
+  const title = host.querySelector('.offline-intro strong')?.textContent.trim();
+  const guide = page.querySelector('[data-install-guide][id]');
+  const manual = guide && '#' + guide.id;
+  if (!host.isConnected || host.dataset.mounted || !logo || !title) return false;
+  if (!enhance(host, OfflinePanel, { host, manager: offline.manager, format: offline.size, app, logo, title, manual })) {
+    return false;
+  }
+  host.dataset.mounted = 'true';
+  return true;
+}
+
 export async function mountFinder(page, host, finder) {
   const { default: CampusFinder } = await import('./components/CampusFinder.vue');
   if (!host.isConnected || host.dataset.ready) return false;

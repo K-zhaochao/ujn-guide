@@ -83,7 +83,7 @@ async function unpack(payload, info, cache, signal, progress) {
         bytes += typeof body === 'string' ? new Blob([body]).size : body.byteLength;
         if (bytes > info.size || seen.size > info.files) throw new Error('离线包数据不完整');
         await cache.put(url, new Response(body, { headers: { 'Content-Type': mime } }));
-        if (seen.size % 8 === 0) progress(seen.size / info.files);
+        if (seen.size % 8 === 0 && seen.size < info.files) progress(seen.size / info.files);
       }
     }
     if (line + decoder.decode() || seen.size !== info.files || bytes !== info.size || !seen.has(scope)) {
@@ -128,11 +128,47 @@ function exclusive(task) {
   });
 }
 
-export function install(info, signal, progress) {
+// 在校验和解压之前显示真实的网络进度。版本切换导致文件大小变化时直接中止。
+export async function downloadPackage(response, expected, signal, progress) {
+  signal.throwIfAborted();
+  if (!response.body?.getReader) {
+    const data = await response.arrayBuffer();
+    signal.throwIfAborted();
+    if (data.byteLength !== expected) throw new Error('离线包大小不符');
+    progress?.(data.byteLength);
+    return data;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  let percent = -1;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      received += value.byteLength;
+      if (received > expected) throw new Error('离线包大小不符');
+      chunks.push(value);
+      const next = Math.floor(received / expected * 100);
+      if (percent !== next) {
+        percent = next;
+        progress?.(received);
+      }
+    }
+    if (received !== expected) throw new Error('离线包下载不完整');
+    return await new Blob(chunks).arrayBuffer();
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
+
+export function install(info, signal, progress, received) {
   return exclusive(async () => {
     await registered();
     const response = await fetchFile(resource, signal);
-    const payload = await response.arrayBuffer();
+    const payload = await downloadPackage(response, info.download, signal, received);
+    signal.throwIfAborted();
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', payload));
     const version = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('');
     if (version !== info.version || payload.byteLength !== info.download) {

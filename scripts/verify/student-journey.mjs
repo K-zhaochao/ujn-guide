@@ -848,6 +848,25 @@ async function journey(width, scheme) {
     assert.deepEqual(await get('table[data-table-view] a').evaluateAll(nodes => nodes.map(link => link.href)), allLinks);
     if (mobile) {
       await visit('tools/offline/');
+      await get('[data-campus-component=OfflinePanel] [data-pack-save]').waitFor();
+      assert.equal(await get('[data-pack-size] dd').count(), 3);
+      const invitation = await page.evaluate(async () => {
+        // 只触发本轮构造的邀请，不唤起系统安装窗口。
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        let calls = 0;
+        event.prompt = async () => { calls++; };
+        event.userChoice = Promise.resolve({ outcome: 'dismissed' });
+        window.dispatchEvent(event);
+        await Promise.resolve();
+        const previous = calls;
+        document.querySelector('[data-install-app]')?.click();
+        return [event.defaultPrevented, previous, calls];
+      });
+      assert.deepEqual(invitation, [true, 0, 1]);
+      await get('.install-message:has-text("已取消")').waitFor();
+      assert.equal(await get('.pack-manual').getAttribute('href'), '#' + await get('[data-install-guide]').getAttribute('id'));
+      assert(await page.evaluate(async () => !navigator.serviceWorker.controller && !(await caches.keys()).length));
+      await check(page, '主屏幕安装入口');
       await click('[data-pack-save]');
       await get('[data-pack-remove]').waitFor({ timeout: 60000 });
       await check(page, '离线包');

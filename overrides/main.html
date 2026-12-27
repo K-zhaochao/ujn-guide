@@ -55,6 +55,23 @@
 {% endblock %}
 
 {% block extrahead %}
+{% if page and page.canonical_url and config.site_url %}
+{# 链接预览仅使用构建时的公开标题、摘要、规范地址和站标。 #}
+{% set share_title = (page.meta.title or page.title) | striptags if not page.is_homepage else config.site_name %}
+{% set share_image = config.site_url.rstrip('/') ~ '/assets/images/app-ujn-512.png' %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ config.site_name | e }}">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="{{ share_title | e }}">
+<meta property="og:description" content="{{ (page.meta.description or config.site_description) | striptags | e }}">
+<meta property="og:url" content="{{ page.canonical_url | e }}">
+<meta property="og:image" content="{{ share_image | e }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="济南大学校园通三猫站标">
+<meta name="twitter:card" content="summary">
+{% endif %}
 {# 站内托管的 Vue 组件。保留静态正文，加载失败仍能浏览、导航和搜索。 #}
 {% for sheet in campus_ui.styles %}
 <link rel="stylesheet" href="{{ sheet | url }}">

@@ -3,6 +3,33 @@
 (function () {
   'use strict';
 
+  // 部分浏览器只在首次访问时发出一次安装邀请。只在用户按下安装按钮时调用原生对话框。
+  let offer;
+  let added = false;
+  const notifyInstall = () => document.querySelector('[data-offline]')?.dispatchEvent(new Event('ujn-install'));
+  window.addEventListener('beforeinstallprompt', event => {
+    if (typeof event.prompt !== 'function') return;
+    if (document.querySelector('[data-campus-component=OfflinePanel]')) event.preventDefault();
+    offer = event;
+    added = false;
+    notifyInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    added = true;
+    offer = null;
+    notifyInstall();
+  });
+  const appInstall = {
+    status: () => added ? 'installed' : offer ? 'available' : 'manual',
+    async request() {
+      const event = offer;
+      if (!event) return;
+      offer = null;
+      const result = await event.prompt();
+      return (result || await event.userChoice)?.outcome;
+    },
+  };
+
   // 缓存入口的绝对地址，避免即时换页后从新的子目录寻找同一份组件。
   const entry = document.querySelector('link[data-campus-ui]')?.href;
   const components = entry && import(entry).catch(error => {
@@ -144,7 +171,10 @@
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
       load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
       load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
-      load(page.querySelector('[data-offline]'), async node => (await import('./offline.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-offline]'), async node => {
+        const offline = await import('./offline.js?v=20261227-2');
+        if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);
+      }),
       load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261227-1')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261226-2'))),

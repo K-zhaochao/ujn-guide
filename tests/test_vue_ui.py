@@ -2,6 +2,7 @@
 
 import unittest
 from pathlib import Path
+from urllib.parse import urljoin
 
 from hooks.vue_ui import initial_assets
 from selectolax.lexbor import LexborHTMLParser
@@ -53,7 +54,7 @@ class CampusUITests(unittest.TestCase):
         folder = site / "assets/campus-ui"
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")
         for name in ("mountShell", "mountAgenda", "mountShortcuts", "mountGuide", "mountCatalog", "mountClubs",
-                     "mountTables", "mountCalendar", "mountFinder"):
+                     "mountTables", "mountCalendar", "mountFinder", "mountOffline"):
             self.assertIn(name, bundle)
         styles = list(folder.glob("*.css"))
         self.assertEqual(len(styles), 1, "异步加载的组件样式会在即时导航中丢失")
@@ -63,3 +64,28 @@ class CampusUITests(unittest.TestCase):
         notices = (folder / "LICENSES.txt").read_text(encoding="utf-8")
         for dependency in ("@vue/runtime-dom", "element-plus", "@element-plus/icons-vue"):
             self.assertIn(dependency, notices)
+
+    def test_links_share_the_same_logo_under_the_deployment_prefix(self):
+        site = Path(__file__).resolve().parents[1] / "site"
+        if not (site / "index.html").exists():
+            self.skipTest("请先构建站点")
+        home = LexborHTMLParser((site / "index.html").read_bytes())
+        base = home.css_first('link[rel="canonical"]').attrs["href"]
+        image = urljoin(base, "assets/images/app-ujn-512.png")
+        for path in site.rglob("*.html"):
+            tree = LexborHTMLParser(path.read_bytes())
+            if path == site / "404.html":
+                self.assertFalse(tree.css('meta[property="og:image"]'), path)
+                continue
+            canonical = tree.css_first('link[rel="canonical"]').attrs["href"]
+            self.assertTrue(canonical.startswith(base), path)
+            values = {}
+            for prop in ("title", "description", "url", "image", "image:alt", "image:width", "image:height"):
+                tags = tree.css(f'meta[property="og:{prop}"]')
+                self.assertEqual(len(tags), 1, path)
+                values[prop] = tags[0].attrs["content"].strip()
+                self.assertTrue(values[prop], path)
+            self.assertEqual(values["url"], canonical, path)
+            self.assertEqual(values["image"], image, path)
+            self.assertEqual((values["image:width"], values["image:height"]), ("512", "512"), path)
+            self.assertTrue(tree.css_first('meta[name="twitter:card"][content="summary"]'), path)

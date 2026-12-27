@@ -15,6 +15,7 @@ const browser = await chromium.launch({
 const checks = [
   ['', '.ujn-home-quick a, .ujn-home-services a'],
   ['tools/', '.ujn-browse a, .ujn-topics a'],
+  ['tools/offline/', '.ujn-page a[href*="backup/"], [data-install-guide]'],
   ['green-book/academic/score-rules/', '.ujn-page > p a, .ujn-page h2[id], .ujn-page table'],
   ['green-book/scholarship/honor-award/', '.ujn-page table, .ujn-page table a[href]'],
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
@@ -54,6 +55,12 @@ try {
           assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
+        if (mode !== 'static' && path === 'tools/offline/') {
+          await get('[data-pack-save]').waitFor();
+          assert.equal(await get('[data-campus-component=OfflinePanel]').count(), mode === 'normal' ? 1 : 0);
+          assert.match(await get('[data-pack-size]').textContent(), /MiB/);
+          assert(await page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())));
+        }
         if (mode !== 'static' && selector.includes('data-finder-browse')) {
           const phone = path === 'phone-book/';
           await get('[data-ujn-finder] input').fill(phone ? '校内 66033' : '十教 302');

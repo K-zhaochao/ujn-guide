@@ -31,3 +31,62 @@
   .offline-intro img { width: 2.6rem; height: 2.6rem; }
   .offline-buttons button { flex: 1; padding-inline: .45rem; }
 }
+
+/* 安装桌面图标和保存离线包是两个独立的选择。 */
+.ujn-offline[data-campus-component] {
+  padding: 0; border: 0; background: none; container-type: inline-size;
+}
+.pack-panel, .install-panel {
+  border: 1px solid var(--ujn-border); border-radius: .9rem;
+  padding: 1rem; background: var(--ujn-surface);
+}
+.pack-panel .offline-intro { gap: .67rem; }
+.pack-panel .offline-intro img { margin: 0; width: 3rem; height: 3rem; }
+.pack-panel .offline-intro strong { display: block; line-height: 1.4; }
+.pack-badge {
+  display: inline-flex; align-items: center; gap: .18rem;
+  font-size: .67rem; font-weight: 550; line-height: 1.55; color: var(--ujn-muted);
+}
+.pack-badge.is-saved { color: var(--ujn-teal); }
+.ujn-page .pack-size {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  margin: .8rem 0; padding: .68rem 0;
+  border-radius: .68rem; background: var(--ujn-soft);
+}
+.pack-size > div { text-align: center; }
+.pack-size > div + div { border-left: 1px solid var(--ujn-border); }
+.ujn-page .pack-size dt, .ujn-page .pack-size dd { margin: 0; }
+.ujn-page .pack-size dt { font-size: .65rem; color: var(--ujn-muted); font-weight: 500; }
+.ujn-page .pack-size dd {
+  font-size: .9rem; color: var(--ujn-head); font-weight: 650; line-height: 1.6; font-variant-numeric: tabular-nums;
+}
+.ujn-page .pack-size dd span { font-size: .68rem; }
+.pack-panel [data-pack-status] { margin: .7rem 0; font-size: .74rem; line-height: 1.65; }
+.pack-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ujn-offline[data-campus-component] .el-button { min-height: 44px; height: auto; padding-inline: .76rem; }
+.ujn-offline [data-pack-remove] { margin-left: auto; color: var(--ujn-muted); }
+.install-panel { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .65rem; }
+.install-panel .install-icon {
+  flex: none; font-size: 1.15rem; color: var(--ujn-action); border-radius: .6rem;
+  width: 2.24rem; height: 2.24rem; background: var(--ujn-soft);
+}
+.install-panel > div { flex: auto; }
+.install-panel strong { display: block; color: var(--ujn-head); font-size: .8rem; }
+.install-panel > div span { display: block; color: var(--ujn-muted); font-size: .66rem; }
+.install-panel .pack-manual {
+  display: inline-flex; align-items: center; gap: .22rem; min-height: 44px;
+  font-size: .73rem; font-weight: 550; color: var(--ujn-action);
+}
+.install-panel .install-message { width: 100%; font-size: .68rem; color: var(--ujn-muted); margin: 0; }
+@container (max-width: 23rem) {
+  .pack-panel, .install-panel { padding: .8rem; }
+  .pack-actions .el-button { flex: 1 1 auto; }
+  .pack-actions .el-button:first-child { flex-basis: 100%; }
+  .ujn-page .pack-size dd { font-size: .8rem; }
+}
+@container (max-width: 16.5rem) {
+  .pack-panel, .install-panel { padding: .7rem; }
+  .ujn-page .pack-size dd { font-size: .69rem; }
+  .install-panel .el-button { width: 100%; }
+  .install-panel .install-icon { width: 1.7rem; height: 1.7rem; font-size: .92rem; }
+}
