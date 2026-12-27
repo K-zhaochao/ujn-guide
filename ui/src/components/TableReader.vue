@@ -61,6 +61,8 @@ function visit(event) {
   if (event.isComposing || event.keyCode === 229) return;
   const first = matches.value[0]?.row;
   if (!first) return;
+  // Firefox 会把同一次回车的 keypress 发给刚获焦的链接。第一次只定位，第二次才打开。
+  event.preventDefault();
   const link = first.querySelector('a[href]');
   link?.focus({ preventScroll: true });
   (link || first).scrollIntoView({ block: 'center', inline: 'nearest' });

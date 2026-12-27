@@ -801,8 +801,10 @@ async function journey(width, scheme) {
     await filterAward.fill('国家 １０月');
     assert.equal(await awards.locator('tbody tr:visible').count(), 2);
     await filterAward.fill('宋健');
+    const awardURL = page.url();
     await filterAward.press('Enter');
-    assert.match(await page.evaluate(() => document.activeElement.textContent), /宋健/);
+    assert.equal(page.url(), awardURL, '首次回车应聚焦结果，不应直接跳到政策原文');
+    assert.match(await get('table[data-table-view] a:focus').textContent(), /宋健/);
     await page.keyboard.press('Enter');
     await get('.ujn-page h1:has-text("宋健")').waitFor();
     await page.goBack();

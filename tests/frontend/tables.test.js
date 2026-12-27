@@ -100,6 +100,24 @@ describe('表格阅读', () => {
     expect(get('table').outerHTML).toBe(original);
   });
 
+  it('输入法确认时不移动焦点，第一次回车只聚焦匹配的链接', async () => {
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    await mountTables(page(awards));
+    await click('.table-toolbar > button');
+    const input = get('input');
+    input.focus();
+    input.value = '团员';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    const enter = isComposing => input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', bubbles: true, cancelable: true, isComposing,
+    }));
+    expect(enter(true)).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(enter(false)).toBe(false);
+    expect(document.activeElement).toBe(get('#league'));
+  });
+
   it('站内即时跳转只在内存记住过滤词，后退时恢复同页的两张表，普通访问不复用', async () => {
     history.replaceState({}, '', '/honors/');
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
