@@ -24,6 +24,23 @@ const checks = [
   ['phone-book/', '[data-finder-browse] a, #urgent a[href^="tel:"]'],
   ['site-guide/main-campus/teaching-10/', '.ujn-page a.glightbox'],
   ['clubs/', '.ujn-page a[href*="societies/"]'],
+  ['tools/targets/', '.ujn-page h1, .ujn-page details a[href]'],
+  ['tools/timetable/', '.ujn-page h1, .ujn-page a[href*="study/"]'],
+  ['tools/study/', '.ujn-page h1, .ujn-page a[href*="seat.ujn.edu.cn"]'],
+  ['tools/backup/', '.ujn-page h1'],
+  ['tools/support/', '.ujn-page h1, .ujn-page a[href^="tel:"]'],
+  ['tools/library/', '.ujn-page h1'],
+  ['phone-book/organizations/', '.ujn-page tr[id^=office-]'],
+  ['green-book/', '.ujn-topics a[href]'],
+  ['rules/', '.ujn-place-list a[href]'],
+  ['green-book/major-transfer/guide/', '.ujn-page h2[id], .ujn-page a[href*="history"]'],
+  ['green-book/scholarship/zongce-calculator/', '.ujn-page h1, .ujn-page a[href*="github.com"]'],
+  ['campus-life/getting-started/', '.ujn-page h2[id], .ujn-page a[href]:not(.ujn-context a)'],
+  ['site-guide/map/', '.ujn-page h1'],
+  ['site-guide/main-campus/library-shelves/', '.ujn-page h2[id], .ujn-page a.glightbox'],
+  ['contribute/', '.ujn-page h1, .ujn-page .ujn-contributor, #gh-issues a[href*="/issues"]'],
+  ['pets/', '#pet-deck .pet-card__plate'],
+  ['pets/cats/小米花/', '.ujn-page a.glightbox, .ujn-page a.pet-movie'],
   ['school-calendar/', '[data-term-summary] a, .ujn-periods p, .ujn-page details a.glightbox'],
 ];
 const originals = new Map();
@@ -56,6 +73,24 @@ try {
           assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
+        if (mode !== 'static' && path === 'tools/targets/') {
+          await get('[data-open-grades]').click();
+          await get('[data-grade-example]').click();
+          await get('[data-grade-read]').click();
+          await get('[data-grade-review] .grade-course').first().waitFor();
+          assert.equal(await get('[data-campus-component=GradeReview]').count(), mode === 'normal' ? 1 : 0);
+          assert.equal(await get('[data-grade-result]').textContent(), '4.0833');
+          assert(await get('[data-grade-apply]').isDisabled());
+          await page.keyboard.press('Escape');
+        }
+        if (mode !== 'static' && path === 'pets/') {
+          await get('#pet-filter-input').fill('图书馆学长');
+          await get('.pet-card:visible').first().waitFor();
+          await page.waitForFunction(() => document.querySelectorAll('.pet-card:not(.is-hidden)').length === 1);
+          await get('.pet-card:visible .pet-card__shot').click();
+          await get('.pet-viewer__img').waitFor();
+          await page.keyboard.press('Escape');
+        }
         if (path === 'changelog/') {
           const items = get('[data-change-item]');
           const total = await items.count();

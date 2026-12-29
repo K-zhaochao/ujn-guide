@@ -3,7 +3,7 @@ import 'element-plus/theme-chalk/el-icon.css';
 import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
-import { ref, shallowRef } from 'vue';
+import { h, ref, shallowRef } from 'vue';
 import { enhance, linkData, releaseDetached } from './runtime.js';
 import TopNavigation from './components/TopNavigation.vue';
 import MobileDock from './components/MobileDock.vue';
@@ -136,6 +136,22 @@ export async function mountIssues(page, host, issues) {
     state: host.dataset.state === 'closed' ? 'closed' : 'open',
   };
   issues.mount(host, api => enhance(host, IssueBoard, { api, initial }));
+  return true;
+}
+
+export async function mountGradeReview(page, dialog, grades) {
+  const { default: GradeReview } = await import('./components/GradeReview.vue');
+  if (!dialog.isConnected) return false;
+  grades.openGrades(dialog, (host, api) => {
+    const data = ref(null);
+    // 关闭或重选时卸载整张明细，释放搜索词、课程和撤销记录。
+    const panel = { name: 'GradeReview', render: () => data.value && h(GradeReview, { api, data: data.value }) };
+    if (!enhance(host, panel)) return null;
+    return {
+      show(rows, groups) { data.value = { rows, groups }; },
+      clear() { data.value = null; },
+    };
+  });
   return true;
 }
 

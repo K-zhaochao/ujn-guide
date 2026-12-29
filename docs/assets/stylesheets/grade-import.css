@@ -33,6 +33,13 @@
   font-variant-numeric: tabular-nums;
 }
 [data-md-color-scheme="slate"] .ujn-page .grade-dialog { --grade-warn: #ffbf89; }
+@media (min-height: 501px) {
+  .ujn-page .grade-dialog header {
+    position: sticky; top: 0; z-index: 2; background: var(--ujn-surface);
+  }
+  .ujn-page .grade-dialog { scroll-padding-block-start: 3.6rem; }
+  .grade-dialog .grade-filters { scroll-margin-top: 0; }
+}
 .ujn-page .grade-dialog h2 { margin: 0; padding: 0; border: 0; font: 720 1rem/1.45 var(--ujn-ui-font); }
 .grade-source, .grade-dashboard { padding: .85rem 1.14rem; }
 .grade-source { display: grid; gap: .46rem; }
@@ -186,6 +193,7 @@
 .grade-course b { font-size: .69rem; color: var(--ujn-muted); font-weight: 560; }
 .grade-apply {
   position: sticky;
+  z-index: 1;
   bottom: 0;
   border-top: 1px solid var(--ujn-border);
   background: var(--ujn-surface);

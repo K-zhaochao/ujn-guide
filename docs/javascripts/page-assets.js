@@ -94,7 +94,10 @@
         grades.setAttribute('aria-busy', 'true');
         try {
           const mod = await import('./grade-import.js?v=20261229-1');
-          if (page.isConnected) mod.openGrades(page.querySelector('[data-grade-dialog]'));
+          const dialog = page.querySelector('[data-grade-dialog]');
+          if (dialog?.isConnected && !await enhance(page, 'mountGradeReview', dialog, mod) && dialog.isConnected) {
+            mod.openGrades(dialog);
+          }
         } catch {
           const message = page.querySelector('[data-grade-status]');
           if (message) message.textContent = '暂时无法打开成绩单，请刷新重试。';

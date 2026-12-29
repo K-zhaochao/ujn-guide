@@ -133,8 +133,16 @@ async function importGrades(page, calculator) {
   await get('[data-grade-sheet]').selectOption({ label: '成绩明细' });
   await get('[data-grade-read]').click();
   await get('[data-grade-review]').waitFor();
+  await get('[data-campus-component=GradeReview] .grade-course').first().waitFor();
   assert.equal(await get('[data-grade-result]').textContent(), '4.1200');
   assert(await get('[data-grade-apply]').isDisabled());
+  await get('[data-grade-order]').selectOption('check');
+  assert.match(await get('.grade-course').first().textContent(), /工作簿专业课/);
+  assert((await get('[data-grade-order]').boundingBox()).height <= 50);
+  await get('[data-grade-bulk]').click();
+  assert.equal(await get('.grade-course input:checked').count(), 0);
+  await get('[data-grade-undo]').click();
+  assert.equal(await get('[data-grade-result]').textContent(), '4.1200');
   await get('[data-grade-chart] summary').click();
   await get('.grade-bar').first().waitFor();
   await get('[data-grade-scope]').selectOption('2026 秋');

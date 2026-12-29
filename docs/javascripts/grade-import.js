@@ -13,7 +13,7 @@ const sample = [
 ].map(row => row.join('\t')).join('\n');
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
 
-function bind(dialog) {
+function bind(dialog, renderReview) {
   const page = dialog.closest('.ujn-page');
   const calculator = page.querySelector('[data-zc-calculator]');
   const get = key => dialog.querySelector('[data-grade-' + key + ']');
@@ -30,6 +30,7 @@ function bind(dialog) {
   const name = get('name');
   const hint = name.textContent;
   let revision = 0, book, text, rows, groups;
+  let view;
   apply.textContent = calculator ? '带入综测' : '带入目标 GPA';
 
   function error(message = '') {
@@ -51,6 +52,12 @@ function bind(dialog) {
   function source() {
     get('review').hidden = true;
     get('source').hidden = false;
+    dialog.scrollTop = 0;
+    rows = groups = null;
+    if (view) {
+      view.clear();
+      return;
+    }
     filter.value = '';
     flag.setAttribute('aria-pressed', 'false');
     confirm.checked = false;
@@ -59,8 +66,6 @@ function bind(dialog) {
     list.replaceChildren();
     scope.replaceChildren();
     for (const key of ['count', 'gpa', 'credits', 'result', 'message', 'visible']) get(key).textContent = '';
-    rows = groups = null;
-    dialog.scrollTop = 0;
   }
 
   function clear() {
@@ -144,20 +149,27 @@ function bind(dialog) {
     get('bars').replaceChildren(...bars);
   }
 
+  function status(items, confirmed) {
+    const stats = gradeSummary(items);
+    const { count, flagged, credits } = stats;
+    const overflow = !calculator && credits > 9999;
+    const message = overflow ? '总学分超过成绩规划上限，请重新核对计入范围。' :
+      flagged ? flagged + ' 门待核对，默认不计入。请检查重复、特殊记录和缺值。' : '';
+    return { ...stats, message, disabled: !count || Boolean(flagged && !confirmed) || overflow };
+  }
+
   function update() {
     const current = termRows();
-    const stats = gradeSummary(current);
+    const stats = status(current, confirm.checked);
     const { count, flagged, credits, gpa, display } = stats;
     get('gpa').textContent = display?.toFixed(2) || '—';
     get('credits').textContent = String(credits);
     get('count').textContent = count + ' / ' + current.length;
     get('result').textContent = gpa?.toFixed(4) || '—';
-    const overflow = !calculator && credits > 9999;
     flag.hidden = confirm.parentElement.hidden = !flagged;
-    get('warning').hidden = !flagged && !overflow;
-    get('message').textContent = overflow ? '总学分超过成绩规划上限，请重新核对计入范围。' :
-      flagged + ' 门待核对，默认不计入。请检查重复、特殊记录和缺值。';
-    apply.disabled = !count || (flagged && !confirm.checked) || overflow;
+    get('warning').hidden = !stats.message;
+    get('message').textContent = stats.message;
+    apply.disabled = stats.disabled;
     chart();
     return stats;
   }
@@ -199,21 +211,28 @@ function bind(dialog) {
       if (!groups.has(item.group)) groups.set(item.group, []);
       groups.get(item.group).push(item);
     }
-    scope.replaceChildren(new Option('全部学期', ''), ...[...groups.keys()].map(term => new Option(term)));
-    get('chart').hidden = groups.size < 2;
-    list.replaceChildren(...rows.map(createRow));
     get('source').hidden = true;
     get('review').hidden = false;
     dialog.scrollTop = 0;
+    if (view) {
+      view.show(rows, groups);
+      return;
+    }
+    scope.replaceChildren(new Option('全部学期', ''), ...[...groups.keys()].map(term => new Option(term)));
+    get('chart').hidden = groups.size < 2;
+    list.replaceChildren(...rows.map(createRow));
     scope.focus({ preventScroll: true });
     update();
     narrow();
   }
 
-  function accept() {
-    if (!rows || apply.disabled) return;
-    const { gpa, credits } = update();
-    if (apply.disabled) return;
+  function accept(term, confirmed) {
+    if (!rows || !dialog.open) return;
+    const items = term ? groups.get(term) : rows;
+    if (!items) return;
+    // 只按完整学期重算。显示中的排序、搜索及核对筛选都不能改变带入范围。
+    const { gpa, credits, disabled } = status(items, confirmed);
+    if (disabled) return;
     if (!calculator) {
       // Vue 视图会在下个渲染周期创建目标 GPA 输入框。只传递经过确认的汇总数。
       const target = page.querySelector('[data-targets]');
@@ -244,10 +263,11 @@ function bind(dialog) {
     forgetFile();
     read.focus();
   });
-  get('back').addEventListener('click', () => {
+  function back() {
     source();
     read.focus({ preventScroll: true });
-  });
+  }
+  get('back').addEventListener('click', back);
   read.addEventListener('click', review);
   scope.addEventListener('change', () => {
     confirm.checked = false;
@@ -263,16 +283,20 @@ function bind(dialog) {
     narrow();
   });
   filter.addEventListener('input', narrow);
-  apply.addEventListener('click', accept);
+  apply.addEventListener('click', () => accept(scope.value, confirm.checked));
   get('close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => { if (!dialog.open) clear(); });
   dialog.addEventListener('grade-open', clear);
+  view = renderReview?.(get('review'), {
+    status, gradeSummary, courseDetails, coursePoints, normalize, accept, back,
+    applyText: apply.textContent,
+  });
   dialog.dataset.gradesReady = 'true';
 }
 
-export function openGrades(dialog) {
-  if (!dialog.dataset.gradesReady) bind(dialog);
+export function openGrades(dialog, renderReview) {
+  if (!dialog.dataset.gradesReady) bind(dialog, renderReview);
   dialog.dispatchEvent(new Event('grade-open'));
   dialog.showModal();
   dialog.scrollTop = 0;
