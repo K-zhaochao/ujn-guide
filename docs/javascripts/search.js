@@ -416,7 +416,8 @@
   list.addEventListener('click', followResult);
   panel?.querySelector('[data-search-start]')?.addEventListener('click', followResult);
   function openSearch(from) {
-    opener = from;
+    // 从正文空白处按快捷键时 body 不能接收焦点，关闭后交给可见的页头按钮。
+    opener = from === document.body ? document.querySelector('.md-header [data-ujn-open-search]') : from;
     openedOn = location.href;
     if (toggle && !toggle.checked) toggle.click();
     input.focus({ preventScroll: true });
@@ -431,6 +432,8 @@
           panel.contains(document.activeElement)) event.preventDefault();
     });
     const syncPanel = () => {
+      // inert 延后一帧才会让内部控件失焦。快速再次按快捷键时不能由旧面板拦下事件。
+      if (!toggle.checked && panel.contains(document.activeElement)) document.activeElement.blur();
       output.inert = !toggle.checked;
       panel.inert = !toggle.checked;
       if (!toggle.checked) openedOn = null;
