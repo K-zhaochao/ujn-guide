@@ -87,6 +87,8 @@ tags:
     </div>
     [🔗 在高德地图中打开](https://uri.amap.com/search?query=济南大学迎旭桥&city=济南){ target="_blank" }
 
+    在 [3D 视角走济大 ↗](https://3d.济大资料.cc/){ target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 3D 视角走济大" } 中选择「回到迎旭桥」，可查看桥面和周边道路。
+
 ![迎旭桥](../../assets/images/地点通/济大主校区建筑/其他/其他-迎旭桥.webp)
 
 ## 高性能计算平台

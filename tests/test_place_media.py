@@ -79,6 +79,12 @@ class PlaceMediaTests(unittest.TestCase):
                     if not pins and source.stem != "index":
                         self.assertTrue(view.parent.css(".place-note"))
                     if source.parent.name == "main-campus":
+                        if "小吃街" in summary:
+                            self.assertEqual(pins, ["main-t9"])
+                            self.assertIn("九教东北侧", view.parent.css_first(".place-note").text())
+                        if "迎旭桥" in summary:
+                            self.assertFalse(pins)
+                            self.assertIsNotNone(view.parent.parent.css_first('a[href^="https://3d."]'))
                         for title, expected in [("第2教学楼", ["main-t2"]), ("学25", ["main-d25"]),
                                                 ("学28", ["main-d28"]), ("学36 & 学37", ["main-d36", "main-d37"]),
                                                 ("南苑邮政快递站", [])]:

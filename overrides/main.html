@@ -82,6 +82,13 @@
 {% for bundle in campus_ui.imports %}
 <link rel="modulepreload" href="{{ bundle | url }}">
 {% endfor %}
+{% if page and page.is_homepage %}
+{# 提前取回首屏模块，不改变挂载顺序。地图、日历导出、表格解析等重资源仍然按需下载。 #}
+{% for bundle in campus_ui.home %}
+<link rel="modulepreload" href="{{ bundle | url }}" data-home-module>
+{% endfor %}
+<link rel="modulepreload" href="{{ 'javascripts/calendar.js?v=20261229-5' | url }}" data-home-module>
+{% endif %}
 <link rel="manifest" href="{{ 'manifest.webmanifest' | url }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ 'assets/images/app-ujn-180.png' | url }}">
 <meta name="apple-mobile-web-app-title" content="济大校园通">

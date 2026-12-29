@@ -43,6 +43,19 @@ class CampusUITests(unittest.TestCase):
         self.assertEqual(assets["imports"], ["assets/campus-ui/" + name for name in ("vue.js", "a.js", "b.js")])
         self.assertEqual(assets["styles"], ["assets/campus-ui/" + name for name in ("base.css", "shared.css", "theme.css")])
 
+    def test_home_preloads_only_its_own_dependencies_once(self):
+        manifest = {
+            "src/main.js": {"file": "main.js", "imports": ["shared"]},
+            "shared": {"file": "base.js"},
+            "calendar": {"file": "calendar.js"},
+            "src/components/DayAgenda.vue": {"file": "today.js", "imports": ["calendar", "shared"]},
+            "src/components/HomeScene.vue": {"file": "scene.js", "imports": ["calendar"]},
+            "src/components/PlacePreview.vue": {"file": "place.js"},
+        }
+        assets = initial_assets(manifest)
+        self.assertEqual(assets["imports"], ["assets/campus-ui/base.js"])
+        self.assertEqual(assets["home"], [f"assets/campus-ui/{f}.js" for f in ("calendar", "today", "scene")])
+
     def test_combined_component_css_survives_instant_navigation(self):
         manifest = {
             "src/main.js": {"file": "main.js", "dynamicImports": ["later"]},
@@ -66,6 +79,15 @@ class CampusUITests(unittest.TestCase):
             self.assertIn("assets/campus-ui/", href, path)
             self.assertNotIn("//", href, path)
             entries.add(href.split("/")[-1])
+            extras = [link.attrs["href"] for link in tree.css("link[data-home-module][rel=modulepreload]")]
+            if path == site / "index.html":
+                for name in ("DayAgenda-", "HomeScene-"):
+                    self.assertTrue(any(name in url for url in extras), name)
+                calendar = next(url for url in extras if "javascripts/calendar.js?" in url)
+                loader = (site / "javascripts/page-assets.js").read_text(encoding="utf-8")
+                self.assertIn("./" + calendar.split("/")[-1], loader)
+            else:
+                self.assertEqual(extras, [], path)
             self.assertTrue(tree.css('link[rel=stylesheet][href*="assets/campus-ui/"]'), path)
             self.assertTrue(tree.css_first('link[rel=icon][href$="/app-ujn-64.png"]'), path)
             self.assertTrue(tree.css_first('link[rel=apple-touch-icon][href$="/app-ujn-180.png"]'), path)

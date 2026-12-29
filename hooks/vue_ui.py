@@ -33,7 +33,14 @@ def initial_assets(manifest):
     visit("src/main.js")
     if "style.css" in manifest:
         styles.append(PREFIX + manifest["style.css"]["file"])
-    return {"entry": bundles.pop(), "imports": bundles, "styles": styles}
+    entry = bundles.pop()
+    shared = bundles.copy()
+    # 只在直接打开首页时预取日程与题图。沿用 seen 避免再次请求壳组件已有的依赖。
+    for component in ("DayAgenda", "HomeScene"):
+        key = f"src/components/{component}.vue"
+        if key in manifest:
+            visit(key)
+    return {"entry": entry, "imports": shared, "home": bundles[len(shared):], "styles": styles}
 
 
 def on_files(files, config, **kwargs):

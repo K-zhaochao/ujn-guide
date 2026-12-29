@@ -18,6 +18,7 @@ Vite 按页面拆分脚本，将各组件的 CSS 放在同一份带内容指纹�
 `npm run build:ui` 可单独检查 Vite 编译。完整的 `npm run build` 还会生成原文、搜索索引和离线包。
 
 - `hooks/vue_ui.py` 读取 Vite 清单，预加载入口和同步依赖，发布带内容指纹的资源及 `assets/campus-ui/LICENSES.txt`。组件及图标在本站加载，不依赖外部 CDN。缓存和构建产物不提交。
+- 直接访问首页时提前取回 `DayAgenda`、`HomeScene` 和校历模块。更新 `page-assets.js` 中的 `calendar.js` 版本时，需同步 `overrides/main.html` 中的预加载地址，避免在弱网重复下载。
 - 桌面和手机使用同一个站标源文件 `docs/assets/ujn-logo.webp`。`hooks/app_icons.py` 调用 sharp 生成页头、标签页、苹果主屏幕和 Android 图标，自适应图标的安全边距只在构建时增加。网页优先加载 128 像素 WebP，仍提供 PNG、旧图标与原始站标。
 - `ui/src/main.js` 提供页面级挂载函数。新组件放在 `ui/src/components/`，由 `docs/javascripts/page-assets.js` 根据页面标记按需启用。通过 `ui/src/runtime.js` 的 `enhance` 挂载到独立区域，`listen` 会在卸载时解绑。请保留 Material 的路由和正文容器，避免在即时导航后丢失事件、历史或焦点。
 - 栏目、章节和服务的原始地址在 Markdown 和模板中维护。首页日程与课表共用 `schedule.js`，主页快捷服务与备份共用 `quick-access.js`，收藏只使用 `saved.js` 校验的站内路径。阅读设置单独保存在当前浏览器，不进入个人备份。
