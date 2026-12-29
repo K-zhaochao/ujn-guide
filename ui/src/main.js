@@ -45,6 +45,30 @@ export function mountShell(page, saved, personal) {
   return true;
 }
 
+export async function mountDirectory(page, api) {
+  const source = api?.source?.(page);
+  if (!source?.form.isConnected) return false;
+  const { default: DirectoryFilter } = await import('./components/DirectoryFilter.vue');
+  if (!source.form.isConnected || source.form.contains(document.activeElement)) return false;
+  return enhance(source.form, DirectoryFilter, { source });
+}
+
+export async function mountOutline(page, menu) {
+  if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal ||
+      !window.matchMedia || !window.CSS?.supports('selector(:has(*))')) return false;
+  const dock = document.querySelector('.ujn-dock[data-campus-component=MobileDock]');
+  if (!menu?.isConnected || !dock || page.querySelector('[data-outline-host]')) return false;
+  const { default: PageOutline } = await import('./components/PageOutline.vue');
+  if (!dock.isConnected || !menu.isConnected || page.querySelector('[data-outline-host]')) return false;
+  const host = document.createElement('div');
+  host.dataset.outlineHost = '';
+  host.dataset.pagefindIgnore = '';
+  page.append(host);
+  if (enhance(host, PageOutline, { page, menu, dock })) return true;
+  host.remove();
+  return false;
+}
+
 export async function mountShortcuts(page, api) {
   const edit = page.querySelector('[data-quick-edit]');
   const { default: QuickAccess } = await import('./components/QuickAccess.vue');
@@ -97,6 +121,23 @@ export async function mountCalendar(page, root, loadSource) {
   viewer.hidden = false;
   align();
   return true;
+}
+
+export async function mountTopics(page, filterPlaces) {
+  const [{ default: TopicIndex }, { topicSource }] = await Promise.all([
+    import('./components/TopicIndex.vue'), import('./services.js'),
+  ]);
+  if (!page.isConnected || page.querySelector('[data-campus-component=TopicIndex]')) return false;
+  const source = topicSource(page);
+  if (!source) return false;
+  const host = document.createElement('section');
+  host.setAttribute('role', 'search');
+  host.setAttribute('aria-label', '筛选本页' + source.noun);
+  host.dataset.pagefindIgnore = '';
+  source.before.before(host);
+  if (enhance(host, TopicIndex, { page, source, filterPlaces })) return true;
+  host.remove();
+  return false;
 }
 
 export async function mountCatalog(page, nav) {

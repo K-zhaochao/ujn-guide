@@ -32,7 +32,7 @@ export const entries = new Map([
 export const defaults = [...entries.keys()].slice(0, 7);
 export const choices = records('quick-v1', id => entries.has(id));
 const base = new URL('../', import.meta.url);
-const sprite = new URL('assets/images/shortcuts.svg', base);
+const sprite = new URL('assets/images/services.svg', base);
 const ns = 'http://www.w3.org/2000/svg';
 const xlink = 'http://www.w3.org/1999/xlink';
 
@@ -51,7 +51,7 @@ export function service(id) {
 function paint(node, id) {
   const { name, label, url, external } = service(id);
   const image = document.createElementNS(ns, 'svg');
-  image.setAttribute('viewBox', '0 0 64 64');
+  image.setAttribute('viewBox', '0 0 24 24');
   image.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(ns, 'use');
   use.setAttributeNS(xlink, 'xlink:href', sprite.href + '#' + id);

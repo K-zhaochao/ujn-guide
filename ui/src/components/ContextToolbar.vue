@@ -28,6 +28,7 @@ function apply() {
   if (settings && settings.size !== 'normal') props.page.dataset.readSize = settings.size;
   else delete props.page.dataset.readSize;
   props.page.toggleAttribute('data-read-loose', Boolean(settings?.loose));
+  props.page.toggleAttribute('data-read-kai', settings?.font === 'kai');
 }
 apply();
 listen(window, 'storage', event => {

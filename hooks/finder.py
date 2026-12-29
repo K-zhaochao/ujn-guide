@@ -129,7 +129,8 @@ def thumbnails(root, records):
 
 def places(root, campus):
     page = article(root, campus)
-    name = page.css_first("h1").text(strip=True).split()[-1]
+    # 标题装饰可独立包装，不能把图标黏在校区名称上影响分校筛选。
+    name = page.css_first("h1").text(separator=" ", strip=True).split()[-1]
     result = []
     for link in page.css(".ujn-place-list a[href]"):
         path = campus + link.attrs["href"]

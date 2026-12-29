@@ -11,19 +11,23 @@ const emit = defineEmits(['apply']);
 const panel = ref(null);
 const size = ref('normal');
 const loose = ref(false);
+const font = ref('system');
 
 function open() {
   const [stored] = props.preferences.read();
   size.value = stored?.size || 'normal';
   loose.value = Boolean(stored?.loose);
+  font.value = stored?.font === 'kai' ? 'kai' : 'system';
   panel.value.showModal();
 }
 function reset() {
   size.value = 'normal';
   loose.value = false;
+  font.value = 'system';
 }
 function save() {
-  props.preferences.write(size.value === 'normal' && !loose.value ? [] : [{ size: size.value, loose: loose.value }]);
+  props.preferences.write(size.value === 'normal' && !loose.value && font.value === 'system'
+    ? [] : [{ size: size.value, loose: loose.value, font: font.value }]);
   emit('apply');
   panel.value.close();
 }
@@ -41,7 +45,7 @@ defineExpose({ open });
       </button>
     </header>
     <div class="read-options">
-      <p class="read-sample" :data-size="size" :class="{ loose }">
+      <p class="read-sample" :data-size="size" :class="{ loose, 'read-kai': font === 'kai' }">
         泉城的四季，从济大校园里的一场春雨开始。
       </p>
       <div class="read-choice">
@@ -50,6 +54,13 @@ defineExpose({ open });
           <ElRadioButton value="normal">标准</ElRadioButton>
           <ElRadioButton value="large">大</ElRadioButton>
           <ElRadioButton value="larger">特大</ElRadioButton>
+        </ElRadioGroup>
+      </div>
+      <div class="read-choice">
+        <span>正文字体</span>
+        <ElRadioGroup v-model="font" aria-label="正文字体">
+          <ElRadioButton value="system">系统</ElRadioButton>
+          <ElRadioButton value="kai">霞鹜文楷</ElRadioButton>
         </ElRadioGroup>
       </div>
       <div class="read-choice">
@@ -84,7 +95,8 @@ defineExpose({ open });
 }
 .read-sample[data-size=large] { font-size: .95rem; }
 .read-sample[data-size=larger] { font-size: 1.07rem; }
-.reading-preferences .read-sample.loose { line-height: 2.16; }
+.reading-preferences .read-sample.read-kai { font-family: "UJN WenKai", var(--ujn-ui-font); }
+.read-sample.loose { line-height: 2.16; }
 .reading-preferences .read-choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-block: .65rem; }
 .reading-preferences .read-confirm { margin-block: .8rem 0; }
 .reading-preferences .read-confirm button { min-height: 44px; }

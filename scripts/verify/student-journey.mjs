@@ -194,7 +194,8 @@ async function restoreOnNewDevice(base, json, errors) {
     assert.equal(await get('.ujn-agenda-countdown').textContent(), '还剩 63 分钟');
     assert.match(await get('.ujn-agenda-summary').textContent(), /示例课程进行中/);
     assert.equal(await get('.ujn-agenda-route').getAttribute('href'), new URL('site-guide/map/#main-t10', base).href);
-    assert.equal(await get('[data-quick-colors] #q-pin').count(), 1);
+    await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')]
+      .filter(node => node.getAttribute('xlink:href').includes('services.svg#') && node.getBBox().width > 0).length === 8);
     await check(page, '恢复后首页实时时间和楼宇链接');
     await get('.ujn-agenda-summary').click();
     await get('.plan-row[data-phase=active]').first().waitFor();
@@ -337,14 +338,16 @@ async function journey(width, scheme) {
     assert.equal(await services.count(), 3);
     await check(page, '全部服务搜索');
     await get('.service-catalog input').fill('gpa');
-    await services.click();
+    assert.equal(await services.count(), 2);
+    assert.equal(await services.filter({ hasText: '成绩与绩点' }).count(), 1);
+    await services.filter({ hasText: '成绩规划' }).click();
     await get('.ujn-page h1:has-text("成绩")').waitFor();
     await page.goBack();
     await get('.service-catalog input').waitFor();
     assert.equal(await get('.service-catalog input').inputValue(), 'gpa');
     assert(!(await page.evaluate(() => JSON.stringify(localStorage).includes('"query":"gpa"') ||
       JSON.stringify(sessionStorage).includes('"query":"gpa"'))));
-    assert.equal(await services.count(), 1);
+    assert.equal(await services.count(), 2);
     await get('.service-catalog input').fill('');
     assert.deepEqual(await services.evaluateAll(items => items.map(link => link.href)), before);
     await click('.ujn-tools-title [data-quick-edit]');
@@ -482,14 +485,14 @@ async function journey(width, scheme) {
     await selectedRoom('504');
     await click('.ujn-context a[href$="main-campus/"]');
     await get('.ujn-mobile-toc').waitFor({ state: 'attached' });
-    assert.equal(await get('.ujn-mobile-toc').isVisible(), mobile);
     if (mobile) {
-      await click('.ujn-mobile-toc summary');
-      const section = await get('.ujn-mobile-toc li a').first().evaluate(link => link.hash);
-      await click('.ujn-mobile-toc li a');
+      await click('[data-open-outline]');
+      const section = await get('#page-outline nav a').first().evaluate(link => link.hash);
+      await click('#page-outline nav a');
       await page.waitForURL(url => url.hash === section);
-      assert.equal(await get('.ujn-mobile-toc').getAttribute('open'), null);
-    }
+      assert.equal(await get('#page-outline').getAttribute('open'), null);
+      assert(await get('.ujn-mobile-toc').isHidden());
+    } else assert(await get('.ujn-mobile-toc').isHidden());
 
     await click(mobile ? '.ujn-dock a' : '.ujn-context a');
     await click('.ujn-home-agenda a[href$="tools/timetable/"]');
@@ -852,10 +855,11 @@ async function journey(width, scheme) {
     }, anchor);
     await click('[data-open-reader]');
     await click('.read-choice label:nth-of-type(3)');
+    await click('.read-choice [aria-label="正文字体"] label:nth-of-type(2)');
     await click('.read-choice .el-switch');
     await check(page, '长文阅读设置');
     await click('.read-confirm .el-button--primary');
-    await get('[data-read-size=larger][data-read-loose]').waitFor();
+    await get('[data-read-size=larger][data-read-loose][data-read-kai]').waitFor();
     await click('[data-save-page]');
     await click('[data-open-saved]:visible');
     await get('#ujn-saved input').fill('成绩规则');
@@ -902,6 +906,49 @@ async function journey(width, scheme) {
     await click('.table-view button:last-child');
     assert.equal(await awards.locator('tbody tr:visible').count(), 7);
     assert.deepEqual(await get('table[data-table-view] a').evaluateAll(nodes => nodes.map(link => link.href)), allLinks);
+    for (const [path, query, expected] of [
+      ['green-book/', '保研', '推免保送'], ['rules/', '体测', '体质健康'],
+      ['site-guide/main-campus/', '十教', '10教学楼'], ['site-guide/shungeng-campus/', '六餐', '食堂'],
+    ]) {
+      await visit(path);
+      const field = get('[data-campus-component=TopicIndex] input');
+      await field.waitFor();
+      const cards = get('.ujn-page :is(.ujn-topics, .ujn-place-list) li:visible a');
+      const before = await cards.evaluateAll(rows => rows.map(row => row.href));
+      await field.fill(query);
+      await field.press('Enter');
+      assert.equal(await cards.count(), 1);
+      assert((await cards.textContent()).replace(/\s/g, '').includes(expected));
+      await check(page, '分类查找 · ' + query);
+      await click('.topic-feedback .el-button');
+      assert.deepEqual(await cards.evaluateAll(rows => rows.map(row => row.href)), before);
+    }
+
+    await visit('phone-book/organizations/');
+    const directory = get('[data-campus-component=DirectoryFilter] input');
+    await directory.fill('校园卡');
+    await directory.press('Enter');
+    const groups = get('.ujn-page > h2:visible');
+    assert(await groups.count() > 0);
+    await check(page, '查找校园卡电话');
+    if (mobile) {
+      await click('[data-open-outline]');
+      assert.equal(await get('#page-outline nav a').count(), await groups.count());
+      await page.keyboard.press('Escape');
+    }
+    await click('.directory-filter button.el-button');
+    assert.equal(await get('.ujn-page tbody tr[hidden]').count(), 0);
+    await directory.press('Enter');
+    if (mobile) {
+      await click('[data-open-outline]');
+      const find = get('#page-outline input');
+      await find.fill('教务');
+      await check(page, '手机章节目录');
+      const hash = await get('#page-outline nav a').first().evaluate(a => a.hash);
+      await find.press('Enter');
+      await page.waitForURL(url => url.hash === hash);
+      await get(hash + ' + details[open]').waitFor();
+    }
     await visit('changelog/');
     await checkUpdates(page);
     if (mobile) {
@@ -942,7 +989,7 @@ async function journey(width, scheme) {
       await get('.md-search-result__item article').first().waitFor();
       await get('.campus-result-sections a').first().waitFor();
       assert((await visit('green-book/academic/score-rules/')).fromServiceWorker());
-      await get('[data-read-size=larger][data-read-loose]').waitFor();
+      await get('[data-read-size=larger][data-read-loose][data-read-kai]').waitFor();
       await click('[data-open-reader]');
       await click('.read-confirm .is-text');
       await click('.read-confirm .el-button--primary');

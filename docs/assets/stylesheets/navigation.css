@@ -40,7 +40,7 @@
   box-shadow: 0 1px 0 var(--ujn-border);
   font-family: var(--ujn-ui-font);
 }
-.md-header--shadow { box-shadow: 0 1px 0 var(--ujn-border), 0 4px 16px #122a5010; }
+.md-header--shadow { box-shadow: 0 1px 0 var(--ujn-border), 0 3px 12px #15223b08; }
 .ujn-network:has(.ujn-connectivity[hidden]) { display: none; }
 .ujn-connectivity:not([hidden]) {
   display: block;
@@ -183,7 +183,17 @@
   }
   .ujn-dock svg { width: 1.12rem; height: 1.12rem; }
   .ujn-dock [aria-current], .ujn-dock :is(a, button):hover { color: var(--ujn-action); font-weight: 700; }
-  .ujn-dock [aria-current] svg { fill: color-mix(in srgb, currentColor 13%, transparent); stroke-width: 2.1; }
+  .ujn-dock [aria-current] { position: relative; }
+  .ujn-dock [aria-current]::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    width: 1.6rem;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .ujn-dock [aria-current] svg { fill: color-mix(in srgb, currentColor 9%, transparent); stroke-width: 2; }
   /* 屏幕键盘、试算栏和全屏浮层打开时，把空间留给当前操作。 */
   body:has(:is(#__drawer:checked, #__search:checked, .zc-summary:not([hidden]),
     .ujn-page :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus)) .ujn-dock { display: none; }

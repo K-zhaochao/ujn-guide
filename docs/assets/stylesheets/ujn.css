@@ -39,7 +39,8 @@ body,
   font-style: normal;
   font-display: swap;
 }
-.ujn-page--reading { font-family: "UJN WenKai", var(--md-text-font-family); }
+.ujn-page[data-read-kai] > :is(p, ol, ul, blockquote, .admonition, details:not(.ujn-mobile-toc)),
+.ujn-page[data-read-kai] table:not([class]) { font-family: "UJN WenKai", var(--md-text-font-family); }
 
 /* ===== 设计令牌 =====
    取值与重构前逐字一致（例如 --ujn-radius-xs 就是原来的 4px），

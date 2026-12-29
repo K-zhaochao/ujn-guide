@@ -104,8 +104,8 @@ class FinderTests(unittest.TestCase):
             root = Path(tmp)
             (root / "campus/halls").mkdir(parents=True)
             (root / "campus/index.html").write_text(
-                '<div class="ujn-page"><h1>🏫 测试校区</h1><div class="ujn-place-list">'
-                '<a href="halls/"><strong>报告厅</strong><small>讲座场地</small></a></div></div>',
+                navigation.on_post_page('<div class="ujn-page"><h1>🏫 测试校区</h1><div class="ujn-place-list">'
+                                        '<a href="halls/"><strong>报告厅</strong><small>讲座场地</small></a></div></div>'),
                 encoding="utf-8")
             (root / "campus/halls/index.html").write_text(
                 '<div class="ujn-page"><h2 id="gallery" data-finder-ignore>内部地图</h2>'
@@ -186,19 +186,22 @@ class FinderTests(unittest.TestCase):
 
 
 class NavigationTests(unittest.TestCase):
-    def test_shortcut_gradients_are_available_in_both_host_documents(self):
-        sprite = (ROOT / "docs/assets/images/shortcuts.svg").read_text(encoding="utf-8")
-        colors = {node.attrs["id"] for node in LexborHTMLParser(sprite).css("linearGradient")}
-        self.assertIn("q-pin", colors)
-        self.assertIn("q-all", colors)
-        for source in ("index.md", "tools/index.md", "tools/targets.md"):
-            with self.subTest(source=source):
-                page = SimpleNamespace(file=SimpleNamespace(src_uri=source))
-                page.content = (ROOT / "docs" / source).read_text(encoding="utf-8")
-                home.on_page_context({}, page=page, config={"docs_dir": ROOT / "docs"})
-                result = LexborHTMLParser(page.content)
-                found = [node.attrs["id"] for node in result.css("[data-quick-colors] linearGradient")]
-                self.assertCountEqual(found, colors if source != "tools/targets.md" else [])
+    def test_shortcuts_render_without_script_or_gradient_dependencies(self):
+        current = ROOT / "docs/assets/images/services.svg"
+        icons = ElementTree.parse(current).getroot()
+        names = {symbol.attrib["id"] for symbol in icons}
+        self.assertEqual(len(names), 27)
+        self.assertTrue(all(symbol.attrib["viewBox"] == "0 0 24 24" for symbol in icons))
+        self.assertNotIn("url(", current.read_text(encoding="utf-8"))
+        page = LexborHTMLParser((ROOT / "docs/index.md").read_text(encoding="utf-8"))
+        links = page.css(".ujn-home-quick [data-quick]")
+        self.assertEqual(len(links), 8)
+        for link in links:
+            key = link.attrs["data-quick"]
+            self.assertIn(key, names)
+            self.assertIn('href="assets/images/services.svg#' + key + '"', link.html)
+        # 旧网址仍可由书签和老页面访问。
+        self.assertTrue((ROOT / "docs/assets/images/shortcuts.svg").is_file())
 
     def test_arrow_is_available_offline_even_for_nested_policies(self):
         page = SimpleNamespace(url="green-book/scholarship/appendix/规定/", meta={})
@@ -317,6 +320,21 @@ class MobileContentsTests(unittest.TestCase):
         self.assertEqual([a.text() for a in menu.css("a")], ["第一节", "位置 & 交通", "<最后>"])
         self.assertEqual(menu.css_first("li.ujn-mobile-toc__sub").text(), "位置 & 交通")
         self.assertIn(self.article.split("</h1>")[1], content)
+
+    def test_decorations_do_not_change_content_or_fragment_ids(self):
+        intro = '<h2 id="one">📚 图书馆</h2><h3>⚠️ 避险提醒</h3><p>📚 原文</p>'
+        text = '<a href="#one">📚 正文链接</a><code>📚 示例</code>'
+        result = navigation.on_post_page(intro + text)
+        self.assertIn('<h2 id="one"><span class="ujn-ornament" aria-hidden="true">📚</span> 图书馆</h2>', result)
+        self.assertIn('<h3>⚠️ 避险提醒</h3><p>📚 原文</p>' + text, result)
+
+    def test_export_dialog_is_not_a_chapter(self):
+        dialog = '<dialog><h2 id="export-title">导出校历</h2></dialog>'
+        article = '<h1>校历</h1><h2 id="classes">上课时间</h2>' + dialog
+        self.assertEqual(self.render(html=article), article)
+        extended = self.render(html=article + '<h2 id="break">寒假</h2>')
+        self.assertIn(dialog, extended)
+        self.assertNotIn('href="#export-title"', extended)
 
     def test_no_clutter_on_interactive_or_short_pages(self):
         for src in ["tools/index.md", "tools/timetable.md", "index.md", "pets/index.md",

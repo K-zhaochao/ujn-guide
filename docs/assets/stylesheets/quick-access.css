@@ -64,7 +64,16 @@
   min-height: 3.45rem;
   font-size: .68rem;
 }
-.quick-grid svg { width: 1.85rem; height: 1.85rem; }
+.quick-grid svg, .ujn-home-quick svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.quick-grid svg { color: var(--ujn-action); }
 .quick-external { position: absolute; top: .09rem; right: .24rem; font: 550 .64rem/1.4 system-ui, sans-serif; color: var(--ujn-muted); }
 .ujn-home-quick .quick-external { top: .28rem; right: max(.12rem, 50% - 1.9rem); color: var(--ujn-action); }
 .quick-preview button { background: var(--ujn-page-bg); }
@@ -77,7 +86,7 @@
 .quick-order button:enabled, .quick-actions button:enabled { color: var(--ujn-action); }
 .quick-order button { border: 1px solid var(--ujn-border); }
 .quick-library button { border: 1px solid var(--ujn-border); }
-.quick-library svg { width: 1.55rem; height: 1.55rem; }
+.quick-library svg { width: 1.2rem; height: 1.2rem; }
 .quick-actions { padding: .55rem var(--quick-pad); justify-content: flex-end; border-top: 1px solid var(--ujn-border); }
 .quick-actions button:first-child { margin-right: auto; }
 .quick-actions [data-apply]:enabled, .quick-actions [data-apply]:enabled:hover {
@@ -95,7 +104,7 @@
   .quick-order button, .quick-actions button { padding-inline: .4rem; }
   .quick-grid button, .quick-order :is(strong,button) { font-size: .62rem; }
   .quick-grid button { min-height: 3.15rem; }
-  .quick-grid svg { width: 1.5rem; height: 1.5rem; }
+  .quick-grid svg { width: 1.2rem; height: 1.2rem; }
 }
 @media (max-height: 390px) {
   .quick-editor header, .quick-actions { padding-block: .18rem; }

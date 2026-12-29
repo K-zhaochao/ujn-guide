@@ -4,7 +4,7 @@ import { defaults, entries, mount, selection } from '../../docs/javascripts/quic
 
 const home = readFileSync('docs/index.md', 'utf8');
 const tools = readFileSync('docs/tools/index.md', 'utf8');
-const sprite = readFileSync('docs/assets/images/shortcuts.svg', 'utf8');
+const sprite = readFileSync('docs/assets/images/services.svg', 'utf8');
 const storage = 'ujn:/:quick-v1';
 const get = selector => document.querySelector(selector);
 const grid = () => [...document.querySelectorAll('.ujn-home-quick a')];
@@ -46,11 +46,8 @@ describe('首页入口设置', () => {
     expect(image.querySelector('parsererror')).toBeNull();
     const symbols = [...image.querySelectorAll('symbol')].map(symbol => symbol.id);
     expect(symbols.sort()).toEqual([...entries.keys(), 'all'].sort());
-    for (const shape of image.querySelectorAll('[fill^="url("]')) {
-      const fill = shape.getAttribute('fill');
-      expect(fill).toMatch(/^url\(#[\w-]+\) #[\da-f]{6}$/i);
-      expect(image.querySelector(fill.split(/[()]/)[1])?.tagName).toBe('linearGradient');
-    }
+    expect([...image.querySelectorAll('symbol')].every(icon => icon.childElementCount > 0)).toBe(true);
+    expect(image.querySelector('linearGradient, filter, foreignObject, script')).toBeNull();
     for (const [name, href] of entries.values()) {
       expect(name.length).toBeLessThanOrEqual(4);
       if (href.startsWith('https://')) {

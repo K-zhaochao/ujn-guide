@@ -78,7 +78,7 @@ describe('Vue 组件与静态正文共存', () => {
     expect(await mountShortcuts(page, quick)).toBe(true);
     expect(all('.ujn-home-quick a')).toHaveLength(8);
     expect(get('.ujn-home-quick a').rel).toBe('noopener noreferrer');
-    expect(get('.ujn-home-quick use').getAttribute('xlink:href')).toContain('/ujn-guide/assets/images/shortcuts.svg#seat');
+    expect(get('.ujn-home-quick use').getAttribute('xlink:href')).toContain('/ujn-guide/assets/images/services.svg#seat');
     expect(get('.ujn-home-quick a[data-quick=all]')).not.toBeNull();
     await click('[data-quick-edit]');
     await vi.waitFor(() => expect(get('.quick-editor[open]')).not.toBeNull());
@@ -101,7 +101,7 @@ describe('Vue 组件与静态正文共存', () => {
     expect(get('#ujn-common').hidden).toBe(true);
     await click('[aria-controls=ujn-common]');
     expect(all('.ujn-home-services a')).toEqual(before);
-    expect(all('.ujn-service-list svg')).toHaveLength(4);
+    expect(all('.ujn-service-list .ujn-guide-cover[aria-hidden=true]')).toHaveLength(4);
   });
 
   it('按北京时间显示多项安排，切换日期收起列表，跨日跟随今天', async () => {

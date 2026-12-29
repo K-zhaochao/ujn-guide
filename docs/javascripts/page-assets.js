@@ -126,12 +126,23 @@
         const [saved, personal] = await Promise.all([
           import('./saved.js?v=20261226-7'), import('./personal.js?v=20261226-1'),
         ]);
-        await enhance(page, 'mountShell', saved, personal);
+        if (await enhance(page, 'mountShell', saved, personal)) {
+          const menu = page.querySelector('details.ujn-mobile-toc');
+          if (menu) await enhance(page, 'mountOutline', menu);
+        }
       }),
       load(tabs, guideTabs),
+      load(page.matches('.ujn-page--directory') && page, () => enhance(page, 'mountDirectory', window.UJNDirectory)),
       load(page.matches('.ujn-page--reading') && page.querySelector('table:not([class]) thead th:nth-child(4)'),
         () => enhance(page, 'mountTables')),
       load(page.querySelector('.ujn-service-jumps'), nav => enhance(page, 'mountCatalog', nav)),
+      load(components && page.matches('.ujn-page--hub') &&
+        page.querySelector(':scope > .ujn-topics, :scope > h2 + .ujn-place-list:not(.club-guides, [data-finder-browse])'), async () => {
+        if (!['green-book', 'rules', 'site-guide'].includes(page.dataset.pageSection)) return;
+        const places = page.dataset.pageSection === 'site-guide' &&
+          await import('./campus-index.js?v=20261227-1').catch(() => null);
+        await enhance(page, 'mountTopics', places?.filterPoints);
+      }),
       load(page.querySelector('li[id^=entry-]'), async () => (await import('./clubs.js?v=20261226-8')).highlight()),
       load(page.querySelector('[data-club-finder]'), async host => {
         try {
@@ -144,7 +155,7 @@
         if (status) status.hidden = false;
       }),
       load(page.querySelector('[data-quick-edit]'), async () => {
-        const quick = await import('./quick-access.js?v=20261226-7');
+        const quick = await import('./quick-access.js?v=20261229-1');
         if (!await enhance(page, 'mountShortcuts', quick)) quick.mount(page);
       }),
       load(page.querySelector('[data-term-start]'), async term => {

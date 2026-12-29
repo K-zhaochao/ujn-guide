@@ -3,7 +3,6 @@
 from datetime import date, time, timedelta
 from html import escape
 import json
-from pathlib import Path
 import re
 
 from selectolax.lexbor import LexborHTMLParser
@@ -105,19 +104,6 @@ def read_calendar(source):
 
 def attribute(data):
     return escape(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-
-
-def on_page_context(context, *, page, config, **kwargs):
-    """等正文插件剥离临时 html/body 外壳后再添加色板。"""
-    if page.file.src_uri in {"index.md", "tools/index.md"} and "data-quick-edit" in page.content:
-        # WebKit 在解析外部 <use> 的填色时会在当前文档内查找渐变。
-        # 只给可显示快捷入口的两页补充色板，形状仍复用缓存中的同一份 SVG。
-        sprite = Path(config["docs_dir"]) / "assets/images/shortcuts.svg"
-        icons = LexborHTMLParser(sprite.read_text(encoding="utf-8"))
-        colors = "".join(node.html for node in icons.css("symbol defs linearGradient"))
-        page.content += ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" '
-                         f'focusable="false" data-quick-colors><defs>{colors}</defs></svg>')
-    return context
 
 
 def on_page_content(html, *, page, files, **kwargs):

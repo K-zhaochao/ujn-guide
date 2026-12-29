@@ -1,6 +1,6 @@
 import { normalize } from './runtime.js';
 
-// 只补检索用的同义词。入口、说明、外链属性与分组均来自 tools/index.md。
+// 只补检索用的同义词。入口、说明、外链属性与分组均来自对应页面的原始 Markdown。
 const aliases = {
   我的课表: '课程表 课程提醒 日程 日历 导入教务 排课 ics',
   自习助手: '空闲时间 空档 图书馆自习',
@@ -27,6 +27,16 @@ const aliases = {
   各学院培养方案: '课程 专业 课程设置 学分',
   缓补考与重修: '挂科 补考 缓考',
   转专业: '换专业 跨专业',
+  成绩与绩点: 'GPA 绩点换算 挂科 考试 成绩单',
+  期末与绩点试算: 'GPA 期末考多少 成绩规划',
+  荣誉评选与奖金: '奖学金 评优',
+  科技创新奖励: '科创 竞赛',
+  推免保送: '保研 研究生',
+  学生证管理: '补办学生证',
+  学生公寓管理办法: '宿舍 寝室',
+  学生体质健康测试办法: '体测 体育 免测',
+  学生违纪处分办法: '处分 违纪',
+  学籍管理规定: '转专业 休学 退学',
   社团与组织: '学生会 招新 校园社团 兴趣爱好',
   老乡群: '同乡会 家乡',
   新生报到清单: '入学 迎新 开学',
@@ -48,17 +58,50 @@ export function readCatalog(page, nav) {
     if (list.nextElementSibling?.matches('.ujn-online-note')) blocks.push(list.nextElementSibling);
     categories.push({ id, title: link.textContent.trim(), blocks, scope: list });
   }
+  return catalogItems(categories);
+}
+
+function catalogItems(categories) {
   return categories.map(({ id, title, blocks, scope }) => ({
     id, title, blocks,
     items: [...scope.querySelectorAll('li a')].map(link => {
       const label = (link.querySelector('strong') || link).textContent.replace(/\s+/g, '');
       const extra = label.startsWith('校园卡') ? label.replace('校园卡', '一卡通') + ' 饭卡' : '';
-      const text = compact([title, link.textContent, aliases[label] || '', extra].join(' '));
-      return { element: link.closest('li'), text };
+      const keywords = [title, link.textContent, aliases[title] || '', aliases[label] || '', extra];
+      const text = compact(keywords.join(' '));
+      return { element: link.closest('li'), text, keywords,
+        id: /\/teaching-10\/?$/.test(link.pathname) ? 'main-t10' : '' };
     }),
   }));
 }
 
 export function matchService(text, query) {
   return normalize(query).split(/\s+/).every(key => text.includes(compact(key)));
+}
+
+export function topicSource(page) {
+  const section = page.dataset.pageSection;
+  const campus = section === 'site-guide';
+  const scopes = page.querySelectorAll(':scope > .ujn-topics > ul, :scope > .ujn-place-list:not([data-finder-browse])');
+  const groups = [];
+  for (const scope of scopes) {
+    const heading = scope.previousElementSibling;
+    if (!heading?.matches('h2[id]') || !scope.querySelector('li a')) continue;
+    const title = heading.textContent.trim();
+    groups.push({ id: heading.id, title, blocks: [heading, scope], scope });
+  }
+  if (!groups.length) return null;
+  const first = groups[0].blocks[0];
+  const before = campus ? page.querySelector(':scope > h1 ~ p')?.nextElementSibling || first : first;
+  // 地图、校区介绍与原图默认保留。搜楼号时暂时让出位置，清空即恢复。
+  const intro = [];
+  if (campus) {
+    for (let node = before; node && node !== first; node = node.nextElementSibling) {
+      if (node.matches('p, details, hr, figure, .glightbox')) intro.push(node);
+    }
+  }
+  const placeholder = campus ? '搜楼号、地点或设施' :
+    section === 'rules' ? '搜规定，如体测、学籍' : '搜指南，如保研、补考';
+  const noun = campus ? '地点' : section === 'rules' ? '规定' : '指南';
+  return { before, groups: catalogItems(groups), intro, noun, placeholder };
 }

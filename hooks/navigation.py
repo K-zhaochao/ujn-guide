@@ -25,6 +25,9 @@ def on_page_context(context, *, page, **kwargs):
     if tree.css_first("[data-arrival-progress], .ujn-card-links, [data-room-plan]"):
         return context
     links = []
+    # 弹窗、表单模板里的标题不属于正文。只在解析副本中排除，不改变原文或导出控件。
+    for panel in tree.css("dialog, template"):
+        panel.decompose()
     for heading in tree.css("h2[id], h3[id]"):
         for mark in heading.css(".headerlink"):
             mark.decompose()
@@ -71,3 +74,18 @@ def on_page_content(html, *, page, **kwargs):
         item.decompose()
         return tree.body.inner_html
     return html
+
+
+# 只在标题等明确的装饰位包裹图案。保留原文字节、编号、警示标记、正文、目录链接和锚点。
+_DECORATION = re.compile(
+    r'(?P<start><(?:h[1-4]|summary)(?: [^>]*)?>|<span class="md-ellipsis">|'
+    r'<li(?: class="ujn-mobile-toc__sub")?><a href="#[^"]*">|'
+    r'<time datetime="\d{4}-\d\d-\d\d">[^<]+</time>(?:<div><p>|<a href="[^"]+">|<span>))'
+    r'(?P<space>\s*)'
+    r'(?P<icon>(?:[\U0001f300-\U0001faff✏✍✨⚖⚽⏰❓➕⏸☀☎]\ufe0f?\u200d?)+)(?=[ \t]+\S)'
+)
+
+
+def on_post_page(output, **kwargs):
+    """静态页面和即时换页共用相同的标题排版。标题在生成锚点和搜索元数据后处理。"""
+    return _DECORATION.sub(r'\g<start>\g<space><span class="ujn-ornament" aria-hidden="true">\g<icon></span>', output)

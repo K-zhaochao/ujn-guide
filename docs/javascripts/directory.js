@@ -126,6 +126,7 @@
       });
     });
   }
+  const controllers = new WeakMap();
   function init(root) {
     if (!root || root.dataset.directoryReady || !root.querySelector('tbody tr')) return null;
     root.dataset.directoryReady = 'true';
@@ -168,8 +169,9 @@
     var anchor = returnRow && returnRow.querySelector('a.ujn-parent-return') ? returnRow : title;
     if (anchor) anchor.insertAdjacentElement('afterend', form); else root.prepend(form);
     var searching = false;
-    function filter() {
-      var value = phone ? input.value : input.value.replace(/(自治区|特别行政区|省|市)(?=\s|$)/g, '');
+    // 两套界面共用原表、分组状态和号码匹配规则；Vue 组件不复制或改写原始行。
+    function apply(text) {
+      var value = phone ? text : text.replace(/(自治区|特别行政区|省|市)(?=\s|$)/g, '');
       var words = terms(value);
       var query = words.length > 0;
       if (query && !searching) groups.forEach(function (g) { if (g.open !== null) g.open = g.block.open; });
@@ -186,7 +188,10 @@
         if (g.open !== null) {
           g.block.open = query ? found > 0 : g.open;
           var summary = g.block.querySelector('summary');
-          if (phone && summary) summary.textContent = (query ? '匹配 ' : '共 ') + found + ' 条联系方式';
+          if (phone && summary) {
+            summary.textContent = (query ? '匹配 ' : '共 ') + found + ' 条联系方式';
+            if (g.heading) summary.setAttribute('aria-label', g.heading.textContent.trim() + '，' + summary.textContent);
+          }
         }
         count += found;
       });
@@ -203,12 +208,20 @@
         });
         contents.querySelector('summary').textContent = (query ? '匹配分组' : '本页目录') + ' · ' + sections + ' 节';
       }
-      status.textContent = query ? (count ? '找到 ' + count + ' 条，匹配内容已展开。' : '没有匹配结果，试试其他关键词。') : '共 ' + count + ' 条信息' + (phone ? ' · 点击号码拨号' : ' · 点击链接加入群聊');
-      return count;
+      const message = query ? (count ? '找到 ' + count + ' 条，匹配内容已展开。' : '没有匹配结果，试试其他关键词。')
+        : '共 ' + count + ' 条信息' + (phone ? ' · 点击号码拨号' : ' · 点击链接加入群聊');
+      return { count, message };
+    }
+    function filter() {
+      const result = apply(input.value);
+      controllers.get(root).result = result;
+      status.textContent = result.message;
+      return result.count;
     }
     input.addEventListener('input', filter);
     reset.addEventListener('click', function () { input.value = ''; filter(); input.focus(); });
-    form.addEventListener('submit', function (event) { event.preventDefault(); filter(); });
+    form.addEventListener('submit', function (event) { event.preventDefault(); if (input.isConnected) filter(); });
+    controllers.set(root, { form, input, phone, groups, apply, label: label.textContent });
     filter();
     openSection();
     return { filter: filter, input: input, groups: groups };
@@ -223,7 +236,10 @@
     const row = heading.tagName === 'TR';
     if (heading.hidden || heading.closest('[hidden]')) {
       var input = document.getElementById('ujn-directory-query');
-      if (input) { input.value = ''; input.dispatchEvent(new Event('input')); }
+      if (input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
     }
     var details = row ? heading.closest('details') : heading.nextElementSibling;
     if (details?.tagName === 'DETAILS') details.open = true;
@@ -246,5 +262,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
   else sync();
   if (typeof document$ !== 'undefined' && document$.subscribe) document$.subscribe(sync);
-  window.UJNDirectory = { init, sync, dialLinks, normalize, terms, phoneIndex, matchPhone, orderedLines, addCopy };
+  window.UJNDirectory = { init, sync, source: root => controllers.get(root), dialLinks, normalize, terms, phoneIndex, matchPhone, orderedLines, addCopy };
 })();
