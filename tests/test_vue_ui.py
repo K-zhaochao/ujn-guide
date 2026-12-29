@@ -8,7 +8,28 @@ from hooks.vue_ui import initial_assets
 from selectolax.lexbor import LexborHTMLParser
 
 
+def campus_pages(site):
+    # 登录沙箱只允许最小连接脚本。它不能带站点脚本、统计、导航或分享代码。
+    for path in site.rglob("*.html"):
+        if path != site / "assets/lexsched/login.html":
+            yield path
+
+
 class CampusUITests(unittest.TestCase):
+    def test_login_frame_isolated_from_site_scripts(self):
+        root = Path(__file__).resolve().parents[1]
+        tree = LexborHTMLParser((root / "docs/assets/lexsched/login.html").read_bytes())
+        csp = tree.css_first('meta[http-equiv="Content-Security-Policy"]').attrs['content']
+        self.assertIn("default-src 'none'", csp)
+        self.assertIn("form-action 'none'", csp)
+        self.assertIn("connect-src https://api.lexsched.yanghx.fun;", csp)
+        self.assertIn("script-src 'self'", csp)
+        self.assertEqual(len(tree.css("script")), 1)
+        self.assertTrue(tree.css_first("script").attrs["src"].startswith("connector.js?"))
+        self.assertFalse(tree.css("form, iframe, img, a, link, input[name]"))
+        self.assertEqual(len(tree.css('input[autocomplete="off"]')), 2)
+        self.assertIn('hidden', tree.css_first("body").attrs)
+
     def test_preload_only_the_startup_graph_and_deduplicate_shared_css(self):
         manifest = {
             "src/main.js": {"file": "campus.js", "imports": ["a", "b"], "dynamicImports": ["later"]},
@@ -37,7 +58,7 @@ class CampusUITests(unittest.TestCase):
         if not (site / "index.html").exists():
             self.skipTest("请先构建站点")
         entries = set()
-        for path in site.rglob("*.html"):
+        for path in campus_pages(site):
             tree = LexborHTMLParser(path.read_bytes())
             links = tree.css('link[data-campus-ui][rel=modulepreload]')
             self.assertEqual(len(links), 1, path)
@@ -73,7 +94,7 @@ class CampusUITests(unittest.TestCase):
         home = LexborHTMLParser((site / "index.html").read_bytes())
         base = home.css_first('link[rel="canonical"]').attrs["href"]
         image = urljoin(base, "assets/images/app-ujn-512.png")
-        for path in site.rglob("*.html"):
+        for path in campus_pages(site):
             tree = LexborHTMLParser(path.read_bytes())
             if path == site / "404.html":
                 self.assertFalse(tree.css('meta[property="og:image"]'), path)

@@ -130,6 +130,10 @@ def nav_titles(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     titles = {
         "disclaimer.md": "免责声明",
         "tools/grade-export.md": "成绩导出",
+        "tools/study.md": "自习助手",
+        "tools/targets.md": "成绩规划",
+        "tools/offline.md": "离线使用",
+        "tools/backup.md": "备份与恢复",
         "clubs/societies/ftf-board-game.md": "FTF 桌游社",
         "site-guide/main-campus/library.md": "主校区图书馆",
         "site-guide/shungeng-campus/library.md": "舜耕校区图书馆",

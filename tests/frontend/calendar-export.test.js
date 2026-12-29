@@ -5,7 +5,7 @@ import { calendarReview } from '../../ui/src/calendar-review.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
 import {
   DAY, WEEK, calendarSelection, iso, schedule, termsOf, toCalendar,
-} from '../../docs/javascripts/schedule.js?v=20261226-6';
+} from '../../docs/javascripts/schedule.js?v=20261229-2';
 import { openSchool, openTimetable, schoolCalendar, schoolEvents } from '../../docs/javascripts/calendar-export.js';
 
 const autumn = Date.parse('2026-09-07');

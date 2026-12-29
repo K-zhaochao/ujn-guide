@@ -339,17 +339,19 @@ async function journey(width, scheme) {
     assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
     await check(page, '首页');
     if (!mobile) {
-      const homeTab = get('.md-tabs__link').first();
-      await homeTab.press('ArrowDown');
-      const jump = get('.campus-flyout a').first();
-      await jump.waitFor();
-      assert(await jump.evaluate(el => {
-        const box = el.getBoundingClientRect();
-        return el === document.activeElement && el.contains(document.elementFromPoint(box.x + 20, box.y + 16));
-      }), '快捷入口必须显示在页头外并能用键盘访问');
-      await check(page, '桌面快捷导航');
-      await page.keyboard.press('Escape');
-      assert(await homeTab.evaluate(el => el === document.activeElement));
+      const tab = get('.md-tabs__link').filter({ hasText: '绿皮书' }).first();
+      await tab.hover();
+      await tab.press('ArrowDown');
+      assert.equal(await get('.campus-flyout, .md-tabs [aria-haspopup]').count(), 0);
+      assert(await tab.evaluate(el => el === document.activeElement));
+      await tab.press('Enter');
+      await get('.ujn-page[data-page-section="green-book"]').waitFor();
+      const tools = await get('.md-sidebar--primary a').evaluateAll(links =>
+        links.map(a => a.pathname).filter(path => path.includes('/tools/')));
+      assert(tools.some(path => path.endsWith('/tools/timetable/')));
+      assert(!tools.some(path => /\/tools\/(study|targets|offline|backup)\/$/.test(path)));
+      await visit('');
+      await get('.ujn-agenda-strip').waitFor();
     }
     await click('.ujn-home-quick [data-quick=all]');
     await get('[data-campus-component="ServiceCatalog"]').waitFor();

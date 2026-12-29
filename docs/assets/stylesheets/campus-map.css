@@ -1,4 +1,4 @@
-/* 校园示意图保留统一的浅色底图与分类色。可缩放的图层不改变正文宽度。 */
+/* 复用校区示意图和分组点位。缩放图层不改变正文宽度。 */
 .ujn-map { font: .74rem/1.6 var(--ujn-ui-font); }
 .ujn-map button { cursor: pointer; color: inherit; }
 .ujn-map button:disabled { color: var(--ujn-muted); cursor: default; opacity: .65; }
@@ -142,4 +142,60 @@
   .map-current { font-size: .65rem; gap: .2rem; }
   .map-current > .ujn-icon { display: none; }
   .map-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 地图底图与点位分别着色。深色显示不反转实拍图片和楼名。 */
+:root[data-ujn-theme] .ujn-map { --map-pin: #1958c6; --map-contrast: white; }
+:root[data-ujn-theme=journal] .ujn-map { --map-pin: #9a4226; }
+:root[data-ujn-theme=sign] .ujn-map { --map-pin: #171a19; --map-contrast: #ffdc39; }
+:root[data-ujn-theme=clock] .ujn-map { --map-pin: #25451b; }
+:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-layer { isolation: isolate; }
+:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-layer::before {
+  position: absolute; content: ""; z-index: -1; inset: 0;
+  background: inherit; filter: invert(.91) hue-rotate(174deg) saturate(.8) brightness(.9);
+}
+:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-viewport { background: #1d2426; }
+:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-spot[aria-pressed=false] {
+  --spot: #ecf0ef;
+  background: #151b1ee6; text-shadow: none;
+}
+:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-spot[aria-pressed=false]::before { box-shadow: none; }
+:root[data-ujn-theme=clock] body[data-md-color-scheme=slate] .ujn-map { --map-pin: #c5f984; --map-contrast: #102012; }
+:root[data-ujn-theme=journal] body[data-md-color-scheme=slate] .ujn-map { --map-pin: #ffd1b0; --map-contrast: #213325; }
+:root[data-ujn-theme=sign] body[data-md-color-scheme=slate] .ujn-map { --map-pin: #ffdc39; --map-contrast: #171a19; }
+:root[data-ujn-theme] .ujn-map :is(.map-frame, .map-spot, .map-enlarge, .map-zoom, [data-center], .map-results button, .map-groups button, .map-thumb) { border-radius: var(--ujn-field); }
+:root[data-ujn-theme] .ujn-map .map-spot[aria-pressed=true] {
+  background: var(--map-pin); color: var(--map-contrast);
+}
+:root[data-ujn-theme] .ujn-map .map-spot[aria-pressed=true]::before {
+  background: var(--map-pin); box-shadow: 0 0 0 2px var(--map-contrast), 0 0 0 8px color-mix(in srgb, var(--map-pin) 22%, transparent);
+}
+:root[data-ujn-theme] .ujn-map .map-current { font-size: 15px; padding-block: 12px; }
+:root[data-ujn-theme] .ujn-map .map-current [data-map-current] { font-family: var(--ujn-title-font); font-weight: 700; line-height: 1.5; }
+:root[data-ujn-theme] .ujn-map .map-current [data-map-detail] {
+  padding-inline: 9px; background: var(--ujn-soft); border-radius: var(--ujn-field); font-size: 14px; color: var(--ujn-action);
+}
+:root[data-ujn-theme=clock] .ujn-map .map-current [data-map-detail] { color: var(--ujn-surface); background: var(--ujn-action); }
+:root[data-ujn-theme=journal] .ujn-map .map-current :is([data-map-detail],[data-map-current]) { font-family: var(--ujn-title-font); font-size: 16px; }
+:root[data-ujn-theme=journal] .ujn-map .map-toolbar .ujn-switch {
+  border-radius: 0; background: none; gap: 0; border-block: 1px solid var(--ujn-border); padding: 0;
+}
+:root[data-ujn-theme=journal] .ujn-map .ujn-switch .el-button { border-radius: 0; background: none; font-family: var(--ujn-title-font); }
+:root[data-ujn-theme=journal] .ujn-map .ujn-switch .el-button[aria-pressed=true] { background: transparent; box-shadow: inset 0 -2px currentColor; }
+:root[data-ujn-theme=sign] .ujn-map .map-current {
+  background: var(--ujn-black); color: var(--ujn-road); padding-inline: 12px;
+}
+:root[data-ujn-theme=sign] .ujn-map .map-current [data-map-detail] { color: var(--ujn-black); background: var(--ujn-road); }
+:root[data-ujn-theme=sign] .ujn-map .map-toolbar .ujn-switch { background: var(--ujn-road); color: var(--ujn-black); border-radius: var(--ujn-field); }
+:root[data-ujn-theme=sign] .ujn-map .ujn-switch .el-button { color: var(--ujn-black); border-radius: var(--ujn-field); }
+:root[data-ujn-theme=sign] .ujn-map .ujn-switch .el-button[aria-pressed=true] { background: var(--ujn-black); color: var(--ujn-road); }
+:root[data-ujn-theme=sign] .ujn-map .map-frame { border-radius: 0; border-bottom: 0; }
+:root[data-ujn-theme=sign] .map-layer { outline: 1px solid var(--ujn-border); }
+@media (max-width: 600px) {
+  :root[data-ujn-theme] .ujn-map .map-toolbar { gap: 8px; }
+  :root[data-ujn-theme] .ujn-map .map-toolbar .ujn-switch { order: 1; }
+  :root[data-ujn-theme] .ujn-map .map-toolbar .map-alternate { order: 2; }
+  :root[data-ujn-theme] .ujn-map .map-frame { margin-top: 9px; }
+  :root[data-ujn-theme=sign] .ujn-map .map-frame { margin-top: 0; }
+  :root[data-ujn-theme] .ujn-map .map-current .map-thumb { width: clamp(42px,15vw,70px); height: 48px; }
 }

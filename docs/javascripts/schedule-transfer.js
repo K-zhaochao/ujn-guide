@@ -1,9 +1,10 @@
 /* 课程表格与校园通备份都只在浏览器内读取。预览阶段不改动日程。 */
+import { lexCourses, lexTerm, loginFrame } from './lexsched.js?v=20261229-2';
 import { cells } from './course-text.js?v=20261226-5';
 import { element } from './personal.js?v=20261226-1';
 import {
   datesOf, description, downloadFile, entryId, iso, kinds, overlaps, schedule, validEntry, weekdays, byDay, weekNumbers,
-} from './schedule.js?v=20261226-6';
+} from './schedule.js?v=20261229-2';
 
 const columns = ['课程名', '星期', '开始时间', '结束时间', '周次', '重复', '地点'];
 const headings = {
@@ -61,7 +62,7 @@ export function pickFields(item) {
   const period = repeat === 'once' ? { date } : {
     term, weeks, weekday, first, last, ...(until ? { until } : {}), ...(item.skip?.length ? { skip: item.skip } : {}),
   };
-  return { id, title, place, start, end, kind, repeat, ...period };
+  return { id, title, place, ...(item.teacher && { teacher: item.teacher }), start, end, kind, repeat, ...period };
 }
 
 export function backup(entries) {
@@ -70,9 +71,7 @@ export function backup(entries) {
   return JSON.stringify({ format: 'ujn-timetable', version, entries: entries.map(pickFields) });
 }
 
-function restore(text) {
-  let data;
-  try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择完整的校园通备份。'); }
+function restore(data) {
   if (data?.format !== 'ujn-timetable' || ![1, 2].includes(data.version) || !Array.isArray(data.entries)) {
     throw new Error('请选择由校园通导出的 JSON 课表备份。');
   }
@@ -146,8 +145,13 @@ function course(row, { term, weeks, until, periods = [] }) {
 export function parseSchedule(text, term) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('请先粘贴课程表或选择文件。');
   if (text.includes('\uFFFD')) throw new Error('文件编码无法识别。请另存为 UTF-8，或直接复制表格。');
-  if (text.trimStart().startsWith('{')) {
-    const entries = restore(text.trim());
+  if (/^\s*[{\[]/.test(text)) {
+    let data;
+    try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择完整的校园通备份或 LexSched 课程数据。'); }
+    if (term && !data?.format && (Array.isArray(data) || Array.isArray(data?.courses) || Array.isArray(data?.courseList))) {
+      return lexCourses(data, term);
+    }
+    const entries = restore(data);
     if (!entries.length) throw new Error('这份备份没有日程。');
     return entries;
   }
@@ -209,6 +213,13 @@ export function prepareImport(entries, existing, { skipOverlaps = false } = {}) 
   return { rows, skipped, conflicts: rows.filter(row => row.conflict).length };
 }
 
+// 只通知仍在页面上的导入窗口，不让全局监听器持有即时导航之前的课表。
+function networkChanged() {
+  document.querySelector('[data-transfer-dialog][open]')?.dispatchEvent(new Event('transfernetwork'));
+}
+window.addEventListener('online', networkChanged);
+window.addEventListener('offline', networkChanged);
+
 export function open(dialog, term, afterImport, createReview) {
   if (!dialog.dataset.ready) {
     bind(dialog, afterImport, createReview);
@@ -230,8 +241,82 @@ function bind(dialog, afterImport, createReview) {
   const review = createReview?.(get('transfer-preview'));
   let snapshot, pending, selected, sourceFile, book, term, terms, periods, revision = 0;
 
+  const methods = dialog.querySelectorAll('[data-method]');
+  const consent = get('lexsched-consent');
+  let method = 'file', disposeLogin;
+
+  function cancelLogin() {
+    disposeLogin?.();
+    disposeLogin = null;
+    consent.hidden = false;
+  }
+  function availability() {
+    const semester = lexTerm(term);
+    const unavailable = !semester ? 'LexSched 只支持秋季和春季学期。请选择其他学期，或使用本地表格。'
+      : !window.isSecureContext || !window.MessageChannel ? '在线导入需要 HTTPS 和支持安全窗口的浏览器。'
+      : navigator.onLine === false ? '当前离线，请联网后重试或选择本地文件。' : '';
+    consent.disabled = !!unavailable;
+    get('lexsched-term').textContent = unavailable ||
+      semester.xnm + '–' + (Number(semester.xnm) + 1) + ' 学年 · 第 ' + (semester.xqm === '3' ? 1 : 2) + ' 学期 · 共 ' + term.weeks + ' 周';
+  }
+  dialog.addEventListener('transfernetwork', () => {
+    if (method !== 'lexsched') return;
+    if (navigator.onLine === false && disposeLogin) {
+      revision++;
+      cancelLogin();
+    }
+    availability();
+  });
+  function useMethod(next) {
+    cancelLogin();
+    method = next;
+    revision++;
+    warn('');
+    const online = method === 'lexsched';
+    for (const button of methods) button.setAttribute('aria-pressed', String(button.dataset.method === next));
+    get('lexsched-source').hidden = !online;
+    get('file-source').hidden = read.hidden = online;
+    read.disabled = Boolean(sourceFile && /\.xlsx$/i.test(sourceFile.name) && !book);
+    if (online) availability();
+    dialog.scrollTop = 0;
+  }
+  methods.forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.method !== method) useMethod(button.dataset.method);
+  }));
+  get('use-file').addEventListener('click', () => {
+    useMethod('file');
+    get('pick').focus({ preventScroll: true });
+  });
+  consent.addEventListener('click', () => {
+    availability();
+    if (consent.disabled || method !== 'lexsched' || disposeLogin) return;
+    warn('');
+    const token = ++revision;
+    consent.hidden = true;
+    function failed(message) {
+      if (token !== revision || !dialog.open) return;
+      cancelLogin();
+      warn(message);
+    }
+    try {
+      disposeLogin = loginFrame(get('lexsched-login'), lexTerm(term), {
+        success(courses) {
+          if (token !== revision || !dialog.open || !dialog.isConnected) return;
+          cancelLogin();
+          try { preview(lexCourses(courses, term)); }
+          catch (error) { failed(error.message); }
+        },
+        close: () => dialog.close(),
+        failed,
+      });
+    } catch {
+      failed('无法打开登录窗口，可改用本地文件。');
+    }
+  });
+
   function source() {
-    get('transfer-source').hidden = read.hidden = false;
+    get('transfer-source').hidden = false;
+    read.hidden = method === 'lexsched';
     get('transfer-preview').hidden = apply.hidden = get('return').hidden = true;
     if (review) review.clear();
     else get('import-rows').replaceChildren();
@@ -300,7 +385,7 @@ function bind(dialog, afterImport, createReview) {
       '已存在的日程保留本机版本。';
     get('import-rows').replaceChildren(...rows.map(({ item, conflict }) => {
       const line = element('li');
-      const summary = item.start + '–' + item.end + (item.place ? ' · ' + item.place : '');
+      const summary = [item.start + '–' + item.end, item.place, item.teacher].filter(Boolean).join(' · ');
       line.append(element('strong', '', item.title), element('span', '', kinds[item.kind] + ' · ' + summary),
         element('span', '', description(item)));
       if (conflict) line.append(element('span', 'plan-conflict', conflict));
@@ -321,10 +406,12 @@ function bind(dialog, afterImport, createReview) {
       '重复可填每周、单周或双周。';
   }
   termSelect.addEventListener('change', () => {
+    cancelLogin();
     revision++;
     read.disabled = Boolean(sourceFile && /\.xlsx$/i.test(sourceFile.name) && !book);
     warn('');
     setTerm(terms.find(item => item.term === termSelect.value));
+    if (method === 'lexsched') availability();
   });
   dialog.addEventListener('transferstart', ({ detail }) => {
     source();
@@ -333,19 +420,24 @@ function bind(dialog, afterImport, createReview) {
     termSelect.replaceChildren(...terms.map(item => new Option(item.label || item.term, item.term)));
     get('choose-term').hidden = terms.length < 2;
     setTerm(detail);
+    useMethod(detail.method === 'lexsched' ? 'lexsched' : 'file');
     const entries = schedule.read();
     get('backup').disabled = !entries.length;
     get('backup').textContent = entries.length ? '下载备份（' + entries.length + ' 项）' : '暂无日程可备份';
   });
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => {
+    cancelLogin();
     paste.value = '';
     resetFile();
     source();
     snapshot = null;
   });
   dialog.querySelectorAll('[data-transfer-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
-  get('return').addEventListener('click', () => { source(); read.focus({ preventScroll: true }); });
+  get('return').addEventListener('click', () => {
+    source();
+    (method === 'lexsched' ? get('use-file') : read).focus({ preventScroll: true });
+  });
   get('template').addEventListener('click', () => {
     downloadFile('校园通课程模板.csv', '\uFEFF' + examples(term.weeks).map(row => row.join(',')).join('\r\n'), 'text/csv');
   });
@@ -396,7 +488,7 @@ function bind(dialog, afterImport, createReview) {
       catch (error) { if (revision === token) warn(error.message || '无法读取文件，请重新选择。'); return; }
       finally { if (revision === token) read.disabled = false; }
     }
-    if (revision !== token || !dialog.open) return;
+    if (revision !== token || !dialog.open || method !== 'file') return;
     try { preview(parseSchedule(text, term)); }
     catch (error) { warn(error.message); }
     finally { read.disabled = false; }

@@ -89,10 +89,10 @@ describe('教学周和校历', () => {
   });
   it('首页周次在午夜自动更新，回访页面只创建一个定时器', () => {
     const home = display('2026-12-15T23:59:59+08:00', true);
-    expect(home.textContent).toBe('12 月 15 日 周二 · 第 15 周 单周');
+    expect(home.textContent).toBe('12 月 15 日 星期二 第 15 周 单周');
     expect(vi.getTimerCount()).toBe(1);
     vi.advanceTimersByTime(1000);
-    expect(home.textContent).toContain('12 月 16 日 周三');
+    expect(home.textContent).toContain('12 月 16 日 星期三');
     document.body.replaceChildren();
     vi.advanceTimersByTime(86400000);
     expect(vi.getTimerCount()).toBe(0);

@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "UJN Campus Serif";
+  src: url("../fonts/campus-serif.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+}
 /* Content-aware layout. Static templates establish first-paint styles; no JS theme swap. */
 :root, [data-md-color-scheme] {
   --ujn-ui-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -1262,4 +1268,26 @@ html.glightbox-open { overflow: initial; height: 100%; }
 }
 @media (forced-colors: active) {
   .md-typeset .ujn-page--hub > h1::after { display: none; }
+}
+
+/* 浅色纸面和代码块内各类标记均保留可读的对比度。 */
+:root[data-ujn-theme] body:not([data-md-color-scheme=slate]) {
+  --md-code-hl-keyword-color: #285a9d;
+  --md-code-hl-string-color: #17643e;
+  --md-code-hl-constant-color: #6242ba;
+  --md-code-hl-function-color: #8a388f;
+  --md-code-hl-number-color: #b12b25;
+  --md-code-hl-special-color: #ad1849;
+}
+
+:root[data-ujn-theme] body[data-md-color-scheme=slate] {
+  --md-code-hl-keyword-color: #a7ccff;
+  --md-code-hl-string-color: #8dddad;
+  --md-code-hl-constant-color: #c7b3ff;
+  --md-code-hl-function-color: #e1a9ee;
+  --md-code-hl-number-color: #ffaaa4;
+  --md-code-hl-special-color: #ffb2cb;
+}
+@media (max-width: 600px) {
+  :root[data-ujn-theme] .md-main:has(.ujn-planner, .ujn-tools-title, .ujn-map) { background: var(--ujn-surface); }
 }

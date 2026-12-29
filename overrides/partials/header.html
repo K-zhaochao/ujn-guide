@@ -25,9 +25,41 @@
       <button class="ujn-icon-button ujn-header-saved" data-open-saved type="button" title="我的收藏" aria-label="我的收藏" aria-haspopup="dialog" aria-controls="ujn-saved" hidden>
         <svg aria-hidden="true"><use xlink:href="#ujn-i-bookmark"/></svg>
       </button>
+      <div data-settings-host></div>
       {% include "partials/palette.html" %}
     </div>
     {% include "partials/javascripts/palette.html" %}
+    {# 首屏与跨页导航都遵循本机设置。子路径以站标链接为准，和个人记录的命名空间一致。 #}
+    <script>
+      (() => {
+        const root = document.documentElement;
+        root.dataset.ujnTheme = 'journal';
+        try {
+          const previous = typeof palette === 'object' && palette?.color?.scheme;
+          const path = document.querySelector('.md-header a.md-logo').pathname;
+          const key = 'ujn:' + path + ':appearance-v1';
+          const saved = localStorage.getItem(key);
+          // Material 会把首次加载的系统颜色写回旧键。新用户以空列表标记已经初始化，
+          // 避免下次把它误当成手选颜色，也避免给空白备份增加一条默认偏好。
+          if (saved === null) {
+            if (previous) {
+              root.dataset.ujnPreviousMode = previous === 'slate' ? 'dark' : 'light';
+              return;
+            }
+            localStorage.setItem(key, '[]');
+          }
+          const value = JSON.parse(saved)?.[0];
+          let mode = 'system';
+          if (['agenda', 'journal', 'sign', 'clock'].includes(value?.theme) &&
+              [value.mode, value.clockMode].every(opt => ['system', 'light', 'dark'].includes(opt))) {
+            root.dataset.ujnTheme = value.theme;
+            mode = value.theme === 'clock' ? value.clockMode : value.mode;
+          }
+          const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.body.dataset.mdColorScheme = dark ? 'slate' : 'default';
+        } catch (_) { /* 无持久存储时仍能使用当前页面 */ }
+      })();
+    </script>
     {% include "partials/search.html" %}
   </div>
 </header>

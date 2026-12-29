@@ -4,7 +4,7 @@ import { nextTick } from 'vue';
 import { mountCalendar } from '../../ui/src/main.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
 import * as dates from '../../docs/javascripts/academic-calendar.js';
-import { DAY, iso, monday, schedule } from '../../docs/javascripts/schedule.js?v=20261226-6';
+import { DAY, iso, monday, schedule } from '../../docs/javascripts/schedule.js?v=20261229-2';
 
 const markdown = readFileSync('docs/school-calendar/index.md', 'utf8');
 const get = selector => document.querySelector(selector);

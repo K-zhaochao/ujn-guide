@@ -6,7 +6,7 @@ import { enhance, releaseDetached } from '../../ui/src/runtime.js';
 import { destinations } from '../../ui/src/navigation.js';
 import { attach as attachMenu, menuData } from '../../ui/src/drawer.js';
 import * as quick from '../../docs/javascripts/quick-access.js?v=20261229-1';
-import * as calendar from '../../docs/javascripts/calendar.js?v=20261229-1';
+import * as calendar from '../../docs/javascripts/calendar.js?v=20261229-2';
 import { records } from '../../docs/javascripts/personal.js?v=20261226-1';
 
 const source = readFileSync('docs/index.md', 'utf8');
@@ -14,7 +14,7 @@ const get = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const click = async selector => { get(selector).click(); await nextTick(); };
 function home() {
-  document.body.innerHTML = '<div class="ujn-page">' + source.slice(source.indexOf('<section')) + '</div>';
+  document.body.innerHTML = '<div class="ujn-page">' + source.slice(source.indexOf('<h1')) + '</div>';
   return get('.ujn-page');
 }
 beforeEach(() => {
@@ -84,12 +84,13 @@ describe('Vue 组件与静态正文共存', () => {
     mountShell(get('.ujn-page'), saved, { records });
     expect(all('.md-tabs__link')).toHaveLength(1);
     expect(get('.md-tabs__link').getAttribute('aria-current')).toBe('page');
-    get('.md-tabs__link').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    await nextTick();
-    await nextTick();
-    expect(get('.campus-flyout a').pathname).toBe('/ujn-guide/tools/');
-    expect(document.activeElement).toBe(get('.campus-flyout a'));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    const link = get('.md-tabs__link');
+    expect(link.pathname).toBe('/ujn-guide/');
+    expect(link.hasAttribute('aria-haspopup')).toBe(false);
+    expect(link.hasAttribute('aria-keyshortcuts')).toBe(false);
+    link.focus();
+    link.parentElement.dispatchEvent(new MouseEvent('pointerenter', { bubbles: true }));
+    expect(link.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))).toBe(true);
     await nextTick();
     expect(get('.campus-flyout')).toBeNull();
     expect(document.activeElement).toBe(get('.md-tabs__link'));
@@ -153,7 +154,7 @@ describe('Vue 组件与静态正文共存', () => {
     }))));
     await mountAgenda(page, term, calendar);
     expect(get('.ujn-agenda-countdown').textContent).toBe('还剩 63 分钟');
-    await click('.agenda-more');
+    expect(get('#agenda-all').hidden).toBe(false);
     expect(all('#agenda-all li')).toHaveLength(2);
     await click('.ujn-agenda-strip button:nth-child(3)');
     expect(get('.agenda-more')).toBeNull();

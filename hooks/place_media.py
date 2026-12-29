@@ -13,6 +13,12 @@ from selectolax.lexbor import LexborHTMLParser, create_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = "assets/images/地点通/"
+# 首页直接复用已压缩的校内实拍。稳定文件名也让离线包只需挑出这三张。
+FRONT = {
+    PHOTOS + "济大主校区建筑/图书馆/图书馆-正面1.webp": "library",
+    PHOTOS + "济大主校区建筑/操场/操场-南苑操场.webp": "track",
+    PHOTOS + "济大主校区建筑/图书馆/图书馆-正面3.webp": "square",
+}
 
 
 def on_files(files, config, **kwargs):
@@ -41,6 +47,11 @@ def on_files(files, config, **kwargs):
             files.append(preview)
             previews[name] = preview
         source.ujn_preview = previews[name]
+    for source in photos:
+        if key := FRONT.get(source.src_uri):
+            cover = getattr(source, "ujn_preview", source)
+            files.append(File.generated(config, f"assets/images/campus-edition-{key}.webp",
+                                        abs_src_path=cover.abs_src_path))
     print(f"[place] 已生成 {len(previews)} 张地点预览图")
     return files
 

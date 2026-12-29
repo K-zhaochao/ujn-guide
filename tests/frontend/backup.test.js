@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyRestore, exportRecords, localRecords, mount, previewRestore, readBackup } from '../../docs/javascripts/backup.js';
-import { backup } from '../../docs/javascripts/schedule-transfer.js?v=20261229-1';
+import { backup } from '../../docs/javascripts/schedule-transfer.js?v=20261229-2';
 
 const key = name => 'ujn:/:' + name + '-v1';
 const sample = {
@@ -42,7 +42,7 @@ describe('选择性备份', () => {
     }));
     expect(incoming).toEqual(data);
     expect(applyRestore(previewRestore(incoming), fields)).toBe(6);
-    expect(localRecords()).toEqual(data);
+    expect(localRecords()).toEqual({ ...data, appearance: [] });
     const json = exportRecords([...fields, 'key']);
     expect(json).not.toContain('private-key');
     expect(readBackup(json)).toEqual(data);
@@ -51,6 +51,18 @@ describe('选择性备份', () => {
     expect(sessionStorage.getItem('ujn-ai-settings')).toBe('private-key');
     expect(() => exportRecords([])).toThrow(/至少/);
     sessionStorage.clear();
+  });
+
+  it('主题可选迁移，只保留内置主题和明暗选项，旧版备份不会改动当前主题', () => {
+    const appearance = [{ theme: 'sign', mode: 'light', clockMode: 'dark' }];
+    const imported = readBackup(pack({ appearance: [{ ...appearance[0], extra: 'omit' }] }));
+    expect(imported).toEqual({ appearance });
+    expect(applyRestore(previewRestore(imported), ['appearance'])).toBe(1);
+    expect(readBackup(exportRecords(['appearance']))).toEqual({ appearance });
+    expect(() => readBackup(pack({ appearance: [{ ...appearance[0], theme: 'url()' }] }))).toThrow();
+    expect(() => readBackup(pack({ appearance: [{ ...appearance[0], mode: '__proto__' }] }))).toThrow();
+    applyRestore(previewRestore(data), ['bookmarks']);
+    expect(localRecords().appearance).toEqual(appearance);
   });
 
   it('恢复兼容单独的课表备份，重复导入不写入，取消的项目没有变化', () => {

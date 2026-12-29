@@ -1,11 +1,11 @@
-import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261226-6';
+import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261229-2';
 import { element, icon, notice } from './personal.js?v=20261226-1';
 import { roomQuery } from './room-index.js?v=20261226-1';
 import {
   DAY, WEEK, weekdays, weekday, monday, termsOf, termFor, examWeek, termWeek, iso, shortDate, validDate,
   kinds, schedule, validEntry, datesOf, byDay, conflictIds, firstConflict, description, entryId,
   exceptDate, weekDate, weekNumbers,
-} from './schedule.js?v=20261226-6';
+} from './schedule.js?v=20261229-2';
 
 function weekOptions(terms) {
   return terms.map(term => ({
@@ -157,7 +157,7 @@ export function mount(root, createPanel) {
     times.append(element('strong', '', entry.start), element('small', '', entry.end));
     const body = element('span', 'plan-description');
     const name = element('strong', '', entry.title);
-    const detail = [view === 'list' ? description(entry) : '', entry.place].filter(Boolean).join(' · ');
+    const detail = [view === 'list' ? description(entry) : '', entry.place, entry.teacher].filter(Boolean).join(' · ');
     body.append(name);
     if (detail) body.append(element('small', '', detail));
     if (conflict) body.append(element('small', 'plan-conflict', '时间重叠'));
@@ -519,7 +519,7 @@ export function mount(root, createPanel) {
     choosePanel.hidden = true;
     chooser.setAttribute('aria-expanded', 'false');
     if (entry) {
-      for (const key of ['title', 'place', 'kind', 'repeat', 'weekday', 'first', 'last', 'start', 'end']) {
+      for (const key of ['title', 'place', 'teacher', 'kind', 'repeat', 'weekday', 'first', 'last', 'start', 'end']) {
         if (entry[key] != null) field(key).value = entry[key];
       }
     }
@@ -566,6 +566,7 @@ export function mount(root, createPanel) {
     return {
       id: onlyThis || !editing ? newId : editing.id,
       title: field('title').value.trim(), place: field('place').value.trim(),
+      ...(field('teacher')?.value.trim() && { teacher: field('teacher').value.trim() }),
       kind: field('kind').value, start: field('start').value, end: field('end').value,
       ...(repeat === 'once' ? { date: field('date').value, repeat } : pattern()),
     };
@@ -603,7 +604,7 @@ export function mount(root, createPanel) {
     if (!validEntry(draft)) return warn('请检查名称、地点、日期和时间。');
     if (editing && !unchanged(entries)) return;
     if (onlyThis && draft.date === iso(originalDate) &&
-        ['title', 'place', 'kind', 'start', 'end'].every(key => draft[key] === editing[key])) {
+        ['title', 'place', 'teacher', 'kind', 'start', 'end'].every(key => draft[key] === editing[key])) {
       dialog.close();
       return;
     }
@@ -666,7 +667,7 @@ export function mount(root, createPanel) {
     try {
       const target = get('[data-export-dialog]');
       const [module, review] = await Promise.all([
-        import('./calendar-export.js?v=20261229-1'), panel?.calendarReview?.(target),
+        import('./calendar-export.js?v=20261229-2'), panel?.calendarReview?.(target),
       ]);
       if (root.isConnected) await module.openTimetable(target, selected, terms, review);
     } catch {
@@ -676,14 +677,36 @@ export function mount(root, createPanel) {
     }
   });
   const transfer = get('[data-transfer]');
-  transfer.addEventListener('click', async () => {
-    transfer.disabled = true;
+  const direct = get('[data-lexsched]');
+  const imported = get('[data-last-import]');
+  let lastImport;
+  get('[data-undo-import]').addEventListener('click', () => {
+    if (!lastImport) return;
+    const current = schedule.read();
+    // 只撤销这一批中内容没有变过的记录。任何一条已编辑或删除时，不覆盖新的修改。
+    const added = current.filter(item => lastImport.has(item.id));
+    if (added.length !== lastImport.size || added.some(item => JSON.stringify(item) !== lastImport.get(item.id))) {
+      notice('这批课程已有变更，未撤销。可在全部日程里逐项编辑。');
+    } else {
+      schedule.write(current.filter(item => !lastImport.has(item.id)), '已撤销上次导入');
+      show();
+    }
+    lastImport = null;
+    imported.hidden = true;
+    direct.focus({ preventScroll: true });
+  });
+  async function openTransfer(method) {
+    if (transfer.disabled || dialog.open || get('[data-transfer-dialog]').open) return;
+    transfer.disabled = direct.disabled = true;
     try {
       const [module, createReview] = await Promise.all([
-        import('./schedule-transfer.js?v=20261229-1'), panel?.loadReview?.(),
+        import('./schedule-transfer.js?v=20261229-2'), panel?.loadReview?.(),
       ]);
       if (!root.isConnected) return;
-      module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods }, items => {
+      module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods, method }, items => {
+        lastImport = new Map(items.map(item => [item.id, JSON.stringify(item)]));
+        imported.querySelector('span').textContent = '已添加 ' + items.length + ' 项日程';
+        imported.hidden = false;
         view = 'list';
         // 在学期中导入时，回到选中日期之后最近的一次安排。过往课表定位到最后一天。
         const dates = items.flatMap(datesOf).sort((a, b) => a - b);
@@ -692,9 +715,11 @@ export function mount(root, createPanel) {
     } catch {
       notice('无法载入导入工具，请刷新后重试。');
     } finally {
-      transfer.disabled = false;
+      transfer.disabled = direct.disabled = false;
     }
-  });
+  }
+  transfer.addEventListener('click', () => openTransfer('file'));
+  direct.addEventListener('click', () => openTransfer('lexsched'));
   root.addEventListener('schedulechange', () => show());
   get('[data-schedule-loading]').hidden = true;
   get('[data-planner-ready]').hidden = false;
@@ -706,7 +731,10 @@ export function mount(root, createPanel) {
     today = date;
     show();
   });
-  if (action?.[1] === 'new') {
+  if (location.hash === '#lexsched') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    openTransfer('lexsched');
+  } else if (action?.[1] === 'new') {
     history.replaceState(history.state, '', location.pathname + location.search);
     edit();
   }

@@ -3,7 +3,7 @@ import { element, notice } from './personal.js?v=20261226-1';
 import {
   DAY, WEEK, beijingDay, calendarBody, calendarSelection, downloadFile, iso, monday, schedule,
   shortDate, toCalendar, validDate,
-} from './schedule.js?v=20261226-6';
+} from './schedule.js?v=20261229-2';
 
 const stamp = date => iso(date).replaceAll('-', '');
 const label = (start, end) => start === end ? iso(start) : iso(start) + ' 至 ' + iso(end);

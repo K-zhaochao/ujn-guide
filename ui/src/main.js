@@ -3,9 +3,12 @@ import 'element-plus/theme-chalk/el-icon.css';
 import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
+import './styles/appearances.css';
 import { h, ref, shallowRef } from 'vue';
 import { enhance, linkData, releaseDetached } from './runtime.js';
 import TopNavigation from './components/TopNavigation.vue';
+import AppSettings from './components/AppSettings.vue';
+import { validAppearance } from '../../docs/javascripts/appearance.js';
 import MobileDock from './components/MobileDock.vue';
 import ContextToolbar from './components/ContextToolbar.vue';
 import SavedPanel from './components/SavedPanel.vue';
@@ -43,6 +46,8 @@ export function mountShell(page, saved, personal) {
   if (!page.isConnected) return false;
   connectSearch();
   enableMenu();
+  const settings = document.querySelector('.md-header [data-settings-host]');
+  if (settings) enhance(settings, AppSettings, { store: personal.records('appearance-v1', validAppearance) });
   const top = document.querySelector('.md-header .md-tabs .md-grid');
   if (top) enhance(top, TopNavigation, { links: linkData(top, 'a.md-tabs__link') });
   const dock = document.querySelector('.ujn-dock');
@@ -272,13 +277,17 @@ export async function mountGuide(page, group) {
 }
 
 export async function mountAgenda(page, term, calendar) {
-  const { default: DayAgenda } = await import('./components/DayAgenda.vue');
+  const [{ default: DayAgenda }, { default: HomeScene }] = await Promise.all([
+    import('./components/DayAgenda.vue'), import('./components/HomeScene.vue'),
+  ]);
   if (!page.isConnected) return false;
   calendar.mount(term, (panel, source) => {
     const today = ref(source.today);
     const timetable = panel.querySelector('.ujn-home-heading a').href;
     const calendarURL = panel.querySelector('[data-agenda-preview] a').href;
-    if (enhance(panel, DayAgenda, { today, source, panel, timetable, calendarURL })) {
+    const location = shallowRef(null);
+    if (enhance(panel, DayAgenda, { today, source, panel, timetable, calendarURL, location })) {
+      enhance(page.querySelector('[data-home-scene]'), HomeScene, { source, location });
       return date => { today.value = date; };
     }
   });
@@ -323,14 +332,14 @@ export async function mountTopics(page, filterPlaces) {
   return false;
 }
 
-export async function mountCatalog(page, nav) {
+export async function mountCatalog(page, nav, saved) {
   const { default: ServiceCatalog } = await import('./components/ServiceCatalog.vue');
   if (!page.isConnected) return false;
   const host = document.createElement('section');
   host.setAttribute('aria-label', '查找服务');
   host.dataset.pagefindIgnore = '';
   nav.before(host);
-  return enhance(host, ServiceCatalog, { page, nav });
+  return enhance(host, ServiceCatalog, { page, nav, saved });
 }
 
 export async function mountUpdates(page, host) {

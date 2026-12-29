@@ -2,24 +2,46 @@
 import { ref, shallowRef, watch, computed } from 'vue';
 import { ElButton } from 'element-plus';
 import { listen } from '../runtime.js';
+import { theme } from '../appearance.js';
+import LibraryMark from './LibraryMark.vue';
+import CampusDial from './CampusDial.vue';
 import SiteIcon from './SiteIcon.vue';
 
-const props = defineProps({ today: Object, source: Object, panel: HTMLElement, timetable: String, calendarURL: String });
+const props = defineProps({ today: Object, source: Object, panel: HTMLElement, timetable: String, calendarURL: String, location: Object });
 const { source } = props;
 const today = computed(() => props.today.value);
 const days = shallowRef(source.week(today.value));
 const selected = ref(today.value);
 const current = computed(() => days.value.find(day => day.date === selected.value) || days.value[0]);
 const displayed = shallowRef({});
-const place = shallowRef(null);
-const summary = ref(null);
+const place = props.location || shallowRef(null);
+const clockTime = ref('');
+const countMinutes = computed(() => displayed.value.state?.minutes <= 90 ? displayed.value.state.minutes : 0);
+const table = computed(() => theme.value === 'journal' && Boolean(displayed.value.item));
+const clock = computed(() => theme.value === 'clock');
+const label = computed(() => {
+  const item = displayed.value.item;
+  if (!item) return '学期校历';
+  if (displayed.value.state?.active) return '进行中';
+  if (displayed.value.state) return item.kind === 'course' ? '下一节' : '下一项';
+  return current.value.date === today.value ? '今日已结束' : source.shortDate(current.value.date);
+});
 const route = ref(null);
 const expanded = ref(false);
 const dayLink = computed(() => props.timetable + '#day-' + source.iso(current.value.date));
 
+const previewItems = computed(() => {
+  const list = current.value.items;
+  if (expanded.value || (!table.value && !clock.value)) return list;
+  const index = list.indexOf(displayed.value.item);
+  const start = table.value ? Math.max(0, Math.min(list.length - 4, index - 1)) : Math.max(0, index);
+  return list.slice(start, start + (table.value ? 4 : 3));
+});
+const showList = computed(() => table.value || (current.value.items.length > 1 && (clock.value || expanded.value)));
 const refresh = source.clock(now => {
   displayed.value = source.describe(current.value, today.value, now);
-  return Boolean(displayed.value.state);
+  if (clock.value) clockTime.value = source.beijingTime(now);
+  return clock.value || Boolean(displayed.value.state);
 });
 function loadWeek() {
   days.value = source.week(today.value);
@@ -27,6 +49,7 @@ function loadWeek() {
 }
 listen(props.panel, 'schedulechange', loadWeek);
 listen(document, 'ujn-restored', loadWeek);
+watch(theme, refresh);
 watch(today, stamp => {
   selected.value = stamp;
   loadWeek();
@@ -39,7 +62,7 @@ watch(selected, () => {
 watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
   let active = true;
   invalidate(() => { active = false; });
-  if (route.value === document.activeElement) summary.value?.focus({ preventScroll: true });
+  if (route.value === document.activeElement) props.panel.querySelector('.ujn-agenda-summary')?.focus({ preventScroll: true });
   place.value = null;
   if (!text) return;
   try {
@@ -53,8 +76,8 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
 
 <template>
   <div class="ujn-home-heading">
-    <h2 id="ujn-agenda">我的日程</h2>
-    <span class="ujn-agenda-countdown" role="timer" :hidden="!displayed.countdown">
+    <h2 id="ujn-agenda">{{ current.date === today ? '今日日程' : source.shortDate(current.date) + '日程' }}</h2>
+    <span class="ujn-agenda-countdown" role="timer" :hidden="!displayed.countdown || (clock && countMinutes > 0)">
       {{ displayed.countdown }}
     </span>
     <a :href="timetable">完整课表 <SiteIcon name="chevron" /></a>
@@ -69,68 +92,49 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
         <span class="ujn-visually-hidden">日，{{ day.items.length }} 项日程</span>
       </button>
     </div>
-    <a ref="summary" class="ujn-agenda-summary" aria-live="polite"
+    <div v-if="clock" class="agenda-clock" role="timer">
+      <div>
+        <span>{{ countMinutes ? (displayed.state.active ? '距离结束还有' : '距离开始还有') : '北京时间' }}</span>
+        <div class="clock-value" :class="{ now: !countMinutes }">
+          {{ countMinutes || clockTime }}<small v-if="countMinutes">分钟</small>
+        </div>
+      </div>
+      <CampusDial :time="clockTime" :show-time="!!countMinutes" />
+    </div>
+    <a v-if="!table" class="ujn-agenda-summary" aria-live="polite"
        :href="displayed.item ? dayLink : calendarURL + '#date-' + source.iso(current.date)"
        :class="{ 'is-active': displayed.state?.active }" :style="{ '--agenda-progress': (displayed.state?.progress || 0) + '%' }">
-      <SiteIcon :name="displayed.item ? 'clock' : 'calendar'" />
-      <span>
+      <LibraryMark v-if="theme === 'agenda'" />
+      <span class="summary-text">
+        <span class="summary-label">{{ label }}</span>
         <strong>{{ displayed.title }}</strong>
-        <small>{{ displayed.detail }} <span v-if="displayed.item?.place" class="ujn-agenda-place">{{ displayed.item.place }}</span></small>
+        <small>{{ displayed.item ? displayed.item.start + ' – ' + displayed.item.end : displayed.detail }}</small>
+        <span v-if="displayed.item?.place" class="ujn-agenda-place"><SiteIcon name="place" />{{ displayed.item.place }}</span>
       </span>
       <SiteIcon name="chevron" />
     </a>
-    <template v-if="current.items.length > 1">
-      <ElButton text class="agenda-more" :aria-expanded="expanded" aria-controls="agenda-all" @click="expanded = !expanded">
-        {{ expanded ? '收起' : '查看' }}{{ source.shortDate(current.date) }}全部 {{ current.items.length }} 项
-        <SiteIcon name="chevron" />
-      </ElButton>
-      <ol id="agenda-all" class="agenda-day-list" :hidden="!expanded">
-        <li v-for="item in current.items" :key="item.id" :class="{ current: item === displayed.item }">
-          <a :href="dayLink">
-            <span>{{ item.start }}<small>{{ item.end }}</small></span>
-            <span>{{ item.title }}<small v-if="item.place">{{ item.place }}</small></span>
-          </a>
-        </li>
-      </ol>
-    </template>
+    <ol v-if="current.items.length" id="agenda-all" class="agenda-day-list" :hidden="!showList">
+      <li v-for="item in previewItems" :key="item.id" :class="{ current: item === displayed.item }">
+        <a :href="dayLink" :class="{ 'ujn-agenda-summary': table && item === displayed.item }">
+          <time>{{ item.start }}</time>
+          <span><strong>{{ item.title }}</strong><small v-if="table && item === displayed.item && displayed.status">{{ label }}</small></span>
+          <span class="row-place">{{ item.place || item.end }}</span>
+        </a>
+      </li>
+    </ol>
+    <ElButton v-if="current.items.length > 1 && (expanded || !showList || previewItems.length < current.items.length)"
+              text class="agenda-more" :aria-expanded="expanded" aria-controls="agenda-all" @click="expanded = !expanded">
+      {{ expanded ? '收起' : '查看' }}{{ source.shortDate(current.date) }}全部 {{ current.items.length }} 项
+      <SiteIcon name="chevron" />
+    </ElButton>
   </div>
   <div class="ujn-agenda-actions">
     <a class="ujn-agenda-add" data-add-event :href="timetable + '#new-' + source.iso(current.date)"
        :aria-label="'为' + source.shortDate(current.date) + '添加日程'">
       <SiteIcon name="plus" />添加日程
     </a>
-    <a ref="route" class="ujn-agenda-route" :hidden="!place" :href="place?.url"
-       :aria-label="place ? '看地图，查看' + place.label : undefined"><SiteIcon name="place" />看地图</a>
+    <a v-if="!place" :href="timetable + '#lexsched'"><SiteIcon name="calendar" />导入课表</a>
+    <a v-else ref="route" class="ujn-agenda-route" :href="place.url"
+       :aria-label="'看地图，查看' + place.label"><SiteIcon name="place" />看地图</a>
   </div>
 </template>
-
-<style>
-.ujn-home-agenda .el-button.agenda-more {
-  margin-block: -.36rem;
-  min-height: 40px;
-  width: 100%;
-  color: var(--ujn-action);
-  font-size: .68rem;
-}
-.ujn-home-agenda .agenda-more svg { width: .78rem; height: .78rem; margin-left: .25rem; transform: rotate(90deg); }
-.ujn-home-agenda .agenda-more[aria-expanded=true] svg { transform: rotate(-90deg); }
-.md-typeset .ujn-home-agenda :is(ol.agenda-day-list, .agenda-day-list > li) { margin: 0; padding: 0; list-style: none; }
-.ujn-home-agenda .agenda-day-list a {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: .75rem;
-  line-height: 1.55;
-  padding: .44rem .4rem;
-  border-top: 1px solid var(--ujn-border);
-  color: var(--ujn-ink);
-  overflow-wrap: anywhere;
-  font-weight: 580;
-}
-.agenda-day-list li.current a, .agenda-day-list a:hover { color: var(--ujn-action); }
-.agenda-day-list a > span:first-child { font-variant-numeric: tabular-nums; }
-.ujn-home-agenda .agenda-day-list small { display: block; color: var(--ujn-muted); font-weight: 450; font-size: .66rem; opacity: 1; }
-@media (min-width: 941px) {
-  .ujn-home-dashboard:has(.agenda-more[aria-expanded=true]) .ujn-home-services { align-self: start; }
-}
-</style>

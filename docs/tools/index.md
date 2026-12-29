@@ -24,21 +24,13 @@ hide: [footer, toc]
 
 <div class="ujn-place-list ujn-browse" markdown>
 
-- [:material-calendar-clock-outline: **我的课表** <small>安排单双周课程和考试，检查冲突，导出日历</small>](timetable.md)
+- [:material-calendar-clock-outline: **我的课表** <small>导入教务课表、查冲突、导出日历</small>](timetable.md)
 
-- [:material-book-clock-outline: **自习助手** <small>找课间空档，预留路程时间，安排图书馆自习</small>](study.md)
+- [:material-calculator-variant-outline: **综测计算器** <small>填写绩点和素质分，或导入表格</small>](../green-book/scholarship/zongce-calculator.md)
 
-- [:material-bullseye-arrow: **成绩规划** <small>算期末分数、用成绩单算 GPA，规划下学期目标</small>](targets.md)
+- [:material-bookshelf: **济大资料库** <small>按课名或简称找试卷、习题和资料</small>](library.md)
 
-- [:material-calculator-variant-outline: **综测计算器** <small>填入绩点和综合素质成绩，或导入表格计算综测</small>](../green-book/scholarship/zongce-calculator.md)
-
-- [:material-bookshelf: **济大资料库** <small>按课程名或简称查找试卷、习题和复习资料</small>](library.md)
-
-- [:material-tools: **报修与校园网** <small>找维修热线、整理故障说明，查上网和校外访问方法</small>](support.md)
-
-- [:material-cloud-download-outline: **离线使用** <small>下载指南、地图与搜索索引，把校园通添加到主屏幕</small>](offline.md)
-
-- [:material-backup-restore: **备份与恢复** <small>换设备时带走课表、收藏、电话置顶和首页设置</small>](backup.md)
+- [:material-tools: **报修与校园网** <small>维修电话、网络排障与校外访问</small>](support.md)
 
 </div>
 
@@ -63,6 +55,7 @@ hide: [footer, toc]
 
 ## :material-map-marker-outline: 校园出行与生活 { #campus }
 
+- [十教楼层图](../site-guide/main-campus/teaching-10.md)
 - [校区地图](../site-guide/map.md)
 - [地点与实拍](../site-guide/index.md)
 - [校历与周次](../school-calendar/index.md)
@@ -83,6 +76,9 @@ hide: [footer, toc]
 
 ## :material-school-outline: 学业与办事 { #study }
 
+- [成绩规划](targets.md)
+- [自习助手](study.md)
+- [教务课表导入](timetable.md#lexsched)
 - [成绩与绩点](../green-book/academic/score-rules.md)
 - [各学院培养方案](../green-book/academic/curriculum.md)
 - [缓补考与重修](../green-book/academic/retake.md)

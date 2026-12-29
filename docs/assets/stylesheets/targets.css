@@ -114,3 +114,7 @@
   .target-value { padding: 0 .42rem; }
   .target-result.unreachable { font-size: .95rem; }
 }
+/* 小屏只容得下输入与结果时，前一个入口完整滚到顶栏上方。 */
+@media (max-width: 600px) {
+  .ujn-targets :is(.target-inputs, .target-methods button.grade-entry) { scroll-margin-top: 3rem; }
+}

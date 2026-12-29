@@ -1,7 +1,7 @@
 /* 首页周条以选中的日期为准。没有私人安排时，展示校历中真正存在的节点。 */
-import { currentSlots, minuteClock } from './schedule-clock.js?v=20261226-6';
+import { currentSlots, minuteClock } from './schedule-clock.js?v=20261229-2';
 import { element, icon } from './personal.js?v=20261226-1';
-import { beijingDay, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261226-6';
+import { beijingDay, beijingTime, byDay, DAY, WEEK, iso, monday, schedule, shortDate, termFor, termWeek, weekdays } from './schedule.js?v=20261229-2';
 
 function milestone(stamp, terms) {
   const { start, end, exams, name } = termFor(terms, stamp);
@@ -34,7 +34,9 @@ async function lookup(place) {
 // 同一份日程与时钟同时支持 Vue 界面和静态页的基础操作。
 export function agendaSource(root, terms) {
   return {
-    today: beijingDay(), shortDate, iso, lookup, clock: paint => minuteClock(root, paint),
+    today: beijingDay(), beijingTime, shortDate, iso, lookup,
+    points: async () => (await import('./campus-index.js?v=20261229-1')).mapPoints(),
+    clock: paint => minuteClock(root, paint),
     week(stamp) {
       const first = monday(stamp);
       const days = byDay(schedule.read(), first, first + WEEK);
@@ -48,7 +50,7 @@ export function agendaSource(root, terms) {
       const { item, state, status } = focusItem(items, date, today, now);
       const [title, detail] = item ? [item.title, status + item.start + '–' + item.end] : milestone(date, terms);
       const countdown = state ? (state.active ? '还剩 ' + state.left : state.left + '后') : '';
-      return { title, detail, item, state, countdown };
+      return { title, detail, item, status, state, countdown };
     },
   };
 }

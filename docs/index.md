@@ -3,15 +3,31 @@ hide: [navigation, toc]
 description: 济南大学校园通，查询主校区与舜耕校区的地点、电话、课程资料和校历，管理课表，了解校园生活与办事流程。
 ---
 
-<section class="ujn-home-hero" aria-labelledby="ujn-home-title">
-  <div class="ujn-home-hero__copy">
-    <a class="ujn-home-eyebrow" href="school-calendar/" data-pagefind-ignore>
-      <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-calendar"/></svg>
-      <span data-ujn-today>查看学期校历</span>
-      <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
+<h1 id="ujn-home-title" class="ujn-visually-hidden">济南大学校园通</h1>
+
+<div class="ujn-home-front" role="region" aria-labelledby="ujn-home-title">
+  <a class="ujn-home-eyebrow" href="school-calendar/" data-pagefind-ignore>
+    <span data-ujn-today>查看学期校历</span>
+    <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
+  </a>
+  <div class="ujn-home-scene" data-home-scene data-pagefind-ignore>
+    <a href="site-guide/main-campus/library/" class="edition-image">
+      <img class="ujn-home-campus" src="assets/images/campus-edition-library.webp" width="960" height="720" loading="lazy" alt="主校区图书馆">
     </a>
-    <h1 id="ujn-home-title">你好，<span>济大人</span>！</h1>
-    <p class="ujn-home-hero__lead">学习、办事、校园生活，一搜就到。</p>
+  </div>
+  <section class="ujn-home-agenda ujn-home-panel" aria-labelledby="ujn-agenda" data-home-agenda data-pagefind-ignore>
+    <div class="ujn-home-heading">
+      <h2 id="ujn-agenda">我的日程</h2>
+      <a href="tools/timetable/">完整课表 <svg aria-hidden="true" class="ujn-icon"><use xlink:href="#ujn-i-chevron"/></svg></a>
+    </div>
+    <div data-agenda-preview>
+      <a href="school-calendar/">查看教学周与考试安排</a>
+    </div>
+    <a class="ujn-agenda-add" href="tools/timetable/#new" data-add-event>
+      <svg aria-hidden="true" class="ujn-icon"><use xlink:href="#ujn-i-plus"/></svg>添加日程
+    </a>
+  </section>
+  <div class="ujn-home-discover" data-pagefind-ignore>
     <button type="button" class="ujn-home-search" data-ujn-search aria-controls="ujn-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
       <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-search"/></svg>
       <span>搜地点、电话、课程资料…</span>
@@ -26,17 +42,7 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
       <button type="button" data-ujn-open-search data-query="奖学金">奖学金</button>
     </div>
   </div>
-  <div class="ujn-home-scene" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 740px)" srcset="assets/images/library-dusk-sm.webp">
-      <img class="ujn-home-campus" src="assets/images/library-dusk.webp" width="2000" height="741" fetchpriority="high" alt="">
-    </picture>
-  </div>
-  <a class="ujn-tour-link" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer" aria-label="3D 视角走济大，在新标签页漫游主校区" data-pagefind-ignore>
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
-    3D 视角走济大 <span aria-hidden="true">↗</span>
-  </a>
-</section>
+</div>
 
 <section class="ujn-quick-section" aria-labelledby="ujn-frequent">
   <div class="ujn-home-heading">
@@ -128,18 +134,6 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
       <a href="rules/dormitory/dormitory-management/">公寓管理</a>
     </nav>
   </section>
-  <section class="ujn-home-agenda ujn-home-panel" aria-labelledby="ujn-agenda" data-home-agenda data-pagefind-ignore>
-    <div class="ujn-home-heading">
-      <h2 id="ujn-agenda">我的日程</h2>
-      <a href="tools/timetable/">完整课表 <svg aria-hidden="true" class="ujn-icon"><use xlink:href="#ujn-i-chevron"/></svg></a>
-    </div>
-    <div data-agenda-preview>
-      <a href="school-calendar/">查看教学周与考试安排</a>
-    </div>
-    <a class="ujn-agenda-add" href="tools/timetable/#new" data-add-event>
-      <svg aria-hidden="true" class="ujn-icon"><use xlink:href="#ujn-i-plus"/></svg>添加日程
-    </a>
-  </section>
 </div>
 
 <div class="ujn-home-extra">
@@ -154,7 +148,11 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     <h2 id="ujn-about">关于本站</h2>
     <p>校园通由济大学生共同维护。发现地图位置有误、办事流程有变化，或是有经验想分享，欢迎来补充。</p>
     <nav aria-label="参与与支持">
-      <a href="tools/offline/">安装与离线使用</a>
+      <a class="ujn-tour-link" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer" aria-label="3D 视角走济大，在新标签页漫游主校区" data-pagefind-ignore>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+        3D 视角走济大 <span aria-hidden="true">↗</span>
+      </a>
+      <noscript><a href="tools/offline/">离线使用</a> · <a href="tools/backup/">备份与恢复</a></noscript>
       <a href="contribute/">反馈与贡献</a>
       <button type="button" data-ujn-modal="donate" aria-haspopup="dialog">支持站长</button>
     </nav>

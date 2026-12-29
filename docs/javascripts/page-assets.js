@@ -66,10 +66,10 @@
         style.addEventListener('error', () => resolve(false), { once: true });
       });
     }
-    // 返回首页时 WebKit 会短暂把未设尺寸的图标放大到整屏宽度。
-    // 等待同一页的样式就绪，避免旧组件先绘制再被重排。
-    if (page.dataset.pageKind === 'home') {
-      await stylesheet('home.css');
+    // Material 的即时导航会先替换正文，再加载页内样式。WebKit 在此期间揭开编辑按钮
+    // 会按未设尺寸的图标测量整页，导致工具栏跳动和重复布局。
+    if (page.querySelector('[data-quick-edit]')) {
+      await Promise.all([stylesheet('quick-access.css'), stylesheet('home.css')]);
       if (!page.isConnected) return;
     }
     const tabs = page.querySelector('.ujn-services-nav');
@@ -158,7 +158,7 @@
       load(page.matches('.ujn-page--reading') && page.querySelector('table:not([class]) thead th:nth-child(4)'),
         () => enhance(page, 'mountTables')),
       load(page.dataset.pageSection === 'tools' && page.querySelector('.ujn-service-jumps'),
-        nav => enhance(page, 'mountCatalog', nav)),
+        async nav => enhance(page, 'mountCatalog', nav, await import('./saved.js?v=20261226-7'))),
       load(components && page.matches('.ujn-page--hub') &&
         page.querySelector(':scope > .ujn-topics, :scope > h2 + .ujn-place-list:not(.club-guides, [data-finder-browse])'), async () => {
         if (!['green-book', 'rules', 'site-guide'].includes(page.dataset.pageSection)) return;
@@ -183,13 +183,13 @@
       }),
       load(page.querySelector('[data-term-start]'), async term => {
         if (term.hasAttribute('data-ujn-timetable')) {
-          const api = await import('./timetable.js?v=20261229-1');
+          const api = await import('./timetable.js?v=20261229-2');
           if (!await enhance(page, 'mountPlanner', term, api)) api.mount(term);
         } else if (term.hasAttribute('data-ujn-today')) {
-          const calendar = await import('./calendar.js?v=20261229-1');
+          const calendar = await import('./calendar.js?v=20261229-2');
           if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
-        } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261229-1'))) {
-          (await import('./calendar.js?v=20261229-1')).mount(term);
+        } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261229-2'))) {
+          (await import('./calendar.js?v=20261229-2')).mount(term);
         }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => {
@@ -213,7 +213,7 @@
         if (source && !await enhance(page, 'mountArrival', source)) api.mount(page);
       }),
       load(page.querySelector('[data-targets]'), async root => {
-        const api = await import('./targets.js?v=20261229-1');
+        const api = await import('./targets.js?v=20261229-2');
         if (!await enhance(page, 'mountTargets', root, api)) api.mount(root);
       }),
       load(page.querySelector('[data-offline]'), async node => {
@@ -221,13 +221,13 @@
         if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);
       }),
       load(page.querySelector('[data-ujn-backup]'), async node => {
-        const backup = await import('./backup.js?v=20261229-1');
+        const backup = await import('./backup.js?v=20261229-2');
         if (!await enhance(page, 'mountBackup', node, backup)) backup.mount(node);
       }),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261229-1'), 'mountSupport')),
       load(page.querySelector('[data-ujn-study]'), node =>
-        styled(node, 'study.css', import('./study.js?v=20261229-1'), 'mountStudy')),
+        styled(node, 'study.css', import('./study.js?v=20261229-2'), 'mountStudy')),
       load(page.querySelector('[data-ujn-shelves]'), node =>
         styled(node, 'shelves.css', import('./shelves.js?v=20261229-1'), 'mountReference')),
       load(page.querySelector('[data-zc-calculator]'), async root => {

@@ -20,7 +20,7 @@ const TARGETS = [
   { name: '页脚 · Gitee', selector: '.ujn-footer-links a[href*="gitee"]', required: true },
   { name: '页头 · 校园通站标', selector: '.md-header .md-logo', required: true },
   { name: '页头 · 搜索', selector: '.md-header [data-ujn-open-search]', required: true },
-  { name: '页头 · 主题切换', selector: '.md-header__option label.md-header__button:not([hidden])', required: true },
+  { name: '页头 · 主题切换', selector: '.md-header [data-open-settings]', required: true },
   { name: '顶栏 · 最后一个标签', selector: '.md-tabs__item:last-child .md-tabs__link' },
   // 排除 Material 的标题锚点 .headerlink：它平时不可见（悬停才显形），不是给读者点的
   { name: '正文 · 第一个链接', selector: '.md-content__inner a[href]:not(.headerlink)' },

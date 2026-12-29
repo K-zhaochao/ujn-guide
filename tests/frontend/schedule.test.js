@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   beijingDay, byDay, conflictIds, datesOf, exceptDate, firstConflict, iso, monday, schedule, toCalendar,
   validDate, validEntry, WEEK, weekNumbers,
-} from '../../docs/javascripts/schedule.js?v=20261226-6';
+} from '../../docs/javascripts/schedule.js?v=20261229-2';
 import { mount } from '../../docs/javascripts/timetable.js';
 import { mount as calendar } from '../../docs/javascripts/calendar.js';
 

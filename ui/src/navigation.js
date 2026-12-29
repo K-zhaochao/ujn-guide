@@ -1,12 +1,12 @@
-// 站内快捷去向。一级标题和地址来自 MkDocs 的真实导航，不另维护一套树。
+// 仅为手机导航搜索补充别名和常用入口。顶栏直接进入各栏目完整页面。
 export const destinations = {
   首页: [
     ['全部服务', 'tools/'],
     ['我的课表', 'tools/timetable/'],
     ['教学周与校历', 'school-calendar/'],
-    ['自习助手', 'tools/study/'],
-    ['离线使用', 'tools/offline/'],
-    ['备份与恢复', 'tools/backup/'],
+    ['校区地图', 'site-guide/map/'],
+    ['电话大全', 'phone-book/'],
+    ['济大资料库', 'tools/library/'],
   ],
   地点通: [
     ['校区地图', 'site-guide/map/'],
@@ -18,7 +18,6 @@ export const destinations = {
   ],
   绿皮书: [
     ['济大资料库', 'tools/library/'],
-    ['成绩规划', 'tools/targets/'],
     ['综测计算器', 'green-book/scholarship/zongce-calculator/'],
     ['转专业', 'green-book/major-transfer/guide/'],
     ['培养方案', 'green-book/academic/curriculum/'],
@@ -31,6 +30,7 @@ export const destinations = {
     ['各学院', 'phone-book/colleges/'],
   ],
   校园生活: [
+    ['成绩规划', 'tools/targets/'],
     ['新生指南', 'campus-life/getting-started/'],
     ['社团与组织', 'clubs/'],
     ['老乡群', 'hometown-groups/'],

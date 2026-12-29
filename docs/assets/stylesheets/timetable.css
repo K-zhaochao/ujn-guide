@@ -380,3 +380,135 @@
   .plan-matrix, .plan-matrix * { color: #19243b !important; background: white !important; }
   .plan-matrix .plan-time :is(strong, small) { font-size: 8pt; }
 }
+
+/* 教务与文件导入共用预览，登录窗口在明确选择后才出现。 */
+.ujn-planner .plan-toolbar { justify-content: flex-end; gap: 8px; }
+.ujn-planner .plan-toolbar .plan-views { margin-right: auto; }
+.ujn-planner .plan-toolbar .plan-button { flex-shrink: 0; white-space: nowrap; }
+.ujn-planner .plan-imported:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between; padding-inline: 14px;
+  margin-top: 10px; border-left: 3px solid var(--ujn-action); background: var(--ujn-soft);
+}
+.ujn-planner .plan-imported button { color: var(--ujn-action); font-weight: 650; }
+.transfer-methods { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-bottom: 1px solid var(--ujn-border); }
+.ujn-planner .transfer-methods button { border-radius: 0; border-bottom: 2px solid transparent; color: var(--ujn-muted); }
+.ujn-planner .transfer-methods [aria-pressed=true] { color: var(--ujn-action); border-color: currentColor; font-weight: 700; }
+.plan-transfer :is([data-file-source],[data-lexsched-source]):not([hidden]) { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+.plan-transfer .transfer-heading a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ujn-action); }
+.plan-transfer [data-lexsched-source] .plan-meta { margin: -8px 0 0; font-size: 14px; }
+.lex-privacy { background: var(--ujn-panel); color: var(--ujn-ink); padding: 14px; font-size: 14px; line-height: 1.65; border-radius: var(--ujn-field); }
+.lex-privacy b { overflow-wrap: anywhere; }
+.ujn-planner .lex-privacy p { margin: 5px 0 0; font-size: inherit; }
+.ujn-planner .lex-privacy strong { color: var(--plan-orange); font-size: 15px; }
+.plan-transfer [data-lexsched-login]:empty { display: none; }
+/* Safari 在 iframe 内滚动时不会避开父窗口的粘性底栏。教务登录只有取消操作，随正文滚动。 */
+.ujn-planner .plan-transfer:has([data-transfer-source]:not([hidden]) [data-lexsched-source]:not([hidden])) :is(.transfer-footer, .plan-buttons) { position: static; }
+[data-lexsched-source]:has(iframe) .lex-privacy p { display: none; }
+[data-lexsched-source]:has(iframe) .lex-privacy { padding-block: 9px; }
+[data-lexsched-source]:has(iframe) .lex-privacy strong::after { content: " · api.lexsched.yanghx.fun"; font-weight: 500; overflow-wrap: anywhere; }
+.plan-transfer [data-lexsched-login] iframe { width: 100%; display: block; border: none; height: 235px; }
+.ujn-planner .plan-transfer [data-use-file] { background: var(--ujn-soft); color: var(--ujn-action); border: none; }
+.ujn-planner .plan-transfer [data-lexsched-consent] { white-space: normal; }
+@media(max-width: 495px) {
+  .ujn-planner .plan-toolbar { gap: 5px; }
+  .ujn-planner .plan-toolbar .plan-button { font-size: 14px; padding-inline: 10px; gap: 3px; }
+  .ujn-planner .plan-toolbar .plan-views { flex: 1; padding: 0; justify-content: flex-start; }
+  .ujn-planner .plan-toolbar .plan-views button { font-size: 14px; padding-inline: 6px; flex: 1; }
+  .ujn-planner .plan-toolbar .ujn-icon { width: 16px; height: 16px; }
+  .ujn-planner .plan-transfer .plan-fields { grid-template-columns: minmax(0,1fr); }
+  .plan-transfer .transfer-heading { font-size: 15px; }
+  .plan-transfer .transfer-heading a { font-size: 13px; }
+}
+@media(max-width: 365px) {
+  .ujn-planner .plan-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  .ujn-planner .plan-toolbar .plan-views { grid-column: 1 / -1; width: 100%; }
+}
+@media print {
+  .plan-imported { display: none !important; }
+}
+
+
+/* 各主题用同一组表单、周视图和日程操作。仅日视图重新组织时间、地点和当前状态。 */
+@media screen {
+  :root[data-ujn-theme] .ujn-planner :is(.plan-week, .plan-views, .plan-button, .plan-empty, .plan-dates button, .plan-room, .plan-views button, select, input, textarea) {
+    border-radius: var(--ujn-field);
+  }
+  :root[data-ujn-theme] .plan-day-entry > .plan-row {
+    min-width: 0; min-height: 78px; padding-block: 12px; font-size: 16px;
+  }
+  :root[data-ujn-theme] .plan-day-entry > .plan-row small { line-height: 1.55; }
+  :root[data-ujn-theme] .plan-day-entry .plan-description strong { font-family: var(--ujn-title-font); font-weight: 700; }
+  :root[data-ujn-theme] .plan-day-entry .plan-row[data-kind=course] .plan-kind { display: none; }
+  :root[data-ujn-theme] .plan-day-entry .plan-due { text-wrap: pretty; }
+  :root[data-ujn-theme=agenda] .plan-day-entry:has([data-phase]) {
+    --ujn-surface: var(--ujn-soft);
+    color: var(--ujn-action);
+  }
+  :root[data-ujn-theme=agenda] .plan-day-entry .plan-row[data-phase] { color: var(--ujn-action); border-color: var(--ujn-ring); }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .ujn-planner .plan-week {
+    padding: 6px 0 0; background: none; border: 0; border-top: 1px solid var(--ujn-border); border-radius: 0;
+  }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-week :is(.plan-header button, .plan-dates button[aria-pressed=false]) { background: transparent; }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-dates { gap: 3px; margin: 4px 0 9px; }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .ujn-planner .plan-title {
+    margin: 16px 0 0; padding: 11px 0; border-bottom: 1px solid var(--ujn-head);
+  }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-day-entry {
+    border-bottom: 1px solid var(--ujn-border); margin: 0; gap: 0; align-items: stretch;
+  }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-day-entry :is(.plan-row, .plan-map, .plan-find-room) {
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-day-entry .plan-row { padding-left: 0; }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-day-entry :is(.plan-map,.plan-locate) {
+    border-inline-start: 1px solid var(--ujn-border);
+  }
+  :root:is([data-ujn-theme=journal],[data-ujn-theme=sign],[data-ujn-theme=clock]) .plan-day-entry .plan-locate .plan-map {
+    border: 0; border-top: 1px solid var(--ujn-border);
+  }
+  :root[data-ujn-theme] .plan-day-entry :is(.plan-map, .plan-find-room, .plan-row):hover { background: var(--ujn-soft); }
+  :root[data-ujn-theme=journal] .plan-week { font-family: var(--ujn-title-font); }
+  :root[data-ujn-theme=journal] .plan-day-entry .plan-time {
+    border-right: 0; padding-right: 4px; font: 700 19px/1.3 var(--ujn-title-font);
+  }
+  :root[data-ujn-theme=journal] .plan-day-entry .plan-time small { font: 600 15px/1.3 var(--ujn-title-font); }
+  :root[data-ujn-theme=journal] .plan-day-entry .plan-description strong { font-size: 18px; }
+  :root[data-ujn-theme=journal] .plan-day-entry .plan-row[data-phase] :is(strong,small:not(.plan-conflict)) { color: var(--ujn-action); }
+  :root[data-ujn-theme=journal] .plan-dates [aria-pressed=true] { background: #964124; }
+  :root[data-ujn-theme=journal] .plan-dates time { font-family: var(--ujn-title-font); }
+  :root[data-ujn-theme=sign] .plan-dates [aria-pressed=true],
+  :root[data-ujn-theme=sign] .plan-toolbar [aria-pressed=true] { color: var(--ujn-road); background: var(--ujn-black); }
+  :root[data-ujn-theme=sign] .plan-dates [aria-pressed=true] time { color: inherit; }
+  :root[data-ujn-theme=sign] .plan-day-entry:has([data-phase]) {
+    background: var(--ujn-black); color: #fff;
+    --ujn-border: #41474a; --ujn-muted: #d2d8da; --ujn-action: var(--ujn-road);
+    --ujn-soft: #262d30; --ujn-head: white; --ujn-ink: white; --ujn-teal: var(--ujn-road);
+    --plan-danger: #ffb1ae; --plan-orange: #ffd991;
+  }
+  :root[data-ujn-theme=sign] .plan-day-entry .plan-row[data-phase] { padding-left: 10px; color: #fff; }
+  :root[data-ujn-theme=sign] .plan-day-entry .plan-row[data-phase] .plan-kind { background: #333; }
+  :root[data-ujn-theme=sign] .plan-day-entry .plan-row .plan-time { border-width: 1px; }
+  :root[data-ujn-theme=clock] .plan-dates button[aria-pressed=true] { background: var(--ujn-soft); color: var(--ujn-action); }
+  :root[data-ujn-theme=clock] .plan-dates [aria-pressed=true] time { color: inherit; }
+  :root[data-ujn-theme=clock] .ujn-planner .plan-title { border-color: var(--ujn-border); }
+  :root[data-ujn-theme=clock] .plan-day-entry .plan-time {
+    position: relative; padding-right: 20px; border: none; font-family: Arial, sans-serif;
+  }
+  :root[data-ujn-theme=clock] .plan-day-entry .plan-time strong { font-size: 20px; font-weight: 500; }
+  :root[data-ujn-theme=clock] .plan-day-entry .plan-time::before {
+    content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--ujn-muted); right: 1px; top: 11px;
+  }
+  :root[data-ujn-theme=clock] .plan-day-entry .plan-row { position: relative; }
+  :root[data-ujn-theme=clock] .plan-day-entry .plan-row::before {
+    content: ""; height: 100%; width: 1px; background: var(--ujn-border); position: absolute; left: 64px;
+  }
+  :root[data-ujn-theme=clock] .plan-day-entry [data-phase] .plan-time strong { color: var(--ujn-action); }
+  :root[data-ujn-theme=clock] .plan-day-entry [data-phase] .plan-time::before {
+    background: var(--ujn-action); box-shadow: 0 0 0 4px var(--ujn-soft);
+  }
+}
+@media (max-width: 600px) {
+  :root[data-ujn-theme] .ujn-planner .plan-toolbar .plan-views { background: var(--ujn-panel); }
+  :root[data-ujn-theme] .plan-day-entry .plan-row :is(.plan-description small, .plan-time small) { font-size: 14px; }
+  :root[data-ujn-theme] .plan-day-entry .plan-row .plan-kind { font-size: 12px; padding-inline: 5px; }
+}

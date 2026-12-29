@@ -1,7 +1,7 @@
 /* 教学周和课表都按北京时间计算。学期之间可以预览下个学期，不把寒假算入周次。 */
-import { watchDay } from './schedule-clock.js?v=20261226-6';
-import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, weekday, weekdays } from './schedule.js?v=20261226-6';
-import { agenda, agendaSource } from './agenda.js?v=20261229-1';
+import { watchDay } from './schedule-clock.js?v=20261229-2';
+import { DAY, WEEK, examWeek, inTerm, iso, termFor, termsOf, termWeek, weekday, weekdays } from './schedule.js?v=20261229-2';
+import { agenda, agendaSource } from './agenda.js?v=20261229-2';
 
 function dateLabel(stamp) {
   const d = new Date(stamp);
@@ -15,15 +15,23 @@ function homeCalendar(root, terms, renderAgenda) {
     const term = termFor(terms, today);
     const week = termWeek(today, term.start);
     const active = inTerm(term, today);
-    root.textContent = dateLabel(today) + ' 周' + weekdays[weekday(today)] +
-      ' · ' + (active ? '第 ' + week + ' 周' : '查看校历');
+    const stamp = document.createElement('time');
+    stamp.dateTime = iso(today);
+    stamp.textContent = dateLabel(today);
+    const day = document.createElement('span');
+    day.className = 'home-weekday';
+    day.textContent = '星期' + weekdays[weekday(today)];
+    const summary = document.createElement('span');
+    summary.className = 'home-term';
+    summary.textContent = active ? '第 ' + week + ' 周' : '查看校历';
     if (active) {
       const kind = document.createElement('span');
       const exam = examWeek(term, week);
       kind.className = 'ujn-week-kind' + (exam ? ' is-exam' : '');
       kind.textContent = exam ? ' 集中考试周' : week % 2 ? ' 单周' : ' 双周';
-      root.append(kind);
+      summary.append(kind);
     }
+    root.replaceChildren(stamp, ' ', day, ' ', summary);
     if (updateAgenda) updateAgenda(today);
   });
 }
@@ -51,7 +59,7 @@ export function mount(root, renderAgenda) {
     if (dates.hasAttribute('aria-busy')) return;
     dates.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261229-1');
+      const module = await import('./calendar-export.js?v=20261229-2');
       if (root.isConnected) await module.openSchool(get('[data-export-dialog]'), term, summaries[terms.indexOf(term)]);
     } catch {
       if (root.isConnected) dates.querySelector('span').textContent = '加载失败，点击重试';

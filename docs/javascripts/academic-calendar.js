@@ -2,9 +2,9 @@
 import {
   DAY, WEEK, beijingDay, byDay, examWeek, inTerm, iso, kinds, monday, schedule,
   shortDate, termFor, termsOf, termWeek, validDate, weekday, weekdays,
-} from './schedule.js?v=20261226-6';
-import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261226-6';
-import { openSchool, schoolEvents } from './calendar-export.js?v=20261229-1';
+} from './schedule.js?v=20261229-2';
+import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261229-2';
+import { openSchool, schoolEvents } from './calendar-export.js?v=20261229-2';
 
 function monthStart(stamp, offset = 0) {
   const d = new Date(stamp);

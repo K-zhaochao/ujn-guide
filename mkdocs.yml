@@ -88,6 +88,10 @@ watch:
 # 这些页面由摘要页、详情卡片或正文链接进入，不放入一级导航，避免主导航被原文附录淹没。
 not_in_nav: |
   /disclaimer.md
+  /tools/backup.md
+  /tools/offline.md
+  /tools/targets.md
+  /tools/study.md
   /clubs/appendix/
   /clubs/societies/ftf-board-game.md
   /green-book/academic/appendix/
@@ -144,7 +148,7 @@ extra_css:
   # 改动这个文件后要递增 ?v=，否则访客会继续用缓存里的旧样式。
   - assets/stylesheets/ujn.css?v=20261229-1
   - assets/stylesheets/search.css?v=20261229-1
-  - assets/stylesheets/experience.css?v=20261229-1
+  - assets/stylesheets/experience.css?v=20261229-2
   - assets/stylesheets/navigation.css?v=20261229-1
 
 extra_javascript:
@@ -154,7 +158,7 @@ extra_javascript:
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）
   - javascripts/hot-search.js?v=20261007-2
   # 根据正文标记加载计算器、图鉴、更新记录、留言和地图脚本
-  - javascripts/page-assets.js?v=20261229-1
+  - javascripts/page-assets.js?v=20261229-2
 
 nav:
   - 首页: index.md
@@ -215,18 +219,13 @@ nav:
         - 其他设施: site-guide/shungeng-campus/other.md
   - 绿皮书:
     - 绿皮书: green-book/index.md
-    # 实用工具：先给一个落地页（列出全部工具），再列各个工具。
-    # 新增工具时往这里加一行，同时在 docs/tools/index.md 的卡片里也加一张。
+    # 绿皮书只列常用工具。学业服务从全部服务进入，离线和备份从外观与设置进入。
     - 实用工具:
       - 实用工具: tools/index.md
       - 我的课表: tools/timetable.md
-      - 自习助手: tools/study.md
-      - 成绩规划: tools/targets.md
       - 综测计算器: green-book/scholarship/zongce-calculator.md
       - 济大资料库: tools/library.md
       - 报修与校园网: tools/support.md
-      - 离线使用: tools/offline.md
-      - 备份与恢复: tools/backup.md
     - 学业管理:
       - 成绩规则: green-book/academic/score-rules.md
       - 推免保送须知: green-book/academic/postgraduate-recommendation.md

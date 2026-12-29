@@ -16,7 +16,7 @@ const beforeSkip = shallowRef(null);
 const checked = computed(() => new Map(selection.value.map(({ item, conflict }) => [item.id, conflict])));
 const conflicts = computed(() => selection.value.filter(row => row.conflict).length);
 const options = data.options.map(({ item, kind, when }) => ({
-  item, kind, when, words: normalize([item.title, item.place, kind, when, item.start, item.end].join(' ')),
+  item, kind, when, words: normalize([item.title, item.place, item.teacher, kind, when, item.start, item.end].join(' ')),
 }));
 const matches = computed(() => {
   const words = normalize(search.value).split(/\s+/);
@@ -114,7 +114,7 @@ function nextPage() {
         <label>
           <input type="checkbox" :checked="checked.has(row.item.id)" @change="toggle([row], $event.target.checked, index)" />
           <strong>{{ row.item.title }}</strong>
-          <span>{{ row.kind }} · {{ row.item.start }}–{{ row.item.end }}<template v-if="row.item.place"> · {{ row.item.place }}</template></span>
+          <span>{{ row.kind }} · {{ row.item.start }}–{{ row.item.end }}<template v-if="row.item.place"> · {{ row.item.place }}</template><template v-if="row.item.teacher"> · {{ row.item.teacher }}</template></span>
           <span>{{ row.when }}</span>
           <span v-if="checked.get(row.item.id)" class="plan-conflict">{{ checked.get(row.item.id) }}</span>
         </label>

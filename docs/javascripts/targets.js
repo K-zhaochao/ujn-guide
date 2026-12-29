@@ -104,7 +104,7 @@ export function focusResult(root) {
   // 在小屏上尽量同时展示输入和结果，避免把方式切换按钮截在固定页头下方。
   const header = document.querySelector('.md-header')?.getBoundingClientRect().height || 0;
   const space = window.innerHeight - header - dock - 24;
-  const anchor = [get('.ujn-switch'), get('.target-inputs')].find(node =>
+  const anchor = [get('.ujn-switch'), get('[data-open-grades]'), get('.target-inputs')].find(node =>
     node && bottom - node.getBoundingClientRect().top <= space);
   (anchor || output).scrollIntoView?.({ block: 'start' });
 }

@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as study from '../../docs/javascripts/study.js';
 import * as support from '../../docs/javascripts/support.js';
-import { schedule, beijingInstant } from '../../docs/javascripts/schedule.js?v=20261226-6';
+import { schedule, beijingInstant } from '../../docs/javascripts/schedule.js?v=20261229-2';
 import { mountStudy, mountSupport } from '../../ui/src/main.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
 

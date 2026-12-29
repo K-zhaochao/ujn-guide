@@ -48,6 +48,7 @@ const plain = (value, max) => typeof value === 'string' && value.length <= max &
 export function validEntry(entry) {
   if (!entry || !plain(entry.id, 64) || !/^[\w-]+$/.test(entry.id) ||
       !plain(entry.title, 60) || !entry.title.trim() || !plain(entry.place, 80) ||
+      (entry.teacher !== undefined && !plain(entry.teacher, 80)) ||
       !clockTime(entry.start) || !clockTime(entry.end) || entry.end <= entry.start ||
       typeof entry.kind !== 'string' || !Object.hasOwn(kinds, entry.kind) ||
       typeof entry.repeat !== 'string' || !Object.hasOwn(repeats, entry.repeat)) return false;

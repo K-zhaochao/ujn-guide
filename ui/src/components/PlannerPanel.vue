@@ -23,7 +23,7 @@ const listed = computed(() => {
     if (category.value === 'conflict' ? !state.value.conflicts.has(item.id) :
         category.value && item.kind !== category.value) return false;
     if (!terms[0]) return true;
-    const text = normalize([item.title, item.place, item.start, item.end, api.kinds[item.kind], api.description(item)].join(' '));
+    const text = normalize([item.title, item.place, item.teacher, item.start, item.end, api.kinds[item.kind], api.description(item)].join(' '));
     return terms.every(term => text.includes(term));
   });
 });

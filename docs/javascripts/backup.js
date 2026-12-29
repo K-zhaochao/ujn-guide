@@ -1,11 +1,13 @@
 /* 只按明确列出的记录类型导入导出。此模块不遍历浏览器存储，也不访问网络。 */
-import { element, icon, writeBatch } from './personal.js?v=20261226-1';
-import { schedule, beijingDay, downloadFile, iso } from './schedule.js?v=20261226-6';
-import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js?v=20261229-1';
+import { element, icon, records, writeBatch } from './personal.js?v=20261226-1';
+import { schedule, beijingDay, downloadFile, iso } from './schedule.js?v=20261229-2';
+import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js?v=20261229-2';
 import { collection } from './saved.js?v=20261226-7';
 import { pins } from './contacts.js?v=20261229-1';
 import { completed, preference } from './arrival.js?v=20261229-1';
 import { choices, defaults, entries } from './quick-access.js?v=20261229-1';
+
+import { validAppearance, appearanceFields, appearanceLabel } from './appearance.js?v=20261229-2';
 
 const format = 'ujn-personal';
 const limit = 8 * 1024 * 1024;
@@ -18,6 +20,8 @@ const groups = {
   arrival: { title: '开学清单', icon: 'check', store: completed },
   campus: { title: '新生指南校区', icon: 'place', store: preference, size: 1,
     describe: rows => campusName(rows[0]) },
+  appearance: { title: '主题与明暗', icon: 'tools', store: records('appearance-v1', validAppearance), size: 1,
+    select: appearanceFields, describe: rows => appearanceLabel(rows[0]) },
   home: { title: '首页快捷入口', icon: 'home', store: choices, size: defaults.length,
     describe: rows => rows.map(key => entries.get(key)[0]).join('、') },
 };
@@ -125,7 +129,7 @@ function exportRows(data) {
 
 function viewData(restore, incoming) {
   const title = restore ? incoming ? '核对需要恢复的记录' : '从文件恢复' : '选择要带走的记录';
-  const rule = restore ? '课表、收藏、电话和清单合并去重，同一条记录保留本机版本。勾选已有的校区或首页设置将替换本机选择。'
+  const rule = restore ? '课表、收藏、电话和清单合并去重，同一条记录保留本机版本。勾选校区、主题或首页设置后，将用备份中的设置替换本机选择。'
     : '下载的文件可在其他设备的校园通里恢复。仅保存勾选的内容。';
   const preview = restore && incoming ? previewRestore(incoming) : null;
   const rows = restore ? preview?.rows || [] : exportRows(localRecords()).filter(row => row.count);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { schedule } from '../../docs/javascripts/schedule.js?v=20261226-6';
+import { schedule } from '../../docs/javascripts/schedule.js?v=20261229-2';
 import * as api from '../../docs/javascripts/timetable.js';
 import { mountPlanner } from '../../ui/src/main.js';
 import { loadReview } from '../../ui/src/planner.js';

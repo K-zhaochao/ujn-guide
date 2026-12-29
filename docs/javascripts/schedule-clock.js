@@ -1,5 +1,5 @@
 /* 首页与课表使用同一时钟。按北京时间在整分钟更新，离开页面、没有下一项时停止。 */
-import { beijingDay, beijingInstant, beijingTime, iso, DAY } from './schedule.js?v=20261226-6';
+import { beijingDay, beijingInstant, beijingTime, iso, DAY } from './schedule.js?v=20261229-2';
 
 const minute = 60000;
 function duration(minutes) {

@@ -5,7 +5,7 @@ import SiteIcon from './SiteIcon.vue';
 const props = defineProps({ source: Object, item: Object, date: Number });
 const { api, state, live } = props.source;
 const detail = computed(() => [
-  state.value.view === 'list' ? api.description(props.item) : '', props.item.place,
+  state.value.view === 'list' ? api.description(props.item) : '', props.item.place, props.item.teacher,
 ].filter(Boolean).join(' · '));
 const current = computed(() => props.date === state.value.today ? live.value.get(props.item) : null);
 </script>

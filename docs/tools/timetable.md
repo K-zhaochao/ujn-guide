@@ -1,6 +1,6 @@
 ---
 title: 我的课表
-description: 按校历录入单双周课程、考试和个人日程。批量导入课表、临时调课、跳过停课周、检查时间冲突、导出到系统日历。
+description: 可从 LexSched 导入教务课表，也可按校历录入单双周课程、考试和个人日程。批量导入课表、临时调课、跳过停课周、检查时间冲突、导出到系统日历。
 hide: [toc, footer]
 ---
 
@@ -15,9 +15,13 @@ hide: [toc, footer]
         <button type="button" data-view="week" aria-pressed="false">整周</button>
         <button type="button" data-view="list" aria-pressed="false">全部</button>
       </div>
+      <button type="button" id="lexsched" data-lexsched class="plan-button" aria-haspopup="dialog">教务导入</button>
       <button type="button" id="new" data-new class="plan-button plan-primary" aria-haspopup="dialog">
         <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-plus"/></svg>添加日程
       </button>
+    </div>
+    <div class="plan-imported" data-last-import hidden>
+      <span role="status"></span><button type="button" data-undo-import>撤销导入</button>
     </div>
     <div data-planner-panel>
       <div class="plan-week" data-week-panel>
@@ -49,7 +53,7 @@ hide: [toc, footer]
         <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-download"/></svg>导出日历
       </button>
     </div>
-    <p class="plan-meta">周次与节次按<a href="../../school-calendar/">学校校历和作息表</a>计算，使用北京时间。日程仅保存在本浏览器。换设备前请下载备份，导出日历时可按周、学期或日期筛选，选择提醒并生成 .ics 文件。</p>
+    <p class="plan-meta">周次与节次按<a href="../../school-calendar/">学校校历和作息表</a>计算，使用北京时间。日程保存在本浏览器。通过 LexSched 在线导入时，登录信息由第三方处理。换设备前请下载备份，导出日历时可按周、学期或日期筛选，选择提醒并生成 .ics 文件。</p>
   </section>
   <dialog class="ujn-dialog plan-edit" aria-labelledby="plan-dialog-title" data-pagefind-ignore>
     <form method="dialog" autocomplete="off">
@@ -66,6 +70,7 @@ hide: [toc, footer]
           <p class="plan-meta" data-scope-help></p>
         </div>
         <label>名称<input name="title" maxlength="60" required placeholder="课程名、考试科目或其他事项" autofocus></label>
+        <label>任课教师（选填）<input name="teacher" maxlength="80" placeholder="任课教师姓名"></label>
         <label>地点（选填）<input name="place" maxlength="80" placeholder="如十教 302，可直接查看教室"></label>
         <div class="plan-pair plan-type">
           <label>类型<select name="kind"><option value="course">课程</option><option value="exam">考试</option><option value="task">事项</option></select></label>
@@ -116,27 +121,48 @@ hide: [toc, footer]
       <button class="ujn-icon-button" type="button" aria-label="关闭" data-transfer-close><svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-close"/></svg></button>
     </header>
     <div class="plan-fields" data-transfer-source>
-      <div class="transfer-heading">
-        <strong>批量导入课程</strong>
-        <button type="button" data-template>下载模板</button>
+      <div class="transfer-methods" role="group" aria-label="课表来源">
+        <button type="button" data-method="lexsched" aria-pressed="false">教务导入</button>
+        <button type="button" data-method="file" aria-pressed="true">表格与备份</button>
       </div>
-      <label data-choose-term hidden>表格对应学期<select data-import-term></select></label>
-      <label data-choose-sheet hidden>工作表<select data-import-sheet></select></label>
-      <label>粘贴表格，每行一门课
-        <span class="plan-meta">课程名、星期、开始时间、结束时间、周次、重复、地点。带表头可调换列顺序，也可用“节次”一列写第 1–2 节。</span>
-        <textarea rows="4" data-paste maxlength="150000" autocomplete="off" spellcheck="false" placeholder="例如  高等数学,周一,1,2,1-16,单周,十教"></textarea>
-      </label>
-      <p class="plan-meta" data-transfer-term></p>
-      <div class="transfer-actions">
-        <button type="button" class="plan-button" data-pick>选择本地文件</button>
-        <input type="file" accept=".xlsx,.csv,.tsv,.txt,.json" data-file hidden>
-        <button type="button" data-example>试用示例</button>
+      <label data-choose-term hidden>对应学期<select data-import-term></select></label>
+      <div data-lexsched-source hidden>
+        <div class="transfer-heading">
+          <strong>LexSched 教务课表</strong>
+          <a href="https://gitee.com/AS_hqy/LexSched" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+        </div>
+        <p class="plan-meta" data-lexsched-term></p>
+        <div class="lex-privacy">
+          <strong>由第三方 LexSched 登录教务系统</strong>
+          <p>学号和教务密码将直接发给 <b>api.lexsched.yanghx.fun</b>。公开版后端通过 HTTP 访问教务系统，调试日志含会话信息，存在泄露风险。无法确认线上服务的安全配置，建议优先使用本地文件。</p>
+          <p>校园通不保存账号、密码或会话。只在你确认预览后，才将所选课程加入本机课表。</p>
+        </div>
+        <button type="button" data-lexsched-consent class="plan-button">已了解风险，继续到 LexSched</button>
+        <div data-lexsched-login></div>
+        <button type="button" data-use-file class="plan-button">使用本地文件，无需登录</button>
       </div>
-      <p data-file-info class="plan-meta">支持 Excel / WPS 的 XLSX、UTF-8 编码的 CSV、TSV、TXT 和课表 JSON 备份。文件仅在本机读取，最大 8 MB。</p>
-      <div class="transfer-backup">
-        <strong>换设备</strong>
-        <p class="plan-meta">下载全部日程的 JSON 备份，在新设备上选择该文件即可恢复。文件内含个人时间和地点。也可以<a href="../backup/">一起备份收藏与首页设置</a>。</p>
-        <button type="button" class="plan-button" data-backup>下载课表备份</button>
+      <div data-file-source>
+        <div class="transfer-heading">
+          <strong>批量导入课程</strong>
+          <button type="button" data-template>下载模板</button>
+        </div>
+        <label data-choose-sheet hidden>工作表<select data-import-sheet></select></label>
+        <label>粘贴表格，每行一门课
+          <span class="plan-meta">课程名、星期、开始时间、结束时间、周次、重复、地点。带表头可调换列顺序，也可用“节次”一列写第 1–2 节。</span>
+          <textarea rows="4" data-paste maxlength="150000" autocomplete="off" spellcheck="false" placeholder="例如  高等数学,周一,1,2,1-16,单周,十教"></textarea>
+        </label>
+        <p class="plan-meta" data-transfer-term></p>
+        <div class="transfer-actions">
+          <button type="button" class="plan-button" data-pick>选择本地文件</button>
+          <input type="file" accept=".xlsx,.csv,.tsv,.txt,.json" data-file hidden>
+          <button type="button" data-example>试用示例</button>
+        </div>
+        <p data-file-info class="plan-meta">支持 Excel / WPS 的 XLSX、UTF-8 编码的 CSV、TSV、TXT、校园通课表备份和 LexSched 课程 JSON。文件仅在本机读取，最大 8 MB。</p>
+        <div class="transfer-backup">
+          <strong>换设备</strong>
+          <p class="plan-meta">下载全部日程的 JSON 备份，在新设备上选择该文件即可恢复。文件内含个人时间和地点。也可以<a href="../backup/">一起备份收藏与首页设置</a>。</p>
+          <button type="button" class="plan-button" data-backup>下载课表备份</button>
+        </div>
       </div>
     </div>
     <div class="plan-fields" data-transfer-preview hidden>
