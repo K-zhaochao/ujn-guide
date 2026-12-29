@@ -504,6 +504,13 @@ async function journey(width, scheme) {
     await check(page, '定位到置顶的教学运行科');
 
     await visit('site-guide/main-campus/teaching-2/');
+    if (width >= 1220) {
+      const nearby = get('.md-sidebar--primary .ujn-related');
+      assert(await nearby.isVisible());
+      assert.equal(await nearby.locator('a[aria-current]').textContent(), '第2教学楼');
+      assert.equal(await nearby.locator('a[href*="shungeng-campus"]').count(), 0);
+      assert(await get('.md-sidebar--primary .md-nav--primary').isHidden());
+    }
     assert.equal(await get('iframe[src*="amap.com"]').count(), 0);
     await click('details:has([data-ujn-map]) > summary');
     const mapView = get('.place-scroll');
@@ -530,7 +537,36 @@ async function journey(width, scheme) {
     assert.equal(await get('.map-layer').evaluate(node => getComputedStyle(node).backgroundImage.includes('#night')), nightMap);
 
     await visit('site-guide/');
+    const placeDirectory = get('[data-place-directory]');
+    await get('.finder-overview').waitFor();
+    if (width >= 1220) assert(await get('.md-sidebar--primary').isHidden());
+    assert(await placeDirectory.isVisible());
+    assert.deepEqual((await placeDirectory.locator('.place-open small').allTextContents()).slice(0, 2), ['主校区', '舜耕校区']);
+    assert.equal(await placeDirectory.locator('.place-open').count(), await placeDirectory.locator('.place-locate').count());
+    for (const url of await placeDirectory.locator('.place-inset img').evaluateAll(images => images.map(image => image.src))) {
+      assert.equal(url.endsWith('#night'), nightMap);
+    }
+    if (mobile) {
+      // 列表向上滚动时，回顶键不能挡住右列的定位按钮，也不能把设置挤出屏幕。
+      await page.evaluate(() => { window.scrollTo({ top: 1800, behavior: 'instant' }); });
+      await get('.md-header__title--active').waitFor();
+      await page.evaluate(() => { window.scrollTo({ top: 1300, behavior: 'instant' }); });
+      await get('.ujn-header-actions .md-top').waitFor();
+      assert.equal(await get('button.md-top').count(), 1);
+      assert(await get('.ujn-header-actions').evaluate(actions =>
+        [...actions.querySelectorAll('button')].filter(button => button.offsetWidth).every(button => {
+          const box = button.getBoundingClientRect();
+          return box.width >= 44 && box.right <= innerWidth &&
+            button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        })));
+      await click('.ujn-header-actions .md-top');
+      await page.waitForFunction(() => window.scrollY === 0);
+    }
+    await query.press('Enter');
+    assert.match(await get('.place-open:focus').getAttribute('href'), /teaching-1\/$/);
+    await check(page, '全部校区直接显示两个校区的地点和地图');
     await click('.finder-scopes [data-scope="舜耕校区"]');
+    assert(await placeDirectory.isHidden());
     assert(await get('[data-finder-browse=place]').isHidden());
     assert.match(await get('.finder-address').textContent(), /舜耕路/);
     await get('.finder-place img').first().waitFor();
@@ -542,6 +578,7 @@ async function journey(width, scheme) {
     await query.fill('十教 302');
     await click('.finder-retry button');
     await get('.finder-place').first().waitFor();
+    assert(await placeDirectory.isHidden());
     await query.press('Enter');
     assert.match(await get('.finder-primary:focus').getAttribute('href'), /teaching-10\/#room-302$/);
     await check(page, '跨校区查找十教门牌');
@@ -1334,6 +1371,10 @@ async function journey(width, scheme) {
       await page.keyboard.press('Escape');
       await get('.glightbox-container').waitFor({ state: 'detached' });
       assert((await visit('site-guide/')).fromServiceWorker());
+      const firstPlace = get('[data-place-directory] .place-open img').first();
+      await firstPlace.scrollIntoViewIfNeeded();
+      await firstPlace.evaluate(image => image.decode());
+      assert.equal(await firstPlace.evaluate(image => image.naturalWidth), 176);
       await click('.finder-scopes [data-scope="主校区"]');
       const thumbnail = get('.finder-place img').first();
       await thumbnail.waitFor();

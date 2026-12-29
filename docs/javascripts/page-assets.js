@@ -214,7 +214,7 @@
         node.hidden = false;
         const pending = setTimeout(() => { if (fallback) fallback.hidden = false; }, 1800);
         try {
-          const finder = await import('./finder.js?v=20261230-1');
+          const finder = await import('./finder.js?v=20261230-2');
           if (!await enhance(page, 'mountFinder', node, finder)) finder.mount(node);
         } finally {
           clearTimeout(pending);
@@ -231,7 +231,7 @@
       load(page.querySelector('[data-history-link]'), async () =>
         (await import('./transfer.js?v=20261229-1')).historyLinks(page)),
       load(page.querySelector('[data-campus-map]'), node =>
-        styled(node, 'campus-map.css', import('./campus-map.js?v=20261229-1'), 'mountMap')),
+        styled(node, 'campus-map.css', import('./campus-map.js?v=20261230-2'), 'mountMap')),
       load(page.querySelector('[data-room-plan]'), node =>
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261229-1'), 'mountRooms')),
       load(page.querySelector('[data-arrival-progress]'), async () => {

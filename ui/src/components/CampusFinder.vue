@@ -4,6 +4,7 @@ import { ElButton, ElIcon, ElInput } from 'element-plus';
 import { ArrowDown, ArrowRight, Close, Location, MapLocation, Search } from '@element-plus/icons-vue';
 import DirectoryGroups from './DirectoryGroups.vue';
 import PhoneRecord from './PhoneRecord.vue';
+import { mapArtwork } from '../appearance.js';
 import { listMemory, listOffset } from '../list-memory.js';
 import { listen } from '../runtime.js';
 import { useSwitchSwipe } from '../swipe.js';
@@ -27,6 +28,7 @@ const rows = shallowRef([]);
 const total = ref(0);
 const term = computed(() => query.value.trim());
 const currentScope = computed(() => source.scopes.find(it => it.value === scope.value));
+const overview = computed(() => !isPhone && !scope.value && !term.value);
 const title = computed(() => scope.value && currentScope.value?.title);
 const label = computed(() => isPhone ? '查找' + title.value + '电话' : '查找' + (title.value || '两个校区') + '的地点');
 const browsing = computed(() => !term.value && Boolean(scope.value));
@@ -53,7 +55,7 @@ const elsewhere = computed(() => !rows.value.length && total.value > 0);
 const status = computed(() => {
   if (state.value === 'idle') return isPhone
     ? '试试「文学院 教学」或校内短号「69000」。'
-    : '两个校区一起查，也可以搜「舜耕 食堂」。';
+    : source.overviewLabel;
   if (state.value === 'loading') return '查找中…';
   if (state.value === 'error') return '暂时无法查找，仍可使用下方分类。';
   if (state.value === 'tour') return scope.value === '舜耕校区'
@@ -70,12 +72,22 @@ let version = 0;
 let shelf;
 let groupLimit = savedCount(prior?.groupLimit);
 let pendingFocus = false;
-// 索引失败或增强被卸载时，恢复可用的静态目录。正常浏览只显示顶部切换栏。
+// “全部”直接读已构建的双校区卡片，无须等待检索索引。选校区或搜索时只显示匹配结果。
 watchEffect(() => {
   if (source.fallback) source.fallback.hidden = state.value !== 'error';
+  if (source.directory) source.directory.hidden = !overview.value && state.value !== 'error';
+});
+// 与详情页共用昼夜地图。WebKit 对替换 img 的 CSS content 可能仍显示白天底图。
+watchEffect(() => {
+  for (const image of source.directory?.querySelectorAll('.place-inset img[src]') || []) {
+    const current = image.getAttribute('src');
+    const artwork = mapArtwork(current.split('?')[0]);
+    if (current !== artwork) image.src = artwork;
+  }
 });
 onBeforeUnmount(() => {
   if (source.fallback) source.fallback.hidden = false;
+  if (source.directory) source.directory.hidden = false;
 });
 
 function clear() {
@@ -102,7 +114,8 @@ function focusFirst() {
   const target = state.value === 'tour'
     ? scope.value === '舜耕校区' ? source.map : source.tour
     : list.value?.querySelector('.finder-primary, .ujn-dial') ||
-      host.querySelector('.finder-retry button, .finder-units .finder-primary, .finder-original');
+      host.querySelector('.finder-retry button, .finder-units .finder-primary, .finder-original') ||
+      (overview.value && source.directory?.querySelector('.place-open'));
   if (!target) return;
   target.focus({ preventScroll: true });
   // 小屏的顶栏和底部导航均会覆盖正文，优先将筛选、搜索和首条结果一起留在屏内。
@@ -199,20 +212,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="campus-finder">
-    <div ref="strip" role="group" class="ujn-switch finder-scopes" :aria-label="source.filterLabel" @keydown="keys">
-      <ElButton v-for="option in source.scopes" :key="option.value" text :data-scope="option.value"
-                :aria-pressed="scope === option.value" @click="scope = option.value">{{ option.title }}</ElButton>
+  <div class="campus-finder" :class="{ 'finder-overview': overview }">
+    <div class="finder-controls">
+      <div ref="strip" role="group" class="ujn-switch finder-scopes" :aria-label="source.filterLabel" @keydown="keys">
+        <ElButton v-for="option in source.scopes" :key="option.value" text :data-scope="option.value"
+                  :aria-pressed="scope === option.value" @click="scope = option.value">{{ option.title }}</ElButton>
+      </div>
+      <ElInput ref="input" v-model="query" type="search" autocomplete="off" enterkeyhint="search"
+               :prefix-icon="Search" :aria-label="label" size="large" :placeholder="source.placeholder"
+               maxlength="80" @keydown="keydown">
+        <template #suffix>
+          <ElButton v-if="query" text data-clear :aria-label="source.clearLabel" @click="clear">
+            <ElIcon><Close /></ElIcon>
+          </ElButton>
+        </template>
+      </ElInput>
     </div>
-    <ElInput ref="input" v-model="query" type="search" autocomplete="off" enterkeyhint="search"
-             :prefix-icon="Search" :aria-label="label" size="large" :placeholder="source.placeholder"
-             maxlength="80" @keydown="keydown">
-      <template #suffix>
-        <ElButton v-if="query" text data-clear :aria-label="source.clearLabel" @click="clear">
-          <ElIcon><Close /></ElIcon>
-        </ElButton>
-      </template>
-    </ElInput>
     <div v-if="isPhone || !browsing" class="finder-choices" role="group" :aria-label="source.picksLabel">
       <ElButton v-for="pick in source.picks" :key="pick" text :aria-pressed="pick === term"
                 @click="query = term === pick ? '' : pick">{{ pick }}</ElButton>
@@ -223,7 +238,10 @@ onMounted(() => {
                 @click="selectGroup(type)">{{ type || '全部' }}</ElButton>
     </div>
     <div class="finder-info">
-      <p role="status" aria-atomic="true">{{ status }}<span v-if="browsing && currentScope?.address" class="finder-address">{{ currentScope.address }}</span></p>
+      <p role="status" aria-atomic="true">
+        {{ status }}<span v-if="overview" class="finder-swipe"> · 轻点或左右滑动切换校区</span>
+        <span v-if="browsing && currentScope?.address" class="finder-address">{{ currentScope.address }}</span>
+      </p>
       <a v-if="isPhone && (term || scope)" class="finder-urgent" href="#urgent">紧急联系</a>
       <template v-else-if="!isPhone && browsing && source.map">
         <a :href="source.map.href" class="finder-map-all" :aria-label="scope + '地图'">
@@ -283,9 +301,36 @@ onMounted(() => {
 </template>
 
 <style>
-.campus-finder { container-type: inline-size; }
+[data-ujn-finder] { container-type: inline-size; scroll-margin-top: 3.6rem; }
 .campus-finder .finder-scopes { touch-action: pan-y pinch-zoom; }
-[data-ujn-finder] { scroll-margin-top: 3.6rem; }
+.campus-finder .finder-swipe { display: none; }
+@media (any-pointer: coarse) {
+  .campus-finder .finder-swipe { display: inline; }
+}
+@media (min-width: 750px), (min-width: 560px) and (max-height: 480px) {
+  .campus-finder .finder-controls {
+    display: grid; grid-template-columns: auto minmax(0,1fr); align-items: stretch; gap: .68rem;
+  }
+  [data-ujn-finder] .campus-finder .finder-controls .finder-scopes { margin-bottom: 0; }
+  .campus-finder.finder-overview {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .5rem;
+  }
+  .finder-overview .finder-controls { grid-column: 1/-1; }
+  .finder-overview .finder-info { margin-top: .43rem; }
+  [data-ujn-finder] .finder-overview .finder-info p { margin: 0; }
+}
+/* 横屏优先保留结果区，短屏的热门地点和手势提示共用一行。 */
+@media (min-width: 560px) and (max-height: 480px) {
+  .ujn-page .finder-controls { gap: 8px; }
+  .ujn-page .finder-controls .finder-scopes .el-button { padding-inline: 9px; }
+  .ujn-page .campus-finder.finder-overview { grid-template-columns: minmax(0,1fr) auto; column-gap: 4px; }
+  .ujn-page .campus-finder.finder-overview :is(.finder-choices,.finder-info) { column-gap: 4px; margin-top: 0; }
+  .ujn-page .finder-overview .finder-choices .el-button { font-size: .68rem; padding-inline: .4rem; }
+  @container (max-width: 26rem) {
+    .finder-overview .finder-info { max-width: 160px; text-wrap: balance; }
+    .campus-finder .el-input input::placeholder { font-size: .66rem; }
+  }
+}
 .ujn-page .finder-scopes .el-button { min-height: 44px; height: auto; padding-block: 0; }
 .campus-finder .el-input .el-input__wrapper { padding-right: .35rem; min-height: 52px; border-color: var(--ujn-ring); }
 .campus-finder .el-input input::-webkit-search-cancel-button { display: none; }

@@ -42,10 +42,34 @@
   function opened() {
     return narrow.matches && drawer.checked;
   }
+  // 直达列表末尾的楼栋或制度时，只滚动左栏，保留正文锚点和浏览器的返回位置。
+  function revealRelated() {
+    const current = sidebar.querySelector('.ujn-related [aria-current="page"]');
+    const panel = current?.closest('.md-sidebar__scrollwrap');
+    if (!panel || narrow.matches || !panel.clientHeight) return;
+    const { top, bottom } = current.getBoundingClientRect();
+    const view = panel.getBoundingClientRect();
+    if (bottom > view.bottom) panel.scrollTop += bottom - view.bottom + 6;
+    else if (top < view.top) panel.scrollTop -= view.top - top + 6;
+  }
+  // 地点和电话的右下角都是高频操作。窄屏将原回顶键放进页头，避免遮住地图和拨号。
+  function placeBackToTop() {
+    const actions = document.querySelector('.ujn-header-actions');
+    const main = document.querySelector('.md-main');
+    if (!actions || !main) return;
+    const pinned = actions.querySelector('.md-top');
+    const incoming = main.querySelector(':scope > .md-top');
+    // 即时导航会替换正文并产生新按钮，页头则跨页保留。
+    if (incoming) pinned?.remove();
+    if (narrow.matches && main.querySelector('[data-ujn-finder]')) {
+      if (incoming) actions.prepend(incoming);
+    } else if (pinned && !incoming) main.append(pinned);
+  }
   function sync() {
     if (!root) return;
     const open = opened();
     sidebar.inert = narrow.matches && !open;
+    if (!narrow.matches) requestAnimationFrame(revealRelated);
     trigger.setAttribute('aria-expanded', String(open));
     if (open) {
       sidebar.setAttribute('role', 'dialog');
@@ -59,6 +83,7 @@
   }
 
   function mount() {
+    placeBackToTop();
     root = document.querySelector('.md-nav--primary');
     if (!root) return;
     sidebar = root.closest('.md-sidebar--primary') || root.parentElement;
@@ -132,7 +157,10 @@
       controls[(index + offset + controls.length) % controls.length].focus();
     }
   }, true);
-  narrow.addEventListener('change', sync);
+  narrow.addEventListener('change', () => {
+    placeBackToTop();
+    sync();
+  });
   if (typeof document$ !== 'undefined') document$.subscribe(mount);
   else mount();
 })();

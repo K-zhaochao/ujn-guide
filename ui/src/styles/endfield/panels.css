@@ -13,37 +13,37 @@
 :root[data-ujn-theme=endfield] body dialog.ujn-dialog header {
   position: sticky; top: 0; z-index: 4;
   padding: 9px 12px 9px var(--panel-gap);
-  background: var(--field-lines),var(--field-night);
+  background: var(--field-bar);
   border: none; border-bottom: 2px solid var(--field-button);
-  color: #fff;
+  color: var(--field-bar-text);
   gap: 9px;
 }
 :root[data-ujn-theme=endfield] body dialog.ujn-dialog header > h2 {
   display: flex; align-items: center; gap: 11px;
   margin: 0; padding: 0; border: 0;
   font: 700 clamp(18px, 2vw, 20px)/1.33 var(--ujn-ui-font);
-  color: #fff; letter-spacing: -.012em;
+  color: var(--field-bar-text); letter-spacing: -.012em;
 }
 :root[data-ujn-theme=endfield] dialog.ujn-dialog header > h2::before {
   content: ""; display: block; flex: none;
   width: 5px; height: 18px; background: var(--field-yellow);
 }
-:root[data-ujn-theme=endfield] dialog.ujn-dialog header > :is(small,span) { color: #d0d0d0; font-size: 13px; }
+:root[data-ujn-theme=endfield] dialog.ujn-dialog header > :is(small,span) { color: var(--field-bar-muted); font-size: 13px; }
 :root[data-ujn-theme=endfield] body dialog.ujn-dialog header :is(button,.ujn-icon-button) {
   display: inline-grid; place-items: center;
   flex: none;
   width: 44px; height: 44px; min-width: 44px; min-height: 44px;
   padding: 0; border: 0; border-radius: 50%;
-  color: #f7f7f7;
+  color: var(--field-bar-text);
   background: #ffffff0a;
-  box-shadow: inset 0 0 0 1px #ffffff45;
+  box-shadow: inset 0 0 0 1px var(--field-bar-edge);
   transition: color .18s, box-shadow .18s var(--field-snap);
 }
 :root[data-ujn-theme=endfield] body dialog.ujn-dialog header button:is(:hover,:focus-visible) {
-  color: var(--field-yellow); background: #ffffff14;
+  color: var(--field-bar-action); background: var(--field-bar-hover);
   box-shadow: inset 0 0 0 1px currentColor; outline-offset: -4px;
 }
-:root[data-ujn-theme=endfield] body dialog.ujn-dialog header button:focus-visible { outline: 2px solid var(--field-yellow); }
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header button:focus-visible { outline: 2px solid var(--field-bar-action); }
 :root[data-ujn-theme=endfield] .ujn-dialog header .ujn-icon-button :is(.el-icon,svg) { font-size: 22px; }
 :root[data-ujn-theme=endfield] .ujn-dialog header .ujn-icon-button svg { width: 22px; height: 22px; }
 :root[data-ujn-theme=endfield] .ujn-dialog .plan-fields,
@@ -97,15 +97,15 @@
 }
 :root[data-ujn-theme=endfield] .campus-settings .theme-grid button:is(:hover,:focus-visible) { border-color: var(--field-stroke); }
 :root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true] {
-  --ujn-head: white; --ujn-muted: #d2d3d4;
+  --ujn-head: var(--field-bar-text); --ujn-muted: var(--field-bar-muted);
   padding: 6px 8px;
-  background: var(--field-night); color: #fff;
-  border-color: var(--field-night);
+  background: var(--field-bar); color: var(--field-bar-text);
+  border-color: var(--field-stroke);
   box-shadow: inset 0 0 0 1px #fff3,0 0 0 1px var(--field-stroke);
 }
-:root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true]:focus-visible { outline: 2px solid var(--field-yellow); outline-offset: -4px; }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true]:focus-visible { outline: 2px solid var(--field-bar-action); outline-offset: -4px; }
 :root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] .theme-name span { background: var(--field-yellow); color: var(--field-night); }
-:root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] .theme-name i { background: transparent; color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] .theme-name i { background: var(--field-yellow); color: var(--field-night); }
 :root[data-ujn-theme=endfield] .campus-settings .mode-switch { margin-block: 17px; }
 :root[data-ujn-theme=endfield] .campus-settings .settings-link { gap: 12px; min-height: 72px; }
 :root[data-ujn-theme=endfield] .campus-settings .settings-link i.el-icon:first-child {
@@ -183,8 +183,8 @@
 :root[data-ujn-theme=endfield] .ai-settings-card .ai-settings-title,
 :root[data-ujn-theme=endfield] .ujn-overlay .donate-title,
 :root[data-ujn-theme=endfield] .ujn-overlay .flea-header {
-  background: var(--field-lines), var(--field-night);
-  color: white; font-size: 19px; font-weight: 700;
+  background: var(--field-bar);
+  color: var(--field-bar-text); font-size: 19px; font-weight: 700;
   padding: 17px 64px 17px 20px;
   text-align: left; line-height: 1.5;
   border-bottom: 2px solid var(--field-yellow);
@@ -194,12 +194,12 @@
 :root[data-ujn-theme=endfield] .ujn-overlay .donate-card { padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
 :root[data-ujn-theme=endfield] .ujn-overlay .donate-title { margin: 0 -20px 17px; }
 :root[data-ujn-theme=endfield] .ujn-overlay .flea-header { padding: 15px 12px 13px 18px; margin-bottom: 12px; }
-:root[data-ujn-theme=endfield] .ujn-overlay .flea-header h2 { color: white; }
-:root[data-ujn-theme=endfield] .ujn-overlay .flea-header p { color: #ccc; font-size: 13px; }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header h2 { color: var(--field-bar-text); }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header p { color: var(--field-bar-muted); font-size: 13px; }
 :root[data-ujn-theme=endfield] .ujn-overlay .flea-tabs button[aria-selected=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
 :root[data-ujn-theme=endfield] :is(.ai-settings-card,.ujn-overlay) :is(.ai-settings-close,.donate-close,.flea-close) {
-  color: white; background: #ffffff0d; margin: 0; top: 9px; right: 12px;
-  border: 1px solid #ffffff50; border-radius: 50%;
+  color: var(--field-bar-text); background: #ffffff0d; margin: 0; top: 9px; right: 12px;
+  border: 1px solid var(--field-bar-edge); border-radius: 50%;
   font-size: 20px; transition: transform .28s var(--field-ease);
 }
 :root[data-ujn-theme=endfield] .ai-settings-card :is(.ai-settings-label,.ai-mode-option) { font-size: 15px; }

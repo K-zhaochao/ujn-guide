@@ -149,17 +149,17 @@ extra_css:
   # 改动这个文件后要递增 ?v=，否则访客会继续用缓存里的旧样式。
   - assets/stylesheets/ujn.css?v=20261229-3
   - assets/stylesheets/search.css?v=20261229-3
-  - assets/stylesheets/experience.css?v=20261229-5
-  - assets/stylesheets/navigation.css?v=20261229-5
+  - assets/stylesheets/experience.css?v=20261230-2
+  - assets/stylesheets/navigation.css?v=20261230-2
 
 extra_javascript:
-  - javascripts/navigation.js?v=20261229-1
+  - javascripts/navigation.js?v=20261230-2
   - javascripts/directory.js?v=20261229-1
   - javascripts/mathjax.js?v=20261226-1
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）
   - javascripts/hot-search.js?v=20261007-2
   # 根据正文标记加载计算器、图鉴、更新记录、留言和地图脚本
-  - javascripts/page-assets.js?v=20261230-1
+  - javascripts/page-assets.js?v=20261230-2
 
 nav:
   - 首页: index.md

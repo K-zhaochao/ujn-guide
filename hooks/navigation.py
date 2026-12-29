@@ -8,9 +8,45 @@ from mkdocs.utils import get_relative_url
 from selectolax.lexbor import LexborHTMLParser
 
 
+def related_pages(page):
+    """桌面只在有同类内容可切换时显示左栏。栏目、查询器和工具各有自己的导航。"""
+    source = page.file.src_uri
+    parent = getattr(page, "parent", None)
+    if not parent or source.endswith("/index.md") or not source.startswith(("site-guide/", "green-book/", "rules/")):
+        return None
+    if source.startswith(("green-book/academic/curriculum", "green-book/scholarship/zongce-calculator",
+                          "green-book/major-transfer/guide", "site-guide/main-campus/library.md")):
+        return None
+
+    # 舜耕的教学楼和食堂各自只有一页，把其余六个同校区地点放在同一层。
+    shungeng = source.startswith("site-guide/shungeng-campus/")
+    if shungeng:
+        parent = next((section for section in page.ancestors
+                       if any(child.is_page and child.file.src_uri == "site-guide/shungeng-campus/index.md"
+                              for child in section.children)), parent)
+    if not parent.parent:
+        return None
+    title = re.sub(r"^[^\w\s]+\s*", "", parent.title)
+    items = []
+    for child in parent.children:
+        # 分组只链接已有的总览，不把所有学院再次铺在学业管理里。
+        targets = child.children if child.is_section else [child]
+        for target in targets if shungeng else targets[:1]:
+            if not target.is_page or target.is_index:
+                continue
+            full = re.sub(r"^[^\w\s]+\s*", "", target.title)
+            label = full.removeprefix(title + " · ")
+            label = re.sub(r"^(第\d+教学楼)（.*）$", r"\1", label)
+            items.append(dict(url=target.url, name=label, full=full, current=target == page))
+    if len(items) < 2 or not any(item["current"] for item in items):
+        return None
+    return dict(title=title, links=items)
+
+
 def on_page_context(context, *, page, **kwargs):
     """在正文处理完毕后读取真实锚点。折叠目录不影响全文检索或桌面侧栏。"""
     source = page.file.src_uri
+    context["related"] = related_pages(page)
     # 主题会跟踪被隐藏的目录，在滚动时用章节锚点覆盖门牌、日期等交互状态。
     # 对明确关闭目录的页面，不再向模板提供目录，正文里的原始锚点仍可访问。
     if "toc" in (page.meta.get("hide") or []):

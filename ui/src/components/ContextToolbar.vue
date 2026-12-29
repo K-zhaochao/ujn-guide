@@ -118,7 +118,7 @@ async function openReader() {
   }
   .md-header .md-header__inner:has(> [data-list-return]) > [data-ujn-menu] { order: -2; }
   :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a[data-list-return] { font-size: 14px; font-weight: 650; color: var(--ujn-head); }
-  :root[data-ujn-theme=endfield] .md-header a[data-list-return] { color: var(--field-yellow); }
+  :root[data-ujn-theme=endfield] .md-header a[data-list-return] { color: var(--field-bar-action); }
 }
 .ujn-context .ujn-page-actions .el-button {
   min-width: 44px;

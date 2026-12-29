@@ -144,6 +144,11 @@ try {
           assert.match(await get('[data-pack-size]').textContent(), /MiB/);
           assert(await page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())));
         }
+        if (path === 'site-guide/') {
+          const campuses = get('[data-place-directory] .place-open small');
+          assert(await campuses.first().isVisible(), '无 Vue 时保留双校区总览');
+          assert.deepEqual((await campuses.allTextContents()).slice(0, 2), ['主校区', '舜耕校区']);
+        }
         if (mode !== 'static' && selector.includes('data-finder-browse')) {
           await get('[data-ujn-finder][data-ready]').waitFor();
           const phone = path === 'phone-book/';

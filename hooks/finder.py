@@ -1,6 +1,8 @@
 """从发布页提取通讯录和地点。只用实际生成的链接与锚点，兼容增量构建。"""
 
 from collections import Counter
+from html import escape
+from itertools import zip_longest
 import hashlib
 import json
 import re
@@ -181,6 +183,55 @@ def add_map_points(pages, maps):
                 page.setdefault("points", []).append(point)
 
 
+def place_thumbnail(point, photo):
+    if photo:
+        return (f'<span><img loading="lazy" decoding="async" width="176" height="132" alt="" '
+                f'src="../assets/place-thumbs/{photo}.webp"></span>')
+    # 没有实拍的地点使用校区图，按与定位页相同的归一化坐标居中。
+    campus = point["id"].partition("-")[0]
+    return (f'<span class="place-inset"><img loading="lazy" decoding="async" alt="" '
+            f'src="../assets/images/map-{escape(campus)}.svg" '
+            f'style="transform:translate(-{point["x"]:.3%},-{point["y"]:.3%})"></span>')
+
+
+def place_directory(pages):
+    """用校验过的地图点直接生成总览。每类按校区交替，首屏就能看到两个校区。"""
+    groups = {}
+    for page in pages:
+        campus = page["campus"]
+        for point in page.get("points", []):
+            group = groups.setdefault(point["group"], {})
+            anchor = point.get("section", "")
+            href = page["url"] + ("#" + anchor if anchor else "")
+            title = escape(point["name"])
+            photo = page.get("photos", {}).get(anchor)
+            image = place_thumbnail(point, photo)
+            group.setdefault(campus, []).append(
+                f'<li><a class="place-open" href="{escape(href)}">{image}'
+                f'<strong>{title}</strong><small>{escape(campus)}</small></a>'
+                f'<a class="place-locate" href="map/#{escape(point["id"])}" aria-label="地图 · 查看{escape(campus)}{title}">'
+                '<svg aria-hidden="true"><use xlink:href="#ujn-i-place"/></svg>地图</a></li>'
+            )
+    parts = []
+    for name, campuses in groups.items():
+        cards = [card for batch in zip_longest(*campuses.values()) for card in batch if card]
+        parts.append(f'<section><h2>{escape(name)}<small>{len(cards)} 处</small></h2>'
+                     f'<ul>{"".join(cards)}</ul></section>')
+    return "".join(parts)
+
+
+def write_place_directory(root, records):
+    # 增量构建会复用上次的页面。只替换指定容器内部，既不追加副本，也不改写正文和脚本。
+    path = root / "index.html"
+    html = path.read_text(encoding="utf-8")
+    updated, count = re.subn(r"(<div data-place-directory\b[^>]*>).*?(</div>)",
+                             lambda m: m[1] + place_directory(records) + m[2], html, flags=re.S)
+    if count != 1:
+        raise ValueError("地点通首页须有唯一的地点总览容器")
+    if updated != html:
+        path.write_text(updated, encoding="utf-8")
+
+
 def on_post_build(config, **kwargs):
     for directory in ("phone-book", "site-guide"):
         root = Path(config["site_dir"]) / directory
@@ -198,6 +249,7 @@ def on_post_build(config, **kwargs):
             data = Path(__file__).with_name("campus-points.json").read_text(encoding="utf-8")
             add_map_points(records, json.loads(data))
             thumbnails(root.parent, records)
+            write_place_directory(root, records)
             guide = "main-campus/library-shelves/"
             (root / guide / "rooms.json").write_text(
                 json.dumps(shelves(article(root, guide)), separators=(",", ":"), ensure_ascii=False), encoding="utf-8"

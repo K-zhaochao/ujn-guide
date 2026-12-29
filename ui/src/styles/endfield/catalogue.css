@@ -63,37 +63,47 @@
   :root[data-ujn-theme=endfield] .md-typeset .ujn-topics li a { padding-inline: .42rem; font-size: .735rem; }
 }
 
-/* 地图和实景是两个并列的入口。照片只在右侧露出，文字始终落在深色区域。 */
-:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries {
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: clamp(.38rem,1.25vw,.72rem); margin-block: .86rem 1rem;
-}
+:root[data-ujn-theme=endfield] .ujn-page--hub:has(> [data-ujn-finder]) > h1::after { right: 15%; }
+/* 地图和实景并排，文字留在照片遮罩外。 */
 :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a {
-  position: relative; gap: .24rem; margin: 0; padding: .86rem .72rem;
-  color: white; background: var(--field-night); border: 1px solid #ffffff24; border-radius: 4px;
+  gap: .15rem;
+  color: var(--field-bar-text); background: var(--field-bar); border: 1px solid var(--ujn-border); border-radius: 4px;
 }
 :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a::before {
   inset: 0; opacity: .85;
   mask-image: linear-gradient(100deg, #0001 6%, #0003 45%, #000 100%);
   transition: scale .44s var(--field-ease);
 }
-:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title { gap: .26rem; }
-:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title strong { color: white; text-shadow: 0 1px 3px #000; }
+@media (min-width: 681px) and (min-height: 481px) {
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a { padding: .66rem .8rem; }
+}
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title strong { color: inherit; }
 :root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title > span {
-  padding: .06rem .22rem; border-radius: 2px; background: #161719cf;
+  border-radius: 2px; background: #161719cf;
   font-size: .6rem; color: #eee; border: 1px solid #ffffff42;
 }
-:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__intro { padding-right: 32%; color: #f1f1f1; text-shadow: 0 1px 3px #000; }
-:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__action { color: var(--field-yellow); text-shadow: 0 1px 2px #000; }
-:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a:focus-visible { box-shadow: inset 0 0 0 2px var(--field-yellow); }
-@media (max-width: 680px) {
-  :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a {
-    align-items: flex-start; min-height: 5.8rem; padding: .54rem .58rem; justify-content: space-between;
-  }
-  :root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title { flex-direction: column-reverse; align-items: flex-start; }
-  :root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__action { margin-top: 0; }
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__intro { padding-right: 35%; color: var(--field-bar-muted); }
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__action { color: var(--field-bar-action); }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a:focus-visible { box-shadow: inset 0 0 0 2px var(--field-focus); }
+:root[data-ujn-theme=endfield] body:not([data-md-color-scheme=slate]) .ujn-map-entries {
+  & > a::before { opacity: 1; mask-image: linear-gradient(100deg,transparent 39%, #0002 51%, #000 81%); }
+  & .ujn-tour__title > span { color: var(--ujn-ink); border: none; background: var(--field-tint); }
+  & .ujn-tour__action { text-decoration: underline 3px var(--field-button); text-underline-offset: 2px; }
 }
-:root[data-ujn-theme=endfield] .campus-finder .finder-scopes { margin-bottom: .54rem; }
+:root[data-ujn-theme=endfield] .ujn-page [data-place-directory] h2::before {
+  content: ""; width: 5px; height: .95em; background: linear-gradient(to top,var(--field-button) 28%,currentColor 28%);
+}
+:root[data-ujn-theme=endfield] .ujn-page [data-place-directory] .place-locate:hover {
+  background: var(--field-yellow); color: var(--field-night); box-shadow: none;
+}
+@media (max-width: 680px) {
+  :root[data-ujn-theme=endfield] body:not([data-md-color-scheme=slate]) .ujn-map-entries > a::before {
+    mask-image: linear-gradient(108deg,transparent 45%,#0003 62%,#000 95%);
+  }
+}
+@media (min-height: 641px) {
+  :root[data-ujn-theme=endfield] .campus-finder .finder-scopes { margin-bottom: .54rem; }
+}
 :root[data-ujn-theme=endfield] .campus-finder :is(.finder-choices,.finder-types) .el-button::before {
   inset-block: 5px; border-radius: 2px;
   box-shadow: inset 0 0 0 1px var(--ujn-border);
@@ -221,4 +231,7 @@
 @media (min-width: 601px) {
   :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics ul { display: flex; flex-wrap: wrap; }
   :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics li { flex: 1 1 max(9rem,calc(25% - 1px)); min-width: 0; }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics ul:has(> li:nth-child(3n of :not([data-service-hidden])):nth-last-child(1 of :not([data-service-hidden]))) li {
+    flex-basis: max(9rem,calc(100% / 3 - 1px));
+  }
 }

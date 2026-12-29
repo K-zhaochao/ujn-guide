@@ -49,6 +49,8 @@ describe('Vue 组件与静态正文共存', () => {
     const drawer = get('input');
     const links = all('.md-nav__list a');
     const { all: pages, entries } = menuData(root);
+    expect(entries.filter(row => row.title === '全部服务')).toHaveLength(1);
+    expect(pages.filter(row => row.title === '我的课表')).toHaveLength(1);
     expect(entries[0].title).toBe('主校区');
     expect(entries[0].children[0].title).toBe('教学楼');
     for (const link of links) expect(pages.some(row => row.href === link.href)).toBe(true);
@@ -56,6 +58,7 @@ describe('Vue 组件与静态正文共存', () => {
     attachMenu(root, drawer);
     expect(all('[data-menu-body]')).toHaveLength(1);
     drawer.click();
+    expect(get('.menu-tools')).toBeNull();
     await click('[data-menu-expand]');
     expect(get('[data-menu-expand]')).toBeNull();
     expect(get('.menu-heading').textContent).toContain('教学楼');
@@ -72,6 +75,32 @@ describe('Vue 组件与静态正文共存', () => {
     await nextTick();
     expect(get('.menu-tree a').pathname).toBe('/places/');
     expect(all('.md-nav__list a')).toEqual(links);
+  });
+
+  it('培养方案仅留总览，当前页的二级标题由正文目录提供，完整学院和章节仍可搜', async () => {
+    document.body.innerHTML = `
+      <input type="checkbox"><nav class="md-nav--primary">
+        <label><a class="md-logo" title="校园通" href="/"></a></label>
+        <ul class="md-nav__list"><li><a href="/green-book/">绿皮书</a><nav><ul>
+          <li><label>培养方案</label><nav><ul>
+            <li><a href="/programs/">培养方案总览</a></li><li><a href="/programs/math/">数学科学学院</a></li>
+          </ul></nav></li>
+          <li><a href="/score/" class="md-nav__link--active">成绩规则</a>
+            <nav><ul><li><a href="/score/#grade">绩点</a></li></ul></nav>
+          </li>
+        </ul></nav></li></ul></nav>`;
+    const drawer = get('input');
+    attachMenu(get('nav'), drawer);
+    drawer.click();
+    await click('[data-menu-expand]');
+    expect(all('.menu-tree a').map(a => a.textContent)).toEqual(['培养方案总览', '成绩规则']);
+    const input = get('.menu-find input');
+    for (const [query, href] of [['数学科学学院', '/programs/math/'], ['绩点', '/score/#grade']]) {
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+      expect(get('.menu-tree a').href).toContain(href);
+    }
   });
 
   it('快捷目标都有真实页面，保留部署前缀和一级导航，回访不会重复挂载', async () => {

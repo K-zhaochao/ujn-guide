@@ -58,17 +58,17 @@
   :root[data-ujn-theme=endfield] .md-typeset .ujn-page table:not([class],[data-paper-form]) { border-radius: 3px; font-variant-numeric: tabular-nums; }
   :root[data-ujn-theme=endfield] .md-typeset .ujn-page table:not([class],[data-paper-form]) thead th,
   :root[data-ujn-theme=endfield] .ujn-page .ujn-program-table thead th {
-    border-color: #ffffff26; background: var(--field-night); color: #fff; font-weight: 650;
+    border-color: var(--field-bar-edge); background: var(--ujn-panel); color: var(--ujn-head); font-weight: 650;
   }
   :root[data-ujn-theme=endfield] .ujn-page table:not([class],[data-paper-form]) thead th a,
   :root[data-ujn-theme=endfield] .ujn-page .ujn-program-table thead th a {
-    color: var(--field-yellow); text-underline-offset: .2em;
+    color: var(--ujn-action); text-underline-offset: .2em;
   }
   :root[data-ujn-theme=endfield] .ujn-page [data-program-compare] .ujn-program-table th .el-button {
-    color: #fff; background: transparent;
+    color: var(--ujn-head); background: transparent;
   }
   :root[data-ujn-theme=endfield] .ujn-page [data-program-compare] .ujn-program-table th .el-button:is(:hover,:focus-visible) {
-    color: var(--field-yellow); text-decoration: underline;
+    color: var(--ujn-action); text-decoration: underline;
   }
   :root[data-ujn-theme=endfield] .ujn-page .ujn-program-table tbody th {
     color: var(--ujn-ink); background: var(--ujn-soft);

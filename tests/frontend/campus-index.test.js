@@ -238,9 +238,13 @@ describe('目录在即时导航下的加载与恢复', () => {
     vi.stubGlobal('fetch', request);
     const { root, input, search } = view('site-guide');
     expect(root.hidden).toBe(false);
+    const directory = document.querySelector('[data-place-directory]');
+    expect(directory.hidden).toBe(false);
     expect(request).not.toHaveBeenCalled();
     search('十一教');
+    expect(directory.hidden).toBe(true);
     await vi.waitFor(() => expect(root.textContent).toContain('暂时无法查找'));
+    expect(directory.hidden).toBe(false);
     const fallback = document.querySelector('[data-finder-browse]');
     expect(fallback.hidden).toBe(false);
     expect(fallback.textContent).toContain('main-campus/index.md');
@@ -249,6 +253,7 @@ describe('目录在即时导航下的加载与恢复', () => {
     search('教学楼');
     slow.resolve(ok(places));
     await vi.waitFor(() => expect(root.querySelectorAll('li')).toHaveLength(10));
+    expect(directory.hidden).toBe(true);
     expect(root.querySelector('ul').textContent).not.toContain('舜耕校区');
     root.querySelector('[data-more]').click();
     expect(root.querySelectorAll('li')).toHaveLength(14);
@@ -264,6 +269,7 @@ describe('目录在即时导航下的加载与恢复', () => {
     root.querySelector('[data-clear]').click();
     expect(document.activeElement).toBe(input);
     expect(root.querySelectorAll('li')).toHaveLength(0);
+    expect(directory.hidden).toBe(false);
     search('不在校内');
     await vi.waitFor(() => expect(root.textContent).toContain('没有找到'));
     expect(request).toHaveBeenCalledTimes(2);

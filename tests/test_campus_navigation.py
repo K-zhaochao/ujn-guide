@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from urllib.parse import urljoin
 from xml.etree import ElementTree
 
 from selectolax.lexbor import LexborHTMLParser
@@ -138,6 +139,37 @@ class FinderTests(unittest.TestCase):
             <a class="glightbox"><img src="{base}{two}.webp"></a>""")
         self.assertEqual(finder.covers(page, "main-campus/gates/", {"west", "east"}), {"": two, "east": one})
 
+    def test_all_campuses_render_once_with_real_anchors_and_optional_photos(self):
+        rows = [
+            {"campus": "主校区", "url": "main-campus/gates/", "photos": {"east": "east-thumb"},
+             "points": [{"name": "东门 <北苑>", "section": "east", "group": "生活", "id": "main-east"},
+                        {"name": "西门", "section": "west", "group": "生活", "id": "main-west", "x": .26, "y": .62}]},
+            {"campus": "舜耕校区", "url": "shungeng-campus/hospital/",
+             "points": [{"name": "校医院", "group": "生活", "id": "shungeng-hospital", "x": .47, "y": .31}]},
+        ]
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "index.html"
+            path.write_text('<div data-place-directory data-pagefind-ignore></div><div>原文</div>', encoding="utf-8")
+            finder.write_place_directory(root, rows)
+            html = path.read_text(encoding="utf-8")
+            finder.write_place_directory(root, rows)
+            self.assertEqual(path.read_text(encoding="utf-8"), html)
+            self.assertTrue(html.endswith("<div>原文</div>"))
+            cards = LexborHTMLParser(html).css("[data-place-directory] li")
+            self.assertEqual([node.css_first("small").text() for node in cards], ["主校区", "舜耕校区", "主校区"])
+            self.assertEqual(cards[0].css_first("strong").text(), "东门 <北苑>")
+            self.assertEqual(cards[0].css_first("img").attrs["src"], "../assets/place-thumbs/east-thumb.webp")
+            self.assertEqual(cards[1].css_first(".place-inset img").attrs["src"], "../assets/images/map-shungeng.svg")
+            self.assertEqual(cards[2].css_first(".place-inset img").attrs["style"], "transform:translate(-26.000%,-62.000%)")
+            self.assertEqual(cards[2].css_first("a").attrs["href"], "main-campus/gates/#west")
+            self.assertEqual(cards[2].css_first(".place-locate").attrs["href"], "map/#main-west")
+            for invalid in ("<p>原文</p>", html + html):
+                path.write_text(invalid, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "唯一"):
+                    finder.write_place_directory(root, rows)
+                self.assertEqual(path.read_text(encoding="utf-8"), invalid)
+
     def test_real_indexes_cover_static_links_and_every_contact(self):
         site = ROOT / "site"
         if not (site / "index.html").exists():
@@ -180,6 +212,17 @@ class FinderTests(unittest.TestCase):
                 self.assertTrue({"main-t10", "main-library", "shungeng-library", "shungeng-arts"} <= points)
                 self.assertGreaterEqual(len(illustrated), 98)
                 self.assertTrue({"main-t10", "main-library", "shungeng-library"} <= illustrated)
+                cards = hub.css("[data-place-directory] li")
+                self.assertEqual(len(cards), len(points))
+                self.assertEqual({c.css_first("small").text() for c in cards[:2]}, {"主校区", "舜耕校区"})
+                actual = {card.css_first(".place-locate").attrs["href"]:
+                          (card.css_first(".place-open").attrs["href"], card.css_first("strong").text(),
+                           card.css_first("small").text()) for card in cards}
+                expected = {"map/#" + point["id"]: (row["url"] + ("#" + point["section"] if "section" in point else ""),
+                            point["name"], row["campus"]) for row in entries for point in row.get("points", [])}
+                self.assertEqual(actual, expected)
+                self.assertEqual(len(hub.css('[data-place-directory] img[loading="lazy"]')), len(points))
+                self.assertEqual(len(hub.css('[data-place-directory] .place-inset')), len(points - illustrated))
             else:
                 tables = {path: finder.article(folder, path) for path in links}
                 count = sum(len(page.css("tbody tr")) for page in tables.values())
@@ -193,6 +236,32 @@ class FinderTests(unittest.TestCase):
 
 
 class NavigationTests(unittest.TestCase):
+    def test_desktop_navigation_only_lists_peers_and_keeps_full_menu(self):
+        site = ROOT / "site"
+        if not (site / "index.html").exists():
+            self.skipTest("还没有构建产物")
+
+        def sidebar(path):
+            page = LexborHTMLParser((site / path / "index.html").read_text(encoding="utf-8"))
+            targets = {urljoin("/" + path + "/", link.attrs["href"]) for link in page.css(".md-nav--primary a[href]")}
+            self.assertIn("/site-guide/shungeng-campus/library/", targets)
+            return page.css_first(".ujn-related")
+
+        for hub in ("site-guide", "green-book", "phone-book", "rules", "tools/timetable"):
+            self.assertIsNone(sidebar(hub), hub)
+        for path, heading, current in (
+            ("site-guide/main-campus/teaching-2", "主校区 · 教学楼", "第2教学楼"),
+            ("site-guide/shungeng-campus/canteen", "舜耕校区", "食堂"),
+            ("green-book/academic/score-rules", "学业管理", "成绩规则"),
+        ):
+            nav = sidebar(path)
+            self.assertEqual(nav.css_first("strong").text(), heading)
+            self.assertEqual([link.text() for link in nav.css('a[aria-current="page"]')], [current])
+            self.assertEqual(len(nav.css("a")), len({link.attrs["href"] for link in nav.css("a")}))
+            self.assertFalse(nav.css("ul ul"))
+            self.assertFalse(nav.css('a[href*="curriculum/college-"]'))
+        self.assertIn("信息楼", sidebar("site-guide/main-campus/teaching-2").css_first("a").attrs["aria-label"])
+
     def test_pet_album_keeps_photos_links_order_and_interleaved_text(self):
         photo = '<p><a class="glightbox" href="{0}"><img alt="小米花" src="{0}"></a></p>'
         html = photo.format('a') + '\n' + photo.format('b') + '<p>拍摄说明</p>' + photo.format('c')

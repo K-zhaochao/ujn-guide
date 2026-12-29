@@ -87,12 +87,12 @@
 }
 :root[data-ujn-theme=endfield] .ujn-page .room-grid button.room-unit[aria-pressed=true]:focus-visible { outline-color: var(--field-night); }
 :root[data-ujn-theme=endfield] .ujn-page .room-board .room-info {
-  border-block-start: 3px solid var(--field-button); background: var(--field-lines),var(--field-night);
-  padding: .66rem .75rem; color: #ddd;
+  border-block-start: 3px solid var(--field-button); background: var(--field-bar);
+  padding: .66rem .75rem; color: var(--field-bar-muted);
 }
-:root[data-ujn-theme=endfield] .ujn-page .room-info strong { color: white; font-size: .86rem; }
-:root[data-ujn-theme=endfield] .ujn-page .room-info span { color: #dcdddf; }
-:root[data-ujn-theme=endfield] .ujn-page .room-info .ujn-icon { color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .ujn-page .room-info strong { color: var(--field-bar-text); font-size: .86rem; }
+:root[data-ujn-theme=endfield] .ujn-page .room-info span { color: var(--field-bar-muted); }
+:root[data-ujn-theme=endfield] .ujn-page .room-info .ujn-icon { color: var(--field-bar-action); }
 :root[data-ujn-theme=endfield] .ujn-page .shelves .shelf-help { border-radius: 3px; border-left: 3px solid var(--field-button); }
 :root[data-ujn-theme=endfield] .ujn-page .shelf-level article { border: 1px solid var(--ujn-border); border-radius: 3px; }
 :root[data-ujn-theme=endfield] .ujn-page .shelf-level article:is([aria-current=location],:has(:target)) {
@@ -109,15 +109,15 @@
 :root[data-ujn-theme=endfield] .ujn-page .ujn-offline .pack-size,
 :root[data-ujn-theme=endfield] .grade-dialog .grade-metrics {
   padding: .7rem .2rem; border: 0; border-radius: 3px;
-  color: white; background: var(--field-lines),var(--field-night);
+  color: var(--field-bar-text); background: var(--field-bar);
 }
-:root[data-ujn-theme=endfield] .ujn-page .pack-size > div + div { border-color: #ffffff30; }
-:root[data-ujn-theme=endfield] .ujn-page .pack-size dt, :root[data-ujn-theme=endfield] .grade-dialog .grade-metrics > * { color: #dcdddf; font-size: .7rem; }
+:root[data-ujn-theme=endfield] .ujn-page .pack-size > div + div { border-color: var(--field-bar-edge); }
+:root[data-ujn-theme=endfield] .ujn-page .pack-size dt, :root[data-ujn-theme=endfield] .grade-dialog .grade-metrics > * { color: var(--field-bar-muted); font-size: .7rem; }
 :root[data-ujn-theme=endfield] .ujn-page .pack-size dd, :root[data-ujn-theme=endfield] .grade-dialog .grade-metrics :is(b,strong) {
-  color: #fff; font-size: clamp(.82rem,4vw,.98rem); font-weight: 680;
+  color: var(--field-bar-text); font-size: clamp(.82rem,4vw,.98rem); font-weight: 680;
 }
 :root[data-ujn-theme=endfield] .ujn-page .pack-size > div:first-child dd, :root[data-ujn-theme=endfield] .grade-dialog .grade-metrics > :first-child :is(strong,b) {
-  color: var(--field-yellow);
+  color: var(--field-bar-action);
 }
 :root[data-ujn-theme=endfield] .ujn-page .ujn-offline .pack-size dd span { color: inherit; }
 :root[data-ujn-theme=endfield] .ujn-page .install-panel .install-icon { border-radius: 2px; background: var(--field-track),var(--ujn-soft); }
@@ -156,12 +156,12 @@
 }
 :root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) {
   border-color: var(--field-button); box-shadow: none;
-  color: #fff; background: var(--field-lines),var(--field-night);
+  color: var(--field-bar-text); background: var(--field-bar);
 }
-:root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) a { color: white; }
-:root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) span { color: #dedede; }
+:root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) a { color: var(--field-bar-text); }
+:root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) span { color: var(--field-bar-muted); }
 :root[data-ujn-theme=endfield] .ujn-page .support-hero .support-numbers > :is(.current,:only-child) .ujn-copy-phone {
-  color: var(--field-yellow); background: #ffffff0d; border-radius: 3px;
+  color: var(--field-bar-action); background: #ffffff0d; border-radius: 3px;
 }
 :root[data-ujn-theme=endfield] .ujn-page .support-numbers a { min-height: 44px; font-weight: 680; }
 :root[data-ujn-theme=endfield] .ujn-page .support-steps li::before {

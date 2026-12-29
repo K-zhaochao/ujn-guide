@@ -1,21 +1,21 @@
 /* 手机导航沿用整棵栏目树。栏目链接与展开子目录的按钮分开显示。 */
 :root[data-ujn-theme=endfield] .md-sidebar--primary [data-campus-component=MobileMenu] .menu-brand {
-  background: var(--field-lines),var(--field-night);
-  color: white; padding: max(10px,env(safe-area-inset-top)) 14px 10px 18px;
+  background: var(--field-bar);
+  color: var(--field-bar-text); padding: max(10px,env(safe-area-inset-top)) 14px 10px 18px;
   border-bottom: 2px solid var(--field-yellow);
 }
-:root[data-ujn-theme=endfield] [data-campus-component=MobileMenu] .menu-brand a { color: white; font-size: 18px; }
+:root[data-ujn-theme=endfield] [data-campus-component=MobileMenu] .menu-brand a { color: var(--field-bar-text); font-size: 18px; }
 :root[data-ujn-theme=endfield] .menu-brand .el-button.is-text {
-  width: 44px; height: 44px; border-radius: 50%; color: white;
-  box-shadow: inset 0 0 0 1px #ffffff50;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--field-bar-text);
+  box-shadow: inset 0 0 0 1px var(--field-bar-edge);
 }
 :root[data-ujn-theme=endfield] .menu-brand .el-button.is-text:is(:hover,:focus-visible) {
-  color: var(--field-yellow); background: #ffffff12; outline-color: var(--field-yellow);
+  color: var(--field-bar-action); background: var(--field-bar-hover); outline-color: currentColor;
 }
 :root[data-ujn-theme=endfield] .menu-find { margin: 14px 15px 10px; }
 :root[data-ujn-theme=endfield] .menu-find .el-input__wrapper { border: 1px solid var(--field-edge); }
 :root[data-ujn-theme=endfield] .menu-parent { margin: 0 13px 8px; padding: 3px; background: var(--ujn-soft); }
-:root[data-ujn-theme=endfield] .menu-parent .el-button { background: var(--field-lines),var(--field-night); color: white; }
+:root[data-ujn-theme=endfield] .menu-parent .el-button { background: var(--field-bar); color: var(--field-bar-text); }
 :root[data-ujn-theme=endfield] .menu-scroll .menu-tree li.menu-heading {
   min-height: 42px; border-bottom: 0; padding-inline: .26rem;
 }
@@ -39,16 +39,8 @@
 :root[data-ujn-theme=endfield] .menu-tree li .el-button:not(.group):hover {
   background: radial-gradient(circle, var(--ujn-selected) 15px, transparent 16px); color: var(--ujn-on-selected);
 }
-:root[data-ujn-theme=endfield] .menu-scroll .menu-tools { margin-top: 18px; border-top: 0; padding: 0; }
-:root[data-ujn-theme=endfield] .menu-tools strong { font-size: 15px; color: var(--ujn-head); }
-:root[data-ujn-theme=endfield] .menu-tools div { gap: 1px; padding: 1px; background: var(--ujn-border); margin-top: 9px; }
-:root[data-ujn-theme=endfield] .menu-tools div a {
-  padding: 7px 11px; justify-content: space-between;
-  background: var(--ujn-surface); min-height: 48px; font-size: 15px;
-}
-:root[data-ujn-theme=endfield] .menu-tools div a::after { content: "↗" / ""; color: var(--ujn-muted); }
 :root[data-ujn-theme=endfield] .md-header .md-header__button:is([for=__drawer],[data-ujn-menu]) { border-radius: 50%; }
-:root[data-ujn-theme=endfield] .md-header .ujn-icon-button:focus-visible { outline-color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .md-header .ujn-icon-button:focus-visible { outline-color: var(--field-bar-action); }
 :root[data-ujn-theme=endfield] .md-header .ujn-header-saved::after,
 :root[data-ujn-theme=endfield] .ujn-dock button.has-saved::after { border-radius: 1px; rotate: 45deg; }
 :root[data-ujn-theme=endfield] .ujn-notice {
@@ -69,15 +61,7 @@
   }
 }
 @media screen and (min-width: 76.25em) {
-  :root[data-ujn-theme=endfield] .md-sidebar--primary .md-nav__item .md-nav__link {
-    transition: background-color .16s ease, color .16s ease;
-    line-height: 1.52;
-  }
-  :root[data-ujn-theme=endfield] .md-sidebar--primary .md-nav__link:hover { background: var(--ujn-soft); }
-  :root[data-ujn-theme=endfield] .md-sidebar--primary .md-nav__list .md-nav__link.md-nav__link--active {
-    background: var(--ujn-selected); color: var(--ujn-on-selected); border-radius: 3px;
-    box-shadow: none;
-  }
+  :root[data-ujn-theme=endfield] .ujn-related a { transition: background-color .16s ease, color .16s ease; }
   :root[data-ujn-theme=endfield] .md-sidebar--secondary .md-nav--secondary > .md-nav__list { border-left: 1px solid var(--ujn-border); }
   :root[data-ujn-theme=endfield] .md-sidebar--secondary .md-nav__link { padding-left: 13px; }
   :root[data-ujn-theme=endfield] .md-sidebar--secondary .md-nav__link--active { box-shadow: inset 3px 0 var(--field-button); font-weight: 650; }
@@ -94,19 +78,19 @@
 :root[data-ujn-theme=endfield] .md-header .md-search__overlay { background: #0c0d0db0; backdrop-filter: blur(7px); }
 :root[data-ujn-theme=endfield] .md-header .md-search .md-search__inner { background: var(--ujn-surface); }
 :root[data-ujn-theme=endfield] .md-search #pagefind-search-form {
-  background: var(--field-lines), var(--field-night);
-  color: white; border-bottom: 2px solid var(--field-button);
+  background: var(--field-bar);
+  color: var(--field-bar-text); border-bottom: 2px solid var(--field-button);
 }
-:root[data-ujn-theme=endfield] .md-search #pagefind-search-form :is(input,.md-search__icon,.ujn-search-close) { color: #fff; }
+:root[data-ujn-theme=endfield] .md-search #pagefind-search-form :is(input,.md-search__icon,.ujn-search-close) { color: var(--field-bar-text); }
 :root[data-ujn-theme=endfield] .md-search #pagefind-search-form input {
   font-family: var(--ujn-ui-font); font-weight: 500; background: none;
-  caret-color: var(--field-yellow);
+  caret-color: var(--field-bar-action);
 }
-:root[data-ujn-theme=endfield] .md-search #pagefind-search-form input::placeholder { color:#c6c6c6; opacity: 1; }
+:root[data-ujn-theme=endfield] .md-search #pagefind-search-form input::placeholder { color: var(--field-bar-muted); opacity: 1; }
 :root[data-ujn-theme=endfield] #pagefind-search-form .ujn-search-back,
 :root[data-ujn-theme=endfield] #pagefind-search-form #pagefind-search-clear { border-radius: 50%; }
-:root[data-ujn-theme=endfield] #pagefind-search-form .ujn-search-back { background: radial-gradient(circle,#ffffff16 17px,transparent 18px); }
-:root[data-ujn-theme=endfield] #pagefind-search-form button:is(:hover,:focus-visible) { color: var(--field-yellow); outline-color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] #pagefind-search-form .ujn-search-back { background: radial-gradient(circle,var(--field-bar-hover) 17px,transparent 18px); }
+:root[data-ujn-theme=endfield] #pagefind-search-form button:is(:hover,:focus-visible) { color: var(--field-bar-action); outline-color: var(--field-bar-action); }
 :root[data-ujn-theme=endfield] .md-search #pagefind-hot .md-search__hot-label {
   font: 700 16px/1.5 var(--ujn-ui-font);
   color: var(--ujn-head); display: flex; align-items: center; gap: 9px;
@@ -152,7 +136,7 @@
 :root[data-ujn-theme=endfield] .md-search .md-search-result__article--document .md-search-result__title { font-weight: 700; }
 :root[data-ujn-theme=endfield] .md-search .md-search-result__article--document .md-search-result__teaser { font: 400 15px/1.65 var(--field-paper); }
 @media screen and (min-width: 60em) {
-  :root[data-ujn-theme=endfield] #pagefind-search-form .ujn-search-close { background: #38393b; box-shadow: inset 0 0 0 1px #fff4; }
+  :root[data-ujn-theme=endfield] #pagefind-search-form .ujn-search-close { background: var(--ujn-soft); box-shadow: inset 0 0 0 1px var(--field-bar-edge); }
   :root[data-ujn-theme=endfield] #ujn-search .md-search__inner { box-shadow: 0 6px 30px #0004; }
 }
 @media screen and (max-width: 59.984375em) {

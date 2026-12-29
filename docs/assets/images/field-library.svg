@@ -1,5 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 320">
+<svg id="day" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 320">
   <title>济南大学主校区图书馆与广场雕塑</title>
+  <style>
+    /* 同一套建筑轮廓。浅色界面用 #day，其他引用保留夜景。 */
+    :root:target #sky stop:first-child, :root:target #shade stop { stop-color: #f5fbff; }
+    :root:target #sky stop:nth-child(2) { stop-color: #d6edff; }
+    :root:target #sky stop:last-child { stop-color: #95d0fd; }
+    :root:target #ridge { stroke: #417397; }
+    :root:target #glass stop:nth-child(1) { stop-color: #35608a; }
+    :root:target #glass stop:nth-child(2) { stop-color: #a2d9fd; }
+    :root:target #glass stop:nth-child(3) { stop-color: #66a0ca; }
+    :root:target #glass stop:last-child { stop-color: #365578; }
+    :root:target #concrete stop:nth-child(2) { stop-color: #fff; }
+    :root:target #concrete stop:last-child { stop-color: #e2ecf3; }
+    :root:target #pane path[stroke="#202324"] { stroke: #376186; }
+    :root:target #pane path[fill="#292d2e"] { fill: #457490; }
+    :root:target #hatch path { stroke: #94b4ce; }
+    :root:target .hill { fill: #b7d3e3; }
+    :root:target .plaza { fill: #dbeafa; }
+    :root:target .paving { stroke: #8ba9be; }
+  </style>
   <defs>
     <linearGradient id="sky" x1="0" x2="1" y1=".3" y2=".55">
       <stop stop-color="#1d1e1f"/><stop offset=".45" stop-color="#303233"/><stop offset="1" stop-color="#5b5e5e"/>
@@ -57,7 +76,7 @@
     <use xlink:href="#ridge" transform="translate(6 51)"/>
     <use xlink:href="#ridge" transform="translate(11 86)"/>
   </g>
-  <path fill="#313435" d="m55 244 152-29 69-31 29 3 107-52 198 72 105-29 67-18 38-31v157H55"/>
+  <path class="hill" fill="#313435" d="m55 244 152-29 69-31 29 3 107-52 198 72 105-29 67-18 38-31v157H55"/>
   <g opacity=".34" fill="none" stroke="#fff" stroke-width=".7">
     <path d="M254 65H800M365 42V277M655 10V294M251 142H792M762 33v269" stroke-dasharray="3 6"/>
     <use xlink:href="#cross" x="365" y="65"/><use xlink:href="#cross" x="762" y="33"/>
@@ -92,11 +111,11 @@
   <path stroke="#181b1d" stroke-width="5" d="M279 255 645 242m0 0 181 8"/>
   <path d="m279 251 126-4m116-5 123-4" stroke="#e1e2de" stroke-width="3"/>
   <!-- 广场 -->
-  <path fill="#1c1e1f" d="M0 264 632 246l188 8v66H0z"/>
+  <path class="plaza" fill="#1c1e1f" d="M0 264 632 246l188 8v66H0z"/>
   <path d="M274 265 648 251l172 12-212 3-119 6Z" fill="#636763"/>
   <path d="M419 240 507 236l56 40-221 5Z" fill="#868984"/>
   <path stroke="#303333" stroke-width="3" d="M408 247 516 243m-119 10 127-5m-140 11 148-5m-163 12 171-6m-182 12 191-6m-207 13 222-7"/>
-  <path d="m302 299 521-22m-115 1 104 4m-226-4 46 42m-261 0 59-35M251 292l381-15" stroke="#595e5e" stroke-width="1.5"/>
+  <path class="paving" d="m302 299 521-22m-115 1 104 4m-226-4 46 42m-261 0 59-35M251 292l381-15" stroke="#595e5e" stroke-width="1.5"/>
   <path d="M255 308 820 284v36H255Z" fill="url(#hatch)"/>
   <!-- 广场雕塑，保留明暗切面 -->
   <g transform="translate(696 41)">

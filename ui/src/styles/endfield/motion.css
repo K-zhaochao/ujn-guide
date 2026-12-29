@@ -35,7 +35,7 @@
   :root[data-ujn-theme=endfield] [data-field-slide]:not(.ujn-dock) { position: relative; }
   :root[data-ujn-theme=endfield] .ujn-dock[data-field-slide] {
     --glide-ink: var(--field-yellow);
-    --field-rest: #ededed; --field-active-text: var(--field-night);
+    --field-rest: var(--field-bar-text); --field-active-text: var(--field-night);
     --glide-radius: 999px;
   }
   /* 仅在滑块可见时接管底色。文字、焦点、点击区始终在原位。 */

@@ -58,6 +58,8 @@ describe('校区地图与我的收藏', () => {
   it('按真实片段加载、收藏，在同一页切换收藏也会重画地图', async () => {
     expect(current()).toBe('舜耕校区 · 文史楼');
     expect(get('[data-map-detail]').href).toContain('shungeng-campus/teaching-buildings/#_2');
+    expect(get('[data-map-detail] span').textContent).toBe('看详情');
+    expect(get('[data-map-detail]').getAttribute('aria-label')).toBe('看详情，舜耕校区文史楼');
     get('[data-save-page]').click();
     expect(get('[data-save-page]').getAttribute('aria-pressed')).toBe('true');
     get('[data-campus=main]').click();
@@ -65,6 +67,7 @@ describe('校区地图与我的收藏', () => {
     input.value = 'J10';
     input.dispatchEvent(new Event('input'));
     expect(current()).toBe('主校区 · 第10教学楼');
+    expect(get('[data-map-detail] span').textContent).toBe('找教室');
     expect(location.hash).toBe('#main-t10');
     expect(get('[data-save-page]').getAttribute('aria-pressed')).toBe('false');
     get('[data-save-page]').click();

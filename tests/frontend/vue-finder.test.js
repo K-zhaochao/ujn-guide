@@ -79,6 +79,38 @@ afterEach(() => {
 });
 
 describe('Vue 地点通', () => {
+  it('全部直接显示两个校区，检索或切换校区时只保留当前结果，清除和断网能还原卡片', async () => {
+    const page = article('site-guide');
+    const cards = get('[data-place-directory]');
+    cards.innerHTML = '<a class="place-open" href="main-campus/teaching-1/">主校区</a>' +
+      '<a class="place-open" href="shungeng-campus/library/">舜耕校区</a>';
+    const first = get('.place-open');
+    expect(await mountFinder(page, get('[data-ujn-finder]'), finder)).toBe(true);
+    await update();
+    expect(cards.hidden).toBe(false);
+    expect(get('.finder-info').textContent).toContain('共 2 处地点');
+    expect(fetch).not.toHaveBeenCalled();
+    input().focus();
+    press('Enter');
+    expect(document.activeElement).toBe(first);
+    fetch.mockRejectedValueOnce(new Error('offline'));
+    await click('[data-scope="舜耕校区"]');
+    expect(cards.hidden).toBe(false);
+    expect(get('.finder-retry')).toBeTruthy();
+    await click('.finder-retry button');
+    expect(cards.hidden).toBe(true);
+    expect(get('.finder-place')).toBeTruthy();
+    await click('[data-scope=""]');
+    expect(cards.hidden).toBe(false);
+    await type('十教');
+    expect(cards.hidden).toBe(true);
+    await click('[data-clear]');
+    expect(cards.hidden).toBe(false);
+    expect(get('.place-open')).toBe(first);
+    expect(get('.finder-place')).toBeNull();
+    expect(get('[data-finder-browse]').hidden).toBe(true);
+  });
+
   it('横滑、按方向键和点击共用校区选项，不拦截纵向、捏合和边缘手势', async () => {
     await open();
     const selected = () => get('.finder-scopes [aria-pressed=true]');

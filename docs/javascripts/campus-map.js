@@ -113,7 +113,7 @@ export async function mount(root, createControls) {
   function updateDetail() {
     const indoor = active.id === 'main-t10';
     const target = indoor && roomQuery(term);
-    const text = indoor ? '找教室' : '看实拍';
+    const text = indoor ? '找教室' : active.photo ? '看实拍' : '看详情';
     detail.href = active.detail + (target ? '#' + target.fragment : '');
     const label = detail.querySelector('span');
     if (label) label.textContent = text;

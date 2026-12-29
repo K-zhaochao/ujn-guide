@@ -84,14 +84,14 @@ listen(window, 'popstate', close);
                     :aria-pressed="theme === t.id" @click="set({ theme: t.id })">
               <span class="theme-sample" aria-hidden="true">
                 <svg viewBox="0 0 170 59" fill="none">
-                  <g v-if="t.id === 'endfield'">
-                    <rect width="170" height="59" fill="#232426"/>
+                  <g v-if="t.id === 'endfield'" class="sample-field">
+                    <rect width="170" height="59" fill="var(--sample-sky)"/>
                     <path d="M13 13h5m2 0h3m2 0h19" stroke="#fffa00" stroke-width="2"/>
-                    <path d="M12 23h47m-47 9h31" stroke="#f4f4f4" stroke-width="4"/>
+                    <path d="M12 23h47m-47 9h31" stroke="var(--sample-ink)" stroke-width="4"/>
                     <rect x="12" y="41" width="33" height="9" fill="#fffa00" rx="1"/>
                     <path d="m65 22 67-13 30 9-1 4-31-7-63 12Z" fill="#d5d5d5"/>
                     <path d="m68 49 64-6 28 4v-4l-28-5-64 8Zm3-19 59-11 30 7" stroke="#a2a2a2"/>
-                    <path d="M73 27v18m7-19v18m8-20v20m7-21v20m19-23v21m7-23v22m7-23v23m8-22v22m5-21v22" stroke="#ddd" stroke-width="3"/>
+                    <path d="M73 27v18m7-19v18m8-20v20m7-21v20m19-23v21m7-23v22m7-23v23m8-22v22m5-21v22" stroke="var(--sample-glass)" stroke-width="3"/>
                     <path d="M152 50c-1-15-12-18-1-29-2 12 8 13 3 29" fill="#fffa00"/>
                   </g>
                   <g v-else-if="t.id === 'agenda'">
@@ -199,6 +199,8 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 .campus-settings small { display: block; color: var(--ujn-muted); font-size: 12.5px; line-height: 1.55; }
 .campus-settings .theme-grid small { margin-inline: 6px; }
 .theme-sample svg { display: block; width: 100%; border-radius: 6px; }
+.sample-field { --sample-sky: #e6f6ff; --sample-ink: #172534; --sample-glass: #5986ab; }
+body[data-md-color-scheme=slate] .sample-field { --sample-sky: #232426; --sample-ink: #f4f4f4; --sample-glass: #ddd; }
 .campus-settings .mode-switch { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 17px 0; }
 .campus-settings .mode-switch [role=group] { display: flex; gap: 2px; padding: 3px; background: var(--ujn-panel); border-radius: 9px; }
 .campus-settings .mode-switch .el-button { font-size: 14px; font-weight: 500; height: 40px; padding-inline: 14px; margin: 0; border-radius: var(--ujn-radius-sm); color: var(--ujn-muted); }

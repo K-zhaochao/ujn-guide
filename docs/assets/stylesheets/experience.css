@@ -59,11 +59,21 @@
 .md-main { background: var(--ujn-page-bg); }
 .md-main__inner { margin-top: 1rem; }
 .md-content__inner { margin-top: 0; }
+.ujn-related { display: none; }
 .md-content__inner:has(.ujn-page:not(.ujn-page--home)) { padding: clamp(.85rem, 1.6vw, 1.35rem); border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); background: var(--ujn-surface); box-shadow: var(--ujn-card-shadow); }
 @media (min-width: 76.25em) {
   .md-grid { max-width: min(64rem, 94%); }
-  /* Keep useful section navigation, not a reserved column for a top-level leaf. */
-  .md-sidebar--primary:not(:has(.md-nav__item--active.md-nav__item--nested)) { display: none; }
+  /* 栏目首页和独立工具直接使用正文。长文章有章节时仍能使用右边的本页目录。 */
+  .md-sidebar--primary:not(:has(.md-nav__item--active.md-nav__item--nested)),
+  .md-sidebar--primary:not(:has(.ujn-related)),
+  .md-sidebar--primary .md-nav--primary { display: none; }
+  .md-main__inner:has(.ujn-page--hub:is([data-page-section=green-book],[data-page-section=rules])) .md-sidebar--secondary { display: none; }
+  .md-main__inner:not(:has(.ujn-related)):has(.ujn-page:not(.ujn-page--home,.ujn-page--gallery,.ujn-page--updates)) {
+    max-width: min(59rem, 94%);
+  }
+  .md-main__inner:not(:has(.ujn-related)) .md-content__inner:has(.ujn-page:is(.ujn-page--reading,.ujn-page--place,.ujn-page--community):not(:has(.ujn-map))) {
+    max-width: 46rem; margin-inline: auto;
+  }
   /* A lone heading anchor isn't a useful table of contents; preserve multi-level TOCs. */
   .md-sidebar--secondary:not(:has(.md-nav__list .md-nav__list)):not(:has(.md-nav__item ~ .md-nav__item)) { display: none; }
 }
@@ -129,6 +139,9 @@ div.ujn-math math { min-width: max-content; margin-inline: auto; }
 .ujn-page--reading > p { text-wrap: pretty; }
 /* 即时导航写入历史记录后 :target 可能消失，二次定位仍要给固定页头留出空间。 */
 .ujn-page :is(h1, h2, h3, h4, h5, h6, a)[id]:not(:target) { scroll-margin-top: 3.4rem; }
+@media (min-width: 76.25em) {
+  .ujn-page.ujn-page--place > h2[id] { scroll-margin-top: 4.3rem; }
+}
 .md-typeset .ujn-page > .md-tags:not(:has(a)) { display: none; }
 .md-typeset .ujn-page--tool > h1 { margin-block: .55rem .75rem; }
 .ujn-page--tool [type="number"] { font-variant-numeric: tabular-nums; }
@@ -387,7 +400,13 @@ html:has(body[data-md-color-scheme="slate"]) {
 }
 
 /* 电话大全和地点通。保留页面原有的分类链接，脚本异常时仍可浏览。 */
-[data-ujn-finder] { font: .76rem/1.6 var(--ujn-ui-font); color: var(--ujn-ink); }
+/* 查找页的操作与短标题同排。从其他列表进入时仍保留原来的返回链接。 */
+.ujn-page--hub:has(> [data-ujn-finder]) > .ujn-context:not(:has([data-list-return])) {
+  position: relative; float: right; z-index: 1; margin: .34rem 0 0;
+}
+.ujn-page--hub:has(> [data-ujn-finder]) > .ujn-context:not(:has([data-list-return])) > a:only-of-type { display: none; }
+.ujn-page--hub:has(> [data-ujn-finder]) > h1 { min-height: 46px; margin: .34rem 0 .6rem; padding-block: 5px; }
+[data-ujn-finder] { clear: both; font: .76rem/1.6 var(--ujn-ui-font); color: var(--ujn-ink); }
 .ujn-switch { display: inline-flex; gap: .1rem; padding: .18rem; border-radius: var(--ujn-edge); background: var(--ujn-page-bg); }
 .ujn-page .ujn-switch button {
   padding-inline: .75rem;
@@ -540,6 +559,76 @@ html:has(body[data-md-color-scheme="slate"]) {
   .ujn-contact { padding-block: .12rem; }
 }
 
+/* 双校区总览。地点和定位是两个独立链接，键盘、触屏及无脚本都能直接进入。 */
+[data-place-directory] { container-type: inline-size; }
+.md-typeset [data-place-directory] h2 {
+  display: flex; align-items: center; gap: .55rem;
+  margin: 1.3rem 0 .55rem; color: var(--ujn-head); font-size: 1rem; font-weight: 700;
+}
+.md-typeset [data-place-directory] h2::after {
+  content: ""; flex: 1; height: 1px; background: var(--ujn-border);
+}
+.md-typeset [data-place-directory] h2 small {
+  order: 1; color: var(--ujn-muted); opacity: 1; font-size: .68rem; font-weight: 500;
+}
+.md-typeset [data-place-directory] ul {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: .55rem; list-style: none; margin: 0; padding: 0;
+}
+.md-typeset [data-place-directory] ul > li {
+  display: flex; align-items: center; min-width: 0; margin: 0; padding: 0;
+  border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); background: var(--ujn-surface);
+}
+[data-place-directory] svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.ujn-page [data-place-directory] a { scroll-margin-block: 5rem; border-radius: var(--ujn-field); }
+[data-place-directory] .place-open {
+  display: grid; flex: 1; min-width: 0; align-self: stretch; align-content: center;
+  grid-template-columns: 76px minmax(0,1fr); grid-template-rows: auto auto; gap: 3px .56rem;
+  padding: .44rem; line-height: 1.4;
+}
+[data-place-directory] .place-open span {
+  grid-row: 1 / 3; display: grid; align-self: center; place-items: center; border-radius: var(--ujn-field);
+  overflow: hidden; aspect-ratio: 4/3; background: var(--ujn-soft); color: var(--ujn-muted);
+}
+.md-typeset .place-open img { width: 100%; height: 100%; min-height: 0; object-fit: cover; margin: 0; }
+.place-open .place-inset { position: relative; }
+.md-typeset .place-inset img {
+  position: absolute; top: 50%; left: 50%; width: 450%; height: auto; max-width: none;
+}
+.place-inset::after {
+  content: ""; position: relative; width: 14px; height: 14px; border: 3px solid white;
+  border-radius: 50%; background: #195ad3; box-shadow: 0 0 0 6px #1359d52e, 0 1px 5px #17214b70;
+}
+.md-typeset .place-open strong { align-self: end; font-size: .78rem; font-weight: 650; color: var(--ujn-head); text-wrap: balance; }
+.md-typeset .place-open small { font-size: .65rem; color: var(--ujn-muted); opacity: 1; }
+.ujn-page .place-locate {
+  display: flex; flex: none; align-items: center; justify-content: center; flex-direction: column;
+  gap: 3px; min-width: 44px; min-height: 44px; margin-right: .4rem;
+  font-size: .62rem; font-weight: 550; line-height: 1.25; color: var(--ujn-action); background: var(--ujn-soft);
+}
+.place-locate svg { width: .89rem; height: .89rem; }
+[data-place-directory] li:is(:hover, :focus-within) { border-color: var(--ujn-ring); }
+.place-open:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .16em; }
+.place-locate:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px currentColor; }
+@container (max-width: 550px) {
+  .md-typeset [data-place-directory] ul { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .46rem; }
+  [data-place-directory] .place-open { grid-template-columns: 60px minmax(0,1fr); }
+}
+@container (max-width: 455px) {
+  .md-typeset [data-place-directory] li { position: relative; }
+  .ujn-page [data-place-directory] .place-open {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto;
+    padding: 5px; gap: 1px; align-content: start;
+  }
+  [data-place-directory] .place-open span { grid-row: 1; aspect-ratio: 2/1; width: 100%; max-height: 108px; }
+  .md-typeset .place-open strong { margin: 5px 46px 0 4px; font-size: .74rem; }
+  .md-typeset .place-open small { margin: 0 46px 4px 4px; }
+  .ujn-page .place-locate { position: absolute; margin: 0; right: 4px; bottom: 5px; }
+  @media (max-height: 680px) {
+    [data-place-directory] .place-open span { max-height: clamp(52px, 100svh - 592px, 88px); }
+  }
+}
+
 /* 入口仅加载轻量示意图。用户点击后再打开实际校区地图或第三方漫游。 */
 .ujn-page .ujn-tour-link {
   display: inline-flex;
@@ -551,7 +640,10 @@ html:has(body[data-md-color-scheme="slate"]) {
 }
 .ujn-tour-link svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .ujn-tour-link:hover { text-decoration: underline; text-underline-offset: .2em; }
-.ujn-map-entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.ujn-map-entries {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.38rem, 1.25vw, .72rem); margin-block: .52rem 0;
+}
 .ujn-page :is(.ujn-tour, .ujn-map-card) {
   position: relative;
   isolation: isolate;
@@ -560,7 +652,6 @@ html:has(body[data-md-color-scheme="slate"]) {
   align-items: flex-start;
   justify-content: center;
   gap: .25rem;
-  margin-top: 1rem;
   padding: .85rem 40% .85rem .85rem;
   overflow: hidden;
   border: 1px solid var(--ujn-border);
@@ -595,20 +686,36 @@ html:has(body[data-md-color-scheme="slate"]) {
 .ujn-tour__action span { margin-left: .12rem; }
 .ujn-page :is(.ujn-tour, .ujn-map-card):is(:hover, :focus-visible) { border-color: var(--ujn-teal); }
 :is(.ujn-tour, .ujn-map-card):is(:hover, :focus-visible) .ujn-tour__action { text-decoration: underline; text-underline-offset: .2em; }
-@media (max-width: 680px) {
-  .ujn-map-entries { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .ujn-map-entries a + a { margin-top: .52rem; }
-  .ujn-page :is(.ujn-tour, .ujn-map-card) { padding: .8rem 40% .8rem .75rem; }
-  :is(.ujn-tour, .ujn-map-card)::before { left: 51%; }
-  .ujn-tour__title strong { font-size: .84rem; }
-  .ujn-tour__intro { display: none; }
+@media (max-width: 680px), (max-height: 480px) {
+  .ujn-page .ujn-map-entries > a { min-height: 64px; padding: .45rem .52rem; }
+  .ujn-map-entries a::before { left: 51%; mask-image: linear-gradient(108deg,transparent 10%,#000 94%); }
+  .ujn-tour__title { flex-direction: column; align-items: flex-start; gap: .26rem; }
+  .ujn-tour__title strong { font-size: clamp(14px,4vw,16px); }
+  .ujn-tour__title span { padding: 0 .2rem; }
+  .ujn-tour__intro, .ujn-tour__action { display: none; }
+  .md-typeset [data-place-directory] h2 { margin: .73rem 0 .38rem; font-size: .9rem; }
+  .ujn-page .campus-finder .finder-choices { margin-top: .21rem; }
+  .ujn-page .finder-overview .finder-info p { margin: 0; }
 }
 @media (max-width: 374px) {
   [data-ujn-finder="place"] .ujn-finder__picks { column-gap: .2rem; }
   [data-ujn-finder="place"] .ujn-finder__picks button { min-width: 44px; padding-inline: .3rem; }
-  .ujn-page :is(.ujn-tour, .ujn-map-card) { padding-right: 32%; }
-  :is(.ujn-tour, .ujn-map-card)::before { left: 57%; }
-  .ujn-tour__title { gap: .3rem; }
+  .ujn-map-entries a::before { left: 57%; }
+}
+@media (max-width: 680px) and (max-height: 640px), (max-height: 480px) {
+  .ujn-page--hub:has(> [data-ujn-finder]) > .ujn-context:not(:has([data-list-return])) { margin-top: 0; }
+  .md-typeset .ujn-page--hub:has(> [data-ujn-finder]) > h1 { min-height: 44px; margin: 0 0 6px; }
+  .ujn-page .campus-finder .finder-scopes { margin-bottom: 6px; }
+  .ujn-map-entries { margin-top: 5px; }
+  .ujn-page .ujn-map-entries > a { min-height: 46px; padding-block: 2px; }
+  .ujn-map-entries .ujn-tour__title { line-height: 1.2; gap: 2px; }
+  .md-typeset [data-place-directory] h2 { margin: 5px 0 4px; }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  .ujn-map-entries { margin-top: 2px; }
+  .ujn-page .ujn-map-entries > a { min-height: 44px; padding-block: 1px; }
+  .md-typeset [data-place-directory] h2 { margin: 3px 0; }
+  [data-place-directory] .place-open { grid-template-columns: 60px minmax(0,1fr); gap: 3px 9px; padding: .32rem; }
 }
 
 /* 两校区的地点列表。每项只有一个原生链接，图标、名称与简注都能点。 */
@@ -1135,6 +1242,11 @@ html.glightbox-open { overflow: initial; height: 100%; }
     border: 1px solid var(--ujn-border);
   }
   button.md-top svg { width: 22px; height: 22px; margin: 0; }
+  .md-header .ujn-header-actions > button.md-top.md-icon {
+    position: static; transform: none; margin: 0; width: 44px; height: 44px;
+    color: inherit; background: transparent; border: 0; border-radius: var(--ujn-field); box-shadow: none;
+  }
+  .ujn-header-actions button.md-top[hidden] { display: none; }
 }
 .ujn-page--reading[data-page-section="rules"] > p { white-space: pre-line; }
 

@@ -78,6 +78,9 @@ export function finderSource(root) {
   const map = root.parentElement.querySelector('.ujn-map-card');
   // 保留静态链接供无脚本访问、索引生成和断网回退。地址沿用原文，避免维护两份。
   const fallback = root.parentElement.querySelector('[data-finder-browse]');
+  const directory = root.parentElement.querySelector('[data-place-directory]');
+  const count = directory?.querySelectorAll('.place-open').length;
+  const overviewLabel = count ? '共 ' + count + ' 处地点' : '两个校区一起查';
   const campuses = isPhone ? [] : [...fallback?.querySelectorAll('a[href]') || []];
   const input = root.querySelector('input');
   const scopes = [...root.querySelectorAll('[data-scope]')].map(node => {
@@ -89,7 +92,7 @@ export function finderSource(root) {
   const picks = [...root.querySelectorAll('.ujn-finder__picks button')].map(node => node.textContent.trim());
   if (!input || !scopes.length || (isPhone && (!panel || !window.UJNDirectory))) return null;
   return {
-    kind, isPhone, batch, tour, map, scopes, picks, fallback,
+    kind, isPhone, batch, tour, map, scopes, picks, fallback, directory, overviewLabel,
     linkedFilter(hash = location.hash) {
       const query = !isPhone && shortcuts.get(hash);
       const key = query ? 'main-campus' : hash.slice(1);
@@ -116,7 +119,7 @@ export function mount(root) {
   const source = finderSource(root);
   if (!source) return;
   root.dataset.ready = 'true';
-  const { kind, isPhone, tour, map, fallback } = source;
+  const { kind, isPhone, tour, map, fallback, directory } = source;
   const shelf = source.connect();
   const input = root.querySelector('input');
   const clear = root.querySelector('[data-clear]');
@@ -155,8 +158,9 @@ export function mount(root) {
     more.hidden = true;
     list.replaceChildren();
     if (fallback) fallback.hidden = true;
+    if (directory) directory.hidden = Boolean(query || scope);
     if (!query && !scope) {
-      status.textContent = isPhone ? '试试「文学院 教学」或校内短号「69000」。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
+      status.textContent = isPhone ? '试试「文学院 教学」或校内短号「69000」。' : source.overviewLabel;
       return;
     }
     // 漫游卡片紧接搜索框，不重复插入结果，也无需等待地点索引。
@@ -178,6 +182,7 @@ export function mount(root) {
     } catch {
       if (current !== version) return;
       if (fallback) fallback.hidden = false;
+      if (directory) directory.hidden = false;
       status.textContent = '暂时无法查找，请重新输入或使用下方分类。';
     }
   }
@@ -191,6 +196,7 @@ export function mount(root) {
         if (scope === '舜耕校区') map?.focus();
         else tour.focus();
       }
+      else if (directory && !directory.hidden) directory.querySelector('.place-open')?.focus();
       else list.querySelector('a[href^="tel:"], li > a:not(.ujn-finder__group)')?.focus();
     }
   });

@@ -1,0 +1,29 @@
+{# 宽屏只显示同组直达链接。保留 Material 的栏目树供抽屉、导航搜索和无脚本手机使用。 #}
+{% if related %}
+  <nav class="ujn-related" aria-label="{{ related.title | e }}" data-pagefind-ignore>
+    <strong>{{ related.title | e }}</strong>
+    <ul>
+      {% for link in related.links %}
+        <li><a href="{{ link.url | url }}"{% if link.current %} aria-current="page"{% endif %}
+          {% if link.name != link.full %}title="{{ link.full | e }}" aria-label="{{ link.full | e }}"{% endif %}>{{ link.name | e }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% import "partials/nav-item.html" as item with context %}
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="{{ lang.t('nav') }}" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}"
+       class="md-nav__button md-logo" aria-label="{{ config.site_name | e }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ config.site_name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">{% include "partials/source.html" %}</div>
+  {% endif %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}{{ item.render(nav_item, "__nav_" ~ loop.index, 1) }}{% endfor %}
+  </ul>
+</nav>

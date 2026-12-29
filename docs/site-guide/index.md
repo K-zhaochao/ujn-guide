@@ -42,6 +42,8 @@ tags:
 </a>
 </div>
 
+<div data-place-directory data-pagefind-ignore></div>
+
 <div data-reading-top data-pagefind-ignore hidden></div>
 
 <div class="ujn-place-list ujn-browse" data-finder-browse="place" markdown>

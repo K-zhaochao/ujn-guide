@@ -31,6 +31,13 @@
 :root[data-ujn-theme=endfield] .campus-settings .mode-switch [role=group] {
   background-color: var(--ujn-soft);
 }
+:root[data-ujn-theme=endfield] body:not([data-md-color-scheme=slate]) .ujn-page .ujn-switch {
+  --field-active: var(--field-yellow);
+  --field-active-text: var(--field-night);
+}
+:root[data-ujn-theme=endfield] body:not([data-md-color-scheme=slate]) .ujn-page .ujn-switch > [aria-pressed=true] {
+  box-shadow: inset 0 -3px var(--field-night);
+}
 :root[data-ujn-theme=endfield] :is(.ujn-page,.ujn-dialog,.md-search) .el-input__wrapper {
   min-height: 46px;
   background: var(--ujn-surface);

@@ -11,31 +11,31 @@
     padding: 9px 13px;
     margin: -1px -1px 0;
     border-radius: 4px 4px 0 0;
-    background: var(--field-lines),var(--field-night);
-    color: white;
+    background: var(--field-bar);
+    color: var(--field-bar-text);
   }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-header [data-week-label] {
-    display: block; font-size: 18px; line-height: 1.4; font-weight: 700; color: white;
+    display: block; font-size: 18px; line-height: 1.4; font-weight: 700; color: var(--field-bar-text);
   }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-header [data-week-dates],
   :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump > span {
-    color: #c6c7c9; font-size: 13px; font-variation-settings: "wdth" 112;
+    color: var(--field-bar-muted); font-size: 13px; font-variation-settings: "wdth" 112;
   }
   :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump select:not([multiple],[size]) {
     min-height: 44px;
-    color: white; background-color: transparent;
+    color: var(--field-bar-text); background-color: transparent;
     border: 0; font-size: 18px; font-weight: 660;
   }
   :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump select option { background: var(--ujn-surface); color: var(--ujn-ink); }
-  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump::after { color: var(--field-yellow); }
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump::after { color: var(--field-bar-action); }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header button.ujn-icon-button,
   :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch > .el-button {
     display: grid; place-items: center;
     width: 44px; min-width: 44px; height: 44px;
     padding: 0;
     background: #ffffff09;
-    border: 1px solid #ffffff68; border-radius: 50%;
-    color: white; transition: background-color .18s, border-color .18s;
+    border: 1px solid var(--field-bar-edge); border-radius: 50%;
+    color: var(--field-bar-text); transition: background-color .18s, border-color .18s;
   }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header button:enabled:is(:hover,:focus-visible),
   :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch > .el-button:enabled:is(:hover,:focus-visible) {
@@ -114,7 +114,7 @@
     min-height: 44px; font-size: 14px;
   }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-day-heading {
-    background: var(--field-lines),var(--field-night); color: white;
+    background: var(--field-bar); color: var(--field-bar-text);
     border-radius: 3px;
   }
   :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-day-heading > * { color: inherit; }
@@ -259,12 +259,12 @@
   opacity: .13;
 }
 :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active {
-  color: #fff;
-  background: var(--field-lines), #252628;
+  color: var(--field-bar-text);
+  background: var(--field-bar);
   box-shadow: inset 0 0 0 1px #ffffff24;
 }
-:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .summary-text :is(.summary-label,small,.ujn-agenda-place) { color: #e1e2e3; }
-:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .ujn-agenda-countdown { color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .summary-text :is(.summary-label,small,.ujn-agenda-place) { color: var(--field-bar-muted); }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .ujn-agenda-countdown { color: var(--field-bar-action); }
 :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active::after {
   height: 3px; background: var(--field-yellow); opacity: 1;
 }
@@ -283,6 +283,9 @@
 }
 :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick [data-quick=all]:not(:is(:hover,:active,:focus-visible)) {
   color: var(--ujn-on-selected); background: var(--field-track),var(--ujn-selected); box-shadow: none;
+}
+:root[data-ujn-theme=endfield] body:not([data-md-color-scheme=slate]) .ujn-page--home .ujn-home-quick [data-quick=all]:not(:is(:hover,:active,:focus-visible)) {
+  color: var(--ujn-head); background: var(--field-tint); box-shadow: inset 0 0 0 1px #ede295;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active::after { transition: width .5s var(--field-ease); }

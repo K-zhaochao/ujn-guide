@@ -32,7 +32,6 @@ export function menuData(root) {
     }
   }
   visit(entries);
-  const tools = [];
   for (const [group, links] of Object.entries(destinations)) {
     for (const [title, url] of links) {
       const href = siteURL(url);
@@ -40,12 +39,14 @@ export function menuData(root) {
       const extra = { key: 'extra-' + url, href, title, path: label, terms: [title], children: [] };
       if (index.has(href)) index.get(href).terms.push(title);
       else index.set(href, extra);
-      if (group === '首页') tools.push(extra);
+      if (url === 'tools/' && !entries.some(item => item.href === href)) {
+        entries.push({ ...extra, current: href === location.href.split('#')[0] });
+      }
     }
   }
   const all = Array.from(index.values(), item => ({ ...item,
     label: normalize(item.title), keywords: normalize([item.path, ...item.terms].join(' ')) }));
-  return { entries, tools, all };
+  return { entries, all };
 }
 
 export function attach(root, drawer) {

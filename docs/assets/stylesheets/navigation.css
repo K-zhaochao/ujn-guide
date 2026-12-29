@@ -115,26 +115,29 @@
   .md-header .md-header__title { flex: none; }
   .md-header .md-header__topic:first-child { position: static; transform: none; opacity: 1; z-index: 1; }
   .md-header .md-header__topic + .md-header__topic { display: none; }
-  /* 侧栏本身已经固定在视口内。再吸顶一层标题会盖住滚动中的目录链接。 */
-  .md-sidebar .md-nav__title,
-  .md-sidebar--primary .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+  .md-sidebar .md-nav__title {
     position: static;
     background: transparent;
     box-shadow: none;
     color: var(--ujn-head);
   }
   .md-sidebar--secondary .md-nav__title { font-size: .75rem; margin-bottom: .4rem; }
-  .md-sidebar--primary .md-nav__link { line-height: 1.5; font-size: .7rem; min-height: 26px; align-items: center; }
-  .md-sidebar--primary .md-nav__container > label { min-width: 26px; justify-content: center; }
-  .md-sidebar--primary .md-nav__item--nested > .md-nav__link { color: var(--ujn-head); font-weight: 620; }
-  .md-sidebar--primary .md-nav__link :is(a:hover, a.md-nav__link--active),
-  .md-sidebar--primary a.md-nav__link:is(.md-nav__link--active, :hover) { color: var(--ujn-action); }
-  .md-sidebar--primary .md-nav__item > a.md-nav__link--active {
-    font-weight: 650;
-    background: color-mix(in srgb, var(--ujn-action) 8%, transparent);
-    padding: .35rem .5rem;
-    margin-inline: -.5rem 0;
-    border-radius: var(--ujn-field);
+  .ujn-related { display: block; padding: .35rem .66rem .45rem .4rem; font: 500 .72rem/1.5 var(--ujn-ui-font); }
+  .ujn-related strong { display: block; padding: 0 .6rem .57rem; font-size: .79rem; color: var(--ujn-head); }
+  .ujn-related ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .ujn-related a {
+    display: flex; align-items: center; padding: .39rem .6rem; min-height: 38px;
+    border-radius: var(--ujn-field); color: var(--ujn-ink); overflow-wrap: anywhere;
+  }
+  .ujn-related a:hover { color: var(--ujn-action); background: var(--ujn-soft); }
+  .ujn-related a[aria-current] {
+    font-weight: 650; color: var(--ujn-action); box-shadow: inset 3px 0 var(--ujn-action);
+    background: color-mix(in srgb, var(--ujn-action) 9%, var(--ujn-surface));
+  }
+  /* 矮屏上的教学楼列表沿用手机双列，避免只露出相邻楼栋的一半。 */
+  @media (max-height: 790px) {
+    .ujn-related ul:has(> li:nth-child(12)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ujn-related ul:has(> li:nth-child(12)) a { padding-inline: .33rem; }
   }
 }
 .ujn-dock { display: none; }
