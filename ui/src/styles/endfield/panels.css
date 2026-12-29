@@ -1,0 +1,253 @@
+/* 原生 dialog 保留焦点管理、Esc 和遮罩。只让详情面板靠边，编辑表单在大屏居中。 */
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog {
+  --panel-gap: clamp(16px, 4.4vw, 25px);
+  --panel-limit: min(90dvh, 910px);
+  border: 0; border-radius: 5px;
+  background: var(--ujn-surface);
+  box-shadow: 0 12px 56px #0004, 0 0 1px #ffffff4d;
+  max-height: var(--panel-limit);
+  scrollbar-width: thin;
+  scroll-padding-block: 76px 90px;
+  overscroll-behavior: contain;
+}
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header {
+  position: sticky; top: 0; z-index: 4;
+  padding: 9px 12px 9px var(--panel-gap);
+  background: var(--field-lines),var(--field-night);
+  border: none; border-bottom: 2px solid var(--field-button);
+  color: #fff;
+  gap: 9px;
+}
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header > h2 {
+  display: flex; align-items: center; gap: 11px;
+  margin: 0; padding: 0; border: 0;
+  font: 700 clamp(18px, 2vw, 20px)/1.33 var(--ujn-ui-font);
+  color: #fff; letter-spacing: -.012em;
+}
+:root[data-ujn-theme=endfield] dialog.ujn-dialog header > h2::before {
+  content: ""; display: block; flex: none;
+  width: 5px; height: 18px; background: var(--field-yellow);
+}
+:root[data-ujn-theme=endfield] dialog.ujn-dialog header > :is(small,span) { color: #d0d0d0; font-size: 13px; }
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header :is(button,.ujn-icon-button) {
+  display: inline-grid; place-items: center;
+  flex: none;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 50%;
+  color: #f7f7f7;
+  background: #ffffff0a;
+  box-shadow: inset 0 0 0 1px #ffffff45;
+  transition: color .18s, box-shadow .18s var(--field-snap);
+}
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header button:is(:hover,:focus-visible) {
+  color: var(--field-yellow); background: #ffffff14;
+  box-shadow: inset 0 0 0 1px currentColor; outline-offset: -4px;
+}
+:root[data-ujn-theme=endfield] body dialog.ujn-dialog header button:focus-visible { outline: 2px solid var(--field-yellow); }
+:root[data-ujn-theme=endfield] .ujn-dialog header .ujn-icon-button :is(.el-icon,svg) { font-size: 22px; }
+:root[data-ujn-theme=endfield] .ujn-dialog header .ujn-icon-button svg { width: 22px; height: 22px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .plan-fields,
+:root[data-ujn-theme=endfield] .ujn-dialog .settings-body,
+:root[data-ujn-theme=endfield] .ujn-dialog .quick-content,
+:root[data-ujn-theme=endfield] .ujn-dialog .read-options,
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body { padding-inline: var(--panel-gap); }
+:root[data-ujn-theme=endfield] .ujn-dialog :is(.quick-actions,.cal-footer,.plan-buttons,.grade-apply) {
+  border-top: 1px solid var(--ujn-border);
+  background-color: var(--ujn-surface);
+  padding: 14px var(--panel-gap);
+}
+:root[data-ujn-theme=endfield] .ujn-dialog :is(.cal-footer,.plan-buttons) button:is([data-cancel],[data-export-cancel],[data-transfer-close]) {
+  color: var(--ujn-ink); background: var(--ujn-soft); border: none;
+  border-radius: 3px; min-width: 62px;
+}
+:root[data-ujn-theme=endfield] .plan-transfer .transfer-methods button { padding-inline: 8px; font-size: max(15px,.72rem); }
+:root[data-ujn-theme=endfield] .plan-transfer .lex-privacy {
+  padding: 13px 15px; border-left: 3px solid var(--plan-orange);
+  background: var(--ujn-panel); font-size: 15px;
+}
+:root[data-ujn-theme=endfield] .ujn-dialog .plan-fields :is([data-lexsched-consent],[data-use-file]) {
+  padding-inline: 12px; height: auto; min-height: 48px;
+  font-size: 15px;
+}
+:root[data-ujn-theme=endfield] .ujn-dialog .read-options .read-sample { border-left: 4px solid var(--field-button); border-radius: 0; }
+:root[data-ujn-theme=endfield] .ujn-dialog .read-choice .el-radio-button__inner { min-height: 44px; display: grid; align-items: center; }
+:root[data-ujn-theme=endfield] .ujn-dialog .read-choice .el-radio-button.is-active .el-radio-button__inner {
+  color: var(--ujn-on-selected); background: var(--ujn-selected);
+  box-shadow: none; border-color: var(--ujn-selected);
+}
+:root[data-ujn-theme=endfield] .ujn-dialog .read-confirm { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--ujn-border); }
+:root[data-ujn-theme=endfield] .outline-content nav a[aria-current] { box-shadow: inset 3px 0 var(--field-button); }
+:root[data-ujn-theme=endfield] .ujn-dialog .outline-content nav :is(a,a.child) { min-height: 46px; }
+:root[data-ujn-theme=endfield] .outline-content .el-input { margin-inline: var(--panel-gap); }
+:root[data-ujn-theme=endfield] .ujn-dialog .outline-content nav { padding-inline: 12px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body > p:first-child:last-child,
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body > p:only-of-type { line-height: 1.75; font-size: 15px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body { padding-block: 20px 24px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body li { min-height: 60px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .ujn-saved__body li a { color: var(--ujn-head); font-weight: 550; }
+:root[data-ujn-theme=endfield] .ujn-dialog .bookmark-groups { margin-block: 14px; }
+:root[data-ujn-theme=endfield] .ujn-dialog .bookmark-groups button { white-space: nowrap; }
+:root[data-ujn-theme=endfield] .campus-settings .settings-body { padding-top: 18px; }
+:root[data-ujn-theme=endfield] .campus-settings .settings-body h3 { font-size: 16px; letter-spacing: -.01em; }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid { gap: 10px; margin-top: 12px; }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid button {
+  position: relative; background: var(--ujn-panel);
+  border: 1px solid var(--ujn-border); padding: 6px 6px 10px;
+  transition: background .16s, border-color .16s;
+}
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid button:is(:hover,:focus-visible) { border-color: var(--field-stroke); }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true] {
+  --ujn-head: white; --ujn-muted: #d2d3d4;
+  padding: 6px 8px;
+  background: var(--field-night); color: #fff;
+  border-color: var(--field-night);
+  box-shadow: inset 0 0 0 1px #fff3,0 0 0 1px var(--field-stroke);
+}
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true]:focus-visible { outline: 2px solid var(--field-yellow); outline-offset: -4px; }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] .theme-name span { background: var(--field-yellow); color: var(--field-night); }
+:root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] .theme-name i { background: transparent; color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .campus-settings .mode-switch { margin-block: 17px; }
+:root[data-ujn-theme=endfield] .campus-settings .settings-link { gap: 12px; min-height: 72px; }
+:root[data-ujn-theme=endfield] .campus-settings .settings-link i.el-icon:first-child {
+  width: 40px; height: 40px; font-size: 20px; color: var(--ujn-ink);
+  background: var(--field-track),var(--ujn-soft); border-radius: 3px;
+}
+:root[data-ujn-theme=endfield] .campus-settings .settings-link:hover i.el-icon:first-child { color: var(--field-night); background: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .quick-editor .quick-preview [aria-pressed=true],
+:root[data-ujn-theme=endfield] .quick-editor .quick-grid [aria-current] { box-shadow: inset 0 0 0 2px var(--ujn-selected); }
+
+@media screen and (min-width: 701px) {
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog:is(.campus-settings,.ujn-saved)[open] {
+    margin: 0 0 0 auto; border-radius: 0;
+    width: clamp(420px,32vw,466px);
+    height: 100dvh; max-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-left: 2px solid var(--field-button);
+  }
+  :root[data-ujn-theme=endfield] .campus-settings .settings-body { padding-top: 24px; }
+  :root[data-ujn-theme=endfield] .campus-settings .theme-grid { gap: 14px; margin-block: 16px 24px; }
+  :root[data-ujn-theme=endfield] .campus-settings .theme-grid button:not([aria-pressed=true]) { padding: 8px 8px 14px; }
+  :root[data-ujn-theme=endfield] .campus-settings .mode-switch { margin-bottom: 24px; }
+}
+/* 屏幕键盘缩短可视高度时，底部避开被遮住的区域。全屏地图和相册仍保持全屏。 */
+@media screen and (max-width: 700px) {
+  :root[data-ujn-theme=endfield] body:has(dialog.ujn-dialog[open]) .ujn-dock { visibility: hidden; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[open] {
+    --panel-limit: min(calc(100dvh - max(16px, env(safe-area-inset-top))),var(--field-viewport, 94dvh));
+    position: fixed;
+    box-sizing: border-box;
+    inset: auto 0 var(--field-keyboard, 0px);
+    width: 100%; max-width: 100%;
+    max-height: var(--panel-limit);
+    padding: 0 0 env(safe-area-inset-bottom); margin: 0;
+    border: 0; border-radius: 12px 12px 0 0; overflow: auto;
+  }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog header { padding-block: 10px 8px; top: 0; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog:is(.campus-settings,.ujn-saved,.outline-sheet,.reading-preferences) header { touch-action: pan-x pinch-zoom; }
+  :root[data-ujn-theme=endfield] body dialog[data-field-sheet] header {
+    padding-block: 15px 6px; -webkit-user-select: none; user-select: none; cursor: grab;
+  }
+  :root[data-ujn-theme=endfield] body dialog[data-field-sheet] header::before {
+    content: ""; position: absolute;
+    top: 7px; left: calc(50% - 21px);
+    width: 42px; height: 4px;
+    border-radius: 99px; background: #fff6; pointer-events: none;
+  }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .outline-content { max-height: min(80dvh,var(--panel-limit)); padding-bottom: 0; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .outline-content > .el-input { flex: none; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .plan-fields { gap: 13px; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .plan-fields label { font-size: 15px; }
+  :root[data-ujn-theme=endfield] .ujn-dialog .grade-filters { scroll-margin-top: 72px; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .quick-content { padding-block: 15px; }
+}
+@media screen and (max-width: 370px) {
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog { --panel-gap: 14px; }
+  :root[data-ujn-theme=endfield] .campus-settings .mode-switch .el-button { padding-inline: 9px; }
+  :root[data-ujn-theme=endfield] .campus-settings .theme-grid [data-theme-pick=endfield] { grid-template-columns: 42% 1fr; column-gap: 5px; }
+  :root[data-ujn-theme=endfield] .campus-settings [data-theme-pick=endfield] .theme-name { gap: 3px; }
+  :root[data-ujn-theme=endfield] .campus-settings .theme-grid .theme-name { margin-inline: 4px; }
+  :root[data-ujn-theme=endfield] .campus-settings .theme-grid button:not([aria-pressed=true]) { padding-bottom: 8px; }
+  :root[data-ujn-theme=endfield] .ujn-dialog :is(.quick-actions,.cal-footer,.plan-buttons,.grade-apply) { gap: 8px; }
+  :root[data-ujn-theme=endfield] .ujn-dialog .plan-buttons .plan-button { padding-inline: 10px; }
+}
+@media screen and (max-height: 480px) {
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog .plan-buttons,
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog :is(header,.transfer-footer,.cal-footer,.grade-apply,.quick-actions) { position: static; }
+}
+
+/* 搜索设置、跳蚤市场和赞助使用独立的静态面板，保持二维码和原链接可见。 */
+:root[data-ujn-theme=endfield] .ujn-overlay,
+:root[data-ujn-theme=endfield] .ai-settings-overlay::backdrop { backdrop-filter: blur(7px); background: #0c0d0db0; }
+:root[data-ujn-theme=endfield] .ai-settings-overlay .ai-settings-card,
+:root[data-ujn-theme=endfield] .ujn-overlay .ujn-modal { background: var(--ujn-surface); border: 0; border-radius: 5px; }
+:root[data-ujn-theme=endfield] .ai-settings-card .ai-settings-title,
+:root[data-ujn-theme=endfield] .ujn-overlay .donate-title,
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header {
+  background: var(--field-lines), var(--field-night);
+  color: white; font-size: 19px; font-weight: 700;
+  padding: 17px 64px 17px 20px;
+  text-align: left; line-height: 1.5;
+  border-bottom: 2px solid var(--field-yellow);
+}
+:root[data-ujn-theme=endfield] .ai-settings-card { --panel-inset: 20px; padding: 0 var(--panel-inset) 18px; }
+:root[data-ujn-theme=endfield] .ai-settings-card .ai-settings-title { margin: 0 calc(-1 * var(--panel-inset)) 17px; }
+:root[data-ujn-theme=endfield] .ujn-overlay .donate-card { padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
+:root[data-ujn-theme=endfield] .ujn-overlay .donate-title { margin: 0 -20px 17px; }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header { padding: 15px 12px 13px 18px; margin-bottom: 12px; }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header h2 { color: white; }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-header p { color: #ccc; font-size: 13px; }
+:root[data-ujn-theme=endfield] .ujn-overlay .flea-tabs button[aria-selected=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+:root[data-ujn-theme=endfield] :is(.ai-settings-card,.ujn-overlay) :is(.ai-settings-close,.donate-close,.flea-close) {
+  color: white; background: #ffffff0d; margin: 0; top: 9px; right: 12px;
+  border: 1px solid #ffffff50; border-radius: 50%;
+  font-size: 20px; transition: transform .28s var(--field-ease);
+}
+:root[data-ujn-theme=endfield] .ai-settings-card :is(.ai-settings-label,.ai-mode-option) { font-size: 15px; }
+:root[data-ujn-theme=endfield] .ai-settings-card .ai-mode--selected { border-color: var(--field-stroke); background: var(--field-tint); }
+:root[data-ujn-theme=endfield] .ai-settings-card .ai-settings-actions .ai-btn {
+  justify-content: center; text-align: center; min-height: 44px; line-height: 1.4;
+}
+:root[data-ujn-theme=endfield] .ai-settings-card .ai-settings-actions .ai-btn--primary {
+  margin-inline: 5px; border-radius: 999px; min-width: 138px; max-width: 220px;
+  box-shadow: 0 0 0 3px var(--ujn-surface),0 0 0 4px var(--field-edge);
+}
+@media screen and (max-width:700px) {
+  :root[data-ujn-theme=endfield] .ujn-overlay,
+  :root[data-ujn-theme=endfield] .ai-settings-overlay[open] { align-items: flex-end; }
+  :root[data-ujn-theme=endfield] .ujn-overlay .ujn-modal,
+  :root[data-ujn-theme=endfield] .ai-settings-overlay .ai-settings-card {
+    width: 100%; max-width: 100%;
+    border-radius: 12px 12px 0 0;
+    --field-origin: translateY(100%);
+  }
+  :root[data-ujn-theme=endfield] .ai-settings-overlay .ai-settings-card {
+    --panel-inset: 17px;
+    max-height: var(--field-viewport,94dvh);
+    margin-bottom: var(--field-keyboard,0px);
+    padding-bottom: 0;
+  }
+  :root[data-ujn-theme=endfield] .ujn-overlay .donate-qrcode { max-width: min(260px, 100%); }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root[data-ujn-theme=endfield] .ujn-overlay .ujn-modal,
+  :root[data-ujn-theme=endfield] .ai-settings-overlay .ai-settings-card { animation: ujn-field-panel .3s var(--field-ease); }
+  :root[data-ujn-theme=endfield] :is(.ai-settings-card,.ujn-overlay) :is(.ai-settings-close,.donate-close,.flea-close):hover { transform: rotate(90deg); color: var(--field-yellow); }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-ujn-theme=endfield] :is(.ujn-overlay,.ai-settings-overlay),
+  :root[data-ujn-theme=endfield] :is(.ujn-overlay,.ai-settings-overlay) * { animation: none !important; transition: none !important; }
+}
+
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-grid { gap: 4px; }
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-grid button {
+  border-radius: 3px; border-color: var(--ujn-border); color: var(--ujn-head);
+  transition: background-color .19s var(--field-ease),color .18s var(--field-ease);
+}
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-grid button svg { color: currentColor; }
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-preview button[aria-pressed=true] {
+  background: var(--ujn-selected); color: var(--ujn-on-selected); border-color: transparent;
+}
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-preview button:disabled { background: var(--field-track),var(--ujn-soft); color: var(--ujn-muted); }
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-order .el-button { border-radius: 3px; min-height: 44px; }
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-order .el-button:enabled { background: var(--ujn-soft); color: var(--ujn-ink); }
+:root[data-ujn-theme=endfield] .ujn-dialog.quick-editor .quick-library button:is(:hover,:focus-visible) { background: var(--field-tint); box-shadow: inset 3px 0 var(--field-button); }

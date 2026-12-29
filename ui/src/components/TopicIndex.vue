@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
 import { ElButton, ElInput } from 'element-plus';
 import { ArrowDown, Search } from '@element-plus/icons-vue';
+import { theme } from '../appearance.js';
 import { listen } from '../runtime.js';
 import { listMemory } from '../list-memory.js';
 import { matchService } from '../services.js';
@@ -39,11 +40,16 @@ listen(window, 'ujn-fragment', reveal);
 watchEffect(() => {
   for (const node of intro) node.toggleAttribute('data-service-hidden', active.value);
   for (const { group, hits } of results.value) {
+    // 数量由主题样式绘制，原始标题仍可直接用作目录、书签和站内搜索文本。
+    const heading = group.blocks[0];
+    if (theme.value === 'endfield') heading.dataset.fieldCount = hits.size + ' 项';
+    else heading.removeAttribute('data-field-count');
     for (const block of group.blocks) block.toggleAttribute('data-service-hidden', !hits.size);
     for (const item of group.items) item.element.toggleAttribute('data-service-hidden', !hits.has(item));
   }
 });
 onBeforeUnmount(() => {
+  for (const group of groups) group.blocks[0].removeAttribute('data-field-count');
   for (const node of props.page.querySelectorAll('[data-service-hidden]')) node.removeAttribute('data-service-hidden');
 });
 </script>

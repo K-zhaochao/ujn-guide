@@ -1,0 +1,224 @@
+/* 分类页以一组连续的行呈现。计数来自筛选结果，不参与标题文本或锚点。 */
+:root[data-ujn-theme=endfield] .ujn-page .topic-bar { align-items: stretch; margin-block: .82rem .6rem; }
+:root[data-ujn-theme=endfield] .ujn-page .topic-filter select { min-height: 46px; height: 100%; border-color: var(--field-edge); }
+:root[data-ujn-theme=endfield] .ujn-page .topic-filter.selected select {
+  background: var(--ujn-selected);
+  color: var(--ujn-on-selected);
+  border-color: transparent;
+}
+:root[data-ujn-theme=endfield] .ujn-page .topic-filter.selected svg { color: var(--ujn-on-selected); }
+:root[data-ujn-theme=endfield] .ujn-page .topic-feedback {
+  padding-inline: .5rem .15rem;
+  background: var(--ujn-soft); border-left: 3px solid var(--field-button);
+}
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page :is(.ujn-topics h2,h2[data-field-count]) {
+  display: flex; align-items: center; gap: .36rem;
+  min-height: 32px; margin-block: 1.1rem .46rem;
+  font-size: 1rem; line-height: 1.35; font-weight: 720;
+  color: var(--ujn-head); letter-spacing: -.015em;
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-topics h2 .twemoji {
+  display: grid; place-items: center; margin: 0;
+  width: 1.45rem; height: 1.45rem;
+  background: var(--field-night); color: var(--field-yellow); border-radius: 2px;
+}
+:root[data-ujn-theme=endfield] .ujn-topics h2 .twemoji svg { width: .94rem; height: .94rem; }
+:root[data-ujn-theme=endfield] .ujn-page h2[data-field-count]::after {
+  content: attr(data-field-count) / "";
+  flex: 1; align-self: center; text-align: right;
+  background: linear-gradient(var(--ujn-border),var(--ujn-border)) left center / calc(100% - 3.05rem) 1px no-repeat;
+  font: 560 .72rem/1.4 var(--ujn-ui-font);
+  color: var(--ujn-muted); white-space: nowrap; letter-spacing: .02em;
+}
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics ul {
+  gap: 1px; padding: 1px; border-radius: 3px;
+  background: var(--field-track), var(--ujn-border);
+}
+:root[data-ujn-theme=endfield] .md-typeset .ujn-topics li a {
+  min-height: 2.7rem; padding: .46rem .68rem; border: 0;
+  border-radius: 0; font-size: .76rem; font-weight: 540;
+  transition: background-color .18s var(--field-ease), box-shadow .18s var(--field-ease);
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-topics a::after,
+:root[data-ujn-theme=endfield] .ujn-page .ujn-place-list a::after { transition: translate .22s var(--field-ease); }
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-browse li .twemoji {
+  color: var(--ujn-head); border-radius: 2px;
+  background: var(--field-track),var(--ujn-soft);
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-browse .service-save { border-radius: 50%; }
+:root[data-ujn-theme=endfield] body :is(.service-save,.ujn-contact-pin,.club-bookmark,.pet-save)[aria-pressed=true] {
+  background: var(--field-yellow); color: var(--field-night);
+  box-shadow: inset 0 0 0 1px #12121219;
+}
+@media (max-width: 600px) {
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root[data-ujn-theme=endfield] .ujn-topics li:nth-child(odd of :not([data-service-hidden])):nth-last-child(1 of :not([data-service-hidden])) {
+    grid-column: 1 / -1;
+  }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-place-list:not(.club-guides) ul { padding-inline: .56rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-browse:not(.club-guides) li a { padding-block: .54rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-browse:not(.club-guides) li a small { font-size: .68rem; text-wrap: pretty; }
+}
+@media (max-width: 359px) {
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-topics li a { padding-inline: .42rem; font-size: .735rem; }
+}
+
+/* 地图和实景是两个并列的入口。照片只在右侧露出，文字始终落在深色区域。 */
+:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(.38rem,1.25vw,.72rem); margin-block: .86rem 1rem;
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a {
+  position: relative; gap: .24rem; margin: 0; padding: .86rem .72rem;
+  color: white; background: var(--field-night); border: 1px solid #ffffff24; border-radius: 4px;
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a::before {
+  inset: 0; opacity: .85;
+  mask-image: linear-gradient(100deg, #0001 6%, #0003 45%, #000 100%);
+  transition: scale .44s var(--field-ease);
+}
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title { gap: .26rem; }
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title strong { color: white; text-shadow: 0 1px 3px #000; }
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title > span {
+  padding: .06rem .22rem; border-radius: 2px; background: #161719cf;
+  font-size: .6rem; color: #eee; border: 1px solid #ffffff42;
+}
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__intro { padding-right: 32%; color: #f1f1f1; text-shadow: 0 1px 3px #000; }
+:root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__action { color: var(--field-yellow); text-shadow: 0 1px 2px #000; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a:focus-visible { box-shadow: inset 0 0 0 2px var(--field-yellow); }
+@media (max-width: 680px) {
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a {
+    align-items: flex-start; min-height: 5.8rem; padding: .54rem .58rem; justify-content: space-between;
+  }
+  :root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__title { flex-direction: column-reverse; align-items: flex-start; }
+  :root[data-ujn-theme=endfield] .ujn-map-entries .ujn-tour__action { margin-top: 0; }
+}
+:root[data-ujn-theme=endfield] .campus-finder .finder-scopes { margin-bottom: .54rem; }
+:root[data-ujn-theme=endfield] .campus-finder :is(.finder-choices,.finder-types) .el-button::before {
+  inset-block: 5px; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--ujn-border);
+}
+:root[data-ujn-theme=endfield] .campus-finder :is(.finder-choices,.finder-types) .el-button[aria-pressed=true]::before {
+  box-shadow: inset 0 -2px 0 var(--field-button);
+}
+:root[data-ujn-theme=endfield] .campus-finder .finder-info { font-size: .69rem; line-height: 1.55; }
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page .campus-finder .finder-results > li {
+  border-radius: 3px; border: 1px solid var(--ujn-border); background: var(--ujn-surface);
+}
+:root[data-ujn-theme=endfield] .ujn-page .finder-place .finder-primary .finder-photo { border-radius: 2px; }
+:root[data-ujn-theme=endfield] .ujn-page .campus-finder .finder-place .ujn-finder__map {
+  background: var(--ujn-soft); border-radius: 3px; font-weight: 660;
+  border: 1px solid var(--ujn-border); color: var(--ujn-head);
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-urgent {
+  border: 1px solid color-mix(in srgb,var(--signal) 36%,transparent);
+  border-top: 3px solid var(--signal); border-radius: 3px;
+  background: color-mix(in srgb,var(--signal) 3%,var(--ujn-surface));
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-urgent .ujn-urgent-grid { margin-block: .24rem; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-urgent a { color: var(--ujn-head); font-weight: 700; font-size: .82rem; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-urgent a:active { text-decoration: underline; color: var(--signal); }
+:root[data-ujn-theme=endfield] .ujn-contacts .ujn-contact,
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page .club-matches > li { border-radius: 3px; }
+:root[data-ujn-theme=endfield] .ujn-page .club-groups .el-button { min-height: 44px; border-radius: 3px; }
+:root[data-ujn-theme=endfield] .ujn-page .club-groups .el-button[aria-pressed=true] {
+  color: var(--ujn-on-selected); background: var(--ujn-selected); box-shadow: none;
+}
+:root[data-ujn-theme=endfield] .ujn-page .club-matches > li.selected { box-shadow: inset 3px 0 var(--field-yellow); }
+@media (hover: hover) {
+  :root[data-ujn-theme=endfield] .ujn-page :is(.ujn-topics,.ujn-place-list) li a:hover::after { translate: 3px 0; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-topics li a:hover,
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-library .ujn-library__course:hover {
+    background: var(--field-tint); box-shadow: inset 3px 0 var(--field-button);
+  }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-map-entries > a:hover::before { scale: 1.06; }
+}
+
+/* 资料库把文件数量放在一起，留给课程全名足够宽度。照片保持原色。 */
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__results .ujn-library__course {
+  gap: .16rem .32rem; padding: .64rem .74rem;
+  border: 1px solid var(--ujn-border); border-radius: 3px; background: var(--ujn-surface);
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__course strong { color: var(--ujn-head); font-weight: 690; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__course > span { color: var(--ujn-action); font-weight: 650; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__counts {
+  display: grid; grid-template-columns: repeat(3,auto);
+  gap: .28rem; margin-top: .36rem; border-top: 1px solid var(--ujn-border);
+  padding-top: .4rem; align-items: baseline; justify-content: stretch;
+}
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__counts span + span { padding-left: .42rem; border-left: 1px solid var(--ujn-border); }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__counts .has-material b { font-size: .94rem; color: var(--ujn-head); }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-library__counts span { white-space: normal; }
+:root[data-ujn-theme=endfield] .ujn-page .pet-title .md-button { border-radius: 3px; min-height: 44px; }
+:root[data-ujn-theme=endfield] #pet-deck .pet-card {
+  border: 1px solid var(--field-edge); border-radius: 3px; box-shadow: none;
+  background: var(--ujn-surface); transform: none;
+}
+:root[data-ujn-theme=endfield] #pet-deck .pet-card:focus-within { outline: 2px solid var(--field-focus); outline-offset: 2px; }
+:root[data-ujn-theme=endfield] #pet-deck .pet-card__shot img { transition: transform .44s var(--field-ease); }
+:root[data-ujn-theme=endfield] #pet-deck .pet-card .pet-tag {
+  border-radius: 2px; background: #101112db; color: #fff; font-weight: 640;
+  border: 1px solid #ffffff42;
+}
+:root[data-ujn-theme=endfield] #pet-deck .pet-tag svg { color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] #pet-deck .pet-card .pet-save { border-radius: 50%; }
+:root[data-ujn-theme=endfield] #pet-deck .pet-save.el-button[aria-pressed=true] { background: var(--field-yellow); color: var(--field-night); }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__backdrop { backdrop-filter: blur(7px); }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel {
+  --pet-accent: var(--field-yellow); --pet-muted: #cdcdcd;
+  background: var(--field-night); border-top: 2px solid var(--field-button); color: white;
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__bar {
+  background: var(--field-lines); color: #fff; border-color: #ffffff30;
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__bar .pet-viewer__title { color: white; font-weight: 680; }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__original { color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__close {
+  background: #ffffff12; border-color: #ffffff4a; color: white; flex: none;
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__nav {
+  border-color: #ffffff70; background: #18191ccc; box-shadow: 0 1px 6px #0003;
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__dots { background: var(--field-night); border-color: #ffffff24; }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__dot {
+  border-radius: 3px; background: #2b2d2f; border: 1px solid #ffffff26;
+  color: #fff; font-weight: 630;
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__dot.is-active {
+  outline: 0; background: var(--field-yellow); color: var(--field-night);
+}
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel .pet-viewer__dot:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+:root[data-ujn-theme=endfield] #pet-viewer .pet-viewer__panel button:enabled:active { scale: .95; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ujn-theme=endfield] #pet-viewer:not([hidden]) .pet-viewer__panel { animation: field-viewer-in .26s var(--field-settle) both; }
+}
+@keyframes field-viewer-in { from { opacity: 0; translate: 0 12px; } }
+
+/* 窄屏保持电话和快捷操作在一行，较长的标题及放大字体仍允许换行。 */
+:root[data-ujn-theme=endfield] .ujn-page .ujn-tools-title button {
+  margin-left: auto; flex: none; padding-inline: 10px;
+  border: 1px solid var(--ujn-border); background: var(--ujn-surface); border-radius: 3px;
+}
+:root[data-ujn-theme=endfield] .ujn-page > .ujn-tools-title { flex-wrap: wrap; }
+:root[data-ujn-theme=endfield] .ujn-page .ujn-tools-title > p { margin: 0 0 0 auto; flex: none; }
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-tools-title h1 { flex: 1 0 7rem; }
+:root[data-ujn-theme=endfield] .ujn-page .resource-types .el-button.is-text { min-height: 44px; border-radius: 3px; }
+:root[data-ujn-theme=endfield] .ujn-page .resource-types .el-button.is-text[aria-pressed=true] {
+  background: var(--ujn-selected); color: var(--ujn-on-selected); border-color: transparent;
+}
+@media (max-width: 374px) {
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent { padding-inline: .52rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent a { font-size: .76rem; font-variation-settings: "wdth" 94; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent .ujn-urgent-title { gap: .24rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent .ujn-urgent-title > span { font-size: .61rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent .ujn-urgent-grid > div { padding-inline: 0 .28rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-urgent .ujn-urgent-grid > div + div { padding-inline: .36rem 0; }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-tools-title h1::before { letter-spacing: .07em; font-variation-settings: "wdth" 102; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-tools-title button { gap: .22rem; padding-inline: 6px; }
+}
+
+/* 末行按可见条目均分宽度，筛选到一两项时也不会剩下空格。 */
+@media (min-width: 601px) {
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics ul { display: flex; flex-wrap: wrap; }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page .ujn-topics li { flex: 1 1 max(9rem,calc(25% - 1px)); min-width: 0; }
+}

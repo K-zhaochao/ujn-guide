@@ -18,9 +18,12 @@ python -m http.server 8100 --bind 127.0.0.1 --directory site
 export UJN_BASE_URL=http://127.0.0.1:8100
 npm run verify:campus
 npm run verify:themes
+npm run verify:endfield
 npm run verify:fallback
 npm run verify:mobile
 ```
+
+`verify:endfield` 在本机的 320、390、667 和 1440 像素视口检查底部面板、下拉阈值、关闭动画和快速重开、横屏侧栏、编辑保护、键盘焦点、减少动效和切换主题后的清理。模拟屏幕键盘收起和展开，在 Chromium 上发送触摸事件检查校历横滑与面板拖动。用两节虚拟课程检查日程间隔及进度，教学楼地图、绿皮书筛选和大字号目录也会实际操作。测试仅在当前浏览器上下文中把站点地图的正式域名换成本机地址，使 Material 即时导航生效。可用 `UJN_BROWSER=webkit` 或 `UJN_BROWSER=firefox` 配合 `UJN_BROWSER_PATH` 复测。
 
 `verify:themes` 在本机验收五套主题、导航设置、学期选择和课表导入。测试脚本在浏览器拦截全部 LexSched 请求并返回模拟数据，禁止使用真实学号、密码或会话。它不判断第三方线上服务能否登录。
 

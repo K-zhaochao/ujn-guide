@@ -2,6 +2,10 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { ElButton, ElInput } from 'element-plus';
 import { Calendar, Search } from '@element-plus/icons-vue';
+import { theme } from '../appearance.js';
+import { usePeriodMotion } from '../endfield.js';
+import { useDateSwipe } from '../date-swipe.js';
+import { dayBreaks } from '../day-breaks.js';
 import { normalize } from '../runtime.js';
 import SiteIcon from './SiteIcon.vue';
 import PlannerItem from './PlannerItem.vue';
@@ -10,6 +14,9 @@ const props = defineProps({ source: Object });
 const { api, state } = props.source;
 const { DAY, WEEK, weekdays, shortDate, weekday, iso, validDate } = api;
 const strip = ref(null);
+const events = ref(null);
+const periodView = computed(() => state.value?.view === 'week' ? events.value : strip.value);
+usePeriodMotion(periodView, () => state.value?.first);
 const places = shallowRef(new Map());
 const query = ref('');
 const category = ref('');
@@ -42,6 +49,7 @@ const slots = computed(() => {
   return found.length ? found : [0];
 });
 const selected = computed(() => week.value[weekday(state.value.selected)]);
+const gaps = computed(() => theme.value === 'endfield' ? dayBreaks(selected.value.items) : []);
 const total = computed(() => week.value.reduce((sum, day) => sum + day.items.length, 0));
 const others = computed(() => week.value.filter(day => day.stamp !== state.value.selected && day.items.length));
 const title = computed(() => {
@@ -84,33 +92,13 @@ function jumpDate(event) {
   else field.value = iso(state.value.selected);
 }
 
-// 单指在周历内横滑。保留系统边缘手势、表单操作、捏合缩放和纵向滚动。
-let gesture;
-function start(event) {
-  gesture = null;
-  if (event.touches.length !== 1 || event.target.closest('select,input,.plan-jump')) return;
-  const touch = event.touches[0];
-  if (touch.clientX <= 24 || touch.clientX >= innerWidth - 24) return;
-  gesture = { x: touch.clientX, y: touch.clientY, at: event.timeStamp };
-}
-function cancelScroll(event) {
-  if (gesture && (event.touches.length !== 1 || Math.abs(event.touches[0].clientY - gesture.y) > 35)) gesture = null;
-}
-function end(event) {
-  const origin = gesture;
-  gesture = null;
-  if (!origin || event.touches.length || !event.changedTouches.length || event.timeStamp - origin.at > 850) return;
-  const dx = event.changedTouches[0].clientX - origin.x;
-  const dy = event.changedTouches[0].clientY - origin.y;
-  if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 2.2) return;
-  move((dx > 0 ? -1 : 1) * (state.value.view === 'day' ? DAY : WEEK));
-}
+const weekPanel = ref(null);
+useDateSwipe(weekPanel, direction => move(direction * (state.value.view === 'day' ? DAY : WEEK)));
 </script>
 
 <template>
   <template v-if="state">
-    <div v-if="state.view !== 'list'" class="plan-week" data-week-panel
-         @touchstart.passive="start" @touchmove.passive="cancelScroll" @touchend.passive="end" @touchcancel="gesture = null">
+    <div v-if="state.view !== 'list'" ref="weekPanel" class="plan-week" data-week-panel>
       <div class="plan-header">
         <button type="button" class="ujn-icon-button" data-earlier aria-label="上一周"
                 :disabled="!validDate(iso(state.selected - WEEK))" @click="move(-WEEK)"><SiteIcon name="chevron" /></button>
@@ -159,7 +147,7 @@ function end(event) {
       <h2 data-list-label>{{ title }}</h2>
       <span data-total role="status">{{ state.view === 'list' ? listed.length + ' 项 · 重复日程合并显示' : '本周共 ' + total + ' 项' }}</span>
     </div>
-    <div data-events :class="{ 'plan-matrix': state.view === 'week' }"
+    <div ref="events" data-events :class="{ 'plan-matrix': state.view === 'week' }"
          :style="state.view === 'week' ? { '--plan-tracks': slots.length + 1 } : undefined">
       <template v-if="state.view === 'week'">
         <section v-for="day in week" :key="day.stamp" class="plan-column">
@@ -175,18 +163,21 @@ function end(event) {
         </section>
       </template>
       <template v-else-if="state.view === 'day' && selected.items.length">
-        <div v-for="item in selected.items" :key="item.id" class="plan-day-entry">
-          <PlannerItem :item="item" :source="source" :date="state.selected" />
-          <template v-if="places.has(item.id)">
-            <div v-if="places.get(item.id).room" class="plan-locate">
-              <button type="button" class="plan-find-room" aria-haspopup="dialog"
-                      :aria-label="'教室，查看十教 ' + places.get(item.id).room.title + ' 的位置'"
-                      @click="api.openRoom(places.get(item.id).room)">教室</button>
-              <a class="plan-map" :href="places.get(item.id).url" :aria-label="'地图，查看' + places.get(item.id).label"><SiteIcon name="place" />地图</a>
-            </div>
-            <a v-else class="plan-map" :href="places.get(item.id).url" :aria-label="'地图，查看' + places.get(item.id).label"><SiteIcon name="place" />地图</a>
-          </template>
-        </div>
+        <template v-for="(item, index) of selected.items" :key="item.id">
+          <p v-if="gaps[index]" class="field-break">间隔 {{ gaps[index] }}</p>
+          <div class="plan-day-entry">
+            <PlannerItem :item="item" :source="source" :date="state.selected" />
+            <template v-if="places.has(item.id)">
+              <div v-if="places.get(item.id).room" class="plan-locate">
+                <button type="button" class="plan-find-room" aria-haspopup="dialog"
+                        :aria-label="'教室，查看十教 ' + places.get(item.id).room.title + ' 的位置'"
+                        @click="api.openRoom(places.get(item.id).room)">教室</button>
+                <a class="plan-map" :href="places.get(item.id).url" :aria-label="'地图，查看' + places.get(item.id).label"><SiteIcon name="place" />地图</a>
+              </div>
+              <a v-else class="plan-map" :href="places.get(item.id).url" :aria-label="'地图，查看' + places.get(item.id).label"><SiteIcon name="place" />地图</a>
+            </template>
+          </div>
+        </template>
       </template>
       <template v-else-if="state.view === 'list' && state.entries.length">
         <PlannerItem v-for="item in listed" :key="item.id" :item="item" :source="source" />

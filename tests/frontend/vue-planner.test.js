@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { schedule } from '../../docs/javascripts/schedule.js?v=20261229-2';
 import * as api from '../../docs/javascripts/timetable.js';
+import { appearance } from '../../ui/src/appearance.js';
 import { mountPlanner } from '../../ui/src/main.js';
 import { loadReview } from '../../ui/src/planner.js';
 import { open, parseSchedule } from '../../docs/javascripts/schedule-transfer.js';
@@ -48,6 +49,82 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('Vue 课表视图', () => {
+  it('切换主题只改变间隔、进度和动效，保留选中日期和原始日程', async () => {
+    const previous = appearance.value;
+    const strip = get('.plan-dates');
+    const cancel = vi.fn();
+    const animate = vi.fn(() => ({ cancel }));
+    strip.animate = animate;
+    const media = window.matchMedia;
+    window.matchMedia = () => ({ matches: true });
+    try {
+      appearance.value = { ...previous, theme: 'endfield' };
+      await nextTick();
+      expect(get('[data-campus-component=PlannerPanel]')).toBeTruthy();
+      expect(all('.field-break').map(node => node.textContent)).toEqual(['间隔 5 小时 55 分钟']);
+      expect(all('.field-elapsed span').map(node => node.style.width)).toEqual(['33%', '4%']);
+      await click('[data-later]');
+      expect(animate).toHaveBeenCalledOnce();
+      expect(selected()).toBe('2027-01-04');
+      await click('[data-view=week]');
+      const animateWeek = vi.fn(() => ({ cancel: vi.fn() }));
+      get('.plan-matrix').animate = animateWeek;
+      await click('[data-earlier]');
+      expect(animateWeek).toHaveBeenCalledOnce();
+      expect(animate).toHaveBeenCalledOnce();
+      await click('[data-later]');
+      await click('[data-view=day]');
+      appearance.value = { ...previous, theme: 'agenda' };
+      await nextTick();
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(selected()).toBe('2027-01-04');
+      await click('[data-earlier]');
+      expect(animate).toHaveBeenCalledOnce();
+      expect(all('.field-break,.field-elapsed')).toHaveLength(0);
+      expect(all('.plan-row')).toHaveLength(entries.length);
+      expect(schedule.read()).toEqual(entries);
+    } finally {
+      appearance.value = previous;
+      if (media) window.matchMedia = media;
+      else delete window.matchMedia;
+    }
+  });
+  it('跨过重叠课程和课间后只更新当前倒计时，最后一项结束时清空进度', async () => {
+    const previous = appearance.value;
+    const status = () => all('.plan-due').map(node => node.textContent.trim());
+    const advance = async time => {
+      vi.setSystemTime(new Date('2026-12-28T' + time + ':00+08:00'));
+      window.dispatchEvent(new Event('pageshow'));
+      await nextTick();
+    };
+    try {
+      appearance.value = { ...previous, theme: 'endfield' };
+      await nextTick();
+      expect(status()).toEqual(['进行中 · 还剩 70 分钟', '进行中 · 还剩 1 小时 40 分']);
+      const row = get('.plan-day-entry .plan-row');
+      row.focus();
+      await advance('09:45');
+      expect(status()).toEqual(['进行中 · 还剩 30 分钟']);
+      expect(get('.field-elapsed span').style.width).toBe('71%');
+      await advance('10:15');
+      expect(status()).toEqual(['下一项 · 5 小时 55 分后开始']);
+      expect(get('.field-elapsed')).toBeNull();
+      await advance('16:10');
+      expect(status()).toEqual(['进行中 · 还剩 50 分钟']);
+      const number = get('.plan-due .field-number > span');
+      expect(number.textContent).toBe('50');
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(status()).toEqual(['进行中 · 还剩 49 分钟']);
+      expect(number.isConnected).toBe(false);
+      expect(get('.field-elapsed span').style.width).toBe('2%');
+      await advance('17:00');
+      expect(all('.field-elapsed,.plan-due')).toHaveLength(0);
+      expect(document.activeElement).toBe(row);
+      expect(schedule.read()).toEqual(entries);
+    } finally {
+      appearance.value = previous;
+    }
+  });
   it('选择导入时处理重复、冲突、其他标签页更新和撤销，关闭后释放预览', async () => {
     const dialog = get('[data-transfer-dialog]');
     const after = vi.fn();

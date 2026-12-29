@@ -157,6 +157,21 @@ describe('Vue 组件与静态正文共存', () => {
     expect(get('.field-map').getAttribute('href')).toBe('site-guide/map/');
     expect(get('.summary-text strong').textContent).toContain('复习');
     expect(get('#agenda-all').hidden).toBe(true);
+    expect(get('.ujn-agenda-countdown .field-number').textContent).toBe('63');
+    vi.advanceTimersByTime(60000);
+    await nextTick();
+    expect(get('.ujn-agenda-countdown').textContent).toBe('还剩 62 分钟');
+    expect(all('.ujn-agenda-countdown .field-number')).toHaveLength(1);
+    const arrow = async key => {
+      get('.ujn-agenda-strip [aria-pressed=true]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await nextTick();
+    };
+    await arrow('ArrowLeft');
+    expect(get('[data-add-event]').hash).toBe('#new-2026-12-28');
+    await arrow('ArrowRight');
+    expect(get('[data-add-event]').hash).toBe('#new-2026-12-29');
+    expect(document.activeElement).toBe(get('.ujn-agenda-strip [aria-pressed=true]'));
+    await arrow('ArrowLeft');
     await click('.agenda-more');
     expect(get('#agenda-all').hidden).toBe(false);
     expect(all('#agenda-all li')).toHaveLength(2);

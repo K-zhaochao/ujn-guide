@@ -1,0 +1,297 @@
+/* 周次控制器。跳周与选日分层，单双周、日期区间、周次选择器仍是同一份校历数据。 */
+@media screen {
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week {
+    margin-top: 14px; padding: 0;
+    background: var(--ujn-surface);
+    border: 1px solid var(--ujn-border);
+    border-radius: 4px; box-shadow: var(--ujn-card-shadow);
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header,
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch {
+    padding: 9px 13px;
+    margin: -1px -1px 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--field-lines),var(--field-night);
+    color: white;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-header [data-week-label] {
+    display: block; font-size: 18px; line-height: 1.4; font-weight: 700; color: white;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-header [data-week-dates],
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump > span {
+    color: #c6c7c9; font-size: 13px; font-variation-settings: "wdth" 112;
+  }
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump select:not([multiple],[size]) {
+    min-height: 44px;
+    color: white; background-color: transparent;
+    border: 0; font-size: 18px; font-weight: 660;
+  }
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump select option { background: var(--ujn-surface); color: var(--ujn-ink); }
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-jump::after { color: var(--field-yellow); }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header button.ujn-icon-button,
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch > .el-button {
+    display: grid; place-items: center;
+    width: 44px; min-width: 44px; height: 44px;
+    padding: 0;
+    background: #ffffff09;
+    border: 1px solid #ffffff68; border-radius: 50%;
+    color: white; transition: background-color .18s, border-color .18s;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header button:enabled:is(:hover,:focus-visible),
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch > .el-button:enabled:is(:hover,:focus-visible) {
+    color: var(--field-night); background: var(--field-yellow); border-color: var(--field-yellow);
+    outline: 1px solid var(--field-button); outline-offset: 3px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header button:disabled,
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch > .el-button:disabled { opacity: .5; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-dates {
+    padding: 9px 7px;
+    gap: 2px;
+    margin: 0;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-dates button {
+    min-height: 68px; gap: 0;
+    font-weight: 500; line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    border-radius: 3px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-dates button[aria-pressed=true],
+  :root[data-ujn-theme=endfield] .ujn-page .study-days > button[aria-pressed=true] {
+    color: var(--ujn-on-selected); background: var(--ujn-selected);
+  }
+  :root[data-ujn-theme=endfield] .plan-week .plan-dates time { font-size: 19px; font-weight: 720; line-height: 1.35; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-dates small { font-size: 12px; }
+  :root[data-ujn-theme=endfield] .plan-week .plan-dates [aria-pressed=true] > :is(span,time,small) { color: currentColor; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump {
+    justify-content: center; gap: 8px;
+    padding: 9px 12px; margin: 0; border-top: 1px solid var(--ujn-border);
+    background: var(--ujn-panel);
+    border-radius: 0 0 3px 3px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-dates[hidden] + .plan-jump { border: none; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump :is([data-plan-week],.plan-pick-date,button) {
+    font-size: 15px; min-height: 44px;
+    background-color: var(--ujn-surface); border-color: var(--field-edge);
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-pick-date { border-radius: 50%; width: 44px; height: 44px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump [data-now]:disabled { color: var(--ujn-muted); opacity: 1; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-title { padding-top: 18px; margin-block: 0 9px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-title h2 { font-size: 18px; line-height: 1.4; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-title > span { font-size: 14px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-row {
+    min-width: 0; padding: 13px 15px; gap: 13px; min-height: 75px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-time {
+    width: 72px; padding-inline-end: 12px; align-content: center;
+    line-height: 1.4;
+  }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-time strong { font-size: 18px; font-weight: 720; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-description strong { font-size: 17px; line-height: 1.4; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-description small { line-height: 1.5; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry:has(.plan-row[data-phase]) .plan-row {
+    background: var(--field-tint); border-color: var(--field-edge);
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-row[data-phase] .plan-due { font-size: 14px; font-weight: 600; }
+  :root[data-ujn-theme=endfield] .ujn-planner .field-break {
+    position: relative; display: flex; align-items: center;
+    margin: 0 0 0 44px; min-height: 30px; padding-left: 15px;
+    border-inline-start: 1px dashed var(--field-edge);
+    color: var(--ujn-muted); font: 500 13px/1.35 var(--ujn-ui-font);
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .field-break::before {
+    content: ""; position: absolute; left:-3px;
+    width:5px; height:5px; background: var(--ujn-muted); transform: rotate(45deg);
+  }
+  :root[data-ujn-theme=endfield] .plan-row .field-elapsed {
+    display: block; height: 4px; margin-top: 5px; width: 100%; background: var(--field-edge);
+  }
+  :root[data-ujn-theme=endfield] .plan-row .field-elapsed span {
+    display: block; height: 100%; transition: width .32s var(--field-ease); background: var(--ujn-selected);
+  }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-locate { min-width: 58px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-locate :is(.plan-find-room,.plan-map) {
+    padding-inline: 7px;
+    min-height: 44px; font-size: 14px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-day-heading {
+    background: var(--field-lines),var(--field-night); color: white;
+    border-radius: 3px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-day-heading > * { color: inherit; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-day-heading:is(:hover,[aria-current]) {
+    color: var(--field-night); background: var(--field-button);
+  }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-matrix .plan-cell .plan-row { border-radius: 3px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-files { border-block: 1px solid var(--ujn-border); gap: 5px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-files > * { flex: 1 0 auto; justify-content: center; padding-inline: 10px; background: var(--ujn-panel); }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-filters > [role=group] button { min-height: 44px; border-radius: 3px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-filters > [role=group] button[aria-pressed=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-empty { background: var(--field-track),var(--ujn-panel); border: 1px solid var(--ujn-border); padding-block: 25px; }
+  :root[data-ujn-theme=endfield] .plan-empty > .ujn-icon { color: var(--ujn-muted); margin-bottom: 10px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-empty .plan-button { background: var(--field-button); color: var(--field-night); border: 0; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-fields .range-toggle { border-radius: 3px; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-fields .range-options button { min-height: 44px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-fields .import-summary { border-left: 3px solid var(--field-button); }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-fields .import-review .plan-row { padding-inline: 12px; }
+  :root[data-ujn-theme=endfield] .ujn-page .cal-choice { border-radius: 3px; }
+  :root[data-ujn-theme=endfield] .ujn-page .cal-choice:has(input:checked) { background-color: var(--field-tint); }
+  :root[data-ujn-theme=endfield] .ujn-page--calendar > h1 + p { margin-block: 0 14px; }
+  :root[data-ujn-theme=endfield] .ujn-page--calendar > p .md-button { font-size: 15px; border: 1px solid var(--field-edge); padding: 10px 15px; min-height: 44px; }
+  :root[data-ujn-theme=endfield] .ujn-page--calendar > p .md-button:is(:hover,:focus-visible) { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+  :root[data-ujn-theme=endfield] .ujn-term .school-view .school-switch .el-icon { color: inherit; }
+  :root[data-ujn-theme=endfield] .ujn-term .school-dates .date-cell time { font-size: 18px; font-weight: 650; }
+  :root[data-ujn-theme=endfield] .ujn-term .school-day { background: var(--ujn-surface); border: 1px solid var(--ujn-border); }
+  :root[data-ujn-theme=endfield] .ujn-term .school-detail-heading { padding-bottom: 9px; border-bottom: 1px solid var(--ujn-border); }
+  :root[data-ujn-theme=endfield] .ujn-term .school-day .school-live { color: var(--field-focus); font-weight: 600; }
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active::after { transition: width .32s var(--field-ease); }
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-actions { justify-content: center; }
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-actions a { max-width: 248px; }
+  :root[data-ujn-theme=endfield] .ujn-page .study-days { gap: 2px; border-top: 1px solid var(--ujn-border); padding-top: 10px; }
+  :root[data-ujn-theme=endfield] .study .study-days button { border-radius: 3px; }
+  :root[data-ujn-theme=endfield] .study .study-track { border-radius: 2px; overflow: hidden; }
+  :root[data-ujn-theme=endfield] .study .study-gaps button[aria-pressed=true] { border-left: 4px solid var(--field-button); background: var(--field-tint); color: var(--ujn-head); }
+  :root[data-ujn-theme=endfield] .study .study-start-row button:not(:disabled) { border-radius: 50%; }
+}
+@media screen and (max-width: 600px) {
+  :root[data-ujn-theme=endfield] .ujn-page .plan-toolbar { gap: 6px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-toolbar .plan-views { gap: 2px; padding: 3px; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-toolbar .plan-button { padding-inline: 10px; min-height: 46px; font-size: 15px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-toolbar .plan-views button { padding-inline: 7px; min-width: 44px; font-size: 14px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-toolbar .plan-primary { background: var(--field-button); color: var(--field-night); }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-dates { padding-inline: 5px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump { gap: 7px; padding: 8px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump [data-now] { padding-inline: 10px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-row { gap: 10px; padding: 10px 11px; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-day-entry .plan-time { width: 63px; padding-right: 7px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry:has(.plan-map) .plan-row > svg { display: none; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-day-entry .plan-row .plan-description small { font-size: 14px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .field-break { margin-left: 39px; }
+  :root[data-ujn-theme=endfield] .ujn-page .school-view .school-switch { gap: 4px; margin-block: 3px 10px; }
+}
+@media screen and (max-width: 374px) {
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-toolbar .plan-views { grid-column: 1/-1; width: 100%; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-views button { flex: 1; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-dates { gap: 0; padding-inline: 0; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump { padding-inline: 6px; gap: 5px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-jump :is([data-plan-week],button) { font-size: 14px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-locate { min-width: 52px; }
+  :root[data-ujn-theme=endfield] .ujn-page .plan-day-entry .plan-time { width: 56px; padding-right: 6px; }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-time strong { font-size: 16px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-day-entry .plan-row { padding-inline: 9px; gap: 8px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .field-break { margin-left: 33px; }
+}
+
+@media (max-width: 374px) {
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header { padding-inline: 6px; gap: 2px; }
+  :root[data-ujn-theme=endfield] .ujn-planner .plan-week .plan-header [data-week-dates] {
+    font-size: 12px; font-variation-settings: "wdth" 88; letter-spacing: -.02em;
+  }
+}
+
+/* 日程密度用一至四个刻度表示，实际项数由按钮的可访问名称和展开清单给出。 */
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip button[data-field-load]::after {
+  width: 4px; height: 3px;
+  background: repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 6px);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip button[data-field-load="2"]::after { width: 10px; }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip button[data-field-load="3"]::after { width: 16px; }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip button[data-field-load="4"]::after { width: 22px; }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip button[aria-pressed=false] time[aria-current=date] {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 1px;
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-day-list:not([hidden]) {
+  position: relative; margin-top: .4rem; padding-left: .6rem;
+  border-left: 1px solid var(--field-edge);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-day-list li a { position: relative; min-height: 48px; padding-inline: .4rem; }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-day-list li a::before {
+  content: ""; position: absolute; left: calc(-.6rem - 4px); width: 7px; height: 7px;
+  border-radius: 1px; background: var(--field-edge); border: 1px solid var(--ujn-surface);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-day-list li.current a {
+  color: var(--ujn-head); background: var(--field-tint); box-shadow: inset 3px 0 var(--field-button);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-day-list li.current a::before {
+  background: var(--field-button); box-shadow: 0 0 0 1px var(--field-night); border-color: var(--field-night);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .agenda-more svg { transition: transform .24s var(--field-ease); }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary .summary-text + svg,
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick a svg { transition: transform .25s var(--field-ease); }
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick a:active svg { transform: scale(.92); }
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-search { box-shadow: inset 0 -2px 0 var(--ujn-soft); }
+@media (hover:hover) {
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary:hover .summary-text + svg { transform: translateX(3px); }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick a:hover svg { transform: translateY(-2px); }
+}
+/* 小屏控制题图和分区间距，保持触控高度。屏幕放大时允许自然向下滚动。 */
+@media screen and (max-width: 480px) and (max-height: 856px) {
+  :root[data-ujn-theme=endfield] .ujn-page--home {
+    --field-gap: clamp(0px,10svh - 81px,3px);
+    --field-height: clamp(136px,36vw,154px);
+  }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-front { gap: calc(7px + var(--field-gap)); }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-agenda { gap: var(--field-gap); padding-block: 2px 11px; }
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip { margin-bottom: calc(5px + var(--field-gap)); }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-agenda [data-agenda-preview] > a { padding-block: 7px; }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-quick-section { margin-top: calc(4px + var(--field-gap)); }
+  :root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick a { padding-block: calc(6px + var(--field-gap)); gap: 3px; }
+}
+@media screen and (max-width: 480px) and (max-height: 804px) {
+  :root[data-ujn-theme=endfield] .ujn-page--home { --field-height: 136px; --field-pad: 9px; }
+  :root[data-ujn-theme=endfield] .ujn-home-eyebrow time { font-size: 32px; }
+}
+
+:root[data-ujn-theme=endfield] .school-view .school-dates { touch-action: pan-y pinch-zoom; }
+
+/* 当前课程用真实进度定位，非上课时间的摘要仍显示下一项或校历节点。 */
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary {
+  border-left: 0;
+  border-radius: 3px;
+  padding-inline: 15px 10px;
+  background: var(--ujn-panel);
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary:not(.is-active)::before {
+  content: ""; position: absolute; pointer-events: none; inset: 0 0 0 40%;
+  background-color: var(--ujn-muted);
+  mask: linear-gradient(to left,#000,transparent),var(--field-terrain) center right / cover;
+  mask-composite: intersect;
+  opacity: .13;
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active {
+  color: #fff;
+  background: var(--field-lines), #252628;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .summary-text :is(.summary-label,small,.ujn-agenda-place) { color: #e1e2e3; }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .ujn-agenda-countdown { color: var(--field-yellow); }
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active::after {
+  height: 3px; background: var(--field-yellow); opacity: 1;
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .is-active .summary-label::before {
+  content: ""; display: inline-block; width: 6px; height: 6px;
+  vertical-align: .14em; border-radius: 50%; background: var(--field-yellow); margin-right: 6px;
+}
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-actions { margin-top: 10px; }
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick {
+  gap: clamp(5px,1.55vw,11px);
+  box-shadow: none; background: transparent; border: none; overflow: visible;
+}
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick a {
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #10101007,inset 0 0 0 1px var(--ujn-border);
+}
+:root[data-ujn-theme=endfield] .ujn-page--home .ujn-home-quick [data-quick=all]:not(:is(:hover,:active,:focus-visible)) {
+  color: var(--ujn-on-selected); background: var(--field-track),var(--ujn-selected); box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-summary.is-active::after { transition: width .5s var(--field-ease); }
+}
+
+:root[data-ujn-theme=endfield] .ujn-home-agenda .ujn-agenda-strip { touch-action: pan-y pinch-zoom; }
+:root[data-ujn-theme=endfield] .ujn-page .field-number {
+  display: inline-block;
+  overflow: hidden; vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ujn-theme=endfield] .ujn-page .field-number > span { display: block; }

@@ -3,6 +3,9 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import { ElButton, ElIcon } from 'element-plus';
 import { ArrowLeft, ArrowRight, Calendar, Download, Plus } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
+import { theme } from '../appearance.js';
+import { useDateSwipe } from '../date-swipe.js';
+import { usePeriodMotion } from '../endfield.js';
 import { listMemory } from '../list-memory.js';
 import { calendarReview } from '../calendar-review.js';
 
@@ -26,6 +29,11 @@ const showAll = ref(false);
 const busy = ref(false);
 const error = ref(false);
 const grid = ref(null);
+usePeriodMotion(grid, () => active.value.first);
+useDateSwipe(() => theme.value === 'endfield' ? grid.value : null, direction => {
+  const date = direction > 0 ? active.value.next : active.value.previous;
+  if (date != null) navigate(date);
+});
 let visibility;
 const limit = 3;
 const slots = shallowRef(new Map());

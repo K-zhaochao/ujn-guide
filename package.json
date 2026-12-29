@@ -18,6 +18,7 @@
     "verify:ui:compare": "python scripts/verify/compare_fingerprint.py",
     "verify:responsive": "node scripts/verify/responsive-sweep.mjs",
     "verify:mobile": "node scripts/verify/mobile-pages.mjs",
+    "verify:endfield": "node scripts/verify/endfield.mjs",
     "verify:themes": "node scripts/verify/themes-and-import.mjs",
     "verify:campus": "node scripts/verify/student-journey.mjs",
     "verify:fallback": "node scripts/verify/vue-fallback.mjs",

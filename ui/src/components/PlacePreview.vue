@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue
 import { ElButton, ElIcon } from 'element-plus';
 import { Aim, Minus, Plus } from '@element-plus/icons-vue';
 import { siteURL } from '../runtime.js';
-import { mapArtwork } from '../appearance.js';
+import { mapArtwork, theme } from '../appearance.js';
 
 const { source } = defineProps({ source: Object });
 const viewport = ref();
@@ -123,7 +123,8 @@ const position = point => ({ left: point.x * 100 + '%', top: point.y * 100 + '%'
       </div>
     </div>
     <div class="place-tools" role="group" aria-label="地图控制">
-      <span>{{ source.alt }}</span>
+      <span>{{ source.alt }}<small v-if="theme === 'endfield'" class="field-scale"><span
+        class="ujn-visually-hidden">，当前缩放 </span>{{ Math.round(scale * 100) }}%</small></span>
       <ElButton text circle aria-label="缩小地图" :disabled="scale <= 1" @click="zoom(.7)">
         <ElIcon><Minus /></ElIcon>
       </ElButton>

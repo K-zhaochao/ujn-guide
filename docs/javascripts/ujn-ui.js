@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", function () {
     fleaCard.setAttribute("aria-labelledby", "flea-title");
     fleaCard.setAttribute("aria-describedby", "flea-description");
     fleaCard.innerHTML = `
-      <header class="flea-header">
+      <header class="flea-header" role="presentation">
         <div><h2 id="flea-title">校园跳蚤市场</h2><p id="flea-description">选择常用平台，加入校园闲置交流。</p></div>
         <button type="button" class="flea-close" aria-label="关闭跳蚤市场" title="关闭">×</button>
       </header>

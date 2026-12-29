@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { appearance } from '../../ui/src/appearance.js';
 import { mountCalendar } from '../../ui/src/main.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
 import * as dates from '../../docs/javascripts/academic-calendar.js';
@@ -128,6 +129,54 @@ describe('Vue 学期校历', () => {
     expect(tabs.scrollIntoView).toHaveBeenCalledOnce();
     await click('[data-prev]');
     expect(location.hash).toBe('');
+  });
+  it('终末地校历左右滑动翻周和翻月，不接管边缘、纵向滚动或其他主题', async () => {
+    const previous = appearance.value;
+    async function swipe(x, dx, dy = 0, duration = 250, began = 30, held = 20) {
+      const moves = Array.from({ length: 6 }, (_, i) =>
+        ['touchmove', (i + 1) / 6, began + (duration - held - began) * i / 5]);
+      for (const [type, distance, at] of [['touchstart', 0, 0], ...moves, ['touchend', 1, duration]]) {
+        const event = new Event(type);
+        const points = [{ clientX: x + dx * distance, clientY: 210 + dy * distance }];
+        Object.defineProperty(event, 'timeStamp', { value: at });
+        Object.assign(event, { touches: type === 'touchend' ? [] : points, changedTouches: points });
+        get('.school-dates').dispatchEvent(event);
+      }
+      await nextTick();
+    }
+    try {
+      appearance.value = { ...previous, theme: 'endfield' };
+      await display();
+      await swipe(10, 150);
+      await swipe(260, -141, 45);
+      await swipe(150, 21);
+      await swipe(260, -122, 0, 1100, 910);
+      await swipe(260, -122, 0, 1100, 90, 780);
+      await swipe(260, -60, 0, 1100);
+      expect(chosen()).toBe('2026-12-27');
+      await swipe(280, -140, 0, 2050);
+      expect(chosen()).toBe('2027-01-03');
+      await swipe(128, 110);
+      await click('[data-calendar-mode=month]');
+      await click(cell('2026-12-31'));
+      await swipe(250, -117);
+      expect(chosen()).toBe('2027-01-31');
+      await swipe(250, -111);
+      expect(chosen()).toBe('2027-02-28');
+      appearance.value = { ...previous, theme: 'clock' };
+      await nextTick();
+      await swipe(150, 125);
+      expect(chosen()).toBe('2027-02-28');
+      appearance.value = { ...previous, theme: 'endfield' };
+      await nextTick();
+      for (const [date, dx] of [['2026-09-01', 125], ['2027-07-31', -125]]) {
+        history.replaceState({}, '', '#date-' + date);
+        window.dispatchEvent(new Event('ujn-fragment'));
+        await nextTick();
+        await swipe(210, dx);
+        expect(chosen()).toBe(date);
+      }
+    } finally { appearance.value = previous; }
   });
   it('北京时间午夜自动换周，手动选日期后不抢回焦点，键盘可跨月', async () => {
     await display();

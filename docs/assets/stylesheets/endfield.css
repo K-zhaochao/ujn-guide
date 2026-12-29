@@ -11,6 +11,12 @@
   --field-night: #1b1c1e;
   --field-lines: repeating-linear-gradient(-45deg, #ffffff06 0 1px, transparent 1px 5px);
   --field-ease: cubic-bezier(.22,1,.36,1);
+  --field-snap: cubic-bezier(.35,0,.25,1);
+  --field-settle: cubic-bezier(.16,1,.3,1);
+  --field-track: repeating-linear-gradient(-45deg, transparent 0 4px, #80808010 4px 5px);
+  --field-print: linear-gradient(90deg,#909090 0 14%, transparent 14% 19%, currentColor 19% 33%, transparent 33% 38%,var(--field-button) 38% 100%);
+  --field-terrain: url(../images/field-terrain.svg);
+  --field-paper: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --ujn-menu-shadow: 0 7px 26px #0b0b0b24, 0 1px 6px #0b0b0b0d;
   --ujn-card-shadow: 0 3px 16px #10101006;
   font-family: var(--ujn-ui-font);
@@ -33,6 +39,10 @@
   --ujn-teal: #5e5100;
   --field-focus: #675300;
   --field-edge: #bfc1bd;
+  --field-dial: #fff;
+  --field-tint: #fffde1;
+  --field-stroke: #252626;
+  --field-photo: brightness(.96) grayscale(.5);
 }
 :root[data-ujn-theme=endfield] body[data-md-color-scheme=slate] {
   --ujn-surface: #212224;
@@ -50,6 +60,10 @@
   --ujn-teal: #e8dd85;
   --field-focus: var(--field-yellow);
   --field-edge: #57595a;
+  --field-dial: #38393b;
+  --field-tint: #343322;
+  --field-stroke: #eee;
+  --field-photo: brightness(.82) grayscale(.5);
   --ujn-card-shadow: none;
 }
 :root[data-ujn-theme=endfield] .md-header__inner > :is(.md-header__button,.md-header__title,.md-tabs,.ujn-header-actions) {
@@ -107,12 +121,6 @@
 :root[data-ujn-theme=endfield] [data-campus-component] .el-button--primary:not(.is-text,.is-link,.is-plain):enabled:hover {
   background: var(--field-yellow); border-color: var(--field-yellow);
 }
-:root[data-ujn-theme=endfield] :is(.campus-settings, .ujn-dialog) > div > header {
-  background: var(--ujn-surface); border-bottom: 1px solid var(--ujn-border);
-}
-:root[data-ujn-theme=endfield] .campus-settings .theme-grid button[aria-pressed=true] {
-  background: var(--ujn-panel); border-color: var(--ujn-action); box-shadow: 0 0 0 1px var(--ujn-action);
-}
 :root[data-ujn-theme=endfield] .campus-settings .theme-grid .theme-name i {
   border-radius: 50%; color: var(--field-night); background: var(--field-yellow); padding: 2px;
 }
@@ -157,7 +165,7 @@
 }
 /* 栏目导览沿用原有照片，日期和结构化列表保持统一的选中态。 */
 :root[data-ujn-theme=endfield] .ujn-page--hub { --cover-ink: var(--field-night); }
-:root[data-ujn-theme=endfield] .md-typeset .ujn-page--hub > h1::after { filter: grayscale(.46); }
+:root[data-ujn-theme=endfield] .md-typeset .ujn-page--hub > h1::after { filter: var(--field-photo); }
 :root[data-ujn-theme=endfield] :is(.ujn-page--hub,.ujn-page--place,.ujn-page--tool,.ujn-tools-title) > h1::before {
   content: ""; display: inline-block; flex: none; vertical-align: -.02em;
   width: .21em; height: .89em; margin-right: .42em;
@@ -185,4 +193,145 @@
 :root[data-ujn-theme=endfield] .ujn-page details[open]:has(> .place-map) > summary::after { background-color: #fff; }
 :root[data-ujn-theme=endfield] .ujn-page details[open]:has(> .place-map) > summary:focus-visible {
   outline: 2px solid var(--field-yellow); outline-offset: -4px;
+}
+
+/* 栏目沿用校内实拍。工具页使用紧凑标题，文章标题保留自然换行，不把装饰写入正文或搜索索引。 */
+:root[data-ujn-theme=endfield] [data-page-section=site-guide] { --field-section: "CAMPUS DIRECTORY"; }
+:root[data-ujn-theme=endfield] [data-page-section=phone-book] { --field-section: "CAMPUS CONTACTS"; }
+:root[data-ujn-theme=endfield] [data-page-section=green-book] { --field-section: "STUDENT HANDBOOK"; }
+:root[data-ujn-theme=endfield] [data-page-section=campus-life] { --field-section: "CAMPUS LIFE"; }
+:root[data-ujn-theme=endfield] [data-page-section=rules] { --field-section: "REGULATIONS"; }
+:root[data-ujn-theme=endfield] [data-page-section=pets] { --field-section: "CAMPUS PETS"; }
+:root[data-ujn-theme=endfield] [data-page-section=clubs] { --field-section: "STUDENT CLUBS"; }
+:root[data-ujn-theme=endfield] [data-page-section=tools] { --field-section: "CAMPUS SERVICES"; }
+:root[data-ujn-theme=endfield] .ujn-page--updates { --field-section: "CHANGELOG"; }
+:root[data-ujn-theme=endfield] .ujn-page--calendar { --field-section: "ACADEMIC CALENDAR"; }
+:root[data-ujn-theme=endfield] .ujn-page--community { --field-section: "CONTRIBUTORS"; }
+:root[data-ujn-theme=endfield] .ujn-page--transfer { --field-section: "MAJOR TRANSFER"; }
+:root[data-ujn-theme=endfield] .ujn-page--curriculum { --field-section: "ACADEMIC PROGRAMS"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-map) { --field-section: "CAMPUS MAP"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-planner) { --field-section: "TIMETABLE"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-library) { --field-section: "COURSE LIBRARY"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-support) { --field-section: "CAMPUS SUPPORT"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-offline) { --field-section: "OFFLINE ACCESS"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-backup) { --field-section: "BACKUP & RESTORE"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .ujn-targets) { --field-section: "GRADE PLANNER"; }
+:root[data-ujn-theme=endfield] .ujn-page:has(> .zc-calculator) { --field-section: "SCORE CALCULATOR"; }
+:root[data-ujn-theme=endfield] .study-title { --field-section: "STUDY PLANNER"; }
+@media screen {
+  :root[data-ujn-theme=endfield] .ujn-page > .ujn-context {
+    padding-block: 1px;
+    color: var(--ujn-muted);
+    font: 500 max(13px,.65rem)/1.4 var(--ujn-ui-font);
+  }
+  :root[data-ujn-theme=endfield] .ujn-context > a { font: inherit; }
+  :root[data-ujn-theme=endfield] .ujn-context a:only-of-type::before {
+    content: ""; width: 7px; height: 7px; transform: rotate(-45deg);
+    border: solid currentColor; border-width: 1.5px 0 0 1.5px;
+    margin: 0 8px 0 3px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-context .ujn-page-actions {
+    gap: 0; margin-inline-end: -7px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page-actions :is(button, .el-button) {
+    border-radius: 50%; background: none; min-width: 44px; min-height: 44px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page-actions [aria-pressed=true] svg { fill: currentColor; }
+  :root[data-ujn-theme=endfield] .ujn-page-actions button[aria-pressed=true] {
+    background: var(--ujn-selected); color: var(--ujn-on-selected); border-radius: 24px;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page > :is(.ujn-tools-title, .study-title, .pet-title),
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page:is(.ujn-page--hub,.ujn-page--calendar,.ujn-page--tool,.ujn-page--updates,.ujn-page--transfer,.ujn-page--community,.ujn-page--curriculum,:has(> .ujn-map)) > h1 {
+    position: relative; isolation: isolate;
+    min-height: 60px; margin: 4px 0 16px;
+    line-height: 1.25;
+    padding-block: 5px;
+    color: var(--ujn-head);
+    font-weight: 750;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page > :is(.ujn-tools-title, .study-title, .pet-title) { align-items: end; gap: 8px; }
+  :root[data-ujn-theme=endfield] .ujn-page > :is(.ujn-tools-title, .study-title, .pet-title) h1 { line-height: 1.25; margin: 0; }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page:not(.ujn-page--reading,.ujn-page--directory,.ujn-page--gallery,.ujn-page--place) > h1::before,
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page:has(> .ujn-map) > h1::before,
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page :is(.ujn-tools-title, .study-title, .pet-title) h1::before {
+    display: block; width: auto; height: auto; margin: 0 0 6px;
+    content: var(--field-section, "UNIVERSITY OF JINAN") / "";
+    padding-left: 38px;
+    background: var(--field-print) 0 center / 30px 7px no-repeat;
+    font: 650 10px/1.25 var(--ujn-ui-font);
+    font-variation-settings: "wdth" 125;
+    letter-spacing: .135em;
+    color: var(--field-label, var(--ujn-muted));
+  }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page--hub:is([data-page-section=green-book]:has(.ujn-topics),[data-page-section=campus-life],[data-page-section=rules]) > h1 {
+    --field-label: #ddd;
+    display: block; min-height: 0;
+    padding: clamp(17px, 3.2vw, 27px) clamp(16px, 3.2vw, 28px);
+    font-size: clamp(25px, 3vw, 34px);
+    line-height: 1.22; color: white;
+    background: var(--field-night);
+  }
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page--hub:is([data-page-section=green-book],[data-page-section=campus-life],[data-page-section=rules]) > h1::after {
+    mask-image: linear-gradient(105deg, transparent 8%, #000 74%);
+  }
+  :root[data-ujn-theme=endfield] .md-typeset :is(.ujn-page--tool,.ujn-page--calendar,.ujn-page--transfer,.ujn-page--updates,.ujn-page--curriculum,.ujn-page--community,
+   .ujn-page--hub:is([data-page-section=site-guide],[data-page-section=phone-book],[data-page-section=clubs]),.ujn-page--place:has(> .ujn-map)) > h1::after {
+    content: "";
+    position: absolute; inset: -4px 0 -4px auto; z-index: -1;
+    width: min(54%, 330px);
+    mask: var(--field-terrain) right center / cover;
+    background: linear-gradient(90deg, transparent, var(--field-stroke) 80%);
+    opacity: .12; pointer-events: none;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page:is(.ujn-page--reading,.ujn-page--directory,.ujn-page--place:not(:has(> .ujn-map))) > h1 {
+    line-height: 1.38; text-wrap: pretty;
+    padding-bottom: 14px;
+    background: linear-gradient(90deg, var(--field-stroke) 0 8px,transparent 8px 11px,var(--field-button) 11px 46px,transparent 46px) bottom left / 100% 4px no-repeat,
+                linear-gradient(var(--ujn-border),var(--ujn-border)) bottom / 100% 1px no-repeat;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page--place:not(:has(> .ujn-map)) > h1::before { content: none; }
+}
+@media screen and (max-width: 600px) {
+  :root[data-ujn-theme=endfield] .md-typeset .ujn-page:not(.ujn-page--home) > h1 { font-size: 25px; margin-block: 3px 13px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context { gap: 0 .26rem; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a { min-width: 36px; justify-content: center; font-size: 13px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a:first-child { justify-content: start; }
+  :root[data-ujn-theme=endfield] .ujn-page > :is(.ujn-tools-title, .study-title, .pet-title) { margin-bottom: 12px; }
+}
+@media screen and (max-width: 360px) {
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context { gap: 0 3px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a { min-width: 30px; font-size: 12px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a:only-of-type { min-width: 50px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context:has(a:nth-of-type(3)) .ujn-page-actions { margin-left: auto; }
+}
+
+/* 短横屏给地图和课表留出高度。五个常用入口和按需出现的目录仍用同一个导航节点。 */
+@media screen and (min-width: 560px) and (max-width: 900px) and (min-height: 320px) and (max-height: 480px) {
+  :root[data-ujn-theme=endfield] { scroll-padding-bottom: max(12px,env(safe-area-inset-bottom)); }
+  :root[data-ujn-theme=endfield] body {
+    --ujn-dock-height: 0px;
+    --field-rail: max(8px,env(safe-area-inset-left));
+  }
+  :root[data-ujn-theme=endfield] :is(.md-main,.md-footer) {
+    padding-inline: calc(var(--field-rail) + 56px) env(safe-area-inset-right);
+  }
+  :root[data-ujn-theme=endfield] .ujn-dock {
+    inset: 64px auto max(8px,env(safe-area-inset-bottom)) var(--field-rail);
+    width: 56px; min-height: 0; max-height: 326px;
+    margin-block: auto; flex-direction: column;
+  }
+  :root[data-ujn-theme=endfield] .ujn-dock :is(a,button) { min-height: 44px; padding: 2px 0; gap: 2px; }
+  :root[data-ujn-theme=endfield] .ujn-page--home { --field-height: clamp(142px,38dvh,172px); --field-pad: 12px; }
+  :root[data-ujn-theme=endfield] .ujn-home-eyebrow time { font-size: 35px; }
+  :root[data-ujn-theme=endfield] .md-main__inner { margin-top: 8px; }
+  :root[data-ujn-theme=endfield] .md-content__inner:has(.ujn-page:not(.ujn-page--home)) { padding-block: 4px 12px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context { margin-bottom: 2px; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context ~ h1 { margin-block: 2px 12px; }
+}
+@media screen and (min-width: 560px) and (max-width: 900px) and (min-height: 320px) and (max-height: 359px) {
+  :root[data-ujn-theme=endfield] .md-header__inner { padding-left: calc(var(--field-rail) + 64px); }
+  :root[data-ujn-theme=endfield] .ujn-dock { top: max(8px,env(safe-area-inset-top)); z-index: 5; }
+}
+@media screen and (pointer: coarse) {
+  :root[data-ujn-theme=endfield] .ujn-home-search kbd { display: none; }
 }

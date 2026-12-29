@@ -3,6 +3,8 @@ import { ref, shallowRef, watch, computed } from 'vue';
 import { ElButton } from 'element-plus';
 import { listen } from '../runtime.js';
 import { theme } from '../appearance.js';
+import { useDateSwipe } from '../date-swipe.js';
+import FieldCountdown from './FieldCountdown.vue';
 import LibraryMark from './LibraryMark.vue';
 import CampusDial from './CampusDial.vue';
 import SiteIcon from './SiteIcon.vue';
@@ -20,6 +22,22 @@ const countMinutes = computed(() => displayed.value.state?.minutes <= 90 ? displ
 const table = computed(() => theme.value === 'journal' && Boolean(displayed.value.item));
 const clock = computed(() => theme.value === 'clock');
 const field = computed(() => theme.value === 'endfield');
+const strip = ref(null);
+useDateSwipe(() => field.value ? strip.value : null, direction => {
+  const next = days.value[days.value.indexOf(current.value) + direction];
+  if (next) selected.value = next.date;
+});
+function dateKeys(event) {
+  if (!field.value || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const buttons = [...strip.value.children];
+  const index = buttons.indexOf(event.target) + step;
+  if (!days.value[index]) return;
+  selected.value = days.value[index].date;
+  buttons[index].focus({ preventScroll: true });
+}
 const label = computed(() => {
   const item = displayed.value.item;
   if (!item) return '学期校历';
@@ -89,9 +107,12 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
     <a :href="timetable">完整课表 <SiteIcon name="chevron" /></a>
   </div>
   <div data-agenda-preview>
-    <div class="ujn-agenda-strip" role="group" aria-label="选择本周日期">
+    <div ref="strip" class="ujn-agenda-strip" role="group" aria-label="选择本周日期" @keydown="dateKeys"
+         :aria-description="field ? '左右滑动或用方向键切换本周日期' : null">
       <button v-for="day in days" :key="day.date" type="button" :aria-pressed="selected === day.date"
-              :class="{ 'has-items': day.items.length }" @click="selected = day.date">
+              :class="{ 'has-items': day.items.length }"
+              :data-field-load="field && day.items.length ? Math.min(day.items.length, 4) : null"
+              @click="selected = day.date">
         <span>{{ day.name }}</span>
         <span class="ujn-visually-hidden">，{{ day.month }}月</span>
         <time :datetime="source.iso(day.date)" :aria-current="day.date === today ? 'date' : undefined">{{ day.day }}</time>
@@ -115,7 +136,9 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
         <span class="summary-label">{{ label }}</span>
         <strong>{{ displayed.title }}</strong>
         <small>{{ displayed.item ? displayed.item.start + ' – ' + displayed.item.end : displayed.detail }}</small>
-        <span v-if="field && displayed.countdown" class="ujn-agenda-countdown" role="timer">{{ displayed.countdown }}</span>
+        <span v-if="field && displayed.countdown" class="ujn-agenda-countdown" role="timer">
+          <FieldCountdown :text="displayed.countdown" />
+        </span>
         <span v-if="displayed.item?.place" class="ujn-agenda-place"><SiteIcon name="place" />{{ displayed.item.place }}</span>
       </span>
       <SiteIcon name="chevron" />

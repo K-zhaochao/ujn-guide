@@ -1,0 +1,126 @@
+/* 只增强交互产生的状态变化。没有脚本、禁用动画或切换主题时直接显示稳定终态。 */
+@keyframes ujn-field-slide {
+  from { transform: translate(var(--glide-dx), var(--glide-dy)) scaleX(var(--glide-scale)); }
+  to   { transform: translate(0, 0) scaleX(1); }
+}
+@keyframes ujn-field-ink {
+  0%, 43% { color: var(--field-rest, var(--ujn-ink)); }
+  62%, 100% { color: var(--field-active-text, var(--ujn-on-selected)); }
+}
+@keyframes ujn-field-panel {
+  from { opacity: .58; transform: var(--field-origin,scale(.95)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ujn-field-dismiss {
+  from { translate: 0 var(--field-pull, 0px); }
+  to { translate: 0 calc(100% + 14px); }
+}
+@keyframes ujn-field-dim {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes ujn-field-row {
+  from { opacity: .65; translate: 0 6px; }
+  to { opacity: 1; translate: 0; }
+}
+@keyframes ujn-field-signal {
+  0%,32%,68% { opacity: .2; }
+  18%,51%,100% { opacity: 1; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-ujn-theme=endfield] [data-field-slide] {
+    isolation: isolate;
+    --glide-ink: var(--field-active, var(--ujn-selected));
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide]:not(.ujn-dock) { position: relative; }
+  :root[data-ujn-theme=endfield] .ujn-dock[data-field-slide] {
+    --glide-ink: var(--field-yellow);
+    --field-rest: #ededed; --field-active-text: var(--field-night);
+    --glide-radius: 999px;
+  }
+  /* 仅在滑块可见时接管底色。文字、焦点、点击区始终在原位。 */
+  :root[data-ujn-theme=endfield] [data-field-slide] > :is(a,button) { background-color: transparent !important; box-shadow: none !important; }
+  :root[data-ujn-theme=endfield] [data-field-slide=block] > :is(button,a) {
+    transition: none !important;
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide=block] > :is(button,a):is([aria-pressed=true],[aria-selected=true],[aria-current]:not([aria-current=false])) {
+    animation: ujn-field-ink .26s linear;
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide=block] > button[aria-pressed=true] time {
+    color: inherit; background-color: transparent;
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide]::after {
+    content: "";
+    position: absolute;
+    top: var(--glide-y); left: var(--glide-x); z-index: -1;
+    width: var(--glide-w); height: var(--glide-h);
+    border-radius: var(--glide-radius, 3px); background: var(--glide-ink);
+    transform-origin: left center;
+    pointer-events: none;
+    animation: ujn-field-slide .26s var(--field-snap);
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide=line]::after {
+    top: calc(var(--glide-y) + var(--glide-h) - 3px); height: 3px; border-radius: 0;
+  }
+  :root[data-ujn-theme=endfield] [data-field-slide=line] button[aria-pressed=true]::after { visibility: hidden; }
+  :root[data-ujn-theme=endfield] dialog.ujn-dialog[open] {
+    animation: ujn-field-panel .27s var(--field-settle);
+  }
+  :root[data-ujn-theme=endfield] dialog.ujn-dialog[open]::backdrop { animation: ujn-field-panel .23s var(--field-ease); --field-origin: none; }
+  :root[data-ujn-theme=endfield] dialog.ujn-dialog:is(.campus-settings,.ujn-saved)[open] {
+    --field-origin: translateX(100%);
+    animation: ujn-field-panel .32s var(--field-ease);
+  }
+  :root[data-ujn-theme=endfield] .ujn-page details[open] > :is(.place-map,.zc-disclosure-content,.md-typeset__scrollwrap),
+  :root[data-ujn-theme=endfield] .ujn-page :is(.agenda-day-list,.school-day,.plan-conflict,.import-review,.grade-dashboard,.target-result),
+  :root[data-ujn-theme=endfield] .ujn-dialog :is(.start-grid,.plan-fields,.quick-replace,.grade-rows),
+  :root[data-ujn-theme=endfield] .ujn-notice:not([hidden]) { animation: ujn-field-row .24s var(--field-ease); }
+  :root[data-ujn-theme=endfield] .ujn-notice:not([hidden])::before { animation: ujn-field-signal .36s linear; }
+  :root[data-ujn-theme=endfield] .ujn-page progress::-webkit-progress-value { transition: width .32s var(--field-ease); }
+  :root[data-ujn-theme=endfield] .ujn-page .zc-fill { transition: width .32s var(--field-ease); }
+  :root[data-ujn-theme=endfield] :is(.ujn-page,.ujn-dialog,.md-header,.ujn-dock) :where(button,a.md-button,.ujn-agenda-actions a,.support-button) {
+    transition-timing-function: var(--field-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root[data-ujn-theme=endfield] :is(.ujn-dialog,.ujn-dock,.md-header,.ujn-page) :is(button:enabled,a.md-button,.ujn-agenda-actions a,.support-button):active {
+    scale: .977;
+  }
+  :root[data-ujn-theme=endfield] .ujn-page :is(.el-switch__core,.el-radio-button__inner,button[aria-pressed]) {
+    transition-timing-function: var(--field-snap);
+  }
+}
+@media screen and (max-width:700px) and (prefers-reduced-motion:no-preference) {
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[open] {
+    --field-origin: translateY(100%);
+    animation: ujn-field-panel .32s var(--field-ease);
+    translate: 0 var(--field-pull, 0px);
+    transition: translate .22s var(--field-ease);
+  }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[open][data-field-leaving] {
+    animation: ujn-field-dismiss .18s cubic-bezier(.3,0,.65,.38) both;
+    transition: none; pointer-events: none;
+  }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[open][data-field-leaving]::backdrop {
+    animation: ujn-field-dim .18s ease-out both;
+  }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[data-field-pulling] { transition: none; }
+  :root[data-ujn-theme=endfield] body dialog.ujn-dialog[data-field-pulling] header::before { background: var(--field-yellow); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  :root[data-ujn-theme=endfield] :is(.ujn-page,.md-header,.md-search,.ujn-dialog,.ujn-dock,.ujn-notice,.md-sidebar),
+  :root[data-ujn-theme=endfield] :is(.ujn-page,.md-header,.md-search,.ujn-dialog,.ujn-dock,.md-sidebar) *,
+  :root[data-ujn-theme=endfield] :is(.ujn-page,.md-header,.ujn-dialog) *::before,
+  :root[data-ujn-theme=endfield] :is(.ujn-page,.md-header,.ujn-dialog) *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes ujn-field-tick {
+  from { transform: translateY(-65%); opacity: .52; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-ujn-theme=endfield] .ujn-page .field-number > span { animation: ujn-field-tick .31s var(--field-settle); }
+}

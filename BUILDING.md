@@ -93,7 +93,9 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 ## 首页与学校服务
 
 - `AppSettings.vue` 复用 Material 的明暗开关。启动时以站点根路径对应的 `appearance-v1` 设置首屏，五套主题通过根节点的 `data-ujn-theme` 切换。主题备份只接收已知主题和明暗值。首次访问用「终末地」，有明确选择的设备沿用已有偏好，课间时钟单独记忆明暗设置。增加主题时，请同步修改 `docs/javascripts/appearance.js`、`overrides/partials/header.html` 的启动判断和 `scripts/verify/test-theme.mjs` 的验收名单。
-- 「终末地」以 [endfield-ui-skill](https://github.com/hhikr/endfield-ui-skill) 的排版、配色和控件设计为参考。全局配色和控件在 `docs/assets/stylesheets/endfield.css`，首页图书馆与雕塑为本站绘制的 `field-library.svg`。数字和拉丁字符使用该仓库提供的 Saira 可变字体，许可为 SIL OFL 1.1，来源和许可全文见 `docs/assets/fonts/NOTICE.txt`。中文版使用设备上的黑体。
+- 「终末地」以 [endfield-ui-skill](https://github.com/hhikr/endfield-ui-skill) 的排版、配色和控件设计为参考。首屏配色和标题在 `docs/assets/stylesheets/endfield.css`。首页图书馆与雕塑、工具页等高线分别使用本站绘制的 `field-library.svg` 和 `field-terrain.svg`。数字和拉丁字符使用该仓库提供的 Saira 可变字体，许可为 SIL OFL 1.1，来源和许可全文见 `docs/assets/fonts/NOTICE.txt`。中文版使用设备上的黑体。
+- `ui/src/styles/endfield/` 按控件、浮层、导航、目录、课表、工具、阅读和动效拆分，随 Vite 构建输出带内容哈希的样式。选择器限定在 `:root[data-ujn-theme=endfield]` 内。修改首屏独立样式表时同步更新 `overrides/main.html` 的版本号。
+- `AppSettings.vue` 随主题挂载和释放 `ui/src/endfield.js`。选中项仍由各组件的 ARIA 状态决定，滑块不在按钮组里插入节点。只有设置、收藏、目录和阅读选项的标题栏可以下拉关闭，带编辑内容的表单不响应此手势。切换主题时取消动画、手势、监听和临时样式。日程间隔由当天已排序的起止时间推导，不写入课表或备份。
 - 校刊实景使用原站点照片，`hooks/place_media.py` 为三张照片分别生成三档尺寸的 WebP。仅校刊首页根据屏幕宽度预载首图，候选文件和尺寸取自首页的无脚本图片。校刊的中文标题使用本机字体和自托管的 Noto Serif CJK SC 子集，更新方法见 `scripts/site/build_serif_font.py`。校园路标读取已有的地点索引与示意图。首页不存储用户输入的地点词。
 
 - 默认 7 个入口保留在 `docs/index.md`，无需 JavaScript。编辑功能使用 `docs/javascripts/quick-access.js` 的服务目录，线性图标由 `docs/assets/images/services.svg` 提供。更改默认入口时同时更新两处，运行 `npm run test:frontend -- quick-access.test.js` 确认图标和页面存在。

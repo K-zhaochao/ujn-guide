@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
+import { connectField } from '../endfield.js';
 import { ElButton, ElIcon } from 'element-plus';
 import { Setting, Files, Download, Check, Close, ArrowRight } from '@element-plus/icons-vue';
 import { appearanceFields, defaults, modes, themes } from '../../../docs/javascripts/appearance.js';
@@ -40,7 +41,12 @@ function close() {
 function open() {
   if (!dialog.value.open) dialog.value.showModal();
 }
-onMounted(sync);
+onMounted(() => {
+  sync();
+  watch(theme, (value, _, cleanup) => {
+    if (value === 'endfield' && window.matchMedia) cleanup(connectField());
+  }, { immediate: true });
+});
 if (system?.addEventListener) listen(system, 'change', () => applyColors(system.matches));
 listen(window, 'storage', event => {
   if (!event.key || event.key === store.name) sync();

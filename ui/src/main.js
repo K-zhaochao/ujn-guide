@@ -4,6 +4,14 @@ import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
 import './styles/appearances.css';
+import './styles/endfield/controls.css';
+import './styles/endfield/panels.css';
+import './styles/endfield/navigation.css';
+import './styles/endfield/catalogue.css';
+import './styles/endfield/schedule.css';
+import './styles/endfield/tools.css';
+import './styles/endfield/reading.css';
+import './styles/endfield/motion.css';
 import { h, ref, shallowRef } from 'vue';
 import { enhance, linkData, releaseDetached } from './runtime.js';
 import TopNavigation from './components/TopNavigation.vue';
@@ -13,6 +21,7 @@ import MobileDock from './components/MobileDock.vue';
 import ContextToolbar from './components/ContextToolbar.vue';
 import SavedPanel from './components/SavedPanel.vue';
 import { connectSearch } from './search.js';
+import { updateNavigation } from './endfield.js';
 
 // 异步内容改变上方的文档高度时，保持已经定位到的章节可见。不抢回已经移动的视口。
 function keepHeading(page) {
@@ -52,6 +61,7 @@ export function mountShell(page, saved, personal) {
   if (top) enhance(top, TopNavigation, { links: linkData(top, 'a.md-tabs__link') });
   const dock = document.querySelector('.ujn-dock');
   if (dock) enhance(dock, MobileDock, { links: linkData(dock, ':scope > a'), saved });
+  updateNavigation();
   const context = page.querySelector('.ujn-context');
   if (context) {
     const preferences = personal.records('reader-v1', item => ['normal', 'large', 'larger'].includes(item?.size)
