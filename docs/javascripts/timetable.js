@@ -46,7 +46,7 @@ export function mount(root, createPanel) {
   const optionsByTerm = weekOptions(terms);
   const panel = createPanel?.({
     DAY, WEEK, weekdays, kinds, weekday, description, shortDate, iso, validDate, optionsByTerm,
-    edit, openRoom, locationsFor, go, jumpWeek,
+    edit, openRoom, locationsFor, go, jumpWeek, periods, chooseRange, range: get('[data-lesson-range]'),
   });
   const jump = !panel && get('[data-plan-week]');
   if (jump) {
@@ -62,7 +62,7 @@ export function mount(root, createPanel) {
   }
   if (periods.length) {
     const lesson = field('lesson');
-    const presets = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [9, 11]];
+    const presets = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [9, 11], [1, 4], [5, 8]];
     for (const [from, to] of [...presets, ...periods.map((_, i) => [i + 1, i + 1])]) {
       if (to > periods.length) continue;
       const label = from === to ? from : from + '–' + to;
@@ -411,6 +411,7 @@ export function mount(root, createPanel) {
     pendingConflict = '';
     warn();
     recurrence();
+    preview();
   }
   chooser.addEventListener('click', () => {
     choosePanel.hidden = !choosePanel.hidden;
@@ -431,6 +432,7 @@ export function mount(root, createPanel) {
 
   function warn(text = '') {
     const box = get('[data-warning]');
+    if (text && get('[data-plan-preview]')) get('[data-plan-preview]').hidden = true;
     box.textContent = text;
     box.hidden = !text;
     get('[type=submit]').textContent = pendingConflict ? '仍然保存' : onlyThis ? '保存本次' : '保存日程';
@@ -454,7 +456,25 @@ export function mount(root, createPanel) {
   function matchLesson() {
     const pair = field('start').value + '–' + field('end').value;
     const lesson = field('lesson');
+    lesson.querySelector('[data-custom-range]')?.remove();
+    if (![...lesson.options].some(option => option.value === pair)) {
+      const first = periods.findIndex(times => times[0] === field('start').value);
+      const last = periods.findIndex(times => times[1] === field('end').value);
+      if (first >= 0 && last > first) {
+        const option = new Option('第 ' + (first + 1) + '–' + (last + 1) + ' 节 · ' + pair, pair);
+        option.dataset.customRange = '';
+        lesson.add(option);
+      }
+    }
     lesson.value = [...lesson.options].some(option => option.value === pair) ? pair : '';
+  }
+
+  function chooseRange(first, last) {
+    if (!periods[first] || !periods[last] || last < first) return;
+    field('start').value = periods[first][0];
+    field('end').value = periods[last][1];
+    matchLesson();
+    changed();
   }
 
   function editScope(one) {
@@ -479,6 +499,7 @@ export function mount(root, createPanel) {
 
   function edit(entry, stamp = selected) {
     editing = entry;
+    panel?.resetRange?.();
     onlyThis = false;
     newId = entryId();
     form.reset();
@@ -540,19 +561,43 @@ export function mount(root, createPanel) {
     return entries.map(item => item.id === editing.id ? remainder : item).filter(Boolean);
   }
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const entries = schedule.read();
+  function draftEntry() {
     const repeat = field('repeat').value;
-    const draft = {
+    return {
       id: onlyThis || !editing ? newId : editing.id,
       title: field('title').value.trim(), place: field('place').value.trim(),
       kind: field('kind').value, start: field('start').value, end: field('end').value,
       ...(repeat === 'once' ? { date: field('date').value, repeat } : pattern()),
     };
+  }
+
+  // 预览和提交按同一套调课、单双周和跳周规则排查。最终提交时重新读取，避免跨标签页修改遗漏。
+  function preview() {
+    const hint = get('[data-plan-preview]');
+    if (!hint) return;
+    const draft = draftEntry();
+    panel?.updateRange?.(draft.start, draft.end);
+    let message = '';
+    if (draft.start && draft.end && draft.start >= draft.end) message = '结束时间须晚于开始时间。';
+    else if (validEntry({ ...draft, title: draft.title || '新日程' })) {
+      const entries = schedule.read();
+      const clash = firstConflict(draft, onlyThis ? omitOccurrence(entries) : entries);
+      if (clash) {
+        const other = clash.other;
+        message = shortDate(clash.stamp) + ' 与「' + other.title + '」' + other.start + '–' + other.end + ' 时间重叠。';
+      }
+    }
+    if (hint.textContent !== message) hint.textContent = message;
+    hint.hidden = !message;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const entries = schedule.read();
+    const draft = draftEntry();
     if (!draft.title) return warn('请填写名称。');
     if (draft.start >= draft.end) return warn('结束时间须晚于当天的开始时间。');
-    if (repeat !== 'once' && !datesOf(draft).length) {
+    if (draft.repeat !== 'once' && !datesOf(draft).length) {
       return warn(draft.skip ? '请在自选上课周中至少保留一周。' : '没有符合条件的教学周，请检查单双周和起止周。');
     }
     if (!validEntry(draft)) return warn('请检查名称、地点、日期和时间。');

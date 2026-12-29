@@ -558,6 +558,13 @@ async function journey(width, scheme) {
     await field('title').fill('示例课程');
     await field('place').fill('十教 302');
     await field('date').fill(date);
+    await click('[data-select-range]');
+    await click('[data-slot-number="2"]');
+    await check(page, '按校历选择连续上课节次');
+    await click('[data-slot-number="4"]');
+    assert.equal(await field('lesson').inputValue(), '08:55–12:00');
+    assert.equal(await field('start').inputValue(), '08:55');
+    assert.equal(await field('end').inputValue(), '12:00');
     await field('lesson').selectOption('08:00–09:45');
     assert.equal(await field('start').inputValue(), '08:00');
     assert.equal(await field('end').inputValue(), '09:45');

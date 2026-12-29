@@ -91,12 +91,16 @@ hide: [toc, footer]
             </div>
           </div>
         </div>
-        <label data-campus-periods hidden>按节次填时间<select name="lesson"><option value="">自定义时间</option></select></label>
+        <div class="plan-lesson">
+          <label data-campus-periods hidden>按节次填时间<select name="lesson"><option value="">自定义时间</option></select></label>
+          <div data-lesson-range></div>
+        </div>
         <div class="plan-pair">
           <label>开始时间<input type="time" name="start" required></label>
           <label>结束时间<input type="time" name="end" required></label>
         </div>
         <div class="plan-quick" role="group" aria-label="复用常用时段" data-slots hidden></div>
+        <p class="plan-preview" role="status" data-plan-preview hidden></p>
         <p role="alert" data-warning hidden></p>
       </div>
       <div class="plan-buttons">

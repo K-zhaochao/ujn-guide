@@ -30,6 +30,7 @@ beforeEach(async () => {
   history.replaceState({}, '', '/tools/timetable/');
   document.body.innerHTML = markup;
   const root = get('[data-ujn-timetable]');
+  root.dataset.periods = JSON.stringify([['08:00', '08:50'], ['08:55', '09:45'], ['10:15', '11:05'], ['11:10', '12:00']]);
   Object.assign(root.dataset, { termStart: '2026-09-07', termWeeks: '20', termExams: '19' });
   schedule.write(entries);
   expect(await mountPlanner(document.body, root, api)).toBe(true);
@@ -45,6 +46,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('Vue 课表视图', () => {
+  it('按校历选择连续节次，提前提示冲突，未提交时课表不变', async () => {
+    const dialog = get('.plan-edit');
+    dialog.showModal = () => { dialog.open = true; };
+    await click('[data-new]');
+    await click('[data-select-range]');
+    await click('[data-slot-number="2"]');
+    await click('[data-slot-number="4"]');
+    expect(get('[name=start]').value).toBe('08:55');
+    expect(get('[name=end]').value).toBe('12:00');
+    expect(get('[name=lesson]').value).toBe('08:55–12:00');
+    expect(get('[data-plan-preview]').textContent).toContain('高等数学');
+    expect(get('[data-warning]').hidden).toBe(true);
+    await click('[data-select-range]');
+    await click('[data-slot-number="3"]');
+    await click('[data-slot-number="4"]');
+    expect(get('[data-plan-preview]').hidden).toBe(true);
+    expect(schedule.read()).toEqual(entries);
+  });
   it('横滑跨周、键盘跨年、指定日期和周视图共用一个选中日', async () => {
     expect(selected()).toBe('2026-12-28');
     await swipe(82, 210);

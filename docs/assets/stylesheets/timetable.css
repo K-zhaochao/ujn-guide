@@ -168,6 +168,19 @@
   border-radius: .48rem;
 }
 .plan-fields input::placeholder { color: var(--ujn-muted); }
+.plan-lesson { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
+.plan-lesson:has([data-campus-periods][hidden]) { display: none; }
+.plan-lesson [data-lesson-range] { display: contents; }
+.ujn-page .plan-preview {
+  margin: 0; font-size: .71rem; line-height: 1.5; padding: .5rem .6rem; border-radius: .48rem;
+  color: var(--ujn-head); background: color-mix(in srgb, #efa238 16%, var(--ujn-surface));
+  border-inline-start: 3px solid #ce8325;
+}
+@supports (appearance: base-select) {
+  .ujn-page .plan-fields .plan-lesson select:not([multiple], [size]) {
+    white-space: nowrap; overflow: hidden; padding-inline: .36rem .54rem; gap: .2rem;
+  }
+}
 .plan-pair { display: grid; gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .plan-quick:not([hidden]) { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
 .ujn-planner .plan-quick button {

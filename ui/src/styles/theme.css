@@ -32,6 +32,13 @@
 }
 [data-campus-component] .el-button { min-height: 40px; font-family: var(--ujn-ui-font); font-weight: 600; }
 [data-campus-component] .el-button + .el-button { margin-left: 0; }
+[data-campus-component] .el-button--primary.is-plain {
+  --el-button-hover-bg-color: var(--ujn-soft);
+  --el-button-hover-text-color: var(--ujn-action);
+  --el-button-hover-border-color: var(--ujn-action);
+  --el-button-active-bg-color: var(--ujn-soft);
+  --el-button-active-text-color: var(--ujn-head);
+}
 [data-campus-component] .el-button--primary:not(.is-text, .is-link, .is-plain) {
   --el-button-bg-color: var(--ujn-brand);
   --el-button-border-color: var(--ujn-brand);
