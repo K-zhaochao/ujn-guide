@@ -130,6 +130,19 @@ describe('表格导入与课表备份', () => {
     }
   });
 
+  it('跳过重叠时只比较保留项，拒绝的课程不会占用其他天或导致连锁跳过', () => {
+    const list = parseSchedule([
+      '实验,周一,8:00,9:00,2-4',
+      '讨论,周一,8:30,9:30,1-4',
+      '英语,周一,9:00,10:00,2-4',
+      '数学,周一,8:30,9:30,1',
+    ].join('\n'), term);
+    const names = rows => rows.map(row => row.item.title);
+    expect(prepareImport(list, []).conflicts).toBe(3);
+    expect(names(prepareImport(list, [], { skipOverlaps: true }).rows)).toEqual(['实验', '英语', '数学']);
+    expect(names(prepareImport(list, [list[1]], { skipOverlaps: true }).rows)).toEqual([]);
+  });
+
   it('先预览再写入，期间有其他标签页写入时要求重新确认，粘贴内容只当文字处理', () => {
     document.body.innerHTML = readFileSync('docs/tools/timetable.md', 'utf8');
     const dialog = get('[data-transfer-dialog]');

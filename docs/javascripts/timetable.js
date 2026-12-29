@@ -676,14 +676,16 @@ export function mount(root, createPanel) {
   transfer.addEventListener('click', async () => {
     transfer.disabled = true;
     try {
-      const module = await import('./schedule-transfer.js?v=20261226-6');
+      const [module, createReview] = await Promise.all([
+        import('./schedule-transfer.js?v=20261229-1'), panel?.loadReview?.(),
+      ]);
       if (!root.isConnected) return;
       module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods }, items => {
         view = 'list';
         // 在学期中导入时，回到选中日期之后最近的一次安排。过往课表定位到最后一天。
         const dates = items.flatMap(datesOf).sort((a, b) => a - b);
         show(dates.find(date => date >= selected) ?? dates.at(-1));
-      });
+      }, createReview);
     } catch {
       notice('无法载入导入工具，请刷新后重试。');
     } finally {

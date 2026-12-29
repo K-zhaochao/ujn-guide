@@ -175,7 +175,7 @@ function signature(item) {
   return JSON.stringify([item.title, item.place, item.kind, item.start, item.end, datesOf(item)]);
 }
 
-export function prepareImport(entries, existing) {
+export function prepareImport(entries, existing, { skipOverlaps = false } = {}) {
   const keys = new Set(existing.map(signature));
   const ids = new Set(existing.map(item => item.id));
   const slots = byDay(existing);
@@ -189,22 +189,29 @@ export function prepareImport(entries, existing) {
     }
     keys.add(key);
     ids.add(item.id);
+    const dates = datesOf(item);
     let conflict;
-    for (const stamp of datesOf(item)) {
-      const day = slots.get(stamp) || [];
-      const other = day.find(old => overlaps(item, old));
-      if (other && !conflict) conflict = iso(stamp) + ' 与「' + other.title + '」重叠';
-      day.push(item);
-      slots.set(stamp, day);
+    for (const stamp of dates) {
+      const other = slots.get(stamp)?.find(old => overlaps(item, old));
+      if (other) {
+        conflict = iso(stamp) + ' 与「' + other.title + '」重叠';
+        break;
+      }
+    }
+    // 跳过的课程不占用任何一天的时段。后面的课仍逐条和实际入选项比对。
+    if (skipOverlaps && conflict) continue;
+    for (const stamp of dates) {
+      if (!slots.has(stamp)) slots.set(stamp, []);
+      slots.get(stamp).push(item);
     }
     rows.push({ item, conflict });
   }
   return { rows, skipped, conflicts: rows.filter(row => row.conflict).length };
 }
 
-export function open(dialog, term, afterImport) {
+export function open(dialog, term, afterImport, createReview) {
   if (!dialog.dataset.ready) {
-    bind(dialog, afterImport);
+    bind(dialog, afterImport, createReview);
     dialog.dataset.ready = 'true';
   }
   dialog.dispatchEvent(new CustomEvent('transferstart', { detail: term }));
@@ -212,7 +219,7 @@ export function open(dialog, term, afterImport) {
   dialog.scrollTop = 0;
 }
 
-function bind(dialog, afterImport) {
+function bind(dialog, afterImport, createReview) {
   const get = name => dialog.querySelector('[data-' + name + ']');
   const paste = get('paste'), file = get('file');
   const tip = get('file-info'), original = tip.textContent;
@@ -220,14 +227,18 @@ function bind(dialog, afterImport) {
   const read = get('read'), apply = get('apply');
   const termSelect = get('import-term');
   const sheet = get('import-sheet');
-  let snapshot, pending, sourceFile, book, term, terms, periods, revision = 0;
+  const review = createReview?.(get('transfer-preview'));
+  let snapshot, pending, selected, sourceFile, book, term, terms, periods, revision = 0;
 
   function source() {
     get('transfer-source').hidden = read.hidden = false;
     get('transfer-preview').hidden = apply.hidden = get('return').hidden = true;
-    get('import-rows').replaceChildren();
+    if (review) review.clear();
+    else get('import-rows').replaceChildren();
     alert.hidden = true;
     pending = null;
+    selected = null;
+    apply.disabled = true;
     read.disabled = false;
     dialog.scrollTop = 0;
   }
@@ -248,7 +259,7 @@ function bind(dialog, afterImport) {
     read.disabled = false;
   }
 
-  function preview(entries) {
+  function preview(entries, previous) {
     const current = schedule.read();
     const { rows, skipped, conflicts } = prepareImport(entries, current);
     if (!rows.length) {
@@ -258,6 +269,32 @@ function bind(dialog, afterImport) {
     }
     snapshot = JSON.stringify(current);
     pending = entries;
+    if (review) {
+      function choose(items, skipOverlaps = false) {
+        const next = prepareImport(items, current, { skipOverlaps });
+        selected = next.rows.map(row => row.item);
+        apply.disabled = !selected.length;
+        apply.textContent = (next.conflicts ? '仍导入 ' : '确认导入 ') + selected.length + ' 项';
+        return next.rows;
+      }
+      // 其他标签页改动后保留原有选择。已经主动取消或刚由重复变为可导入的项目不自动勾选。
+      const options = rows.map(({ item }) => ({
+        item, kind: kinds[item.kind], when: description(item),
+      }));
+      const initial = choose(rows.map(row => row.item).filter(item => !previous || previous.has(item.id)));
+      review.show({ options, skipped, initial, choose });
+    } else {
+      selected = rows.map(row => row.item);
+      apply.disabled = false;
+      listRows(rows, conflicts, skipped);
+    }
+    get('transfer-source').hidden = read.hidden = true;
+    get('transfer-preview').hidden = apply.hidden = get('return').hidden = false;
+    dialog.scrollTop = 0;
+    get('return').focus({ preventScroll: true });
+  }
+
+  function listRows(rows, conflicts, skipped) {
     get('import-count').textContent = '准备添加 ' + rows.length + ' 项' + (skipped ? ' · 已跳过 ' + skipped + ' 项重复记录' : '');
     get('import-info').textContent = (conflicts ? conflicts + ' 项有时间重叠，请核对后再导入。' : '未发现时间冲突。') +
       '已存在的日程保留本机版本。';
@@ -270,10 +307,6 @@ function bind(dialog, afterImport) {
       return line;
     }));
     apply.textContent = conflicts ? '仍导入 ' + rows.length + ' 项' : '确认导入 ' + rows.length + ' 项';
-    get('transfer-source').hidden = read.hidden = true;
-    get('transfer-preview').hidden = apply.hidden = get('return').hidden = false;
-    dialog.scrollTop = 0;
-    get('return').focus({ preventScroll: true });
   }
 
   function setTerm(item) {
@@ -369,14 +402,14 @@ function bind(dialog, afterImport) {
     finally { read.disabled = false; }
   });
   apply.addEventListener('click', () => {
-    if (!pending) return;
+    if (!pending || !selected?.length) return;
     const current = schedule.read();
     if (snapshot !== JSON.stringify(current)) {
-      preview(pending);
+      preview(pending, new Set(selected.map(item => item.id)));
       if (pending) warn('本机日程已更改，请核对新的预览。');
       return;
     }
-    const added = prepareImport(pending, current).rows.map(row => row.item);
+    const added = prepareImport(selected, current).rows.map(row => row.item);
     pending = null;
     schedule.write([...current, ...added], '已导入 ' + added.length + ' 项日程');
     dialog.close();

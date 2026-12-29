@@ -112,10 +112,24 @@ async function previewWorkbook(page) {
   await get('[data-import-sheet]').selectOption({ label: '上课安排' });
   await get('[data-read]').click();
   await get('[data-import-rows] li').waitFor();
+  assert.equal(await get('[data-campus-component=ImportReview]').count(), 1);
   assert.match(await get('[data-import-rows]').textContent(), /工作簿实验课.*10:15–12:00.*十教 403.*双周.*跳过第 6 周/);
   await check(page, '多工作表 Excel 预览');
+  await get('[data-return]').click();
+  await get('[data-paste]').fill([
+    '分组实验,周六,08:00,09:00,1-4',
+    '分组讨论,周六,08:30,09:30,1-4',
+    '实践课,周六,09:00,10:00,1-4',
+  ].join('\n'));
+  await get('[data-read]').click();
+  await get('[data-skip-overlaps]').click();
+  const checked = get('[data-import-rows] input:checked');
+  assert.equal(await checked.count(), 2);
+  await check(page, '按原顺序跳过重叠课程');
+  await get('[data-import-undo]').click();
+  assert.equal(await checked.count(), 3);
   await get('[data-transfer-close]').last().click();
-  assert(!await page.evaluate(() => JSON.stringify(localStorage).includes('工作簿实验课')));
+  assert(!await page.evaluate(() => /工作簿实验课|分组实验/.test(JSON.stringify(localStorage))));
 }
 
 async function importGrades(page, calculator) {

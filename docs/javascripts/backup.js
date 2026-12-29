@@ -1,7 +1,7 @@
 /* 只按明确列出的记录类型导入导出。此模块不遍历浏览器存储，也不访问网络。 */
 import { element, icon, writeBatch } from './personal.js?v=20261226-1';
 import { schedule, beijingDay, downloadFile, iso } from './schedule.js?v=20261226-6';
-import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js?v=20261226-6';
+import { parseSchedule, pickFields, prepareImport } from './schedule-transfer.js?v=20261229-1';
 import { collection } from './saved.js?v=20261226-7';
 import { pins } from './contacts.js?v=20261229-1';
 import { completed, preference } from './arrival.js?v=20261229-1';

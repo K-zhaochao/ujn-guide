@@ -4,6 +4,8 @@ import { nextTick } from 'vue';
 import { schedule } from '../../docs/javascripts/schedule.js?v=20261226-6';
 import * as api from '../../docs/javascripts/timetable.js';
 import { mountPlanner } from '../../ui/src/main.js';
+import { loadReview } from '../../ui/src/planner.js';
+import { open, parseSchedule } from '../../docs/javascripts/schedule-transfer.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
 
 const markup = readFileSync('docs/tools/timetable.md', 'utf8');
@@ -46,6 +48,77 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('Vue 课表视图', () => {
+  it('选择导入时处理重复、冲突、其他标签页更新和撤销，关闭后释放预览', async () => {
+    const dialog = get('[data-transfer-dialog]');
+    const after = vi.fn();
+    const term = { term: '2026-09-07', weeks: 20 };
+    Object.assign(dialog, {
+      showModal() { this.open = true; },
+      close() { this.open = false; this.dispatchEvent(new Event('close')); },
+    });
+    open(dialog, term, after, await loadReview());
+    get('[data-paste]').value = [
+      '实验,周二,08:00,09:00,1-4',
+      '早读,周二,08:30,09:15,1-4',
+      '实训,周二,09:00,10:00,1-4',
+      '实训,周二,09:00,10:00,1-4',
+      '<img src=x>,周五,09:00,10:00,1',
+    ].join('\n');
+    await click('[data-read]');
+    expect(get('[data-import-rows] img')).toBeNull();
+    expect(get('.import-summary').textContent).toContain('1 项重复记录');
+    expect(get('[data-apply]').textContent).toContain('仍导入 4');
+    expect(schedule.read()).toEqual(entries);
+    const selected = () => all('[data-import-rows] input').map(n => n.checked);
+    await click('[data-skip-overlaps]');
+    expect(selected()).toEqual([true, false, true, true]);
+    await click('[data-import-undo]');
+    expect(selected()).toEqual([true, true, true, true]);
+    await click('[data-import-conflicts]');
+    expect(selected()).toEqual([true, true]);
+    await click('[data-skip-overlaps]');
+    await click('[data-import-rows] li:last-child input');
+    const other = parseSchedule('新增日程,周二,08:05,08:20,2', term);
+    schedule.write([...entries, ...other]);
+    await click('.plan-transfer [data-apply]');
+    expect(after).not.toHaveBeenCalled();
+    expect(get('[data-transfer-error]').textContent).toContain('本机日程已更改');
+    expect(selected()).toEqual([true, false, true, false]);
+    await click('[data-skip-overlaps]');
+    expect(selected()).toEqual([false, false, true, false]);
+    await click('[data-apply]');
+    expect(after).toHaveBeenCalledOnce();
+    expect(schedule.read().map(item => item.title)).toEqual(['高等数学', '冲突考试', '小组讨论', '新增日程', '实训']);
+    expect(get('[data-paste]').value).toBe('');
+    expect(get('.import-review')).toBeNull();
+  });
+
+  it('批量勾选处理所有匹配项，保留不匹配的课程，未选时无法提交', async () => {
+    const dialog = get('[data-transfer-dialog]');
+    dialog.showModal = () => { dialog.open = true; };
+    open(dialog, { term: '2026-09-07', weeks: 20 }, vi.fn(), await loadReview());
+    get('[data-paste]').value = Array.from({ length: 500 }, (_, i) =>
+      '试验' + i + ',周二,08:00,08:45,1-4,单周,' + (i === 499 ? '十教' : '西校区')).join('\n');
+    await click('[data-read]');
+    expect(all('[data-import-rows] li')).toHaveLength(24);
+    await click('[data-import-more]');
+    expect(all('[data-import-rows] li')).toHaveLength(48);
+    const input = get('.import-review input[type=text]');
+    input.value = '周二 西校';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    await click('[data-import-select]');
+    expect(get('[data-apply]').textContent).toBe('确认导入 1 项');
+    await click('[data-import-reset]');
+    await click('[data-import-select]');
+    await click('[data-import-select]');
+    expect(get('[data-apply]').disabled).toBe(true);
+    await click('[data-return]');
+    expect(get('.import-review')).toBeNull();
+    expect(get('[data-paste]').value).toContain('试验499');
+    expect(schedule.read()).toEqual(entries);
+  });
+
   it('按校历选择连续节次，提前提示冲突，未提交时课表不变', async () => {
     const dialog = get('.plan-edit');
     dialog.showModal = () => { dialog.open = true; };
