@@ -154,6 +154,7 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     <h2 id="ujn-about">关于本站</h2>
     <p>校园通由济大学生共同维护。发现地图位置有误、办事流程有变化，或是有经验想分享，欢迎来补充。</p>
     <nav aria-label="参与与支持">
+      <a href="tools/offline/">安装与离线使用</a>
       <a href="contribute/">反馈与贡献</a>
       <button type="button" data-ujn-modal="donate" aria-haspopup="dialog">支持站长</button>
     </nav>

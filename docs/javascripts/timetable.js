@@ -664,8 +664,11 @@ export function mount(root, createPanel) {
     if (download.hasAttribute('aria-busy')) return;
     download.setAttribute('aria-busy', 'true');
     try {
-      const module = await import('./calendar-export.js?v=20261226-10');
-      if (root.isConnected) await module.openTimetable(get('[data-export-dialog]'), selected, terms);
+      const target = get('[data-export-dialog]');
+      const [module, review] = await Promise.all([
+        import('./calendar-export.js?v=20261229-1'), panel?.calendarReview?.(target),
+      ]);
+      if (root.isConnected) await module.openTimetable(target, selected, terms, review);
     } catch {
       if (root.isConnected) notice('暂时无法打开导出选项，请刷新重试。');
     } finally {

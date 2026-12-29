@@ -624,6 +624,12 @@ async function journey(width, scheme) {
     await click('[data-view=week]');
     await click('[data-download]');
     await get('[data-export-dialog][open]').waitFor();
+    await click('[data-choose-events]');
+    await get('.cal-choice input').first().uncheck();
+    assert.match(await get('[data-cal-count]').textContent(), /1 项安排/);
+    await click('[data-cal-select]');
+    assert.equal(await get('.cal-choice input:checked').count(), 2);
+    await check(page, '逐项核对课表日历');
     const reminder = get('.cal-download [name=reminder]');
     if (await reminder.isVisible()) await reminder.selectOption('15');
     else {
@@ -674,6 +680,14 @@ async function journey(width, scheme) {
     await get('[data-jump-week]').selectOption('1');
     const firstDay = await get('[data-week-view] li time').first().getAttribute('datetime');
     await check(page, '按学期查看校历');
+    await click('[data-open-dates]');
+    await get('[data-export-dialog][open]').waitFor();
+    await click('[data-cal-select]');
+    assert(await get('[data-export-apply]').isDisabled());
+    await get('.cal-choice input').last().check();
+    const exams = await fileText(page, get('[data-export-apply]'));
+    assert.equal(exams.split('BEGIN:VEVENT').length - 1, 1);
+    assert(exams.includes('集中考试') && !exams.includes('报到注册'));
     await click('[data-open-dates]');
     await get('[data-export-dialog][open]').waitFor();
     await get('.cal-download [name=weeks]').check();

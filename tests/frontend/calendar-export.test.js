@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import { calendarReview } from '../../ui/src/calendar-review.js';
+import { releaseDetached } from '../../ui/src/runtime.js';
 import {
   DAY, WEEK, calendarSelection, iso, schedule, termsOf, toCalendar,
 } from '../../docs/javascripts/schedule.js?v=20261226-6';
@@ -136,6 +139,59 @@ describe('导出选项和提交确认', () => {
     vi.unstubAllGlobals();
     localStorage.clear();
     document.body.replaceChildren();
+    releaseDetached();
+  });
+
+  it('Vue 预览显示实际开课日，切换范围仍排除未选日程，关闭后清空选项', async () => {
+    display();
+    dialog.close();
+    const review = await calendarReview(dialog);
+    await openTimetable(dialog, date(8), terms, review);
+    get('[data-choose-events]').click();
+    await nextTick();
+    get('[data-cal-expand]').click();
+    await nextTick();
+    expect([...dialog.querySelectorAll('.cal-dates time')].map(el => el.dateTime))
+      .toEqual(['2026-09-07', '2026-10-05', '2026-11-02', '2026-11-16']);
+    get('.cal-choice:first-child input').click();
+    expect(count()).toBe('1 项安排 · 共 1 次');
+    fill('kind', 'course');
+    expect(blocked()).toBe(true);
+    expect(count()).toContain('尚未选择');
+    fill('kind', '');
+    field('location').click();
+    await nextTick();
+    expect(get('.cal-check-list').textContent).not.toContain('十教');
+    expect(count()).toBe('1 项安排 · 共 1 次');
+    submit();
+    expect(save).toHaveBeenCalledOnce();
+    dialog.dispatchEvent(new Event('close'));
+    expect(get('[data-campus-component="CalendarReview"]')).toBeNull();
+    await openTimetable(dialog, date(4), terms, await calendarReview(dialog));
+    expect(count()).toBe('2 项安排 · 共 5 次');
+  });
+
+  it('校历导出可单独选校历标记，全不选时禁用下载，选新生后仅展示适用标记', async () => {
+    display('school');
+    dialog.close();
+    await openSchool(dialog, terms[0], panels[0], await calendarReview(dialog));
+    get('[data-cal-select]').click();
+    expect(blocked()).toBe(true);
+    submit();
+    expect(save).not.toHaveBeenCalled();
+    await nextTick();
+    get('.cal-choice:last-child input').click();
+    expect(count()).toContain('1 条全天标记');
+    fill('audience', 'freshman');
+    field('weeks').click();
+    await nextTick();
+    expect(count()).toContain('23 条全天标记');
+    expect(get('.cal-check-list').textContent).not.toContain('在校生');
+    expect(get('.cal-check-list').textContent).toContain('新生报到');
+    expect(dialog.querySelectorAll('.cal-choice')).toHaveLength(12);
+    get('.cal-more').click();
+    await nextTick();
+    expect(dialog.querySelectorAll('.cal-choice')).toHaveLength(23);
   });
 
   it('切换周、今天起、类型、学期和自选日期，预览按实际次数计数', () => {

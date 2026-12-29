@@ -188,7 +188,7 @@
         } else if (term.hasAttribute('data-ujn-today')) {
           const calendar = await import('./calendar.js?v=20261229-1');
           if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
-        } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261226-10'))) {
+        } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261229-1'))) {
           (await import('./calendar.js?v=20261229-1')).mount(term);
         }
       }),

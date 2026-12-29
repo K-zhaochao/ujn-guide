@@ -4,7 +4,7 @@ import {
   shortDate, termFor, termsOf, termWeek, validDate, weekday, weekdays,
 } from './schedule.js?v=20261226-6';
 import { currentSlots, minuteClock, watchDay } from './schedule-clock.js?v=20261226-6';
-import { openSchool, schoolEvents } from './calendar-export.js?v=20261226-10';
+import { openSchool, schoolEvents } from './calendar-export.js?v=20261229-1';
 
 function monthStart(stamp, offset = 0) {
   const d = new Date(stamp);
@@ -107,7 +107,7 @@ export function calendarSource(root) {
     },
     jumpWeek: (term, n) => term.start + (n - 1) * WEEK,
     weekTitle,
-    exportTerm: term => openSchool(dialog, term, panels[terms.indexOf(term)]),
+    exportTerm: (term, review) => openSchool(dialog, term, panels[terms.indexOf(term)], review),
     move(stamp, key, monthly) {
       const start = monday(stamp);
       const target = {

@@ -1,5 +1,6 @@
 import { h, shallowRef } from 'vue';
 import { enhance } from './runtime.js';
+import { calendarReview } from './calendar-review.js';
 import PlannerPanel from './components/PlannerPanel.vue';
 import LessonRange from './components/LessonRange.vue';
 
@@ -34,6 +35,7 @@ export function connect(panel, api) {
   if (api.range && api.periods.length) enhance(api.range, LessonRange, { source: { api, range } });
   return {
     loadReview,
+    calendarReview,
     updateRange(start, end) { range.value = { start, end }; },
     resetRange() { range.value = null; },
     show(next) { state.value = next; },

@@ -4,6 +4,7 @@ import { ElButton, ElIcon } from 'element-plus';
 import { ArrowLeft, ArrowRight, Calendar, Download, Plus } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
 import { listMemory } from '../list-memory.js';
+import { calendarReview } from '../calendar-review.js';
 
 const props = defineProps({ source: Object, root: HTMLElement, switches: HTMLElement });
 const { source, root, switches } = props;
@@ -82,7 +83,11 @@ async function download() {
   if (busy.value) return;
   busy.value = true;
   error.value = false;
-  try { await source.exportTerm(term.value); }
+  try {
+    const chosen = term.value;
+    const review = await calendarReview(source.dialog);
+    if (root.isConnected && term.value === chosen) await source.exportTerm(chosen, review);
+  }
   catch { error.value = true; }
   finally { busy.value = false; }
 }

@@ -100,4 +100,3 @@ try {
 }
 assert.equal(failures, 0, failures + ' 个页面与配色组合存在问题');
 console.log('通过 ' + pages.length + ' 个页面的浅色、深色手机检查');
-

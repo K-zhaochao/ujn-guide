@@ -68,14 +68,22 @@ function setup(dialog) {
   };
 }
 
-export function openSchool(dialog, term, panel) {
+export function openSchool(dialog, term, panel, review) {
   const { form, field, get, show } = setup(dialog);
   get('cal-audience').hidden = !panel.querySelector('[data-audience]');
   let events;
   function refresh() {
     events = schoolEvents(term, panel, field('audience').value, field('weeks').checked);
-    const dates = events.filter(event => !event.week);
+    if (review) {
+      const keep = review(events.map(({ id, title, start, end }) => ({
+        id, title: title.split(' · ').at(-1), when: label(start, end),
+      })), refresh);
+      events = events.filter(event => keep.has(event.id));
+    }
     get('cal-count').textContent = term.label + ' · ' + events.length + ' 条全天标记';
+    get('export-apply').disabled = !events.length;
+    if (review) return;
+    const dates = events.filter(event => !event.week);
     const rows = dates.map(({ start, end, title }) => {
       const range = start === end ? shortDate(start) : shortDate(start) + '至' + shortDate(end);
       const row = element('div', 'cal-row');
@@ -84,7 +92,6 @@ export function openSchool(dialog, term, panel) {
     });
     if (field('weeks').checked) rows.push(element('div', 'cal-row', '另含 ' + term.weeks + ' 个周一的教学周次'));
     get('school-events').replaceChildren(...rows);
-    get('export-apply').disabled = !events.length;
   }
   form.onchange = refresh;
   form.onsubmit = event => {
@@ -98,7 +105,7 @@ export function openSchool(dialog, term, panel) {
   return show();
 }
 
-export function openTimetable(dialog, selected, terms) {
+export function openTimetable(dialog, selected, terms, review) {
   const { form, field, get, show } = setup(dialog);
   const first = monday(selected);
   const range = field('range');
@@ -121,6 +128,7 @@ export function openTimetable(dialog, selected, terms) {
       const start = field('from').value;
       const end = field('through').value;
       if (!validDate(start) || !validDate(end) || start > end) {
+        review?.([], refresh);
         get('cal-count').textContent = '请检查起止日期';
         get('cal-span').textContent = '结束日期应为起始日当天或之后。';
         get('export-apply').disabled = true;
@@ -133,17 +141,28 @@ export function openTimetable(dialog, selected, terms) {
     }
     const entries = schedule.read();
     previous = JSON.stringify([entries, options.from]);
-    const rows = calendarSelection(entries, options);
+    let rows = calendarSelection(entries, options);
+    const possible = rows.length;
+    if (review) {
+      const keep = review(rows.map(({ item, dates }) => ({
+        id: item.id,
+        title: item.title,
+        when: item.start + '–' + item.end + (item.place && !options.omitPlace ? ' · ' + item.place : ''),
+        dates: dates.map(iso),
+      })), refresh);
+      rows = rows.filter(row => keep.has(row.item.id));
+    }
     const count = rows.reduce((n, row) => n + row.dates.length, 0);
     let start = Infinity, end = -Infinity;
     for (const row of rows) {
       start = Math.min(start, row.dates[0]);
       end = Math.max(end, row.dates.at(-1));
     }
-    get('cal-count').textContent = count ? rows.length + ' 项安排 · 共 ' + count + ' 次' : '没有符合条件的日程';
-    get('cal-span').textContent = count ? label(start, end) : '换个范围或日程类型再试。';
+    get('cal-count').textContent = count ? rows.length + ' 项安排 · 共 ' + count + ' 次' :
+      possible ? '尚未选择日程' : '没有符合条件的日程';
+    get('cal-span').textContent = count ? label(start, end) : possible ? '请至少勾选一项。' : '换个范围或日程类型再试。';
     get('export-apply').disabled = !count;
-    return count ? { entries, options } : null;
+    return count ? { entries: rows.map(row => row.item), options } : null;
   }
   form.oninput = form.onchange = refresh;
   form.onsubmit = event => {
