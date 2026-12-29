@@ -155,7 +155,10 @@ def on_post_build(config, **kwargs):
                 node = item.css_first(selector)
                 if node:
                     record[field] = node.text(strip=True)
-            record["files"] = [a.text(separator=" ", strip=True) for a in item.css(".ujn-program-files a")]
+            links = item.css(".ujn-program-files a[href]")
+            record["files"] = [a.text(separator=" ", strip=True) for a in links]
+            # 与学院页共用已核对的附件和页码，保留扫描件在本页的 #original 入口。
+            record["fileUrls"] = [a.attrs["href"] for a in links]
             programs.append(record)
     if not programs:
         raise ValueError("培养方案入口为空")

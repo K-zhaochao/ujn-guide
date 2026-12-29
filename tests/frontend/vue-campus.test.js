@@ -57,8 +57,12 @@ describe('Vue 组件与静态正文共存', () => {
     expect(all('[data-menu-body]')).toHaveLength(1);
     drawer.click();
     await click('[data-menu-expand]');
-    await click('[data-menu-expand]');
+    expect(get('[data-menu-expand]')).toBeNull();
+    expect(get('.menu-heading').textContent).toContain('教学楼');
     expect(get('.menu-tree a').textContent).toBe('图书馆');
+    expect(get('.menu-tree a[href$="#book"]').textContent).toBe('找书');
+    await click('[data-menu-back]');
+    expect(document.activeElement).toBe(get('[data-menu-expand]'));
     const input = get('.menu-find input');
     input.value = '主校区 找书';
     input.dispatchEvent(new Event('input', { bubbles: true }));

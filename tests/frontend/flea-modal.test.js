@@ -34,6 +34,18 @@ beforeEach(async () => {
 afterEach(() => dom.window.close());
 
 describe('即时导航定位', () => {
+  it('手机切页时在滚动解锁前传递用户选择的电话分类，不读取途中出现的标题', () => {
+    const finder = doc.createElement('div');
+    finder.dataset.ujnFinder = 'phone';
+    doc.body.append(finder);
+    doc.body.setAttribute('data-md-scrolllock', '');
+    win.history.pushState(null, '', '/ujn-guide/phone-book/#colleges');
+    navigate(new win.URL(win.location.href));
+    win.history.replaceState({}, '', '#_3');
+    subscribers[0]();
+    expect(finder.dataset.finderFragment).toBe('#colleges');
+    expect(win.history.length).toBe(2);
+  });
   it('无锚点的即时导航不继承上页的目录，保留子路径和查询参数', async () => {
     win.scrollTo = vi.fn();
     const target = '/ujn-guide/tools/?lang=zh';

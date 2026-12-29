@@ -1,9 +1,8 @@
-import { watch } from 'vue';
+import { ref, watch } from 'vue';
 import { theme } from './appearance.js';
 
-// 单指在日期区内横滑。保留系统边缘手势、表单操作、捏合缩放和纵向滚动。
-// 周历、月历和日程复用同一套阈值，方向交给各自的日期逻辑处理。
-export function useDateSwipe(target, advance) {
+// 仅在指定区域响应单指横滑。保留系统边缘手势、表单操作、捏合缩放和纵向滚动。
+export function useHorizontalSwipe(target, advance) {
   watch(target, (element, _, cleanup) => {
     if (!element) return;
     let gesture;
@@ -51,4 +50,24 @@ export function useDateSwipe(target, advance) {
       for (const [name, handler] of Object.entries(events)) element.removeEventListener(name, handler);
     });
   }, { flush: 'post' });
+}
+
+// 复用原按钮的事件、动效和无障碍状态，不额外写入浏览器历史。
+export function useSwitchSwipe() {
+  const strip = ref(null);
+  function step(direction, keyboard = false) {
+    const current = strip.value?.querySelector('button[aria-pressed=true]');
+    const next = direction > 0 ? current?.nextElementSibling : current?.previousElementSibling;
+    if (!next?.matches('button:enabled')) return;
+    if (keyboard) next.focus({ preventScroll: true });
+    next.click();
+  }
+  useHorizontalSwipe(strip, step);
+  function keys(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1, true);
+  }
+  return { strip, keys };
 }

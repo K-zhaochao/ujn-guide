@@ -16,6 +16,11 @@
 :root[data-ujn-theme=endfield] .menu-find .el-input__wrapper { border: 1px solid var(--field-edge); }
 :root[data-ujn-theme=endfield] .menu-parent { margin: 0 13px 8px; padding: 3px; background: var(--ujn-soft); }
 :root[data-ujn-theme=endfield] .menu-parent .el-button { background: var(--field-lines),var(--field-night); color: white; }
+:root[data-ujn-theme=endfield] .menu-scroll .menu-tree li.menu-heading {
+  min-height: 42px; border-bottom: 0; padding-inline: .26rem;
+}
+:root[data-ujn-theme=endfield] .menu-heading strong { border-left: 3px solid var(--field-button); padding-left: .36rem; }
+:root[data-ujn-theme=endfield] .menu-categories button[aria-pressed=true] { box-shadow: inset 0 -3px var(--field-button); }
 :root[data-ujn-theme=endfield] .menu-scroll { padding-inline: 14px; }
 :root[data-ujn-theme=endfield] .menu-scroll .menu-tree li {
   min-height: 53px; border-bottom: 1px solid var(--ujn-border); border-radius: 0;

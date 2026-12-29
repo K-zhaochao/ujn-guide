@@ -3,12 +3,25 @@ import { nextTick, onBeforeUnmount, ref, shallowRef, watchEffect } from 'vue';
 import { ElButton, ElSwitch } from 'element-plus';
 import 'element-plus/theme-chalk/el-switch.css';
 import { ArrowDown } from '@element-plus/icons-vue';
-import { listen } from '../runtime.js';
+import { listen, siteURL } from '../runtime.js';
+import { listMemory } from '../list-memory.js';
 
 const props = defineProps({ source: Object });
 const { source } = props;
 const state = shallowRef(source.state);
 const onlyPending = ref(false);
+const page = source.panel.closest('.ujn-page');
+const shortcuts = new Map();
+if (page) {
+  const prior = listMemory(page, 'arrival', () => ({ pending: onlyPending.value }));
+  onlyPending.value = Boolean(prior?.pending && state.value.pending.length);
+  for (const link of page.querySelectorAll('a[data-finder-link]')) {
+    const path = link.dataset.finderLink;
+    if (!/^(site-guide|phone-book)\/#[-a-z]+$/.test(path)) continue;
+    shortcuts.set(link, link.href);
+    link.href = siteURL(path);
+  }
+}
 const boxes = [...source.tasks.values()];
 function jump() {
   const box = state.value.pending[0];
@@ -31,6 +44,7 @@ watchEffect(() => {
   for (const box of boxes) box.closest('li').hidden = onlyPending.value && !pending.includes(box);
 });
 onBeforeUnmount(() => {
+  for (const [link, original] of shortcuts) link.href = original;
   for (const box of boxes) box.closest('li').hidden = false;
 });
 </script>

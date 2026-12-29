@@ -2,6 +2,7 @@ import { browseLocations, isCampusTour, lookup, phoneRows } from './campus-index
 import { contacts } from './contacts.js?v=20261229-1';
 
 const batch = 10;
+const shortcuts = new Map([['#main-campus-food', '食堂'], ['#main-campus-teaching', '教学楼']]);
 // 不加载 Vue 时，基础检索只在本标签的即时导航中暂存。
 const previous = new Map();
 let returning;
@@ -75,14 +76,26 @@ export function finderSource(root) {
   const panel = root.parentElement.querySelector('[data-contacts]');
   const tour = root.parentElement.querySelector('a.ujn-tour');
   const map = root.parentElement.querySelector('.ujn-map-card');
+  // 保留静态链接供无脚本访问、索引生成和断网回退。地址沿用原文，避免维护两份。
+  const fallback = root.parentElement.querySelector('[data-finder-browse]');
+  const campuses = isPhone ? [] : [...fallback?.querySelectorAll('a[href]') || []];
   const input = root.querySelector('input');
-  const scopes = [...root.querySelectorAll('[data-scope]')].map(node => ({
-    value: node.dataset.scope, title: node.textContent.trim(),
-  }));
+  const scopes = [...root.querySelectorAll('[data-scope]')].map(node => {
+    const value = node.dataset.scope;
+    const campus = campuses.find(a => value && a.querySelector('strong')?.textContent.startsWith(value));
+    return { value, key: node.dataset.scopeKey || value, title: node.textContent.trim(),
+      address: campus?.querySelector('small')?.textContent };
+  });
   const picks = [...root.querySelectorAll('.ujn-finder__picks button')].map(node => node.textContent.trim());
   if (!input || !scopes.length || (isPhone && (!panel || !window.UJNDirectory))) return null;
   return {
-    kind, isPhone, batch, tour, map, scopes, picks,
+    kind, isPhone, batch, tour, map, scopes, picks, fallback,
+    linkedFilter(hash = location.hash) {
+      const query = !isPhone && shortcuts.get(hash);
+      const key = query ? 'main-campus' : hash.slice(1);
+      const option = scopes.find(item => item.key && item.key === key);
+      return option && { scope: option.value, query: query || '' };
+    },
     placeholder: input.placeholder, label: input.getAttribute('aria-label'),
     clearLabel: root.querySelector('[data-clear]')?.getAttribute('aria-label'),
     filterLabel: root.querySelector('.ujn-switch')?.getAttribute('aria-label'),
@@ -100,13 +113,11 @@ export function finderSource(root) {
 
 export function mount(root) {
   if (!root?.isConnected || root.dataset.ready) return;
+  const source = finderSource(root);
+  if (!source) return;
   root.dataset.ready = 'true';
-  const kind = root.dataset.ujnFinder;
-  const isPhone = kind === 'phone';
-  const panel = isPhone && root.parentElement.querySelector('[data-contacts]');
-  const shelf = panel ? contacts(root, panel) : null;
-  const tour = !isPhone && root.parentElement.querySelector('a.ujn-tour');
-  const map = !isPhone && root.parentElement.querySelector('.ujn-map-card');
+  const { kind, isPhone, tour, map, fallback } = source;
+  const shelf = source.connect();
   const input = root.querySelector('input');
   const clear = root.querySelector('[data-clear]');
   const picks = root.querySelectorAll('.ujn-finder__picks button');
@@ -116,7 +127,9 @@ export function mount(root) {
   const more = root.querySelector('[data-more]');
   let version = 0;
   let hits = [];
-  let scope = '';
+  const initial = source.linkedFilter(root.dataset.finderFragment);
+  let scope = initial?.scope || '';
+  if (initial) input.value = initial.query;
 
   function append(count = batch) {
     const offset = list.childElementCount;
@@ -141,9 +154,9 @@ export function mount(root) {
     for (const button of picks) button.setAttribute('aria-pressed', String(button.textContent === query));
     more.hidden = true;
     list.replaceChildren();
-    if (!query) {
-      status.textContent = label ? '已选' + label + '，输入关键词或点选常用' + (isPhone ? '业务。' : '地点。')
-        : isPhone ? '试试「文学院 教学」或校内短号「69000」。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
+    if (fallback) fallback.hidden = true;
+    if (!query && !scope) {
+      status.textContent = isPhone ? '试试「文学院 教学」或校内短号「69000」。' : '两个校区一起查，也可以搜「舜耕 食堂」。';
       return;
     }
     // 漫游卡片紧接搜索框，不重复插入结果，也无需等待地点索引。
@@ -153,17 +166,18 @@ export function mount(root) {
     }
     status.textContent = '查找中…';
     try {
-      const results = await lookup(kind, query);
+      const { items, total } = await source.find(query, scope);
       if (current !== version || !root.isConnected) return;
-      hits = constrain(results, scope, isPhone);
+      hits = items;
       status.textContent = hits.length
         ? label + '找到 ' + hits.length + ' 条' + (isPhone ? ' · 点击号码拨号' : ' · 点击查看照片和位置')
-        : results.length ? '其他' + (isPhone ? '类别' : '校区') + '有 ' + results.length + ' 条结果，可切换到全部查看。'
-          : (isPhone ? '没有找到。试试部门简称或号码后四位，也可按类别查看。' : '没有找到。试试楼号或设施名称，也可按校区查看。');
+        : total ? '其他' + (isPhone ? '类别' : '校区') + '有 ' + total + ' 条结果，可切换到全部查看。'
+          : (isPhone ? '没有找到。试试部门简称或号码后四位。' : '没有找到。试试楼号或设施名称。');
       if (hits.length) append(restore?.count || batch);
       if (restore) window.scrollTo(0, restore.offset);
     } catch {
       if (current !== version) return;
+      if (fallback) fallback.hidden = false;
       status.textContent = '暂时无法查找，请重新输入或使用下方分类。';
     }
   }

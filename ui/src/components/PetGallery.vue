@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffec
 import { ElButton, ElInput } from 'element-plus';
 import { Search, ArrowLeft, ArrowRight, Picture } from '@element-plus/icons-vue';
 import { listMemory } from '../list-memory.js';
+import { useSwitchSwipe } from '../swipe.js';
 import { listen, normalize } from '../runtime.js';
 import SiteIcon from './SiteIcon.vue';
 
@@ -12,6 +13,7 @@ const previous = listMemory(page, 'pet-gallery', () => ({
   query: query.value, page: current.value, size: size.value, chosen: chosen.value, group: group.value,
 }));
 const labels = ['全部', '多图相册', '已收藏'];
+const { strip, keys } = useSwitchSwipe();
 const sizes = [8, 12, 24];
 const input = ref(null);
 const query = ref(previous?.query || initial.query);
@@ -106,7 +108,7 @@ function save(row) {
            aria-label="按名字找猫" aria-describedby="pet-filter-count" placeholder="按名字找猫，如优米、图书馆学长"
            autocomplete="off" maxlength="72" enterkeyhint="search" @update:model-value="filter($event, group)"
            @keydown.enter="submit" />
-  <div role="group" aria-label="筛选图鉴" class="pet-modes">
+  <div ref="strip" role="group" aria-label="筛选图鉴" class="pet-modes" @keydown="keys">
     <ElButton v-for="label in labels" :key="label" text :aria-pressed="label === group"
               @click="filter(query, label)">{{ label }}</ElButton>
   </div>
@@ -156,7 +158,7 @@ function save(row) {
 }
 .ujn-page .pet-filter .el-input__wrapper { min-height: 48px; background: var(--ujn-surface); }
 .pet-filter .el-input__inner::placeholder { font-size: .7rem; }
-.pet-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+.pet-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; touch-action: pan-y pinch-zoom; }
 .pet-modes .el-button.is-text, #pet-pager .el-button.is-text {
   min-height: 44px;
   margin: 0;

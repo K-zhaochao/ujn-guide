@@ -2,19 +2,37 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { ElButton, ElInput } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
+import { directoryURL } from '../return-link.js';
 import SiteIcon from './SiteIcon.vue';
 import { listen, normalize, siteURL } from '../runtime.js';
 
 const { drawer, model, logo } = defineProps({ drawer: HTMLInputElement, model: Object, logo: Object });
-const stack = shallowRef([]);
+const parent = shallowRef(null);
+let originScroll = 0;
+const category = ref('');
 const query = ref('');
 const list = ref(null);
 const back = ref(null);
-const parent = computed(() => stack.value.at(-1)?.row);
+// 只展开一级栏目。组名用于分隔直达链接，不再打开下一屏。
+function flatten(entries) {
+  return entries.flatMap(row => [row, ...flatten(row.children)]);
+}
+const section = computed(() => flatten(parent.value?.children || []));
+const categories = computed(() => {
+  if (section.value.length < 12) return [];
+  const choices = parent.value.children.filter(item => item.children.length);
+  return choices.length > 1 ? choices : [];
+});
+const selected = computed(() => categories.value.find(item => item.key === category.value));
+const sectionLink = computed(() => selected.value?.href ? selected.value : parent.value);
 const words = computed(() => normalize(query.value).split(/\s+/).filter(Boolean));
 const filtering = computed(() => words.value.length > 0);
 const rows = computed(() => {
-  if (!filtering.value) return parent.value?.children || model.entries;
+  if (!filtering.value) {
+    if (selected.value) return flatten(selected.value.children);
+    if (!parent.value) return model.entries;
+    return section.value.filter(item => !categories.value.includes(item) || directoryURL(item.href) === item.href);
+  }
   const hits = model.all.filter(row => words.value.every(word => row.keywords.includes(word)));
   const rank = row => Number(words.value.some(word => !row.label.includes(word))) + Number(!row.label.startsWith(words.value[0]));
   return hits.sort((a, b) => rank(a) - rank(b));
@@ -30,24 +48,27 @@ function close() {
 listen(drawer, 'change', () => {
   if (drawer.checked) return;
   query.value = '';
-  stack.value = [];
+  parent.value = null;
+  category.value = '';
   list.value.scrollTop = 0;
 });
-watch(query, () => { list.value.scrollTop = 0; });
+watch([query, category], () => { list.value.scrollTop = 0; });
 async function enter(row) {
-  stack.value = [...stack.value, { row, scroll: list.value.scrollTop }];
+  originScroll = list.value.scrollTop;
+  parent.value = row;
   await nextTick();
   list.value.scrollTop = 0;
   back.value?.$el.focus({ preventScroll: true });
 }
 async function up() {
-  const previous = stack.value.at(-1);
+  const previous = parent.value;
   if (!previous) return;
-  stack.value = stack.value.slice(0, -1);
+  parent.value = null;
+  category.value = '';
   query.value = '';
   await nextTick();
-  list.value.scrollTop = previous.scroll;
-  list.value.querySelector('[data-menu-expand="' + previous.row.key + '"]')?.focus({ preventScroll: true });
+  list.value.scrollTop = originScroll;
+  list.value.querySelector('[data-menu-expand="' + previous.key + '"]')?.focus({ preventScroll: true });
 }
 function submit(event) {
   if (event.isComposing || !filtering.value) return;
@@ -66,24 +87,32 @@ function submit(event) {
              :prefix-icon="Search" clearable autocomplete="off" maxlength="72" enterkeyhint="search" @keydown.enter="submit" />
   </div>
   <div v-if="parent && !filtering" class="menu-parent">
-    <ElButton ref="back" text data-menu-back aria-label="返回上一级" @click="up"><SiteIcon name="chevron" /></ElButton>
-    <a v-if="parent.href" :href="parent.href" @click.exact="close">{{ parent.title }}<span>概览</span></a>
+    <ElButton ref="back" text data-menu-back aria-label="返回全部栏目" @click="up"><SiteIcon name="chevron" />全部栏目</ElButton>
+    <a v-if="sectionLink.href" :href="directoryURL(sectionLink.href)" @click.exact="close">
+      {{ sectionLink.title }}<SiteIcon name="chevron" />
+    </a>
     <span v-else>{{ parent.title }}</span>
+  </div>
+  <div v-if="!filtering && categories.length" class="menu-categories" role="group" :aria-label="parent.title + '分组'">
+    <button type="button" :aria-pressed="!category" @click="category = ''">全部</button>
+    <button v-for="item of categories" :key="item.key" type="button" :aria-pressed="category === item.key"
+            @click="category = item.key">{{ item.title }}</button>
   </div>
   <div v-if="filtering" class="menu-count" role="status">
     {{ rows.length ? '找到 ' + rows.length + ' 个页面' : '没有匹配的页面' }}
   </div>
   <div ref="list" class="menu-scroll">
     <ul class="menu-tree">
-      <li v-for="item in rows" :key="item.key" :class="{ 'in-section': item.active && !filtering }">
-        <a v-if="item.href" :href="item.href" :target="item.target" :rel="item.target ? 'noopener noreferrer' : undefined"
+      <li v-for="item in rows" :key="item.key" :class="{ 'in-section': item.active && !filtering && item.href, 'menu-heading': parent && !item.href }">
+        <a v-if="item.href" :href="directoryURL(item.href)" :target="item.target" :rel="item.target ? 'noopener noreferrer' : undefined"
            :aria-current="item.current ? 'page' : undefined" @click.exact="close">
           <svg v-if="!parent && !filtering && marks[item.title]" class="ujn-icon" aria-hidden="true" viewBox="0 0 24 24">
             <use :xlink:href="marks[item.title]" />
           </svg>
           <span>{{ item.title }}<small v-if="filtering && item.path">{{ item.path }}</small></span>
         </a>
-        <ElButton v-if="item.children.length && !filtering" text :data-menu-expand="item.key"
+        <strong v-else-if="parent">{{ item.title }}</strong>
+        <ElButton v-if="!parent && item.children.length && !filtering" text :data-menu-expand="item.key"
                   :class="{ group: !item.href }" :aria-label="'展开' + item.title + '子目录'" @click="enter(item)">
           <template v-if="!item.href">{{ item.title }}</template>
           <SiteIcon name="chevron" />
@@ -128,9 +157,20 @@ function submit(event) {
 .el-button .ujn-icon { width: 20px; height: 20px; }
 .menu-find { margin: .18rem .88rem .58rem; }
 .menu-parent { gap: .12rem; padding: 0 .45rem 0 .32rem; font-size: .82rem; font-weight: 650; }
-.menu-parent a { min-height: 46px; justify-content: space-between; flex: 1; gap: .5rem; color: var(--ujn-head); }
-.menu-parent a span { color: var(--ujn-action); font-size: .68rem; flex: none; padding: 0 .48rem; }
-.menu-parent .ujn-icon { transform: rotate(180deg); }
+.menu-parent a { min-height: 46px; justify-content: flex-end; flex: 1; gap: .28rem; color: var(--ujn-head); }
+.menu-parent a .ujn-icon { width: .76rem; height: .76rem; }
+.menu-parent .el-button { padding-inline: .48rem .62rem; font-size: .7rem; }
+.menu-parent .el-button .ujn-icon { transform: rotate(180deg); margin-right: .26rem; }
+.menu-categories { display: flex; flex: none; gap: .26rem; overflow: auto; scrollbar-width: thin; padding: 0 .68rem .26rem; }
+.menu-categories button {
+  flex: 1 0 auto; min-height: 44px; padding: .2rem .64rem; color: var(--ujn-head);
+  background: var(--ujn-soft); font-size: .72rem; border-radius: var(--ujn-field);
+}
+.menu-categories button[aria-pressed=true] { font-weight: 650; color: var(--ujn-on-selected); background: var(--ujn-selected); }
+.menu-scroll .menu-tree .menu-heading {
+  align-items: end; padding: .58rem .52rem .24rem; min-height: 40px; font-size: .68rem;
+  color: var(--ujn-muted); pointer-events: none;
+}
 .menu-count { padding: 0 .9rem .45rem; font-size: .7rem; color: var(--ujn-muted); }
 .menu-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 .45rem max(.85rem, env(safe-area-inset-bottom)); }
 .menu-tree { margin: 0; padding: 0; list-style: none; }

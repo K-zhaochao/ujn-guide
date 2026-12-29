@@ -1,17 +1,23 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import { ElButton, ElIcon, ElInput } from 'element-plus';
-import { ArrowDown, ArrowLeft, ArrowRight, Close, Location, MapLocation, OfficeBuilding, Search } from '@element-plus/icons-vue';
-import { listMemory } from '../list-memory.js';
+import { ArrowDown, ArrowRight, Close, Location, MapLocation, Search } from '@element-plus/icons-vue';
+import DirectoryGroups from './DirectoryGroups.vue';
+import PhoneRecord from './PhoneRecord.vue';
+import { listMemory, listOffset } from '../list-memory.js';
+import { listen } from '../runtime.js';
+import { useSwitchSwipe } from '../swipe.js';
 
 const { source, host } = defineProps({ source: Object, host: HTMLElement });
 const { batch, isPhone } = source;
-const prior = listMemory(host, 'finder-' + source.kind, () => ({
-  query: query.value, scope: scope.value, group: group.value, count: limit.value, groupLimit, offset: window.scrollY,
+const { strip, keys } = useSwitchSwipe();
+const prior = listMemory(host.closest('.ujn-page') || host, 'finder-' + source.kind, () => ({
+  query: query.value, scope: scope.value, group: group.value, count: limit.value, groupLimit, offset: listOffset(),
 }), forReload);
 const savedCount = n => Number.isSafeInteger(n) && n >= batch ? n : batch;
-const query = ref(prior?.query || '');
-const scope = ref(source.scopes.some(s => s.value === prior?.scope) ? prior.scope : '');
+const initial = prior || source.linkedFilter(host.dataset.finderFragment);
+const query = ref(initial?.query || '');
+const scope = ref(source.scopes.some(s => s.value === initial?.scope) ? initial.scope : '');
 const group = ref(scope.value && !query.value.trim() && typeof prior?.group === 'string' ? prior.group : '');
 const limit = ref(savedCount(prior?.count));
 const input = ref(null);
@@ -20,25 +26,26 @@ const state = ref('idle');
 const rows = shallowRef([]);
 const total = ref(0);
 const term = computed(() => query.value.trim());
-const title = computed(() => scope.value && source.scopes.find(it => it.value === scope.value)?.title);
+const currentScope = computed(() => source.scopes.find(it => it.value === scope.value));
+const title = computed(() => scope.value && currentScope.value?.title);
 const label = computed(() => isPhone ? '查找' + title.value + '电话' : '查找' + (title.value || '两个校区') + '的地点');
 const browsing = computed(() => !term.value && Boolean(scope.value));
-const departments = computed(() => isPhone && browsing.value && !group.value);
+const departments = computed(() => isPhone && browsing.value);
 const units = computed(() => {
   const units = new Map();
-  if (isPhone && browsing.value) {
+  if (departments.value) {
     for (const hit of rows.value) {
-      if (!units.has(hit.url)) units.set(hit.url, { url: hit.url, name: hit.detail, size: 0 });
-      units.get(hit.url).size++;
+      if (!units.has(hit.url)) units.set(hit.url, { url: hit.url, name: hit.detail, items: [] });
+      units.get(hit.url).items.push(hit);
     }
   }
   return [...units.values()];
 });
 const places = computed(() => [...new Set(rows.value.map(row => row.detail))]);
 const matches = computed(() => {
-  if (departments.value) return units.value;
+  if (departments.value) return [];
   if (!group.value) return rows.value;
-  return rows.value.filter(row => (isPhone ? row.url : row.detail) === group.value);
+  return rows.value.filter(row => row.detail === group.value);
 });
 const shown = computed(() => matches.value.slice(0, limit.value));
 const remaining = computed(() => matches.value.length - shown.value.length);
@@ -61,16 +68,15 @@ const status = computed(() => {
 
 let version = 0;
 let shelf;
-let pendingFocus = false;
 let groupLimit = savedCount(prior?.groupLimit);
-// 号码识别、短号换算、复制降级和置顶均使用原通讯录实现，不拼接 HTML。
-const vNumbers = { mounted: node => source.numbers(node) };
-const vPin = {
-  mounted(node, { value }) {
-    const button = shelf?.pinButton(value);
-    if (button) node.append(button);
-  },
-};
+let pendingFocus = false;
+// 索引失败或增强被卸载时，恢复可用的静态目录。正常浏览只显示顶部切换栏。
+watchEffect(() => {
+  if (source.fallback) source.fallback.hidden = state.value !== 'error';
+});
+onBeforeUnmount(() => {
+  if (source.fallback) source.fallback.hidden = false;
+});
 
 function clear() {
   query.value = '';
@@ -85,29 +91,18 @@ function selectGroup(value) {
   group.value = value;
   limit.value = value ? batch : groupLimit;
 }
-async function openUnit(unit) {
-  selectGroup(unit.url);
-  await nextTick();
-  host.querySelector('.finder-back')?.focus();
-}
-async function back() {
-  const index = units.value.findIndex(unit => unit.url === group.value);
-  selectGroup('');
-  await nextTick();
-  list.value?.children[index]?.querySelector('button')?.focus();
-}
 async function more() {
   const index = limit.value;
   limit.value += batch;
   await nextTick();
-  list.value?.children[index]?.querySelector('.finder-primary, .ujn-dial, .ujn-finder__group')?.focus();
+  list.value?.children[index]?.querySelector('.finder-primary, .ujn-dial, .finder-original')?.focus();
 }
 
 function focusFirst() {
   const target = state.value === 'tour'
     ? scope.value === '舜耕校区' ? source.map : source.tour
     : list.value?.querySelector('.finder-primary, .ujn-dial') ||
-      host.querySelector('.finder-retry button, .ujn-finder__group');
+      host.querySelector('.finder-retry button, .finder-units .finder-primary, .finder-original');
   if (!target) return;
   target.focus({ preventScroll: true });
   // 小屏的顶栏和底部导航均会覆盖正文，优先将筛选、搜索和首条结果一起留在屏内。
@@ -153,7 +148,7 @@ async function search(restore = false) {
     if (current !== version || !host.isConnected) return;
     total.value = count;
     rows.value = items;
-    if (group.value && !matches.value.length) group.value = '';
+    if (group.value && !(departments.value ? units.value.some(unit => unit.url === group.value) : matches.value.length)) group.value = '';
     state.value = 'ready';
   } catch {
     if (current !== version || !host.isConnected) return;
@@ -179,6 +174,24 @@ function forReload(data) {
   return null;
 }
 watch([term, scope], () => search());
+// 手机菜单的站内链接可直接选中一栏。同页选择只更新当前记录，不把每次筛选塞进历史。
+function openScope() {
+  const filter = source.linkedFilter();
+  if (!filter) return;
+  group.value = '';
+  query.value = filter.query;
+  scope.value = filter.scope;
+  host.scrollIntoView?.({ block: 'start' });
+}
+listen(window, 'ujn-fragment', openScope);
+listen(window, 'hashchange', openScope);
+watch([scope, term], () => {
+  const filter = source.linkedFilter();
+  if (!filter || filter.scope === scope.value && (!filter.query || filter.query === term.value)) return;
+  const url = new URL(location.href);
+  url.hash = currentScope.value?.key || '';
+  history.replaceState(history.state, '', url);
+});
 onMounted(() => {
   shelf = source.connect();
   search(true);
@@ -187,7 +200,7 @@ onMounted(() => {
 
 <template>
   <div class="campus-finder">
-    <div role="group" class="ujn-switch finder-scopes" :aria-label="source.filterLabel">
+    <div ref="strip" role="group" class="ujn-switch finder-scopes" :aria-label="source.filterLabel" @keydown="keys">
       <ElButton v-for="option in source.scopes" :key="option.value" text :data-scope="option.value"
                 :aria-pressed="scope === option.value" @click="scope = option.value">{{ option.title }}</ElButton>
     </div>
@@ -210,11 +223,15 @@ onMounted(() => {
                 @click="selectGroup(type)">{{ type || '全部' }}</ElButton>
     </div>
     <div class="finder-info">
-      <p role="status" aria-atomic="true">{{ status }}</p>
+      <p role="status" aria-atomic="true">{{ status }}<span v-if="browsing && currentScope?.address" class="finder-address">{{ currentScope.address }}</span></p>
       <a v-if="isPhone && (term || scope)" class="finder-urgent" href="#urgent">紧急联系</a>
-      <a v-else-if="!isPhone && browsing && source.map" :href="source.map.href" class="finder-map-all">
-        <ElIcon><MapLocation /></ElIcon>校区地图
-      </a>
+      <template v-else-if="!isPhone && browsing && source.map">
+        <a :href="source.map.href" class="finder-map-all" :aria-label="scope + '地图'">
+          <ElIcon><MapLocation /></ElIcon><span><span class="map-prefix">校区</span>地图</span>
+        </a>
+        <a v-if="scope === '主校区' && source.tour" :href="source.tour.href" target="_blank" rel="noopener noreferrer"
+           aria-label="在新标签页打开主校区 3D 漫游">3D 漫游 ↗</a>
+      </template>
     </div>
     <div v-if="state === 'error' || state === 'ready' && !rows.length" class="finder-retry">
       <ElButton v-if="state === 'error'" type="primary" plain @click="search()">重新加载</ElButton>
@@ -223,38 +240,20 @@ onMounted(() => {
       </ElButton>
       <ElButton text @click="reset">清除筛选</ElButton>
     </div>
-    <template v-if="isPhone && group">
-      <ElButton text type="primary" class="finder-back" @click="back">
-        <ElIcon><ArrowLeft /></ElIcon>返回{{ title }}列表
-      </ElButton>
-    </template>
-
-    <ul v-if="shown.length" ref="list" class="finder-results" :class="{ 'finder-units': departments }"
-        :aria-label="departments ? title + '列表' : isPhone ? '电话查询结果' : '地点查询结果'">
-      <template v-if="departments">
-        <li v-for="unit in shown" :key="unit.url">
-          <button class="finder-primary" type="button" @click="openUnit(unit)">
-            <ElIcon><OfficeBuilding /></ElIcon>
-            <strong>{{ unit.name }}</strong><small>{{ unit.size }} 条</small>
-            <ElIcon><ArrowRight /></ElIcon>
-          </button>
-        </li>
+    <DirectoryGroups v-if="departments && units.length" v-model="group" class="finder-units"
+                     :groups="units" :label="title + '列表'">
+      <template #default="{ unit }">
+        <div class="directory-phones">
+          <PhoneRecord v-for="(hit, index) in unit.items" :key="index" :hit="hit"
+                       :shelf="shelf" :numbers="source.numbers" grouped />
+        </div>
+        <a class="unit-original" :href="unit.url">查看{{ unit.name }}原表<ElIcon><ArrowRight /></ElIcon></a>
       </template>
-      <template v-else-if="isPhone">
-        <li v-for="(hit, i) in shown" :key="JSON.stringify([hit.rowUrl, hit.title, hit.lines, i])" class="finder-phone">
-          <div class="finder-unit-title">
-            <a class="ujn-finder__group" :href="hit.url" :aria-label="'查看分组 ' + hit.detail">{{ hit.detail }}</a>
-            <span v-pin="hit"></span>
-          </div>
-          <a v-if="hit.rowUrl !== hit.url" class="finder-original" :href="hit.rowUrl"
-             :aria-label="'查看' + hit.title + '的原表记录'">
-            <strong>{{ hit.title }}</strong><ElIcon><ArrowRight /></ElIcon>
-          </a>
-          <strong v-else>{{ hit.title }}</strong>
-          <small v-if="hit.title.includes('、') && hit.lines.length > 1">原表合列了多个部门和号码，请先确认对应业务。</small>
-          <div v-numbers>
-            <div v-for="(line, index) in hit.lines" :key="index" class="ujn-finder__number">{{ line }}</div>
-          </div>
+    </DirectoryGroups>
+    <ul v-else-if="shown.length" ref="list" class="finder-results" :aria-label="isPhone ? '电话查询结果' : '地点查询结果'">
+      <template v-if="isPhone">
+        <li v-for="(hit, i) in shown" :key="JSON.stringify([hit.rowUrl, hit.title, hit.lines, i])">
+          <PhoneRecord :hit="hit" :shelf="shelf" :numbers="source.numbers" />
         </li>
       </template>
       <template v-else>
@@ -266,9 +265,9 @@ onMounted(() => {
                    decoding="async" @error="$event.target.hidden = true">
             </div>
             <div>
-              <span>{{ hit.campus }}</span>
+              <span v-if="!browsing">{{ hit.campus }}</span>
               <strong>{{ hit.title }}</strong>
-              <small v-if="hit.detail && hit.detail !== hit.title">{{ hit.detail }}</small>
+              <small v-if="hit.detail && hit.detail !== hit.title && hit.detail !== group">{{ hit.detail }}</small>
             </div>
           </a>
           <a v-if="hit.map" class="ujn-finder__map" :href="hit.map" :aria-label="'地图 · 查看' + hit.campus + hit.title">
@@ -285,6 +284,8 @@ onMounted(() => {
 
 <style>
 .campus-finder { container-type: inline-size; }
+.campus-finder .finder-scopes { touch-action: pan-y pinch-zoom; }
+[data-ujn-finder] { scroll-margin-top: 3.6rem; }
 .ujn-page .finder-scopes .el-button { min-height: 44px; height: auto; padding-block: 0; }
 .campus-finder .el-input .el-input__wrapper { padding-right: .35rem; min-height: 52px; border-color: var(--ujn-ring); }
 .campus-finder .el-input input::-webkit-search-cancel-button { display: none; }
@@ -326,9 +327,14 @@ onMounted(() => {
 [data-md-color-scheme=slate] .campus-finder .finder-info a.finder-urgent { color: #ffab9f; }
 .campus-finder .finder-map-all .el-icon { font-size: .81rem; }
 .campus-finder .finder-retry { margin-block: .4rem; flex-wrap: wrap; }
-.campus-finder :is(.finder-back,.finder-primary,.finder-original) { scroll-margin-block: 4.35rem; }
-.campus-finder .finder-back.el-button { padding-inline: .24rem; gap: .32rem; font-size: .69rem; }
-.campus-finder .finder-back .el-icon { margin-right: .2rem; }
+.campus-finder :is(.finder-primary,.finder-original) { scroll-margin-block: 4.35rem; }
+.ujn-page:has(.finder-map-all) .ujn-map-entries { display: none; }
+.campus-finder .finder-address { display: block; font-size: .65rem; }
+.campus-finder .finder-info p { flex: 1; }
+.campus-finder .finder-info a + a { margin-left: .28rem; }
+@container (max-width: 17rem) {
+  .campus-finder .finder-map-all .map-prefix { display: none; }
+}
 .md-typeset [data-ujn-finder] .finder-results {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .57rem;
   margin: .35rem 0 .68rem;
@@ -341,25 +347,20 @@ onMounted(() => {
 .campus-finder .finder-results strong { color: var(--ujn-head); font-size: .78rem; line-height: 1.46; overflow-wrap: anywhere; }
 .campus-finder .finder-results li:focus-within { border-color: var(--ujn-ring); }
 .campus-finder .finder-results .finder-primary { border-radius: var(--ujn-field); }
-.campus-finder .finder-unit-title > span { flex: none; }
-.campus-finder .finder-phone .ujn-finder__group { min-height: 44px; }
+.campus-finder .finder-unit-title { min-height: 44px; }
+.campus-finder .phone-actions { display: flex; align-items: center; flex: none; }
+.campus-finder .finder-unit-title small { margin-bottom: .14rem; }
 .campus-finder .finder-phone .finder-original {
-  display: inline-flex; gap: .26rem; align-items: center; min-height: 36px; padding-block: .14rem;
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; font-size: .66rem;
 }
-.finder-original .el-icon { flex: none; font-size: .64rem; color: var(--ujn-muted); }
-.finder-phone .finder-original:hover strong, .finder-units .finder-primary:hover strong { color: var(--ujn-action); }
+.campus-finder .finder-phone .finder-original:hover { text-decoration: underline; }
+.campus-finder .directory-phones { display: grid; gap: 0 1.2rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.campus-finder .directory-phones .finder-phone { border-bottom: 1px solid var(--ujn-border); padding-block: .25rem; }
+.campus-finder .directory-phones .finder-phone:last-child { border-bottom: 0; }
+.campus-finder .directory-phones strong { overflow-wrap: anywhere; font-size: .75rem; color: var(--ujn-head); }
 .campus-finder .ujn-finder__number { font-size: .73rem; }
 .campus-finder .ujn-copy-phone { margin-right: -.34rem; padding: .25rem .43rem; min-width: 44px; }
 .finder-phone:has([data-pin][aria-pressed=true]) { box-shadow: inset 0 0 0 1px var(--ujn-ring); }
-.campus-finder .finder-units .finder-primary {
-  display: grid; grid-template-columns: auto 1fr auto auto; gap: .45rem; width: 100%; height: 100%;
-  align-items: center; padding: .22rem 0; text-align: left; min-height: 52px;
-}
-.finder-units .finder-primary .el-icon:first-child {
-  background: var(--ujn-soft); width: 1.72rem; height: 1.72rem; border-radius: var(--ujn-field); font-size: .95rem;
-}
-.finder-units .finder-primary .el-icon:last-child { color: var(--ujn-muted); font-size: .65rem; }
-.finder-units small { white-space: nowrap; }
 .md-typeset .ujn-page .campus-finder .finder-results .finder-place { padding: .23rem .52rem; }
 .campus-finder .finder-place a.finder-primary:first-child {
   grid-template-columns: auto minmax(0,1fr); align-items: center; gap: .68rem;
@@ -381,6 +382,7 @@ onMounted(() => {
 .campus-finder button[data-more].el-button { min-height: 44px; margin-top: 0; }
 .campus-finder [data-more] .el-icon { margin-left: .2rem; }
 @container (max-width: 36rem) {
+  .campus-finder .directory-phones { grid-template-columns: minmax(0, 1fr); }
   .md-typeset [data-ujn-finder] .finder-results { grid-template-columns: minmax(0, 1fr); gap: .42rem; }
 }
 @container (max-width: 22rem) {

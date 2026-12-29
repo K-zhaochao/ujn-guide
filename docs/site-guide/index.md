@@ -9,8 +9,8 @@ tags:
 <div data-ujn-finder="place" data-pagefind-ignore hidden>
   <div class="ujn-switch" role="group" aria-label="按校区筛选">
     <button type="button" data-scope="" aria-pressed="true">全部校区</button>
-    <button type="button" data-scope="主校区" aria-pressed="false">主校区</button>
-    <button type="button" data-scope="舜耕校区" aria-pressed="false">舜耕校区</button>
+    <button type="button" data-scope="主校区" data-scope-key="main-campus" aria-pressed="false">主校区</button>
+    <button type="button" data-scope="舜耕校区" data-scope-key="shungeng-campus" aria-pressed="false">舜耕校区</button>
   </div>
   <div class="ujn-finder__field">
     <input type="search" aria-label="查找两个校区的地点" placeholder="搜地点或教室，如十教 302" autocomplete="off" maxlength="80" enterkeyhint="search">
@@ -44,14 +44,14 @@ tags:
 
 <div data-reading-top data-pagefind-ignore hidden></div>
 
-## 按校区查看
-
 <div class="ujn-place-list ujn-browse" data-finder-browse="place" markdown>
+
+<p id="_2"><strong>校区概览</strong></p>
 
 - [:material-school-outline: **主校区 · 中心校区** <small>市中区南辛庄西路 336 号</small>](main-campus/index.md)
 
 - [:material-school-outline: **舜耕校区** <small>历下区舜耕路 13 号</small>](shungeng-campus/index.md)
 
-</div>
-
 选择地点后可以查看实拍照片，展开地图查看位置。
+
+</div>

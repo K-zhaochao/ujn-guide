@@ -2,6 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue';
 import { ElButton, ElSwitch } from 'element-plus';
 import 'element-plus/theme-chalk/el-switch.css';
+import DirectoryGroups from './DirectoryGroups.vue';
+import ProgramRows from './ProgramRows.vue';
 import ResourceSearch from './ResourceSearch.vue';
 import { listMemory } from '../list-memory.js';
 
@@ -15,12 +17,22 @@ const filter = ref(api.state.filter);
 const showingAll = ref(Boolean(api.state.all));
 const selected = shallowRef(api.state.selected);
 const onlyDifferent = ref(false);
+const schools = [...api.browse.querySelectorAll('a[href]')].map(link => {
+  const name = link.querySelector('strong')?.textContent;
+  const icon = link.querySelector('.twemoji svg[viewBox="0 0 24 24"] path')?.getAttribute('d');
+  const items = api.programs.filter(item => item.school === name).map(item => ({ item }));
+  return { name, icon, url: link.href, items };
+});
+// 目录不完整时保留原始的学院入口，不让单个缺失条目影响其余方案。
+const inline = schools.length > 0 && schools.every(school => school.items.length);
+const expanded = ref('');
 // 仅记住公开方案的相对路径，返回时从本次目录取值，避免使用过期的学分或附件。
 const prior = listMemory(api.root, 'programs', () => ({
-  query: query.value, filter: filter.value, all: showingAll.value, differences: onlyDifferent.value,
+  query: query.value, filter: filter.value, all: showingAll.value, differences: onlyDifferent.value, school: expanded.value,
   first: selected.value[0]?.url || '', second: selected.value[1]?.url || '',
 }));
 if (prior) {
+  if (schools.some(school => school.url === prior.school)) expanded.value = prior.school;
   query.value = (prior.query || '').slice(0, props.meta.max);
   filter.value = props.meta.chips.includes(prior.filter) ? prior.filter : '';
   showingAll.value = prior.all === true;
@@ -40,7 +52,7 @@ const fields = computed(() => api.fields.filter(([key]) => !onlyDifferent.value 
   (selected.value[0]?.[key] || '') !== (selected.value[1]?.[key] || '')));
 
 watchEffect(() => {
-  api.browse.hidden = searching.value;
+  api.browse.hidden = inline || searching.value;
   api.remember({ query: query.value, filter: filter.value, all: showingAll.value, selected: selected.value });
 });
 onMounted(() => api.bind(value => {
@@ -52,6 +64,7 @@ onBeforeUnmount(() => { api.browse.hidden = false; });
 
 function showAll() {
   showingAll.value = !searching.value;
+  expanded.value = '';
   query.value = filter.value = '';
 }
 async function toggle(item, button) {
@@ -118,20 +131,14 @@ function focusFirst() { results.value?.querySelector('a')?.focus(); }
     <span role="status">{{ status }}</span>
     <ElButton text data-program-reset @click="showAll">{{ searching ? '全部学院' : '全部专业' }}</ElButton>
   </div>
+  <DirectoryGroups v-if="inline && !searching" v-model="expanded" :groups="schools" label="按学院浏览培养方案" programs>
+    <template #default="{ unit }">
+      <ProgramRows :matches="unit.items" :selected="selected" :api="api" grouped @toggle="toggle" />
+      <a class="unit-original" :href="unit.url">查看{{ unit.name }}完整方案 ›</a>
+    </template>
+  </DirectoryGroups>
   <div v-if="searching" ref="results" data-program-results>
-    <div v-for="{ item, matchedCourse } in matches" :key="item.url" class="ujn-program-result">
-      <a :href="api.link(item)">
-        <small>{{ item.school }}{{ item.code ? ' · ' + item.code : '' }}</small>
-        {{ item.name }}
-        <small v-if="api.summaryText(item)">{{ api.summaryText(item) }}</small>
-        <span v-if="matchedCourse">核心课程含“{{ matchedCourse }}”</span>
-      </a>
-      <ElButton v-if="!item.collection" text :aria-pressed="selected.includes(item)"
-                :aria-label="(selected.includes(item) ? '已选，取消对比' : '对比') + item.name"
-                :disabled="pair && !selected.includes(item)" @click="toggle(item, $event.currentTarget)">
-        {{ selected.includes(item) ? '已选' : '对比' }}
-      </ElButton>
-    </div>
+    <ProgramRows :matches="matches" :selected="selected" :api="api" @toggle="toggle" />
     <p v-if="!matches.length">可以换用专业全称、专业代码或核心课程名，也可以返回全部学院浏览原件。</p>
   </div>
 </template>

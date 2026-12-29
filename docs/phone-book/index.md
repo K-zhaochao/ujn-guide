@@ -58,9 +58,9 @@ tags:
   <div class="ujn-contact-grid"></div>
 </section>
 
-## 按类别查看
-
 <div class="ujn-place-list ujn-browse" data-finder-browse="phone" markdown>
+
+<p id="_2"><strong>电话原表</strong></p>
 
 - [:material-bank-outline: **组织机构** <small>教务、后勤、图书馆与医院</small>](organizations.md)
 
@@ -70,7 +70,7 @@ tags:
 
 </div>
 
-## 拨号说明
+## 拨号说明 { #_3 }
 
 遇到漏水、断网等问题，可先查看[报修与校园网](../tools/support.md)，在本机整理情况说明。
 

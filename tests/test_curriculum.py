@@ -82,6 +82,9 @@ class CurriculumTests(unittest.TestCase):
                 if path == page.parent.name + "/":
                     heading = dom.css_first(f'[data-program] h2[id="{anchor}"]')
                     self.assertEqual(heading.text(strip=True), program["name"])
+                    self.assertEqual(program["fileUrls"],
+                                     [a.attrs["href"] for a in heading.parent.css(".ujn-program-files a")])
+                    self.assertEqual(len(program["fileUrls"]), len(program["files"]))
         self.assertEqual(found, expected)
         by_name = {p["name"]: p for p in programs}
         self.assertIn("第 44 页", by_name["经济学"]["files"][0])

@@ -206,8 +206,22 @@
         }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => {
-        const finder = await import('./finder.js?v=20261229-1');
-        if (!await enhance(page, 'mountFinder', node, finder)) finder.mount(node);
+        if (node.dataset.ready) return;
+        // 从详情返回时优先预留筛选区的位置，避免原目录短暂出现，误触后又进入中间页。
+        const fallback = page.querySelector('[data-finder-browse]');
+        if (fallback) fallback.hidden = true;
+        node.inert = true;
+        node.hidden = false;
+        const pending = setTimeout(() => { if (fallback) fallback.hidden = false; }, 1800);
+        try {
+          const finder = await import('./finder.js?v=20261230-1');
+          if (!await enhance(page, 'mountFinder', node, finder)) finder.mount(node);
+        } finally {
+          clearTimeout(pending);
+          node.inert = false;
+          node.hidden = !node.dataset.ready;
+          if (node.hidden && fallback) fallback.hidden = false;
+        }
       }),
       load(page.querySelector('[data-program-search]'), node =>
         styled(node, 'curriculum.css', import('./curriculum.js?v=20261229-1'), 'mountPrograms')),

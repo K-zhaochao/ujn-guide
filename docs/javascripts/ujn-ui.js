@@ -70,6 +70,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     var unlock;
     function positionPage(path, hash, offset) {
+      // 在异步检索组件读取筛选项之前，旧目录可能已把 #colleges 改写为某个标题。
+      // 先把本次入口交给新正文，滚动解锁、地址栏复位的时机不再决定打开哪个分类。
+      var finder = document.querySelector("[data-ujn-finder]");
+      if (finder && !finder.dataset.ready) finder.dataset.finderFragment = hash;
       // 专业查询由页面控件消费一次。不要在控件清除查询后把它写回网址或覆盖其定位。
       if (hash.startsWith("#find=") && document.querySelector("[data-program-search], [data-transfer-finder]")) {
         if (hash !== location.hash) history.replaceState(history.state, "", hash);

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { nextTick } from 'vue';
 import { mountFinder } from '../../ui/src/main.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
-import * as finder from '../../docs/javascripts/finder.js';
+let finder;
 
 const pages = [
   ...Array.from({ length: 12 }, (_, i) => ({
@@ -62,7 +62,10 @@ async function open(path = 'site-guide', overrides = {}) {
 }
 
 beforeAll(() => window.eval(readFileSync('docs/javascripts/directory.js', 'utf8')));
-beforeEach(() => {
+beforeEach(async () => {
+  // 每种进入方式都有自己的首次索引请求，避免测试顺序复用缓存。
+  vi.resetModules();
+  finder = await import('../../docs/javascripts/finder.js');
   vi.stubGlobal('scrollBy', vi.fn());
   vi.stubGlobal('scrollTo', vi.fn());
   vi.stubGlobal('fetch', vi.fn(async url => ({ ok: true, json: async () => url.includes('/phone-book/') ? groups : pages })));
@@ -76,9 +79,76 @@ afterEach(() => {
 });
 
 describe('Vue 地点通', () => {
+  it('横滑、按方向键和点击共用校区选项，不拦截纵向、捏合和边缘手势', async () => {
+    await open();
+    const selected = () => get('.finder-scopes [aria-pressed=true]');
+    const bar = get('.finder-scopes');
+    const initial = history.length;
+    async function swipe(from, to, y = 100, fingers = 1) {
+      const point = { clientX: from, clientY: 100 };
+      bar.dispatchEvent(Object.assign(new Event('touchstart'), { touches: Array(fingers).fill(point) }));
+      bar.dispatchEvent(Object.assign(new Event('touchend'), {
+        changedTouches: [{ clientX: to, clientY: y }], touches: [],
+      }));
+      await update();
+    }
+    await swipe(210, 65);
+    expect(selected().textContent).toBe('主校区');
+    await swipe(10, 180);
+    await swipe(170, 80, 224);
+    await swipe(170, 80, 100, 2);
+    expect(selected().textContent).toBe('主校区');
+    selected().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await update();
+    expect(selected().textContent).toBe('舜耕校区');
+    expect(document.activeElement).toBe(selected());
+    await swipe(220, 100);
+    expect(selected().textContent).toBe('舜耕校区');
+    expect(history.length).toBe(initial);
+  });
+
+  it('从手机菜单打开校区及原地切换时保留直达网址，不生成多余的历史条目', async () => {
+    const url = location.href;
+    try {
+      history.replaceState({}, '', '#shungeng-campus');
+      await open();
+      expect(get('.finder-scopes [aria-pressed=true]').textContent).toBe('舜耕校区');
+      await click('[data-scope="主校区"]');
+      expect(location.hash).toBe('#main-campus');
+      history.replaceState({}, '', '#shungeng-campus');
+      window.dispatchEvent(new Event('ujn-fragment'));
+      await update();
+      expect(get('.finder-place strong').textContent).toBe('第六食堂');
+      await click('[data-scope=""]');
+      expect(location.hash).toBe('');
+    } finally {
+      history.replaceState({}, '', url);
+    }
+  });
+
+  it('切页期间优先使用新生清单选中的学院，挂载后仍响应当页的新选择', async () => {
+    const url = location.href;
+    try {
+      history.replaceState({}, '', '#_3');
+      const page = article('phone-book');
+      const host = get('[data-ujn-finder]');
+      host.dataset.finderFragment = '#colleges';
+      expect(await mountFinder(page, host, finder)).toBe(true);
+      await update();
+      expect(get('.finder-units strong').textContent).toBe('文学院');
+      history.replaceState({}, '', '#organizations');
+      window.dispatchEvent(new Event('ujn-fragment'));
+      await update();
+      expect(get('.finder-units strong').textContent).toBe('教务处');
+    } finally {
+      history.replaceState({}, '', url);
+    }
+  });
+
   it('直接浏览校区、继续加载、按类型过滤，实拍和示意图与当前地点对应', async () => {
     await open();
     expect(get('.finder-results')).toBeNull();
+    expect(get('[data-finder-browse]').hidden).toBe(true);
     expect(fetch).not.toHaveBeenCalled();
     expect(all('.finder-choices button')).toHaveLength(5);
     await click('[data-scope="主校区"]');
@@ -159,7 +229,9 @@ describe('Vue 地点通', () => {
     expect(get('.finder-primary strong').textContent).toBe('<img>快递站');
     await type('未收录的地点');
     expect(get('.finder-retry button').textContent).toBe('重新加载');
+    expect(get('[data-finder-browse]').hidden).toBe(false);
     await click('.finder-retry button');
+    expect(get('[data-finder-browse]').hidden).toBe(true);
     expect(input().value).toBe('未收录的地点');
     expect(get('.finder-info').textContent).toContain('没有找到');
     expect(find).toHaveBeenCalledTimes(4);
@@ -208,12 +280,10 @@ describe('Vue 地点通', () => {
 
 describe('Vue 电话大全', () => {
   it('首次索引断网后重试，恢复常用电话与去重后的置顶按钮', async () => {
-    vi.resetModules();
-    const api = await import('../../docs/javascripts/finder.js');
     const panel = article('phone-book');
     const root = get('[data-ujn-finder]');
     fetch.mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline'));
-    expect(await mountFinder(panel, root, api)).toBe(true);
+    expect(await mountFinder(panel, root, finder)).toBe(true);
     await update();
     expect(get('[data-contacts]').hidden).toBe(true);
     await type('学籍管理科');
@@ -232,8 +302,11 @@ describe('Vue 电话大全', () => {
     await click('[data-scope="colleges"]');
     expect(get('.finder-info').textContent).toContain('学院 · 1 个分组 · 6 条记录');
     expect(get('.finder-urgent').hash).toBe('#urgent');
+    const title = get('.finder-units .finder-primary');
     await click('.finder-units .finder-primary');
-    expect(document.activeElement).toBe(get('.finder-back'));
+    expect(document.activeElement).toBe(title);
+    expect(title.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById(title.getAttribute('aria-controls')).hidden).toBe(false);
     const hits = all('.finder-phone');
     expect(hits).toHaveLength(6);
     expect(all('.finder-phone [data-pin]')).toHaveLength(1);
@@ -242,8 +315,10 @@ describe('Vue 电话大全', () => {
     expect(hits[3].querySelector('.ujn-dial')).toBeNull();
     expect(hits[4].querySelector('.ujn-unverified').textContent).toContain('核实');
     expect(hits[5].textContent).toContain('请先确认');
-    await click('.finder-back');
-    expect(document.activeElement).toBe(get('.finder-primary'));
+    await click('.finder-units .finder-primary');
+    expect(title.getAttribute('aria-expanded')).toBe('false');
+    expect(get('.finder-phone')).toBeNull();
+    expect(document.activeElement).toBe(title);
     expect(all('#urgent a[href^="tel:"]')).toEqual(emergency);
   });
 

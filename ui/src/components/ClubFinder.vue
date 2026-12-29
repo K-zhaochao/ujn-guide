@@ -4,9 +4,11 @@ import { ElButton, ElIcon, ElInput } from 'element-plus';
 import { ArrowDown, Basketball, Cpu, Flag, Reading, Search, Service } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
 import { listMemory } from '../list-memory.js';
+import { useSwitchSwipe } from '../swipe.js';
 import SiteIcon from './SiteIcon.vue';
 
 const props = defineProps({ rows: Array, api: Object, saved: Object, archive: String, host: HTMLElement });
+const { strip, keys } = useSwitchSwipe();
 const campuses = ['', ...new Set(props.rows.flatMap(row => row.entries.map(entry => entry.campus)))];
 const groups = ['', ...new Set(props.rows.flatMap(row => row.entries.map(entry => entry.group)))];
 const icons = { 理论学习类: Reading, 志愿服务类: Service, 科技创新类: Cpu, 兴趣爱好类: Basketball };
@@ -106,7 +108,7 @@ onMounted(reveal);
     <ElInput ref="input" v-model="query" aria-label="在社团与组织中搜索" size="large" maxlength="80"
              clearable :prefix-icon="Search" placeholder="搜兴趣，如羽毛球、摄影、桌游"
              @focus="showInput" @input="change" @keydown.esc="reset" />
-    <div class="club-campus" role="group" aria-label="按原汇总校区筛选">
+    <div ref="strip" class="club-campus" role="group" aria-label="按原汇总校区筛选" @keydown="keys">
       <ElButton v-for="name in campuses" :key="name" text :aria-pressed="campus === name"
                 @click="campus = name; change()">{{ name || '全部校区' }}</ElButton>
     </div>
@@ -170,13 +172,14 @@ onMounted(reveal);
 .club-finder .el-input { scroll-margin-block: 4.25rem; }
 .club-finder :is(.club-campus,.club-groups) { display: grid; gap: .25rem; margin-top: .5rem; }
 .club-finder .club-campus {
+  touch-action: pan-y pinch-zoom;
   grid-template-columns: repeat(3,minmax(0,1fr));
   padding: .18rem;
   border-radius: var(--ujn-edge);
   background: color-mix(in srgb,var(--ujn-muted) 9%,transparent);
 }
 .club-finder .club-groups { grid-template-columns: repeat(6,minmax(0,1fr)); }
-.club-finder :is(.club-campus,.club-groups,.club-summary) .el-button { padding: 0; font-size: .72rem; color: var(--ujn-muted); }
+.club-finder :is(.club-campus,.club-groups,.club-summary) .el-button { min-height: 44px; padding: 0; font-size: .72rem; color: var(--ujn-muted); }
 .club-finder :is(.club-campus,.club-groups,.club-summary) .el-button:is([aria-pressed=true],:hover) {
   color: var(--ujn-action);
   background: var(--ujn-soft);

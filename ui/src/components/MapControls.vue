@@ -3,8 +3,10 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { ElButton } from 'element-plus';
 import { FullScreen, Close } from '@element-plus/icons-vue';
 import LocationField from './LocationField.vue';
+import { useSwitchSwipe } from '../swipe.js';
 
 const props = defineProps({ source: Object });
+const { strip, keys } = useSwitchSwipe();
 const { api, state, active } = props.source;
 const get = selector => api.root.querySelector(selector);
 const groups = get('.map-groups');
@@ -52,7 +54,7 @@ function selectPoint(point) {
 </script>
 
 <template>
-  <div class="ujn-switch" role="group" aria-label="选择校区">
+  <div ref="strip" class="ujn-switch" role="group" aria-label="选择校区" @keydown="keys">
     <ElButton v-for="item in api.campuses" :id="item.id" :key="item.id" :data-campus="item.id"
               :aria-pressed="state.campus === item.id" text @click="state.campus !== item.id && api.changeCampus(item.id)">
       {{ item.label }}
@@ -88,7 +90,7 @@ function selectPoint(point) {
 </template>
 
 <style>
-.ujn-map .map-toolbar[data-campus-component] .ujn-switch { padding: .18rem; }
+.ujn-map .map-toolbar[data-campus-component] .ujn-switch { padding: .18rem; touch-action: pan-y pinch-zoom; }
 .ujn-map .map-toolbar .ujn-switch .el-button { min-height: 44px; padding-block: 0; font-size: .72rem; color: var(--ujn-muted); }
 .ujn-map .map-toolbar .ujn-switch .el-button[aria-pressed=true] { background: var(--ujn-soft); color: var(--ujn-action); }
 .map-toolbar .map-alternate.el-button { min-height: 44px; color: var(--ujn-action); font-size: .7rem; }

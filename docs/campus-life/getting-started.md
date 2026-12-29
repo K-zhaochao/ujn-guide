@@ -32,8 +32,8 @@ description: 核对济南大学主校区和舜耕校区地址，查看到校路�
 
     - <span data-arrival="main-gates"></span>**确认校门**　对照[校区地图](../site-guide/map.md#main)和[各校门照片](../site-guide/main-campus/gates.md)确认入口。
     - <span data-arrival="main-dorm"></span>**找到宿舍**　打开[学生公寓](../site-guide/main-campus/dormitories.md)，选宿舍楼，展开地图查看位置。
-    - <span data-arrival="main-food"></span>**吃饭和取件**　查看[食堂分布](../site-guide/main-campus/index.md#_3)和[快递站与取件提示](../site-guide/main-campus/express.md)。
-    - <span data-arrival="main-class"></span>**找教室**　按课表上的楼号查[教学楼照片与位置](../site-guide/main-campus/index.md#_2)。
+    - <span data-arrival="main-food"></span>**吃饭和取件**　查看[食堂分布](../site-guide/main-campus/index.md#_3){ data-finder-link="site-guide/#main-campus-food" }和[快递站与取件提示](../site-guide/main-campus/express.md)。
+    - <span data-arrival="main-class"></span>**找教室**　按课表上的楼号查[教学楼照片与位置](../site-guide/main-campus/index.md#_2){ data-finder-link="site-guide/#main-campus-teaching" }。
 
 === "舜耕校区"
 
@@ -59,7 +59,7 @@ description: 核对济南大学主校区和舜耕校区地址，查看到校路�
 
 - <span data-arrival="shared-card"></span>**熟悉证件办理**　查看[校园卡充值与挂失](../site-guide/main-campus/campus-card-guide.md)和[学生证办理与补办](../green-book/academic/student-id.md)。
 - <span data-arrival="shared-week"></span>**排好第一周**　用[校历](../school-calendar/index.md)核对周次，把课程记入[我的课表](../tools/timetable.md)。在[济大资料库](../tools/library.md)查找复习资料。
-- <span data-arrival="shared-contact"></span>**记下常用电话**　保存[校内报警及急诊电话](../phone-book/index.md#urgent)，从[学院电话](../phone-book/colleges.md)查找日常办事窗口。宿舍设施或上网遇到问题，可看[报修与校园网](../tools/support.md)。
+- <span data-arrival="shared-contact"></span>**记下常用电话**　保存[校内报警及急诊电话](../phone-book/index.md#urgent)，从[学院电话](../phone-book/colleges.md){ data-finder-link="phone-book/#colleges" }查找日常办事窗口。宿舍设施或上网遇到问题，可看[报修与校园网](../tools/support.md)。
 - <span data-arrival="shared-clubs"></span>**认识新朋友**　看看[社团与组织](../clubs/index.md)和[老乡群](../hometown-groups/index.md)。
 
 ### 常用校方指引

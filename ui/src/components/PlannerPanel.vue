@@ -4,7 +4,7 @@ import { ElButton, ElInput } from 'element-plus';
 import { Calendar, Search } from '@element-plus/icons-vue';
 import { theme } from '../appearance.js';
 import { usePeriodMotion } from '../endfield.js';
-import { useDateSwipe } from '../date-swipe.js';
+import { useHorizontalSwipe } from '../swipe.js';
 import { dayBreaks } from '../day-breaks.js';
 import { normalize } from '../runtime.js';
 import SiteIcon from './SiteIcon.vue';
@@ -93,7 +93,7 @@ function jumpDate(event) {
 }
 
 const weekPanel = ref(null);
-useDateSwipe(weekPanel, direction => move(direction * (state.value.view === 'day' ? DAY : WEEK)));
+useHorizontalSwipe(weekPanel, direction => move(direction * (state.value.view === 'day' ? DAY : WEEK)));
 </script>
 
 <template>

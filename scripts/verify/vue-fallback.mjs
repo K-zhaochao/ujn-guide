@@ -46,6 +46,11 @@ const checks = [
   ['school-calendar/', '[data-term-summary] a, .ujn-periods p, .ujn-page details a.glightbox'],
 ];
 const originals = new Map();
+const finderLinks = new Map([
+  ['site-guide/main-campus/#_3', 'site-guide/#main-campus-food'],
+  ['site-guide/main-campus/#_2', 'site-guide/#main-campus-teaching'],
+  ['phone-book/colleges/', 'phone-book/#colleges'],
+].map(([before, after]) => [new URL(before, base).href, new URL(after, base).href]));
 try {
   for (const mode of ['static', 'unavailable', 'normal']) {
     const session = await browser.newContext({ javaScriptEnabled: mode !== 'static', reducedMotion: 'reduce' });
@@ -88,12 +93,15 @@ try {
           assert(await detail.locator('.place-links a[href$="#main-t10"]').isVisible());
           assert(await detail.locator('.place-links a[target=_blank][href*="amap.com"]').isVisible());
         }
+        const checklist = path === 'campus-life/getting-started/' && mode === 'normal';
+        if (checklist) await get('[data-campus-component=ArrivalChecklist]').waitFor();
         const links = await get(selector).evaluateAll(elements => elements.map(node =>
           node.href || node.id || node.textContent.replace(/\s/g, '')).sort());
         assert(links.length > 0, path + ' 原始链接或正文为空');
         if (mode === 'static') originals.set(path, links);
         else for (const original of originals.get(path)) {
-          assert(links.includes(original), mode + ' 未保留 ' + original + ' in ' + path);
+          const expected = checklist ? finderLinks.get(original) || original : original;
+          assert(links.includes(expected), mode + ' 未保留 ' + expected + ' in ' + path);
         }
         if (mode !== 'normal') assert.equal(await get('[data-campus-component]').count(), 0);
         if (mode !== 'static' && path === 'tools/targets/') {
@@ -137,11 +145,22 @@ try {
           assert(await page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())));
         }
         if (mode !== 'static' && selector.includes('data-finder-browse')) {
+          await get('[data-ujn-finder][data-ready]').waitFor();
           const phone = path === 'phone-book/';
+          assert(await get('[data-finder-browse]').isHidden());
+          const scope = phone ? 'colleges' : '主校区';
+          await get(`[data-ujn-finder] [data-scope="${scope}"]`).click();
+          const row = phone && mode === 'unavailable' ? 'li .ujn-dial' : 'li :is(a, button)';
+          await get('[data-ujn-finder] ' + row).first().waitFor();
+          assert(await get('[data-finder-browse]').isHidden());
+          await get('[data-ujn-finder] [data-scope=""]').click();
           await get('[data-ujn-finder] input').fill(phone ? '校内 66033' : '十教 302');
           const first = get('[data-ujn-finder] ' + (phone ? '.ujn-dial' : 'li a')).first();
           assert.match(await first.getAttribute('href'), phone ? /^tel:053189736033$/ : /teaching-10\/#room-302$/);
           assert.equal(await get('[data-campus-component=CampusFinder]').count(), mode === 'normal' ? 1 : 0);
+        } else if (selector.includes('data-finder-browse')) {
+          assert(await get('[data-finder-browse]').isVisible());
+          assert.equal(await get('[data-finder-browse] a:visible').count(), path === 'phone-book/' ? 3 : 2);
         }
         if (path === 'school-calendar/') {
           assert.equal(await get('[data-export-dialog]').count(), 1);

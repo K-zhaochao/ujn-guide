@@ -1,7 +1,9 @@
 <script setup>
-import { computed, shallowRef, ref } from 'vue';
+import { computed, onMounted, onUnmounted, shallowRef, ref } from 'vue';
 import { ElButton } from 'element-plus';
 import { listen } from '../runtime.js';
+import { followReturn, returnLink } from '../return-link.js';
+import { listMemory } from '../list-memory.js';
 import SiteIcon from './SiteIcon.vue';
 
 const props = defineProps({ links: Array, page: HTMLElement, saved: Object, preferences: Object });
@@ -13,6 +15,24 @@ const pane = shallowRef();
 const reader = ref(null);
 const pending = ref(false);
 const failure = ref(false);
+const back = returnLink(props.links);
+if (props.page.matches('[data-page-section="campus-life"][data-page-kind="hub"]')) {
+  listMemory(props.page, 'campus-life', () => ({}));
+}
+const backButton = ref(null);
+const header = document.querySelector('.md-header__inner');
+const inHeader = ref(false);
+let observer;
+
+// 读到正文深处时借用原顶栏的位置，避免再加一整条悬浮工具栏。
+onMounted(() => {
+  if (!back || !header || !window.IntersectionObserver) return;
+  observer = new IntersectionObserver(([entry]) => {
+    inHeader.value = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+  }, { rootMargin: '-' + header.offsetHeight + 'px 0px 0px' });
+  observer.observe(backButton.value);
+});
+onUnmounted(() => observer?.disconnect());
 
 function refresh() {
   pageItem.value = props.saved.pageItem();
@@ -53,8 +73,16 @@ async function openReader() {
 <template>
   <template v-for="(link, index) of links" :key="index">
     <span v-if="index" aria-hidden="true">/</span>
-    <a :href="link.href" :class="link.className">{{ link.text }}</a>
+    <a :href="link.href" :class="link.className" @click="followReturn($event, back)">{{ link.text }}</a>
   </template>
+  <a v-if="back" ref="backButton" data-list-return :href="back.href" @click="followReturn($event, back)">
+    <SiteIcon name="chevron" /><span>返回{{ back.text }}</span>
+  </a>
+  <Teleport v-if="inHeader" :to="header">
+    <a data-list-return :href="back.href" :aria-label="'返回' + back.text" @click="followReturn($event, back)">
+      <SiteIcon name="chevron" />返回
+    </a>
+  </Teleport>
   <div class="ujn-page-actions">
     <button v-if="showReader" type="button" class="reader-opener" data-open-reader aria-haspopup="dialog"
             :aria-busy="pending" title="阅读设置" aria-label="阅读设置" @click="openReader">Aa</button>
@@ -71,6 +99,27 @@ async function openReader() {
 <style>
 /* 与静态按钮等高。即时换页时保持阅读位置，避免在 WebKit 首次测量后收缩。 */
 .ujn-context, .ujn-context a { min-height: 44px; }
+.ujn-page .ujn-context a[data-list-return], .md-header a[data-list-return] { display: none; }
+@media screen and (max-width: 900px) {
+  .ujn-page .ujn-context:has([data-list-return]) > :is(a:not([data-list-return]),span[aria-hidden]) { display: none; }
+  .ujn-page .ujn-context a[data-list-return], .md-header a[data-list-return] {
+    display: inline-flex; align-items: center; gap: .16rem; min-height: 44px;
+    font: 600 .74rem/1.4 var(--ujn-ui-font);
+  }
+  .ujn-page .ujn-context a[data-list-return] {
+    flex: 1; max-width: max-content; min-width: 0; color: var(--ujn-action);
+  }
+  .ujn-context [data-list-return] span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-list-return] .ujn-icon { width: .92rem; height: .92rem; flex: none; transform: rotate(180deg); }
+  .md-header .md-header__inner:has(> [data-list-return]) > .md-logo { display: none; }
+  .md-header a[data-list-return] { order: -1; min-width: 48px; flex: none; color: inherit; }
+  .md-header a[data-list-return]::after {
+    content: ""; height: 1rem; width: 1px; margin-inline: .3rem .12rem; background: currentColor; opacity: .32;
+  }
+  .md-header .md-header__inner:has(> [data-list-return]) > [data-ujn-menu] { order: -2; }
+  :root[data-ujn-theme=endfield] .ujn-page .ujn-context > a[data-list-return] { font-size: 14px; font-weight: 650; color: var(--ujn-head); }
+  :root[data-ujn-theme=endfield] .md-header a[data-list-return] { color: var(--field-yellow); }
+}
 .ujn-context .ujn-page-actions .el-button {
   min-width: 44px;
   min-height: 44px;

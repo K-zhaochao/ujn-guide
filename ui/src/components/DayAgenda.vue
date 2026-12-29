@@ -3,7 +3,7 @@ import { ref, shallowRef, watch, computed } from 'vue';
 import { ElButton } from 'element-plus';
 import { listen } from '../runtime.js';
 import { theme } from '../appearance.js';
-import { useDateSwipe } from '../date-swipe.js';
+import { useHorizontalSwipe } from '../swipe.js';
 import FieldCountdown from './FieldCountdown.vue';
 import LibraryMark from './LibraryMark.vue';
 import CampusDial from './CampusDial.vue';
@@ -23,7 +23,7 @@ const table = computed(() => theme.value === 'journal' && Boolean(displayed.valu
 const clock = computed(() => theme.value === 'clock');
 const field = computed(() => theme.value === 'endfield');
 const strip = ref(null);
-useDateSwipe(() => field.value ? strip.value : null, direction => {
+useHorizontalSwipe(() => field.value ? strip.value : null, direction => {
   const next = days.value[days.value.indexOf(current.value) + direction];
   if (next) selected.value = next.date;
 });

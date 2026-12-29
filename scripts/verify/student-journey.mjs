@@ -414,17 +414,20 @@ async function journey(width, scheme) {
       await page.keyboard.press('Tab');
       assert(await get('.md-nav--primary').evaluate(nav => nav.contains(document.activeElement)));
       await click('button[aria-label="展开地点通子目录"]');
-      await click('button[aria-label="展开主校区子目录"]');
-      await click('button[aria-label*="展开主校区 · 教学楼"]');
+      assert.equal(await get('[data-menu-expand]').count(), 0, '进入栏目后所有页面都应直接可选');
       await get('.menu-tree a[href*="teaching-10/"]').waitFor();
+      await click('.menu-categories button:has-text("舜耕校区")');
+      await get('.menu-tree a[href*="shungeng-campus/library/"]').waitFor();
+      assert.equal(await get('.menu-tree a[href*="teaching-10/"]').count(), 0);
+      assert.match(await get('.menu-parent a[href$="site-guide/#shungeng-campus"]').textContent(), /舜耕校区/);
       await page.keyboard.press('ArrowLeft');
-      assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label')?.includes('教学楼')));
+      await get('button[aria-label="展开地点通子目录"]:focus').waitFor();
       const menuInput = get('.menu-find input');
       await menuInput.fill('图书馆');
       await menuInput.press('ArrowLeft');
       assert(await menuInput.evaluate(input => input === document.activeElement));
       await get('.menu-tree a[href*="shungeng-campus/library/"]').first().waitFor();
-      await check(page, '抽屉导航逐级返回和跨校区筛选');
+      await check(page, '抽屉导航一次展开与跨校区筛选');
       await click('.menu-full');
       await get('#pagefind-search-input').waitFor();
       assert.equal(await get('#pagefind-search-input').inputValue(), '图书馆');
@@ -464,6 +467,7 @@ async function journey(width, scheme) {
     await check(page, '常用电话');
     const query = get('[data-ujn-finder] input');
     await get('[data-campus-component=CampusFinder]').waitFor();
+    assert(await get('[data-finder-browse=phone]').isHidden());
     await click('.finder-scopes [data-scope=colleges]');
     await get('.finder-units .finder-primary').first().waitFor();
     assert.match(await get('.finder-info p').textContent(), /学院.*分组/);
@@ -471,8 +475,10 @@ async function journey(width, scheme) {
     await click('.finder-units .finder-primary');
     await get('.finder-phone .ujn-dial').first().waitFor();
     assert.equal(await get('.finder-urgent').getAttribute('href'), '#urgent');
-    await click('.finder-back');
+    assert(await get('.finder-units .finder-primary').count() > 1, '展开时相邻单位仍可选');
+    await click('.finder-units .finder-primary[aria-expanded=true]');
     await get('.finder-units .finder-primary:focus').waitFor();
+    assert.equal(await get('.finder-phone').count(), 0);
     assert.equal(await get('#urgent [data-office="舜耕校区校园110报警电话"]').getAttribute('href'), 'tel:053182769110');
     await query.fill('校内 66033');
     await click('.finder-retry button');
@@ -525,6 +531,8 @@ async function journey(width, scheme) {
 
     await visit('site-guide/');
     await click('.finder-scopes [data-scope="舜耕校区"]');
+    assert(await get('[data-finder-browse=place]').isHidden());
+    assert.match(await get('.finder-address').textContent(), /舜耕路/);
     await get('.finder-place img').first().waitFor();
     assert.match(await get('.finder-info p').textContent(), /舜耕校区.*处地点/);
     assert.match(await get('.finder-map-all').getAttribute('href'), /map\/#shungeng$/);
@@ -587,7 +595,12 @@ async function journey(width, scheme) {
     await get('[data-map-expand]:focus').waitFor();
     await click('[data-map-detail][href$="#room-504"]');
     await selectedRoom('504');
-    await click('.ujn-context a[href$="main-campus/"]');
+    if (mobile) {
+      await click('a[data-list-return]:visible');
+      await get('[data-campus-component=CampusFinder]').waitFor();
+      assert.equal(await query.inputValue(), '十教 302');
+      await visit('site-guide/main-campus/');
+    } else await click('.ujn-context a[href$="main-campus/"]');
     await get('.ujn-mobile-toc').waitFor({ state: 'attached' });
     if (mobile) {
       await click('[data-open-outline]');
@@ -804,6 +817,22 @@ async function journey(width, scheme) {
     assert(await get('#arrival-main-gates').evaluate(el => el === document.activeElement));
     await get('#arrival-main-gates').check();
     assert(await get('#arrival-main-gates').isHidden());
+    if (mobile) {
+      await click('[data-finder-link$="-food"]');
+      await get('.finder-place').first().waitFor();
+      assert.equal(await query.inputValue(), '食堂');
+      assert.equal(await get('.finder-scopes [aria-pressed=true]').textContent(), '主校区');
+      await click('a[data-list-return]:visible');
+      await get('[data-campus-component=ArrivalChecklist]').waitFor();
+      assert(await get('#arrival-main-gates').isHidden());
+      assert(await get('.arrival-actions [role=switch]').isChecked());
+      await click('[data-finder-link$="/#colleges"]');
+      await get('.finder-units .finder-primary').first().waitFor();
+      assert.equal(await get('.finder-scopes [aria-pressed=true]').textContent(), '学院');
+      await click('a[data-list-return]:visible');
+      await get('[data-campus-component=ArrivalChecklist]').waitFor();
+      assert(await get('.arrival-actions [role=switch]').isChecked());
+    }
     await click('.arrival-actions .el-switch');
     await get('#arrival-main-gates').uncheck();
     await click('.tabbed-labels label:nth-child(2)');
@@ -956,6 +985,10 @@ async function journey(width, scheme) {
     await visit('green-book/academic/curriculum/');
     await get('[data-program-controls]').waitFor();
     await check(page, '培养方案与学院入口');
+    await click('[data-program-search] .directory-groups button.finder-primary');
+    await get('.program-attachments a[download]').first().waitFor();
+    assert(await get('.program-attachments a').count() > 1);
+    await check(page, '原位展开专业与原件');
     await get('[data-program-search] input').fill('网工');
     assert.equal(await get('.ujn-program-result').count(), 2);
     await click('.ujn-program-result button');
@@ -1205,6 +1238,14 @@ async function journey(width, scheme) {
       assert.equal(await cards.count(), 1);
       assert((await cards.textContent()).replace(/\s/g, '').includes(expected));
       await check(page, '分类查找 · ' + query);
+      if (mobile && (path === 'rules/' || path === 'green-book/')) {
+        await cards.click();
+        await page.waitForURL(url => url.pathname !== new URL(path, base).pathname);
+        await click('a[data-list-return]:visible');
+        await field.waitFor();
+        assert.equal(await field.inputValue(), query);
+        assert.equal(await cards.count(), 1);
+      }
       await click('.topic-feedback .el-button');
       assert.deepEqual(await cards.evaluateAll(rows => rows.map(row => row.href)), before);
     }
