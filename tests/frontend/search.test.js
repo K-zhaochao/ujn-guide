@@ -212,6 +212,7 @@ describe('Pagefind 本地搜索', () => {
     type('校历');
     await tick(250);
     expect(titles()).toEqual(['📅 校历', '新生指南', '校园生活']);
+    expect(list.querySelector('h1 .ujn-ornament[aria-hidden=true]')?.textContent).toBe('📅 ');
   });
 
   it('按简称找楼时，楼宇正文优先于同样包含楼名的校区总览', async () => {

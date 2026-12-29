@@ -129,6 +129,23 @@
           import('./saved.js?v=20261226-7'), import('./personal.js?v=20261226-1'),
         ]);
         if (await enhance(page, 'mountShell', saved, personal)) {
+          const start = document.querySelector('[data-search-start]');
+          const search = document.getElementById('__search');
+          if (start && search && !start.dataset.bound) {
+            start.dataset.bound = '1';
+            const open = async () => {
+              if (!search.checked || start.dataset.campusComponent || start.dataset.loading) return;
+              start.dataset.loading = '1';
+              try {
+                const quick = await import('./quick-access.js?v=20261229-1');
+                if (start.isConnected) await (await components)?.mountSearchStart(start, search, quick, saved);
+              } catch (error) {
+                console.warn('保留基础搜索入口', error);
+              } finally { delete start.dataset.loading; }
+            };
+            search.addEventListener('change', open);
+            open();
+          }
           const menu = page.querySelector('details.ujn-mobile-toc');
           if (menu) await enhance(page, 'mountOutline', menu);
         }

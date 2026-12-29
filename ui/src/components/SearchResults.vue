@@ -16,7 +16,7 @@ defineProps({ state: Object });
     <a class="md-search-result__link" :href="row.href">
       <article class="md-search-result__article md-search-result__article--document">
         <span v-if="row.section" class="ujn-search-section">{{ row.section }}</span>
-        <h1 class="md-search-result__title">{{ row.title }}</h1>
+        <h1 class="md-search-result__title"><span v-if="row.decoration" aria-hidden="true" class="ujn-ornament">{{ row.decoration }}</span>{{ row.title }}</h1>
         <p v-if="row.pieces.length" class="md-search-result__teaser">
           <template v-for="(piece, i) in row.pieces" :key="i">
             <mark v-if="piece.highlight">{{ piece.text }}</mark>
@@ -26,7 +26,7 @@ defineProps({ state: Object });
       </article>
     </a>
     <div v-if="row.parts.length" class="campus-result-sections">
-      <a v-for="part in row.parts" :key="part.url" :href="part.url" :title="part.title">
+      <a v-for="part in row.parts" :key="part.url" :href="part.url" :title="part.original || part.title">
         <ElIcon aria-hidden="true"><Position /></ElIcon>
         <span>{{ part.title }}</span>
       </a>

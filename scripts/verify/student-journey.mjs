@@ -363,6 +363,16 @@ async function journey(width, scheme) {
     assert.equal(await second.getAttribute('href'), 'https://seat.ujn.edu.cn/');
     assert.equal(await second.getAttribute('rel'), 'noopener noreferrer');
     await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')].filter(node => node.getBBox().width > 0).length === 8);
+    await page.keyboard.press('Control+k');
+    await get('.start-grid').waitFor();
+    const launch = get('.start-grid a');
+    assert.deepEqual(await launch.evaluateAll(links => links.map(link => link.href)),
+      await get('.ujn-home-quick a').evaluateAll(links => links.map(link => link.href)));
+    assert.equal(await launch.nth(1).getAttribute('rel'), 'noopener noreferrer');
+    await check(page, '搜索内复用自定义常用服务');
+    await get('.start-options button').last().click();
+    await get('.start-saved').waitFor();
+    await page.keyboard.press('Escape');
     if (mobile) {
       await get('[data-campus-component=MobileMenu]').waitFor({ state: 'attached' });
       await click('[data-ujn-menu]');

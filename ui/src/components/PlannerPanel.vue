@@ -121,7 +121,8 @@ function end(event) {
       <div ref="strip" class="plan-dates" role="group" aria-label="选择日期" data-week-days
            :hidden="state.view !== 'day'" @keydown="dateKeys">
         <button v-for="day in week" :key="day.name" type="button" :aria-pressed="day.stamp === state.selected"
-                :disabled="!validDate(day.date)" :aria-label="day.label + '，' + day.items.length + ' 项'"
+                :disabled="!validDate(day.date)" :title="day.label + '，' + day.items.length + ' 项'"
+                :aria-description="shortDate(day.stamp) + (day.items.length ? '' : '，暂无日程')"
                 @click="choose(day.stamp)">
           <span>周{{ day.name }}</span>
           <time :datetime="day.date" :aria-current="day.stamp === state.today ? 'date' : undefined">{{ day.number }}</time>

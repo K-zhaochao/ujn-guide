@@ -56,22 +56,28 @@
   function describe(data) {
     const url = new URL(data.url || siteRoot, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith(siteRoot) || url.username || url.password) return null;
-    const title = data.meta?.title || '无标题';
-    const section = data.meta?.section === title ? '' : data.meta?.section;
+    const rawTitle = data.meta?.title || '无标题';
+    // 仅统一索引标题中的装饰，不改动原文、锚点、分数或正文里的提示。
+    const label = text => text.replace(/^(?:[\u{1f300}-\u{1faff}✏✍✨⚖⚽⏰❓➕⏸☀☎]\ufe0f?\u200d?)+\s+(?=\S)/u, '');
+    const title = label(rawTitle);
+    const section = data.meta?.section === rawTitle ? '' : data.meta?.section;
     const pieces = data.excerpt ? excerpt(data.excerpt) :
       data.content ? [{ text: data.content.slice(0, 200), highlight: false }] : [];
     // 只使用 Pagefind 返回的同篇文章锚点。首页链接和跨站地址不作为小节。
     const parts = [];
     for (const part of data.sub_results || []) {
-      if (!part?.title || part.title === title || !part.url || !part.anchor) continue;
+      if (!part?.title || label(part.title) === title || !part.url || !part.anchor) continue;
       let target;
       try { target = new URL(part.url, url); } catch { continue; }
       if (!target.hash || target.pathname !== url.pathname || target.origin !== url.origin ||
           target.search || target.username || target.password || parts.some(item => item.url === target.href)) continue;
-      parts.push({ url: target.href, title: part.title });
+      const sectionTitle = label(part.title);
+      const link = { url: target.href, title: sectionTitle };
+      if (part.title !== sectionTitle) link.original = part.title;
+      parts.push(link);
       if (parts.length === 2) break;
     }
-    return { title, section, href: url.href, pieces, parts };
+    return { title, decoration: rawTitle.slice(0, rawTitle.length - title.length), section, href: url.href, pieces, parts };
   }
 
   function resultItem(data) {
@@ -83,6 +89,13 @@
     item.firstElementChild.href = data.href;
     const heading = item.querySelector('h1');
     heading.textContent = data.title;
+    if (data.decoration) {
+      const mark = document.createElement('span');
+      mark.className = 'ujn-ornament';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = data.decoration;
+      heading.prepend(mark);
+    }
     if (data.section) {
       const section = document.createElement('span');
       section.className = 'ujn-search-section';
@@ -374,7 +387,7 @@
     if (toggle?.checked) toggle.click();
   }
   panel?.querySelectorAll('[data-close-search]').forEach(button => button.addEventListener('click', closeSearch));
-  list.addEventListener('click', event => {
+  function followResult(event) {
     const link = event.target.closest('a[href]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
     // 打开站内结果时焦点跟随新内容。回到原入口仅适用于主动关闭搜索。
@@ -399,7 +412,9 @@
       history.replaceState(history.state, '', location.pathname + location.search + link.hash);
       window.dispatchEvent(new Event('ujn-fragment'));
     }
-  });
+  }
+  list.addEventListener('click', followResult);
+  panel?.querySelector('[data-search-start]')?.addEventListener('click', followResult);
   function openSearch(from) {
     opener = from;
     openedOn = location.href;

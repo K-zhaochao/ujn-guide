@@ -653,7 +653,8 @@ ${context}`;
             <a target="_blank" rel="noopener noreferrer" id="ai-key-link"></a>
           </div>
           <input type="password" id="ai-api-key-input" class="ai-input" autocomplete="off"
-            autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="输入此服务商的 Key">
+            autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="输入此服务商的 Key" aria-describedby="ai-settings-error">
+          <div class="ai-settings-hint" id="ai-settings-error" role="alert" hidden></div>
           <label class="ai-remember">
             <input type="checkbox" id="ai-remember">
             在此设备记住 Key（明文存储）
@@ -662,7 +663,6 @@ ${context}`;
         </div>
         <div class="ai-settings-hint" id="ai-data-info"></div>
         <button type="button" id="ai-forget" hidden>清除已保存的 Key 并关闭 AI</button>
-        <div class="ai-settings-hint" id="ai-settings-error" role="alert" hidden></div>
         <div class="ai-settings-actions">
           <button type="button" class="ai-btn ai-btn--secondary" data-cancel>取消</button>
           <button type="submit" class="ai-btn ai-btn--primary">保存设置</button>
@@ -702,6 +702,7 @@ ${context}`;
         : '输入时只查本站。提交后，问题和相关文档摘录会发送给' + target + '。请勿填写学号、密码等敏感信息。';
       get('[type="submit"]').textContent = mode === 'off' ? '保存设置' : '保存并开启';
       error.hidden = true;
+      key.removeAttribute('aria-invalid');
     }
     update();
     provider.addEventListener('change', () => {
@@ -710,7 +711,7 @@ ${context}`;
       remember.checked = false;
       update();
     });
-    key.addEventListener('input', () => { error.hidden = true; });
+    key.addEventListener('input', () => { error.hidden = true; key.removeAttribute('aria-invalid'); });
     radios.forEach(radio => radio.addEventListener('change', update));
     overlay.querySelectorAll('[data-cancel]').forEach(button => button.addEventListener('click', () => overlay.close()));
     overlay.addEventListener('keydown', event => event.stopPropagation());
@@ -738,7 +739,9 @@ ${context}`;
         if (!apiKey || /\s/.test(apiKey)) {
           error.textContent = '请填写 ' + PROVIDERS[provider.value].name + ' 的有效 Key，内容不能包含空格。';
           error.hidden = false;
-          key.focus();
+          key.setAttribute('aria-invalid', 'true');
+          key.focus({ preventScroll: true });
+          key.scrollIntoView?.({ block: 'center', behavior: 'instant' });
           return;
         }
         Object.assign(next, { provider: provider.value, apiKey, remember: remember.checked });
@@ -894,9 +897,9 @@ ${context}`;
         '  <button type="button" aria-haspopup="dialog" class="ai-settings-btn" id="ai-settings-btn" title="AI 设置" aria-label="AI 设置">',
         '    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"',
         '      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
-        '      <circle cx="12" cy="12" r="3"></circle>',
-        '      <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>',
-        '    </svg>',
+        '      <path d="M3 7h3m6 0h9M3 17h9m6 0h3"></path>',
+        '      <circle cx="9" cy="7" r="3"></circle><circle cx="15" cy="17" r="3"></circle>',
+        '    </svg><span>设置</span>',
         '  </button>',
         '</div>'
       ].join('\n');

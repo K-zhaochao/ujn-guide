@@ -96,12 +96,12 @@
   width: 100%;
   margin-bottom: .15rem;
   color: var(--ujn-muted);
-  font-size: .6rem;
+  font: 650 .75rem/1.5 var(--ujn-ui-font);
   letter-spacing: .02em;
 }
 
 .md-search__hot-chip {
-  min-height: 38px;
+  min-height: 44px;
   padding: .3rem .7rem;
   border: 1px solid var(--ujn-hairline);
   background: color-mix(in srgb, var(--ujn-accent) 5%, transparent);
@@ -286,22 +286,24 @@
   color: var(--ujn-action);
 }
 
-/* ——— 设置按钮（Material 圆形图标按钮） ——— */
+/* ——— 设置按钮 ——— */
 .ai-settings-btn {
   background: none;
   border: none;
-  width: 44px;
+  width: auto;
+  min-width: 44px;
+  gap: .26rem;
   height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: var(--ujn-radius-circle);
+  border-radius: .48rem;
   transition: background 0.15s;
   color: var(--ujn-muted);
-  font-size: 0.9rem;
+  font-size: .69rem;
   line-height: 1;
-  padding: 0;
+  padding: 0 .38rem;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -710,8 +712,8 @@
    .ai-mode-option.ai-mode--selected（与 hover 同权重，靠源顺序取胜），
    而不是用 !important —— 第 11 轮用强制 hover 的指纹确认过：悬停时边框仍是主色。 */
 .ai-mode-option.ai-mode--selected {
-  border-color: var(--md-accent-fg-color, #526cfe);
-  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--ujn-action);
+  background: var(--ujn-soft);
 }
 
 .ai-mode-option input {
@@ -729,7 +731,7 @@
 }
 
 .ai-mode-desc {
-  font-size: 0.62rem;
+  font-size: .68rem;
   color: var(--ujn-muted);
   line-height: 1.3;
 }
@@ -1097,4 +1099,53 @@ body:has(#__search:checked) { overflow: hidden; }
     cursor: pointer;
   }
   .md-search .ujn-search-close:hover { background: var(--ujn-soft); color: var(--ujn-action); }
+}
+
+/* 空搜索沿用首页的常用服务，开始输入或开启 AI 快捷问题后给结果留出空间。 */
+[data-search-start]:empty,
+.md-search:has(#pagefind-search-input:not(:placeholder-shown), #ai-toggle-switch:checked) [data-search-start] { display: none; }
+[data-search-start] { padding: .66rem .8rem .8rem; }
+.md-search__hot .md-search__hot-chip { border-radius: .48rem; font-weight: 550; padding: .35rem .72rem; }
+.md-search__hot { gap: .38rem; padding-top: .58rem; }
+#ai-toggle-label { min-height: 44px; }
+#ai-control-bar { padding-block: 0; border-bottom-color: var(--ujn-border); }
+#pagefind-search-meta { font-weight: 530; font-size: .69rem; }
+.md-search:has(#pagefind-search-input:placeholder-shown) #pagefind-search-meta.ai-mode-off {
+  text-align: center; padding: .35rem .88rem .8rem; font-size: .65rem; background: transparent; color: var(--ujn-muted);
+}
+.md-search-result__list .md-search-result__article .md-search-result__title { color: var(--ujn-head); font-size: .86rem; font-weight: 650; }
+.md-search-result__list .md-search-result__article .md-search-result__teaser { font-size: .73rem; line-height: 1.65; }
+.md-search-result__list mark { color: var(--ujn-action); background: var(--ujn-soft); font-weight: 650; }
+.md-search-result__list .md-search-result__item { border-color: var(--ujn-border); }
+.ai-settings-card .ai-mode-option { border-radius: .56rem; min-height: 58px; }
+.ai-settings-card .ai-mode-option:not(.ai-mode--selected) { border-color: var(--ujn-border); }
+.ai-settings-card #ai-key-link, .ai-settings-card .ai-remember { display: inline-flex; align-items: center; min-height: 44px; }
+.ai-settings-card .ai-settings-actions button { border-radius: .5rem; min-width: 80px; }
+.ai-settings-card .ai-settings-actions .ai-btn--primary { color: #fff; background: var(--ujn-brand); }
+@media (max-width: 600px) {
+  .md-search__hot:not([hidden]) {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem;
+  }
+  .md-search__hot-label { grid-column: 1 / -1; }
+  .md-search__hot .md-search__hot-chip { justify-content: center; padding: .35rem .12rem; font-size: .72rem; }
+  #pagefind-search-input:focus-visible { outline: none; box-shadow: inset 0 -2px var(--ujn-action); }
+  .ai-settings-overlay[open] { align-items: flex-end; }
+  .ai-settings-overlay .ai-settings-card {
+    width: min(100%, 480px); max-width: none; max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top));
+    border-radius: 1rem 1rem 0 0; padding: 1rem .94rem 0; scroll-padding-bottom: 4rem;
+  }
+  .ai-settings-card .ai-settings-actions {
+    position: sticky; bottom: 0; border-top: 1px solid var(--ujn-border); background: var(--ujn-surface);
+    padding: .54rem 0 calc(.54rem + env(safe-area-inset-bottom)); z-index: 1;
+  }
+  .ai-settings-card .ai-settings-actions button { flex: 1; }
+  .ai-settings-card .ai-settings-actions .ai-btn--primary { flex: 2; }
+  .ai-settings-card .ai-settings-title { font-size: 1rem; padding-bottom: .36rem; }
+  .ai-settings-card .ai-settings-close { top: .55rem; }
+}
+@media (max-height: 400px) {
+  .ai-settings-card .ai-settings-actions { position: static; }
+}
+@media (max-width: 365px) {
+  #ai-settings-btn span { display: none; }
 }

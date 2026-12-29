@@ -117,6 +117,11 @@ export async function mountPets(page, deck, saved) {
   return (await import('./pets.js')).attach(page, deck, saved);
 }
 
+export async function mountSearchStart(host, search, quick, saved) {
+  const { default: SearchStart } = await import('./components/SearchStart.vue');
+  return enhance(host, SearchStart, { search, quick, saved });
+}
+
 export async function mountIssues(page, host, issues) {
   const { default: IssueBoard } = await import('./components/IssueBoard.vue');
   const form = host.querySelector('form.gh-composer');
