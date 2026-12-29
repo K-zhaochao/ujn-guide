@@ -200,7 +200,10 @@
         const offline = await import('./offline.js?v=20261227-2');
         if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);
       }),
-      load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261227-1')).mount(node)),
+      load(page.querySelector('[data-ujn-backup]'), async node => {
+        const backup = await import('./backup.js?v=20261229-1');
+        if (!await enhance(page, 'mountBackup', node, backup)) backup.mount(node);
+      }),
       load(page.querySelector('[data-ujn-support]'), node =>
         styled(node, 'support.css', import('./support.js?v=20261229-1'), 'mountSupport')),
       load(page.querySelector('[data-ujn-study]'), node =>

@@ -99,6 +99,13 @@ export async function mountRooms(page, root, rooms) {
   return true;
 }
 
+export async function mountBackup(page, root, backup) {
+  const { default: BackupPanel } = await import('./components/BackupPanel.vue');
+  if (!root.isConnected || root.dataset.mounted) return false;
+  backup.mount(root, api => enhance(root, BackupPanel, { api }));
+  return true;
+}
+
 export async function mountSupport(page, root, support) {
   const { default: SupportDraft } = await import('./components/SupportDraft.vue');
   if (!root.isConnected || root.dataset.supportReady) return false;

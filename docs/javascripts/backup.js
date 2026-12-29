@@ -123,7 +123,26 @@ function exportRows(data) {
   });
 }
 
-export function mount(root) {
+function viewData(restore, incoming) {
+  const title = restore ? incoming ? '核对需要恢复的记录' : '从文件恢复' : '选择要带走的记录';
+  const rule = restore ? '课表、收藏、电话和清单合并去重，同一条记录保留本机版本。勾选已有的校区或首页设置将替换本机选择。'
+    : '下载的文件可在其他设备的校园通里恢复。仅保存勾选的内容。';
+  const preview = restore && incoming ? previewRestore(incoming) : null;
+  const rows = restore ? preview?.rows || [] : exportRows(localRecords()).filter(row => row.count);
+  return { title, rule, preview, rows };
+}
+
+function download(selected) {
+  const text = exportRecords(selected);
+  downloadFile('济大校园通备份-' + iso(beijingDay()) + '.json', text, 'application/json');
+}
+
+function readFile(chosen) {
+  if (chosen.size > limit) throw new Error('文件超过 8 MiB，请选择校园通导出的 JSON 文件。');
+  return chosen.text().then(readBackup);
+}
+
+export function mount(root, createView) {
   if (!root?.isConnected || root.dataset.mounted) return;
   root.dataset.mounted = 'true';
   const get = name => root.querySelector('[data-backup-' + name + ']');
@@ -136,6 +155,13 @@ export function mount(root) {
   const selected = () => [...list.querySelectorAll('input:checked')].map(input => input.value);
   let restore, incoming, preview, revision = 0;
   const defaultName = get('name').textContent;
+  if (createView?.({
+    root, viewData, applyRestore, readFile, download, defaultName,
+    empty: get('empty').querySelector('strong').textContent,
+    help: get('empty').querySelector('p').textContent,
+    hint: get('select').querySelector('p').textContent,
+    labels: Object.fromEntries(keys.map(key => [key, { title: groups[key].title, icon: groups[key].icon }])),
+  })) return;
 
   function show(message = '', error = false) {
     status.textContent = message;
@@ -156,11 +182,11 @@ export function mount(root) {
     show();
     list.replaceChildren();
     get('select').hidden = !restore;
-    get('title').textContent = restore ? incoming ? '核对需要恢复的记录' : '从文件恢复' : '选择要带走的记录';
-    get('rule').textContent = restore ? '课表、收藏、电话和清单合并去重，同一条记录保留本机版本。勾选已有的校区或首页设置将替换本机选择。'
-      : '下载的文件可在其他设备的校园通里恢复。仅保存勾选的内容。';
-    preview = restore && incoming ? previewRestore(incoming) : null;
-    const rows = restore ? preview?.rows || [] : exportRows(localRecords()).filter(row => row.count);
+    const view = viewData(restore, incoming);
+    get('title').textContent = view.title;
+    get('rule').textContent = view.rule;
+    preview = view.preview;
+    const { rows } = view;
     const empty = !restore && !rows.length;
     get('empty').hidden = !empty;
     get('title').parentElement.hidden = empty;
@@ -233,10 +259,9 @@ export function mount(root) {
     get('pick').disabled = true;
     show('正在读取备份…');
     try {
-      if (chosen.size > limit) throw new Error('文件超过 8 MiB，请选择校园通导出的 JSON 文件。');
-      const text = await chosen.text();
+      const data = await readFile(chosen);
       if (!root.isConnected || run !== revision) return;
-      incoming = readBackup(text);
+      incoming = data;
       render();
     } catch (error) {
       if (run === revision) show(error.message || '无法读取备份，请重新选择文件。', true);
@@ -251,8 +276,7 @@ export function mount(root) {
         render();
         show('已恢复 ' + count + ' 类内容，未选中的记录保持不变。');
       } else {
-        const text = exportRecords(selected());
-        downloadFile('济大校园通备份-' + iso(beijingDay()) + '.json', text, 'application/json');
+        download(selected());
         show('备份文件已生成，请保存到自己的安全位置。');
       }
     } catch (error) {
