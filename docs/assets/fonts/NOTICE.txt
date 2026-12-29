@@ -18,9 +18,6 @@
         由 scripts/site/build_heading_font.py 生成；改了正文文字后要重新生成一次。
         子集之外的字会自动回落到系统字体，不会出现方块。
 
-以上字体都随站点分发（OFL 允许），且为自托管，不向第三方 CDN 发请求。
-若要替换字体，请一并更新本说明。
-
 3) Noto Serif CJK SC Bold（简体标题子集）
    文件：campus-serif.woff2
    用途：济大校刊主题的标题与课名
@@ -28,6 +25,16 @@
    © 2017-2024 Adobe (http://www.adobe.com/).
    许可：SIL Open Font License 1.1
    子集由 scripts/site/build_serif_font.py 生成。其余字符使用设备上的后备字体。
+
+4) Saira（可变字体）
+   文件：saira-var.woff2
+   用途：终末地主题的数字与拉丁字符
+   来源：https://github.com/hhikr/endfield-ui-skill/blob/main/assets/fonts/Saira-var.woff2
+   Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+   许可：SIL Open Font License 1.1
+
+以上字体都随站点分发（OFL 允许），且为自托管，不向第三方 CDN 发请求。
+若要替换字体，请一并更新本说明。
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

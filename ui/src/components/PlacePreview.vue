@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue
 import { ElButton, ElIcon } from 'element-plus';
 import { Aim, Minus, Plus } from '@element-plus/icons-vue';
 import { siteURL } from '../runtime.js';
+import { mapArtwork } from '../appearance.js';
 
 const { source } = defineProps({ source: Object });
 const viewport = ref();
@@ -113,7 +114,7 @@ const position = point => ({ left: point.x * 100 + '%', top: point.y * 100 + '%'
          :aria-label="source.alt + '，拖动或用方向键平移'" @pointerdown="start" @pointermove="pan"
          @lostpointercapture="drag = null" @keydown.home.prevent="zoom()">
       <div class="place-sheet" :style="{ width: width + 'px', height: height + 'px' }">
-        <img :src="original ? source.original : source.src" draggable="false" :alt="source.alt" @error="retry">
+        <img :src="original ? source.original : mapArtwork(source.src)" draggable="false" :alt="source.alt" @error="retry">
         <span v-for="point in labels" :key="point.id" class="place-nearby" aria-hidden="true"
               :style="position(point)">{{ point.text }}</span>
         <span v-for="point in targets" :key="point.id" :data-point="point.id"

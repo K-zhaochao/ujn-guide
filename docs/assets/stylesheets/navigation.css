@@ -143,6 +143,8 @@
   outline-offset: -2px;
 }
 @media (max-width: 76.234375em) {
+  /* 未滚动时，平移隐藏的文章标题也不能伸入右侧的搜索按钮。 */
+  .md-header .md-header__ellipsis { overflow: clip; }
   /* 阅读长文时保留完整短标题。两行放不下的标题才省略，左右操作始终可点。 */
   .md-header .md-header__topic[data-md-component=header-topic] {
     width: 100%;

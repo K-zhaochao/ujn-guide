@@ -261,8 +261,15 @@ def place_preview(wrapper, page, campus, plan):
     if external is not None:
         external.attrs["rel"] = "noopener noreferrer"
         external.attrs["target"] = "_blank"
+        # 原文外链的彩色链条由统一的外链箭头代替，链接和自定义文字保留。
+        first = external.first_child
+        if first and first.is_text_node and first.text().startswith("🔗 "):
+            first.replace_with(first.text().removeprefix("🔗 "))
         links.append(external.html)
+        parent = external.parent
         external.decompose()
+        if parent.tag == "p" and not parent.child and not parent.text(strip=True):
+            parent.decompose()
     else:
         links.append(f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">在高德地图中打开</a>')
     hint = f'<p class="place-note">{escape(note)}</p>' if note else ""

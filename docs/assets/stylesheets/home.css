@@ -23,6 +23,8 @@
 }
 .ujn-home-eyebrow { grid-area: date; }
 .ujn-home-scene { grid-area: scene; }
+.ujn-home-scene [data-home-scene] { display: contents; }
+:root:not([data-ujn-theme=endfield]) .ujn-home-scene > :is(.field-map,.field-campus) { display: none; }
 .ujn-home-discover { grid-area: search; }
 .ujn-home-agenda { grid-area: agenda; min-width: 0; }
 .ujn-home-extra { display: grid; gap: var(--home-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -506,6 +508,216 @@
   .agenda-day-list .row-place { max-width: 6em; font-size: 13px; }
   .ujn-home-agenda .ujn-home-heading h2 { font-size: 16px; }
 }
-:root[data-ujn-theme=sign] body[data-md-color-scheme=slate] .map-inset > img {
-  filter: invert(.89) hue-rotate(174deg) saturate(.8);
+
+/* 终末地。校历链接与校区地图共用一幅题图，保持独立焦点与跳转目标。 */
+:root[data-ujn-theme=endfield] .md-main:has(.ujn-page--home) { background: var(--ujn-page-bg); }
+[data-ujn-theme=endfield] .ujn-page--home {
+  --home-gap: clamp(20px,1.9vw,30px);
+  --field-pad: clamp(20px,2.1vw,34px);
+  --field-height: clamp(216px,17.5vw,268px);
+}
+[data-ujn-theme=endfield] .ujn-home-front {
+  display: grid; grid-template-areas: "scene agenda" "search agenda";
+  grid-template-columns: minmax(0,1.14fr) minmax(0,1fr);
+  grid-template-rows: auto 1fr; gap: 14px var(--home-gap);
+}
+[data-ujn-theme=endfield] .ujn-home-scene {
+  position: relative; display: flex; align-items: flex-end; isolation: isolate;
+  min-height: var(--field-height); align-self: stretch; border-radius: var(--ujn-edge);
+  color: #fff; padding: var(--field-pad);
+  background: #1d1e1f url("../images/field-library.svg") no-repeat right center / auto 100%;
+  overflow: hidden;
+}
+[data-ujn-theme=endfield] .ujn-home-scene::before {
+  content: ""; z-index: -1; position: absolute; inset: 0;
+  background: linear-gradient(90deg,#1d1e1f 0%,#1d1e1fbc 25%,transparent 54%);
+}
+[data-ujn-theme=endfield] .ujn-home-scene .edition-fallback {
+  color: #fff; background: transparent; width: max-content; height: auto; margin-left: 6px;
+}
+:root[data-ujn-theme=endfield] .ujn-home-scene .edition-fallback::before {
+  position: static; display: flex; min-height: 44px; align-items: center;
+  background: #1c1d1fe0; padding: 0 8px; font-size: 14px; color: #fff;
+}
+.field-campus {
+  position: absolute; left: var(--field-pad); top: var(--field-pad);
+  display: flex; gap: 9px; align-items: center;
+  color: #cecfce; font: 650 11px/1 var(--ujn-ui-font);
+  text-transform: uppercase; letter-spacing: .13em; font-variation-settings: "wdth" 125;
+}
+.field-campus::before {
+  content: ""; width: 32px; height: 7px;
+  background: linear-gradient(90deg,#7a7b7b 0 14%,transparent 14% 21%,#dbdbdb 21% 35%,transparent 35% 42%,var(--field-yellow) 42%);
+}
+[data-ujn-theme=endfield] .ujn-home-eyebrow {
+  grid-area: scene; align-self: start; width: fit-content; max-width: calc(100% - 2 * var(--field-pad));
+  margin: calc(var(--field-pad) + 26px) 0 calc(var(--field-pad) + 56px) var(--field-pad);
+  min-height: 44px; z-index: 1; position: relative;
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 7px 3px;
+  font-size: 15px; line-height: 1.45; color: #fff;
+}
+[data-ujn-theme=endfield] .ujn-home-eyebrow [data-ujn-today] { display: contents; color: inherit; }
+[data-ujn-theme=endfield] .ujn-home-eyebrow time {
+  grid-column: 1 / -1; color: #fff; font: 680 clamp(44px,4.1vw,64px)/1.06 var(--ujn-ui-font);
+  font-variation-settings: "wdth" 117; letter-spacing: -.035em;
+}
+[data-ujn-theme=endfield] .ujn-home-eyebrow time span { color: #e0e1df; font-size: .37em; font-weight: 550; }
+[data-ujn-theme=endfield] .ujn-home-eyebrow time span:first-of-type { margin-right: 4px; }
+[data-ujn-theme=endfield] .ujn-home-eyebrow .home-weekday { color: #f2f2f2; margin-right: 10px; }
+[data-ujn-theme=endfield] .ujn-home-eyebrow .home-term {
+  margin: 0; color: var(--field-yellow); font-weight: 620;
+}
+[data-ujn-theme=endfield] .ujn-home-eyebrow .ujn-icon { color: var(--field-yellow); }
+[data-ujn-theme=endfield] .ujn-home-eyebrow:focus-visible { outline: 2px solid var(--field-yellow); outline-offset: 4px; }
+.ujn-home-scene .field-map {
+  display: inline-flex; align-items: center; justify-content: space-between;
+  gap: 27px; padding: 0 14px 0 28px; min-height: 44px; position: relative;
+  font: 680 15px/1.4 var(--ujn-ui-font);
+  color: var(--field-night); background: var(--field-button); border-radius: 2px;
+  transition: background .2s, border-radius .2s var(--field-ease);
+}
+.field-map::before {
+  content: ""; position: absolute; left: 13px; width: 9px; height: 14px; background: currentColor;
+  clip-path: polygon(0 0,25% 0,25% 50%,25% 100%,0 100%);
+  transition: clip-path .24s var(--field-ease), transform .24s var(--field-ease);
+}
+.field-map span { transition: transform .24s var(--field-ease); }
+.field-map svg { width: 16px; height: 16px; }
+.ujn-home-scene .field-map:is(:hover,:focus-visible) { color: var(--field-night); background: var(--field-yellow); border-radius: 6px; }
+.ujn-home-scene .field-map:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.field-map:is(:hover,:focus-visible)::before { clip-path: polygon(0 0,0 0,96% 50%,0 100%,0 100%); transform: translateX(3px); }
+.field-map:is(:hover,:focus-visible) span { transform: translateX(8px); }
+[data-ujn-theme=endfield] .ujn-home-search { background: var(--ujn-surface); border: 1px solid var(--field-edge); }
+[data-ujn-theme=endfield] .ujn-home-search:hover { border-color: var(--ujn-action); }
+[data-ujn-theme=endfield] .ujn-home-search strong {
+  color: var(--ujn-head); padding-inline: 22px; line-height: 26px; border-left: 1px solid var(--ujn-border);
+}
+[data-ujn-theme=endfield] .ujn-home-queries { padding: 0 3px; }
+[data-ujn-theme=endfield] .ujn-home-queries > button { color: var(--ujn-ink); }
+[data-ujn-theme=endfield] .ujn-home-heading h2 { display: flex; align-items: center; gap: 10px; font-weight: 720; }
+[data-ujn-theme=endfield] .ujn-home-heading h2::before {
+  content: ""; flex: none; width: 5px; height: .92em;
+  background: linear-gradient(to top,var(--field-button) 0 28%,var(--ujn-head) 28%);
+}
+[data-ujn-theme=endfield] .ujn-home-agenda {
+  display: flex; flex-direction: column; align-self: stretch; gap: 10px;
+  padding: 10px clamp(16px,1.6vw,26px) 21px;
+  border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge);
+  background: var(--ujn-surface); box-shadow: var(--ujn-card-shadow);
+}
+[data-ujn-theme=endfield] .ujn-home-agenda:not([data-campus-component]) .ujn-agenda-summary > span:not([class]) {
+  flex: 1; min-width: 0; overflow-wrap: anywhere;
+}
+[data-ujn-theme=endfield] .ujn-home-agenda:not([data-campus-component]) .ujn-agenda-summary small {
+  display: block; margin-top: 3px; color: var(--ujn-muted); font-size: 14px;
+}
+[data-ujn-theme=endfield] [data-agenda-preview] { flex: 1; display: flex; flex-direction: column; }
+[data-ujn-theme=endfield] .ujn-home-heading .el-button.agenda-more {
+  width: auto; padding-inline: 7px; font-weight: 600; font-size: 14px; min-width: 48px;
+}
+[data-ujn-theme=endfield] .ujn-home-heading .el-button.agenda-more svg { margin-left: 2px; }
+[data-ujn-theme=endfield] .ujn-home-heading .el-button.agenda-more[aria-expanded=true] {
+  background: var(--ujn-selected); color: var(--ujn-on-selected);
+}
+[data-ujn-theme=endfield] .summary-text { width: 100%; }
+[data-ujn-theme=endfield] .summary-text .ujn-agenda-countdown { float: right; margin-left: 6px; }
+[data-ujn-theme=endfield] .ujn-agenda-strip { margin: 0 -3px 12px; gap: 3px; }
+[data-ujn-theme=endfield] .ujn-agenda-strip button { border-radius: 3px; gap: 0; padding: 5px 0 7px; }
+[data-ujn-theme=endfield] .ujn-agenda-strip time {
+  width: auto; height: auto; font-size: 19px; font-weight: 640; line-height: 1.35; border-radius: 0;
+}
+[data-ujn-theme=endfield] .ujn-agenda-strip time[aria-current] { background: transparent; }
+[data-ujn-theme=endfield] .ujn-agenda-strip button:hover { background: var(--ujn-panel); }
+[data-ujn-theme=endfield] .ujn-agenda-strip button:hover time { background: transparent; }
+[data-ujn-theme=endfield] .ujn-agenda-strip button[aria-pressed=true] {
+  background: var(--ujn-selected); color: var(--ujn-on-selected); font-weight: 650;
+}
+[data-ujn-theme=endfield] .ujn-agenda-strip button[aria-pressed=true] time { background: var(--ujn-selected); color: inherit; }
+[data-ujn-theme=endfield] .ujn-agenda-strip .has-items::after { width: 9px; height: 2px; bottom: 4px; border-radius: 0; background: currentColor; }
+[data-ujn-theme=endfield] [data-agenda-preview] > a {
+  flex: 1; background: var(--ujn-panel); color: var(--ujn-head); padding: 14px 18px;
+  border-left: 3px solid var(--ujn-head); border-radius: 0 3px 3px 0;
+}
+[data-ujn-theme=endfield] [data-agenda-preview] > a:hover { border-color: var(--field-button); }
+[data-ujn-theme=endfield] .summary-label { margin-bottom: 3px; font-weight: 560; color: var(--ujn-muted); }
+[data-ujn-theme=endfield] .summary-text strong { font-weight: 720; font-size: clamp(19px,1.75vw,26px); }
+[data-ujn-theme=endfield] .summary-text small { color: var(--ujn-muted); }
+[data-ujn-theme=endfield] .ujn-agenda-actions { margin: 6px 4px 0; gap: 16px; }
+[data-ujn-theme=endfield] .ujn-agenda-actions a { border-radius: 999px; color: var(--ujn-head); border-color: var(--field-edge); }
+[data-ujn-theme=endfield] .ujn-agenda-actions a:last-child {
+  color: var(--ujn-on-selected); border-color: var(--ujn-selected); background: var(--ujn-selected);
+  box-shadow: 0 0 0 3px var(--ujn-surface), 0 0 0 4px var(--field-edge);
+}
+[data-ujn-theme=endfield] .ujn-agenda-actions a:hover { box-shadow: 0 0 0 3px var(--ujn-surface), 0 0 0 4px var(--ujn-head); }
+[data-ujn-theme=endfield] .ujn-agenda-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+[data-ujn-theme=endfield] .ujn-home-quick {
+  gap: 1px; background: var(--ujn-border); border: 1px solid var(--ujn-border);
+  border-radius: var(--ujn-edge); overflow: hidden; box-shadow: var(--ujn-card-shadow);
+}
+[data-ujn-theme=endfield] .ujn-home-quick a {
+  background: var(--ujn-surface); gap: 9px; font-weight: 600; padding-block: 18px;
+  transition: color .2s, background-color .2s;
+}
+[data-ujn-theme=endfield] .ujn-home-quick a svg { color: currentColor; stroke-width: 1.65; }
+[data-ujn-theme=endfield] .ujn-home-quick a:is(:hover,:active,:focus-visible) { color: var(--field-night); background: var(--field-yellow); }
+[data-ujn-theme=endfield] .ujn-home-quick a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+[data-ujn-theme=endfield] .ujn-service-list { gap: 14px; }
+[data-ujn-theme=endfield] .ujn-guide-cover::before { filter: grayscale(.62); }
+[data-ujn-theme=endfield] .ujn-service-list > :is(a,button):hover .ujn-guide-cover::before { filter: none; }
+[data-ujn-theme=endfield] .ujn-guide-cover::after {
+  background: linear-gradient(0deg, #121315e6 0%, #12131573 59%, #1213151f);
+}
+@media (max-width: 900px) {
+  [data-ujn-theme=endfield] .ujn-page--home {
+    --field-height: clamp(141px,36vw,246px);
+    --field-pad: clamp(11px,3.2vw,25px);
+  }
+  [data-ujn-theme=endfield] .ujn-home-front {
+    grid-template-columns: minmax(0,1fr); grid-template-areas: "scene" "search" "agenda";
+    grid-template-rows: auto auto auto; gap: 10px;
+  }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow { margin-block: calc(var(--field-pad) + 16px) calc(var(--field-pad) + 50px); font-size: 14px; row-gap: 3px; }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow .home-weekday { margin-right: 6px; }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow time { font-size: clamp(32px,9vw,52px); }
+  [data-ujn-theme=endfield] .ujn-home-discover { margin: 0; min-width: 0; }
+  [data-ujn-theme=endfield] .ujn-home-search strong { padding-inline: 16px; }
+  [data-ujn-theme=endfield] .ujn-home-queries { margin-bottom: -10px; }
+  [data-ujn-theme=endfield] .ujn-home-agenda { padding: 3px 13px 14px; gap: 3px; }
+  [data-ujn-theme=endfield] .ujn-quick-section { margin-top: 9px; }
+  [data-ujn-theme=endfield] .ujn-quick-section .ujn-home-heading { margin-bottom: 2px; }
+  [data-ujn-theme=endfield] .ujn-agenda-strip { margin: 0 -4px 8px; gap: 1px; }
+  [data-ujn-theme=endfield] .ujn-agenda-strip time { font-size: 17px; }
+  [data-ujn-theme=endfield] .ujn-agenda-actions { margin-top: 7px; gap: 14px; }
+  [data-ujn-theme=endfield] [data-agenda-preview] > a { padding: 10px 12px; }
+  [data-ujn-theme=endfield] .ujn-home-quick a { gap: 4px; padding: 9px 1px; line-height: 1.45; }
+  [data-ujn-theme=endfield] .summary-text {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px;
+  }
+  [data-ujn-theme=endfield] .summary-label { margin: 0; }
+  [data-ujn-theme=endfield] .summary-text .ujn-agenda-countdown { margin-left: auto; }
+  /* 时间和倒计时在首行。课程与教室能并排就并排，长文本自动各占整行。 */
+  [data-ujn-theme=endfield] .summary-text::after { content: ""; flex-basis: 100%; order: 1; }
+  [data-ujn-theme=endfield] .summary-text strong { order: 2; flex: 1 1 auto; }
+  [data-ujn-theme=endfield] .ujn-agenda-place { order: 2; margin-top: 0; }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow .ujn-week-kind:not(.is-exam) { display: inline; }
+  [data-ujn-theme=endfield] .ujn-service-list { gap: 10px; }
+  .field-campus { font-size: 9px; gap: 7px; }
+  .field-campus::before { width: 24px; height: 6px; }
+  .ujn-home-scene .field-map { font-size: 14px; gap: 15px; padding-inline: 24px 12px; }
+  .field-map::before { left: 11px; height: 12px; }
+}
+@media (max-width: 540px) {
+  [data-ujn-theme=endfield] .ujn-home-scene::before { background: linear-gradient(90deg,#1d1e1f 0%,#1d1e1fc9 33%,transparent 73%); }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow .ujn-week-kind.is-exam { display: block; }
+  [data-ujn-theme=endfield] .ujn-home-eyebrow .ujn-week-kind.is-exam::before { content: ""; }
+}
+@media (max-width: 359px) {
+  [data-ujn-theme=endfield] .ujn-home-eyebrow { font-size: 13px; }
+  [data-ujn-theme=endfield] .ujn-home-agenda .ujn-home-heading { gap: 2px; }
+  [data-ujn-theme=endfield] .ujn-home-agenda .ujn-home-heading h2 { font-size: 16px; gap: 6px; }
+  [data-ujn-theme=endfield] .summary-text :is(small,.summary-label,.ujn-agenda-countdown,.ujn-agenda-place) { font-size: 13px; }
+  [data-ujn-theme=endfield] .ujn-home-search { padding-left: 9px; font-size: 14px; }
+  [data-ujn-theme=endfield] .ujn-home-search strong { padding-inline: 11px; }
+  [data-ujn-theme=endfield] .ujn-home-agenda { padding-inline: 9px; }
+  [data-ujn-theme=endfield] .ujn-agenda-actions { gap: 12px; }
 }

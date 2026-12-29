@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { siteURL } from '../runtime.js';
+import { mapArtwork } from '../appearance.js';
 import SiteIcon from './SiteIcon.vue';
 
 const props = defineProps({ source: Object, location: Object });
@@ -72,7 +73,7 @@ const mapURL = id => siteURL('site-guide/map/' + (id ? '#' + id : ''));
 <template>
   <div ref="frame" class="map-inset" role="group" aria-label="校园示意图">
     <template v-if="center && !unavailable">
-      <img alt="" draggable="false" :src="siteURL('assets/images/map-' + (main ? 'main' : 'shungeng') + '.svg')"
+      <img alt="" draggable="false" :src="mapArtwork(siteURL('assets/images/map-' + (main ? 'main' : 'shungeng') + '.svg'))"
            :style="{ left: map.left + 'px', top: map.top + 'px', width: map.width + 'px', height: map.height + 'px' }"
            @error="unavailable = true">
       <a v-for="pin in pins" :key="pin.id" :href="mapURL(pin.id)" :aria-label="'查看' + pin.label + (pin.label === pin.name ? '' : '，' + pin.name)"

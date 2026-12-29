@@ -141,6 +141,7 @@ class PageLayoutTests(unittest.TestCase):
         self.assertIn('aria-labelledby="ujn-home-title"', home)
         self.assertIn('ujn-home-campus', home)
         scene = LexborHTMLParser(home)
+        self.assertIsNotNone(scene.css_first('.ujn-home-scene > a.field-map[href="site-guide/map/"]'))
         picture = scene.css_first('[data-home-scene] .edition-image')
         self.assertEqual(picture.attrs['href'], 'site-guide/main-campus/library/')
         self.assertIsNotNone(picture.css_first('noscript img[srcset][sizes]'))

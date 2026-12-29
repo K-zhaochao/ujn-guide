@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "UJN Saira";
+  src: url("../fonts/saira-var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+@font-face {
   font-family: "UJN Campus Serif";
   src: url("../fonts/campus-serif.woff2") format("woff2");
   font-display: swap;

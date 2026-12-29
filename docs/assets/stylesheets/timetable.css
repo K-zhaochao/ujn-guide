@@ -508,3 +508,31 @@
   :root[data-ujn-theme] .plan-day-entry .plan-row :is(.plan-description small, .plan-time small) { font-size: 14px; }
   :root[data-ujn-theme] .plan-day-entry .plan-row .plan-kind { font-size: 12px; padding-inline: 5px; }
 }
+
+@media screen {
+  :root[data-ujn-theme=endfield] .plan-toolbar [aria-pressed=true] {
+    color: var(--ujn-on-selected); background: var(--ujn-selected);
+  }
+  :root[data-ujn-theme=endfield] .plan-week .plan-header button { border-radius: 50%; }
+  :root[data-ujn-theme=endfield] .plan-week .plan-header button:first-child,
+  :root[data-ujn-theme=endfield] .plan-week .plan-header button:last-child { aspect-ratio: 1; }
+  :root[data-ujn-theme=endfield] .plan-day-entry :is(.plan-row,.plan-map,.plan-find-room) { border-radius: var(--ujn-field); }
+  :root[data-ujn-theme=endfield] .plan-day-entry:has(.plan-map) .plan-row { border-radius: 3px 0 0 3px; }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-map { border-radius: 0 3px 3px 0; }
+  :root[data-ujn-theme=endfield] .plan-locate .plan-map { border-radius: 0 0 3px 0; }
+  :root[data-ujn-theme=endfield] .plan-locate .plan-find-room { border-radius: 0 3px 0 0; }
+  :root[data-ujn-theme=endfield] .plan-day-entry :is(.plan-find-room,.plan-map) { background: var(--ujn-panel); color: var(--ujn-head); }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-description strong { font-size: 17px; }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-time { font-size: 17px; border-right: 1px solid var(--ujn-border); }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-row[data-phase] {
+    box-shadow: inset 4px 0 var(--field-button); border-color: var(--field-edge); background: var(--ujn-surface);
+  }
+  :root[data-ujn-theme=endfield] .plan-day-entry .plan-due { color: var(--field-focus); }
+  :root[data-ujn-theme=endfield] .plan-day-entry:has([data-phase]) .plan-map,
+  :root[data-ujn-theme=endfield] .plan-day-entry :is(.plan-map,.plan-find-room):hover {
+    background: var(--field-button); color: var(--field-night); border-color: var(--field-edge);
+  }
+  :root[data-ujn-theme=endfield] .plan-day-entry :is(.plan-map,.plan-find-room):focus-visible {
+    outline: 2px solid currentColor; outline-offset: -4px;
+  }
+}

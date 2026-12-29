@@ -19,6 +19,7 @@ const clockTime = ref('');
 const countMinutes = computed(() => displayed.value.state?.minutes <= 90 ? displayed.value.state.minutes : 0);
 const table = computed(() => theme.value === 'journal' && Boolean(displayed.value.item));
 const clock = computed(() => theme.value === 'clock');
+const field = computed(() => theme.value === 'endfield');
 const label = computed(() => {
   const item = displayed.value.item;
   if (!item) return '学期校历';
@@ -77,7 +78,12 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
 <template>
   <div class="ujn-home-heading">
     <h2 id="ujn-agenda">{{ current.date === today ? '今日日程' : source.shortDate(current.date) + '日程' }}</h2>
-    <span class="ujn-agenda-countdown" role="timer" :hidden="!displayed.countdown || (clock && countMinutes > 0)">
+    <ElButton v-if="field && current.items.length > 1" text class="agenda-more" :aria-expanded="expanded"
+              :aria-label="(expanded ? '收起' : '查看') + source.shortDate(current.date) + '全部 ' + current.items.length + ' 项'"
+              aria-controls="agenda-all" @click="expanded = !expanded">
+      {{ expanded ? '收起' : current.items.length + ' 项' }}<SiteIcon name="chevron" />
+    </ElButton>
+    <span v-if="!field" class="ujn-agenda-countdown" role="timer" :hidden="!displayed.countdown || (clock && countMinutes > 0)">
       {{ displayed.countdown }}
     </span>
     <a :href="timetable">完整课表 <SiteIcon name="chevron" /></a>
@@ -109,6 +115,7 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
         <span class="summary-label">{{ label }}</span>
         <strong>{{ displayed.title }}</strong>
         <small>{{ displayed.item ? displayed.item.start + ' – ' + displayed.item.end : displayed.detail }}</small>
+        <span v-if="field && displayed.countdown" class="ujn-agenda-countdown" role="timer">{{ displayed.countdown }}</span>
         <span v-if="displayed.item?.place" class="ujn-agenda-place"><SiteIcon name="place" />{{ displayed.item.place }}</span>
       </span>
       <SiteIcon name="chevron" />
@@ -122,7 +129,7 @@ watch(() => displayed.value.item?.place, async (text, previous, invalidate) => {
         </a>
       </li>
     </ol>
-    <ElButton v-if="current.items.length > 1 && (expanded || !showList || previewItems.length < current.items.length)"
+    <ElButton v-if="!field && current.items.length > 1 && (expanded || !showList || previewItems.length < current.items.length)"
               text class="agenda-more" :aria-expanded="expanded" aria-controls="agenda-all" @click="expanded = !expanded">
       {{ expanded ? '收起' : '查看' }}{{ source.shortDate(current.date) }}全部 {{ current.items.length }} 项
       <SiteIcon name="chevron" />

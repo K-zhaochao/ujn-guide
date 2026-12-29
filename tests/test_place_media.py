@@ -25,7 +25,7 @@ class PlaceMediaTests(unittest.TestCase):
         result = on_page_content(
             f'<details><summary>📍 查看学1地图</summary><div class="iframe-wrapper">'
             f'<iframe src="{url}" allowfullscreen></iframe></div>'
-            f'<a href="{url}">打开地图</a></details>', page=self.page, files=None,
+            f'<p><a href="{url}">🔗 打开地图</a></p><p>位置说明</p></details>', page=self.page, files=None,
         )
         tree = LexborHTMLParser(result)
         self.assertFalse(tree.css("iframe"))
@@ -35,6 +35,8 @@ class PlaceMediaTests(unittest.TestCase):
         external = tree.css_first('a[target="_blank"]')
         self.assertEqual(external.attrs["href"], unescape(url))
         self.assertIn("noopener", external.attrs["rel"])
+        self.assertEqual(external.text(), "打开地图")
+        self.assertEqual([p.text() for p in tree.css("details > p")], ["位置说明"])
 
     def test_map_uses_page_name_when_summary_has_no_place(self):
         html = ('<details open><summary>📍 在高德地图中查看</summary><div class="iframe-wrapper">'

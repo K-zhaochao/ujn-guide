@@ -147,12 +147,14 @@
 /* 地图底图与点位分别着色。深色显示不反转实拍图片和楼名。 */
 :root[data-ujn-theme] .ujn-map { --map-pin: #1958c6; --map-contrast: white; }
 :root[data-ujn-theme=journal] .ujn-map { --map-pin: #9a4226; }
+:root[data-ujn-theme=endfield] .ujn-map { --map-pin: var(--ujn-selected); --map-contrast: var(--ujn-on-selected); }
 :root[data-ujn-theme=sign] .ujn-map { --map-pin: #171a19; --map-contrast: #ffdc39; }
 :root[data-ujn-theme=clock] .ujn-map { --map-pin: #25451b; }
-:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-layer { isolation: isolate; }
-:root[data-ujn-theme] body[data-md-color-scheme=slate] .map-layer::before {
-  position: absolute; content: ""; z-index: -1; inset: 0;
-  background: inherit; filter: invert(.91) hue-rotate(174deg) saturate(.8) brightness(.9);
+[data-md-color-scheme=slate] .map-layer[data-plan=main] {
+  background-image: url("../images/map-main.svg?v=20261229-5#night");
+}
+[data-md-color-scheme=slate] .map-layer[data-plan=shungeng] {
+  background-image: url("../images/map-shungeng.svg?v=20261229-5#night");
 }
 :root[data-ujn-theme] body[data-md-color-scheme=slate] .map-viewport { background: #1d2426; }
 :root[data-ujn-theme] body[data-md-color-scheme=slate] .map-spot[aria-pressed=false] {
@@ -198,4 +200,17 @@
   :root[data-ujn-theme] .ujn-map .map-frame { margin-top: 9px; }
   :root[data-ujn-theme=sign] .ujn-map .map-frame { margin-top: 0; }
   :root[data-ujn-theme] .ujn-map .map-current .map-thumb { width: clamp(42px,15vw,70px); height: 48px; }
+}
+
+/* 全图与地点页使用相同的目标色。未选地点保留原有分类色。 */
+:root[data-ujn-theme=endfield] .ujn-map .map-current [data-map-detail] {
+  color: var(--field-night); background: var(--field-button); border: 0; padding-inline: 14px;
+}
+:root[data-ujn-theme=endfield] .ujn-map .map-current [data-map-detail]:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+:root[data-ujn-theme=endfield] .ujn-map :is(.map-enlarge,[data-center]) { border-radius: 50%; }
+:root[data-ujn-theme=endfield] .ujn-map .map-zoom { border-radius: 24px; }
+:root[data-ujn-theme=endfield] .ujn-map .map-zoom :is(button:first-child,button:last-child) { border-radius: 50%; }
+:root[data-ujn-theme=endfield] .ujn-map .map-toolbar .ujn-switch .el-button[aria-pressed=true],
+:root[data-ujn-theme=endfield] .ujn-map .map-results button[aria-pressed=true] {
+  color: var(--ujn-on-selected); background: var(--ujn-selected); border-color: var(--ujn-selected);
 }

@@ -17,7 +17,14 @@ function homeCalendar(root, terms, renderAgenda) {
     const active = inTerm(term, today);
     const stamp = document.createElement('time');
     stamp.dateTime = iso(today);
-    stamp.textContent = dateLabel(today);
+    // 保持日期的完整读法，主题可以单独排版数字和「月」「日」。
+    const date = new Date(today);
+    const unit = label => {
+      const span = document.createElement('span');
+      span.textContent = label;
+      return span;
+    };
+    stamp.append(String(date.getUTCMonth() + 1), unit(' 月 '), String(date.getUTCDate()), unit(' 日'));
     const day = document.createElement('span');
     day.className = 'home-weekday';
     day.textContent = '星期' + weekdays[weekday(today)];

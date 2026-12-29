@@ -33,7 +33,7 @@
     <script>
       (() => {
         const root = document.documentElement;
-        root.dataset.ujnTheme = 'journal';
+        root.dataset.ujnTheme = 'endfield';
         try {
           const previous = typeof palette === 'object' && palette?.color?.scheme;
           const path = document.querySelector('.md-header a.md-logo').pathname;
@@ -50,7 +50,7 @@
           }
           const value = JSON.parse(saved)?.[0];
           let mode = 'system';
-          if (['agenda', 'journal', 'sign', 'clock'].includes(value?.theme) &&
+          if (['endfield', 'agenda', 'journal', 'sign', 'clock'].includes(value?.theme) &&
               [value.mode, value.clockMode].every(opt => ['system', 'light', 'dark'].includes(opt))) {
             root.dataset.ujnTheme = value.theme;
             mode = value.theme === 'clock' ? value.clockMode : value.mode;

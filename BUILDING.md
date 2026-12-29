@@ -91,7 +91,8 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 
 ## 首页与学校服务
 
-- `AppSettings.vue` 复用 Material 的明暗开关。启动时以站点根路径对应的 `appearance-v1` 设置首屏，四套主题通过根节点的 `data-ujn-theme` 切换。主题备份只接收已知主题和明暗值。首次访问用济大校刊，课间时钟单独记忆明暗设置。
+- `AppSettings.vue` 复用 Material 的明暗开关。启动时以站点根路径对应的 `appearance-v1` 设置首屏，五套主题通过根节点的 `data-ujn-theme` 切换。主题备份只接收已知主题和明暗值。首次访问用「终末地」，有明确选择的设备沿用已有偏好，课间时钟单独记忆明暗设置。增加主题时，请同步修改 `docs/javascripts/appearance.js`、`overrides/partials/header.html` 的启动判断和 `scripts/verify/test-theme.mjs` 的验收名单。
+- 「终末地」以 [endfield-ui-skill](https://github.com/hhikr/endfield-ui-skill) 的排版、配色和控件设计为参考。全局配色和控件在 `docs/assets/stylesheets/endfield.css`，首页图书馆与雕塑为本站绘制的 `field-library.svg`。数字和拉丁字符使用该仓库提供的 Saira 可变字体，许可为 SIL OFL 1.1，来源和许可全文见 `docs/assets/fonts/NOTICE.txt`。中文版使用设备上的黑体。
 - 校刊实景使用原站点照片，`hooks/place_media.py` 为三张照片分别生成三档尺寸的 WebP。仅校刊首页根据屏幕宽度预载首图，候选文件和尺寸取自首页的无脚本图片。校刊的中文标题使用本机字体和自托管的 Noto Serif CJK SC 子集，更新方法见 `scripts/site/build_serif_font.py`。校园路标读取已有的地点索引与示意图。首页不存储用户输入的地点词。
 
 - 默认 7 个入口保留在 `docs/index.md`，无需 JavaScript。编辑功能使用 `docs/javascripts/quick-access.js` 的服务目录，线性图标由 `docs/assets/images/services.svg` 提供。更改默认入口时同时更新两处，运行 `npm run test:frontend -- quick-access.test.js` 确认图标和页面存在。
@@ -227,6 +228,8 @@ git diff -- docs/phone-book/
 地点通保留折叠块的 `.iframe-wrapper` 写法与原高德外链。部分高德分享链接会跳转到 HTTP，HTTPS 页面无法可靠内嵌。
 `hooks/place_media.py` 按校区、页面和折叠标题匹配 `campus-points.json`，构建时将分享页替换为本地 SVG、地点标记和校区地图直达链接。参照其他建筑的地点要在 `MAP_REFERENCES` 中注明原因，未知位置只显示校区总览。新增记录时请核对原图、标题和高德链接。
 `PlacePreview.vue` 首次展开时启用拖动、缩放和周边地名。示意图加载失败时再请求校区 WebP 原图，原图未打入离线包。关闭脚本时仍可用原生折叠块看图。
+
+两校区的示意图各用一份 SVG。默认配色写在图形属性里，深色通过 `#night` 切换内部配色变量，图形、文字和坐标完全共用。修改夜间底图时，一起更新 `ui/src/appearance.js` 的 `mapArtwork` 和 `docs/assets/stylesheets/campus-map.css` 的图片版本，保持深色 URL 与浅色 URL 的查询串不同，避免 WebKit 切换后显示旧颜色。
 本地照片默认延迟加载。构建使用标准库解析 WebP 的 VP8、VP8L 和 VP8X 头部，按原始尺寸预留空间。
 相册沿用 mkdocs-glightbox 的原图链接和本地库，在正文包装后关闭插件的全局脚本注入。只有带相册的页面加载专用样式和 `photos.js`。升级插件时应验证从首页进入照片页、切换图片、关闭后焦点、返回页面和再次打开。贡献者与动态样式也只在对应栏目加载。
 

@@ -22,16 +22,16 @@ npm run verify:fallback
 npm run verify:mobile
 ```
 
-`verify:themes` 在本机验收四套主题、导航设置、学期选择和课表导入。测试脚本在浏览器拦截全部 LexSched 请求并返回模拟数据，禁止使用真实学号、密码或会话。它不判断第三方线上服务能否登录。
+`verify:themes` 在本机验收五套主题、导航设置、学期选择和课表导入。测试脚本在浏览器拦截全部 LexSched 请求并返回模拟数据，禁止使用真实学号、密码或会话。它不判断第三方线上服务能否登录。
 
 模拟 GitHub Pages 时，将构建地址设为 `http://127.0.0.1:8100/ujn-guide/`，并将 `site/` 挂载到服务器的 `/ujn-guide/` 目录。脚本的默认地址是 `http://127.0.0.1:8100/ujn-guide`。构建和验收地址应一致，确保站点地图、404 和即时导航使用同一前缀。发布前按实际站点地址重新构建。
 
 ## 指定主题复测
 
-`verify:mobile` 和 `verify:campus` 默认从未设置外观的新设备开始。设置 `UJN_THEME` 可验证某套主题的两种明暗模式，学生流程还会把外观偏好带到新设备。以下示例在同一份构建上依次检查四套主题。
+`verify:mobile` 和 `verify:campus` 默认从未设置外观的新设备开始。设置 `UJN_THEME` 可验证某套主题的两种明暗模式，学生流程还会把外观偏好带到新设备。以下示例在同一份构建上依次检查五套主题。
 
 ```bash
-for theme in agenda journal sign clock; do
+for theme in endfield agenda journal sign clock; do
   UJN_THEME="$theme" npm run verify:mobile || exit 1
   UJN_THEME="$theme" npm run verify:campus || exit 1
 done

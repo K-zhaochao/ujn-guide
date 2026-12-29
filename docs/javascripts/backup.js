@@ -7,7 +7,7 @@ import { pins } from './contacts.js?v=20261229-1';
 import { completed, preference } from './arrival.js?v=20261229-1';
 import { choices, defaults, entries } from './quick-access.js?v=20261229-1';
 
-import { validAppearance, appearanceFields, appearanceLabel } from './appearance.js?v=20261229-2';
+import { validAppearance, appearanceFields, appearanceLabel } from './appearance.js?v=20261229-5';
 
 const format = 'ujn-personal';
 const limit = 8 * 1024 * 1024;

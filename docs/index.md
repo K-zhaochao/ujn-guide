@@ -10,12 +10,21 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     <span data-ujn-today>查看学期校历</span>
     <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
   </a>
-  <div class="ujn-home-scene" data-home-scene data-pagefind-ignore>
-    <a href="site-guide/main-campus/library/" class="edition-image edition-fallback" aria-label="主校区图书馆">
-      <noscript><img class="ujn-home-campus" src="assets/images/campus-edition-library.webp"
-           srcset="assets/images/campus-edition-library-sm.webp 400w, assets/images/campus-edition-library-md.webp 720w, assets/images/campus-edition-library.webp 960w"
-           sizes="(max-width: 760px) calc(100vw - 34px), 680px" width="960" height="720" loading="lazy" decoding="async" alt="主校区图书馆"></noscript>
+  <div class="ujn-home-scene" data-pagefind-ignore>
+    <span class="field-campus" aria-hidden="true">University of Jinan</span>
+    <a class="field-map" href="site-guide/map/">
+      <span>校区地图</span>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 16 16 4M5 4h11v11"/>
+      </svg>
     </a>
+    <div data-home-scene>
+      <a href="site-guide/main-campus/library/" class="edition-image edition-fallback" aria-label="主校区图书馆">
+        <noscript><img class="ujn-home-campus" src="assets/images/campus-edition-library.webp"
+             srcset="assets/images/campus-edition-library-sm.webp 400w, assets/images/campus-edition-library-md.webp 720w, assets/images/campus-edition-library.webp 960w"
+             sizes="(max-width: 760px) calc(100vw - 34px), 680px" width="960" height="720" loading="lazy" decoding="async" alt="主校区图书馆"></noscript>
+      </a>
+    </div>
   </div>
   <section class="ujn-home-agenda ujn-home-panel" aria-labelledby="ujn-agenda" data-home-agenda data-pagefind-ignore>
     <div class="ujn-home-heading">

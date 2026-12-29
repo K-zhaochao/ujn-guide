@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { mountShell } from '../../ui/src/main.js';
 import { releaseDetached } from '../../ui/src/runtime.js';
-import { appearance } from '../../ui/src/appearance.js';
+import { appearance, mapArtwork } from '../../ui/src/appearance.js';
 import { appearanceFields, defaults, validAppearance } from '../../docs/javascripts/appearance.js';
 import { records } from '../../docs/javascripts/personal.js?v=20261226-1';
 
@@ -47,16 +47,42 @@ describe('校园通主题与设置', () => {
     html.dataset.ujnPreviousMode = 'dark';
     mount();
     mount();
-    expect(html.dataset.ujnTheme).toBe('journal');
+    expect(html.dataset.ujnTheme).toBe('endfield');
     expect(scheme()).toBe('slate');
     expect(document.querySelectorAll('#ujn-settings')).toHaveLength(1);
-    expect(document.querySelectorAll('[data-theme-pick]')).toHaveLength(4);
+    expect(document.querySelectorAll('[data-theme-pick]')).toHaveLength(5);
     await click('[data-open-settings]');
     expect(get('#ujn-settings').open).toBe(true);
     expect([...document.querySelectorAll('.settings-link')].map(link => link.pathname))
       .toEqual(['/ujn-guide/tools/offline/', '/ujn-guide/tools/backup/']);
     get('#ujn-settings header button').click();
     expect(get('#ujn-settings').open).toBe(false);
+  });
+  it.each(['agenda', 'journal', 'sign', 'clock', 'endfield'])('已有的 %s 外观优先于默认主题', async id => {
+    const saved = { theme: id, clockMode: 'light', mode: 'dark' };
+    expect(validAppearance(saved)).toBe(true);
+    localStorage.setItem(key, JSON.stringify([saved]));
+    mount();
+    await nextTick();
+    expect(html.dataset.ujnTheme).toBe(id);
+    expect(scheme()).toBe(id === 'clock' ? 'default' : 'slate');
+    expect(get('[data-theme-pick="' + id + '"]').getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(key))).toEqual([saved]);
+  });
+  it('夜间地图跟随实际明暗切换，保留子目录和同一份校区图', async () => {
+    mount();
+    const src = '/ujn-guide/assets/images/map-shungeng.svg';
+    expect(mapArtwork(src)).toBe(src);
+    dark.matches = true;
+    dark.dispatchEvent(new Event('change'));
+    const night = new URL(mapArtwork(src), document.baseURI);
+    expect(night.pathname).toBe(src);
+    expect(night.hash).toBe('#night');
+    expect(night.searchParams.has('v')).toBe(true);
+    await click('[data-color-pick=light]');
+    expect(mapArtwork(src)).toBe(src);
+    await click('[data-theme-pick=clock]');
+    expect(mapArtwork(src)).toBe(night.pathname + night.search + night.hash);
   });
   it('跟随系统时响应环境，时钟的独立明暗切换不影响其余主题', async () => {
     mount();
@@ -84,7 +110,7 @@ describe('校园通主题与设置', () => {
     expect(appearanceFields({ ...defaults, url: 'invalid' })).toEqual(defaults);
     localStorage.setItem(key, JSON.stringify([unknown]));
     mount();
-    expect(html.dataset.ujnTheme).toBe('journal');
+    expect(html.dataset.ujnTheme).toBe('endfield');
     localStorage.setItem(key, JSON.stringify([{ ...defaults, theme: 'clock' }]));
     window.dispatchEvent(new StorageEvent('storage', { key }));
     expect(html.dataset.ujnTheme).toBe('clock');
@@ -93,7 +119,7 @@ describe('校园通主题与设置', () => {
     expect(html.dataset.ujnTheme).toBe('agenda');
     localStorage.clear();
     window.dispatchEvent(new StorageEvent('storage'));
-    expect(html.dataset.ujnTheme).toBe('journal');
+    expect(html.dataset.ujnTheme).toBe('endfield');
   });
   it('浏览器禁止保存时仍可在本标签页切换，并提示用户', async () => {
     mount();

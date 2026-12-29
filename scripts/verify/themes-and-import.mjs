@@ -56,11 +56,9 @@ async function run() {
   await page.clock.setFixedTime(new Date('2026-12-29T09:50:00+08:00'));
   await page.goto(url(''));
   await get('.ujn-agenda-strip').waitFor();
-  const selected = await get('.edition-image img').evaluate(async image => {
-    await image.decode();
-    return image.currentSrc;
-  });
-  assert.deepEqual(covers, [selected], '校刊首屏只下载一张适合当前宽度的照片');
+  await get('html[data-ujn-theme=endfield] .field-map[href$="site-guide/map/"]').waitFor();
+  assert.deepEqual(covers, [], '默认主题不应加载隐藏的校刊照片');
+  assert.equal(await get('[data-theme-pick=endfield]').getAttribute('aria-pressed'), 'true');
   await page.reload();
   await get('.ujn-agenda-strip').waitFor();
   assert.equal(await get('[data-color-pick=system]').getAttribute('aria-pressed'), 'true');
@@ -71,7 +69,7 @@ async function run() {
   console.log(engine, '通过首次访问、刷新和系统明暗切换');
   await get('.ujn-agenda-strip button').nth(3).click();
   for (const [theme, selector] of Object.entries({
-    agenda: '.library-mark', clock: '.campus-dial', sign: '.inset-label.target', journal: '.edition-line',
+    agenda: '.library-mark', endfield: '.field-map', clock: '.campus-dial', sign: '.inset-label.target', journal: '.edition-line',
   })) {
     await get('[data-open-settings]').click();
     for (const path of ['tools/offline/', 'tools/backup/']) {
@@ -86,6 +84,7 @@ async function run() {
     await get('[data-color-pick=light]').click();
     await get('#ujn-settings header button').click();
     assert.equal(await get('.ujn-agenda-strip button').nth(3).getAttribute('aria-pressed'), 'true');
+    assert.equal(await get('.field-map').isVisible(), theme === 'endfield', '静态校区地图入口只在终末地显示');
     if (theme === 'sign') {
       // 在另一个页面冷启动，避免干扰当前页面选好的日期。
       const fresh = await context.newPage();
@@ -112,11 +111,17 @@ async function run() {
     }
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   }
+  covers.length = 0;
   await page.reload();
   await get('.edition-line').waitFor();
+  const selected = await get('.edition-image img').evaluate(async image => {
+    await image.decode();
+    return image.currentSrc;
+  });
+  assert.deepEqual(covers, [selected], '校刊首屏只下载一张适合当前宽度的照片');
   assert.equal(await get('[data-theme-pick=journal]').getAttribute('aria-pressed'), 'true');
   assert.equal(await get('[data-color-pick=light]').getAttribute('aria-pressed'), 'true');
-  console.log(engine, '通过四主题、跨主题保留日期、校区与照片切换、持久化');
+  console.log(engine, '通过五主题、跨主题保留日期、校区与照片切换、持久化');
   await get('[data-open-settings]').click();
   await get('#ujn-settings a[href$="tools/offline/"]').click();
   await get('[data-campus-component=OfflinePanel]').waitFor();

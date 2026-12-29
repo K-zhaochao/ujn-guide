@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 320">
+  <title>济南大学主校区图书馆与广场雕塑</title>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1=".3" y2=".55">
+      <stop stop-color="#1d1e1f"/><stop offset=".45" stop-color="#303233"/><stop offset="1" stop-color="#5b5e5e"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#1d1e1f"/><stop offset=".26" stop-color="#1d1e1f" stop-opacity=".96"/>
+      <stop offset=".48" stop-color="#1d1e1f" stop-opacity=".4"/><stop offset=".7" stop-color="#1d1e1f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="concrete" x2="0" y2="1">
+      <stop stop-color="#90928f"/><stop offset=".15" stop-color="#dfded7"/><stop offset="1" stop-color="#bcbeb9"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".16" y2="1">
+      <stop stop-color="#262a2d"/><stop offset=".38" stop-color="#565f63"/><stop offset=".56" stop-color="#343a3b"/>
+      <stop offset="1" stop-color="#191c1e"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#a7a200"/><stop offset=".36" stop-color="#fffa00"/><stop offset="1" stop-color="#c1ba00"/>
+    </linearGradient>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path stroke="#0b0d0d" d="M-1 1 1-1M0 4 4 0M3 5 5 3"/>
+    </pattern>
+    <pattern id="mullions" width="13" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 0v22m0-1h13M0 4h13" stroke="#d6d8d4" stroke-width=".7" fill="none"/>
+      <path d="M0 6h13M1 0v22" stroke="#1b1d1f" stroke-width="1.5" fill="none"/>
+    </pattern>
+    <g id="ridge" stroke="#eee" stroke-width=".9" fill="none">
+      <path d="M110 117q49-27 101-26c80 3 86 40 160 22s65-78 131-86c51-5 69 34 134 16s58-52 113-70 87 46 143 4"/>
+      <path d="M105 132q51-37 100-30c83 8 88 47 169 21s68-79 128-85c50-5 67 34 136 16s63-53 114-70 76 39 148 8"/>
+      <path d="M100 149q64-49 99-37c68 21 100 43 176 20s73-83 129-83c44 0 76 36 142 15s65-48 111-64 78 37 151 6"/>
+    </g>
+    <g id="pane">
+      <path fill="#7e8484" d="M0 1h20v140H0z"/>
+      <path fill="url(#glass)" d="M0 0h17v141H0z"/>
+      <path stroke="#969d9e" stroke-width="1" d="M8 0v140M0 21h18M0 43h18M0 65h18M0 87h18M0 109h18M0 131h18"/>
+      <path stroke="#202324" stroke-width="3" d="M0 24h17M0 46h17M0 68h17M0 90h17M0 112h17M0 134h17"/>
+      <path fill="#292d2e" d="M0 0h4v141H0zM18 0h2v141h-2z"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#pane"/><use xlink:href="#pane" x="27"/><use xlink:href="#pane" x="54"/>
+      <use xlink:href="#pane" x="81"/><use xlink:href="#pane" x="108"/>
+    </g>
+    <g id="cross" stroke="#f6f6f6" stroke-width="1">
+      <path d="M-6 0H6M0-6V6"/>
+    </g>
+    <path id="ribbon" d="M-16 34c7-21 46-26 52-45 4 7 5 14 3 19-6 12-45 22-52 40Z"/>
+  </defs>
+  <rect width="820" height="320" fill="url(#sky)"/>
+  <g opacity=".18">
+    <use xlink:href="#ridge" transform="translate(-30 -148)"/>
+    <use xlink:href="#ridge" transform="translate(-21 -113)"/>
+    <use xlink:href="#ridge" transform="translate(-19 -79)"/>
+    <use xlink:href="#ridge" transform="translate(-11 -47)"/>
+    <use xlink:href="#ridge" transform="translate(-5 -17)"/>
+    <use xlink:href="#ridge" transform="translate(0 16)"/>
+    <use xlink:href="#ridge" transform="translate(6 51)"/>
+    <use xlink:href="#ridge" transform="translate(11 86)"/>
+  </g>
+  <path fill="#313435" d="m55 244 152-29 69-31 29 3 107-52 198 72 105-29 67-18 38-31v157H55"/>
+  <g opacity=".34" fill="none" stroke="#fff" stroke-width=".7">
+    <path d="M254 65H800M365 42V277M655 10V294M251 142H792M762 33v269" stroke-dasharray="3 6"/>
+    <use xlink:href="#cross" x="365" y="65"/><use xlink:href="#cross" x="762" y="33"/>
+  </g>
+  <!-- 屋顶、檐底和侧面 -->
+  <path fill="#343838" d="M638 62 820 112V262L638 248Z"/>
+  <path fill="url(#hatch)" d="M640 63 820 113V261L640 248Z"/>
+  <g transform="matrix(.93 .21 0 1 655 98)" opacity=".75">
+    <use xlink:href="#wing"/><use xlink:href="#pane" x="136"/><use xlink:href="#pane" x="163"/>
+    <path fill="#727677" d="M-6 0h6v140h-6zM46 9h8v132h-8zM100 0h8v141h-8zM155 0h8v140h-8z"/>
+  </g>
+  <path fill="#191d1e" d="m256 115 391-74 199 54v19L647 84l-355 61Z"/>
+  <path fill="#929894" d="m256 119 391-74v21L270 132Z"/>
+  <path fill="#222628" d="m265 121 374-69v11l-365 65Z"/>
+  <path d="m257 116 390-74 190 55M270 131l377-66 189 47" fill="none" stroke="#ebebe5" stroke-width="3"/>
+  <path d="m647 44 187 50v20L647 67Z" fill="#626662"/>
+  <path d="m279 141 357-61 193 48" stroke="#a6a8a4" stroke-width="2" fill="none"/>
+  <!-- 柱廊，入口玻璃幕墙 -->
+  <path fill="url(#concrete)" d="m286 141 354-57v168l-354 9Z"/>
+  <g transform="matrix(.86 -.104 0 .77 297 150)"><use xlink:href="#wing"/></g>
+  <g transform="matrix(.91 -.133 0 .999 510 112)"><use xlink:href="#wing"/></g>
+  <path fill="#424647" d="M415 124 510 109v145l-95 4Z"/>
+  <path fill="#161819" d="M424 129 501 117v136l-77 4Z"/>
+  <path fill="url(#glass)" d="M432 139 500 129v118l-68 2Z"/>
+  <g transform="matrix(1 -.11 0 1 432 139)">
+    <path d="M0 0h68v110H0z" fill="url(#mullions)"/>
+    <path d="M1 30 24 0h25L0 70ZM11 77 67 5v24L27 76Z" fill="#e4e4dc" opacity=".09"/>
+  </g>
+  <path d="M426 132v122M503 120v132" stroke="#e6e3d9" stroke-width="4"/>
+  <path d="m422 221 77-4-5 5-71 4ZM286 242l129-4v7l-129 4Zm225-10 129-5v7l-129 5Z" fill="#cacac6"/>
+  <path d="M286 143 641 84v15l-350 55Z" fill="#454845" opacity=".48"/>
+  <path stroke="#181b1d" stroke-width="5" d="M279 255 645 242m0 0 181 8"/>
+  <path d="m279 251 126-4m116-5 123-4" stroke="#e1e2de" stroke-width="3"/>
+  <!-- 广场 -->
+  <path fill="#1c1e1f" d="M0 264 632 246l188 8v66H0z"/>
+  <path d="M274 265 648 251l172 12-212 3-119 6Z" fill="#636763"/>
+  <path d="M419 240 507 236l56 40-221 5Z" fill="#868984"/>
+  <path stroke="#303333" stroke-width="3" d="M408 247 516 243m-119 10 127-5m-140 11 148-5m-163 12 171-6m-182 12 191-6m-207 13 222-7"/>
+  <path d="m302 299 521-22m-115 1 104 4m-226-4 46 42m-261 0 59-35M251 292l381-15" stroke="#595e5e" stroke-width="1.5"/>
+  <path d="M255 308 820 284v36H255Z" fill="url(#hatch)"/>
+  <!-- 广场雕塑，保留明暗切面 -->
+  <g transform="translate(696 41)">
+    <path d="M5 219C12 161-35 91-3 40L34-8c3 28 16 44 5 85S21 155 32 219Z" fill="#918d00"/>
+    <path d="M9 219C15 151-23 91 1 50l13-8C-5 107 22 137 16 219Z" fill="#fffa00"/>
+    <g fill="url(#gold)" stroke="#322f09" stroke-width="1.2">
+      <use xlink:href="#ribbon"/>
+      <use xlink:href="#ribbon" transform="translate(1 15)"/>
+      <use xlink:href="#ribbon" transform="translate(0 31)"/>
+      <use xlink:href="#ribbon" transform="translate(1 46)"/>
+    </g>
+    <path fill="#c2b600" d="M18 215c-8-60-39-101-74-117-6 22-5 29 11 46 22 22 34 45 38 71Z"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="8">
+      <path d="M-52 97C-5 113 17 166 16 216M-54 112C-18 125 8 178 6 217M-53 129C-24 142-4 189-4 215"/>
+    </g>
+    <path fill="#fffa00" d="M12 219c10-40-15-103 32-133l18-13c11 11 5 26-1 41-19 29-32 40-25 105Z"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="10">
+      <path d="M16 216C26 112 1 118 62 76M25 216C33 137 13 134 65 92M34 216C39 146 25 147 63 108"/>
+    </g>
+    <path d="M-23 218h73l12 9h-95Z" fill="#b5b7af"/>
+    <path d="M-33 227h95v3h-95Z" fill="#535753"/>
+  </g>
+  <rect width="820" height="320" fill="url(#shade)"/>
+  <g stroke="#edf0eb" opacity=".54">
+    <use xlink:href="#cross" x="299" y="282"/>
+    <use xlink:href="#cross" x="783" y="282"/>
+    <path d="M298 298h452" stroke-width=".6" stroke-dasharray="1 6"/>
+  </g>
+</svg>

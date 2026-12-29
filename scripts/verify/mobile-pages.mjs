@@ -105,7 +105,7 @@ try {
           const response = await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
           assert(response.ok(), '读取页面失败');
           await page.locator('.ujn-dock[data-campus-component=MobileDock]').waitFor({ state: 'attached' });
-          assert.equal(await page.locator('html').getAttribute('data-ujn-theme'), theme || 'journal', '实际主题不符');
+          assert.equal(await page.locator('html').getAttribute('data-ujn-theme'), theme || 'endfield', '实际主题不符');
           const scheme = await page.locator('body').getAttribute('data-md-color-scheme');
           assert.equal(scheme, colorScheme === 'dark' ? 'slate' : 'default', '实际明暗不符');
           await page.addScriptTag({ path: axe });
@@ -128,4 +128,4 @@ try {
   await browser.close();
 }
 assert.equal(failures, 0, failures + ' 个页面与配色组合存在问题');
-console.log('通过 ' + (theme || 'journal') + ' 主题 ' + pages.length + ' 个页面的浅色、深色手机检查');
+console.log('通过 ' + (theme || 'endfield') + ' 主题 ' + pages.length + ' 个页面的浅色、深色手机检查');

@@ -186,7 +186,7 @@
           const api = await import('./timetable.js?v=20261229-3');
           if (!await enhance(page, 'mountPlanner', term, api)) api.mount(term);
         } else if (term.hasAttribute('data-ujn-today')) {
-          const calendar = await import('./calendar.js?v=20261229-2');
+          const calendar = await import('./calendar.js?v=20261229-5');
           if (!await enhance(page, 'mountAgenda', term, calendar)) {
             calendar.mount(term);
             // 组件未能加载时仍展示已经预载的校刊实景。图片失败则保留馆址链接。
@@ -202,7 +202,7 @@
             }
           }
         } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261229-2'))) {
-          (await import('./calendar.js?v=20261229-2')).mount(term);
+          (await import('./calendar.js?v=20261229-5')).mount(term);
         }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => {
@@ -234,7 +234,7 @@
         if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);
       }),
       load(page.querySelector('[data-ujn-backup]'), async node => {
-        const backup = await import('./backup.js?v=20261229-3');
+        const backup = await import('./backup.js?v=20261229-5');
         if (!await enhance(page, 'mountBackup', node, backup)) backup.mount(node);
       }),
       load(page.querySelector('[data-ujn-support]'), node =>

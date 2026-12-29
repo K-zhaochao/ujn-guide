@@ -1,4 +1,9 @@
 /* 地点详情中的局部示意图。仅地点页加载，坐标与完整校区地图一致。 */
+.md-typeset .ujn-page details.info:has(> .place-map) > summary::before {
+  --place-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--place-icon);
+  mask-image: var(--place-icon);
+}
 .ujn-page .place-map {
   margin: .58rem 0 0;
   color: var(--ujn-ink);
@@ -13,7 +18,9 @@
 .place-map .place-scroll {
   display: flex;
   width: 100%;
-  height: clamp(210px, 35dvh, 372px);
+  /* 地址栏收起时保持视口高度稳定，避免重置已拖动的地图。 */
+  height: clamp(210px, 35vh, 372px);
+  height: clamp(210px, 35svh, 372px);
   overflow: auto;
   scrollbar-width: none;
   cursor: grab;
@@ -30,7 +37,7 @@
 }
 .ujn-page .place-view > .place-sheet img { height: auto; }
 [data-md-color-scheme=slate] .place-scroll { background: #1e2424; }
-[data-md-color-scheme=slate] .place-sheet img { filter: invert(.89) hue-rotate(172deg) saturate(.7); }
+[data-md-color-scheme=slate] .place-sheet img[src$=".webp"] { filter: brightness(.82); }
 .place-map :is(.place-marker,.place-nearby) {
   position: absolute; width: max-content; color: #25322f; background: #ffffffeb;
   padding: 2px 6px; border-radius: 3px; font-size: 13px; line-height: 1.4;
@@ -75,7 +82,8 @@
   flex-wrap: wrap; padding: 4px 0;
 }
 .ujn-page .place-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.ujn-page .place-links a:not([target])::after { content: " →"; margin-left: 5px; }
+.ujn-page .place-links a::after { content: "→"; margin-left: 5px; }
+.ujn-page .place-links a[target]::after { content: "↗"; }
 .ujn-page .place-note { margin: .45rem 0 0; color: var(--ujn-muted); font-size: 14px; }
 .place-map .place-failed { display: grid; gap: 8px; padding: 1rem; text-align: center; }
 @media (max-width: 440px) {

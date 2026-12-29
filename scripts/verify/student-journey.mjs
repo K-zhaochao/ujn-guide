@@ -330,7 +330,7 @@ async function journey(width, scheme) {
   try {
     await visit('');
     await get('.ujn-agenda-strip').waitFor();
-    assert.equal(await get('html').getAttribute('data-ujn-theme'), theme || 'journal');
+    assert.equal(await get('html').getAttribute('data-ujn-theme'), theme || 'endfield');
     const logo = get('.md-header .md-logo img');
     await logo.waitFor();
     await logo.evaluate(image => image.decode());
@@ -346,7 +346,7 @@ async function journey(width, scheme) {
     assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
     const covers = await page.evaluate(() => performance.getEntriesByType('resource')
       .filter(entry => entry.name.includes('/campus-edition-')).map(entry => entry.name));
-    if (theme && theme !== 'journal') assert.deepEqual(covers, [], '非校刊首页不应请求实景');
+    if (theme !== 'journal') assert.deepEqual(covers, [], '非校刊首页不应请求实景');
     await check(page, '首页');
     if (!mobile) {
       const tab = get('.md-tabs__link').filter({ hasText: '绿皮书' }).first();
@@ -504,6 +504,8 @@ async function journey(width, scheme) {
     const spot = mapView.locator('[data-point="main-t2"]');
     await spot.waitFor();
     await mapView.locator('img').evaluate(image => image.decode());
+    const nightMap = await get('body').getAttribute('data-md-color-scheme') === 'slate';
+    assert.equal((await mapView.locator('img').getAttribute('src')).endsWith('#night'), nightMap);
     const initial = await mapView.evaluate(view => view.scrollWidth);
     await click('.place-tools [aria-label="放大地图"]');
     await page.waitForFunction(w => document.querySelector('.place-scroll').scrollWidth > w, initial);
@@ -519,6 +521,7 @@ async function journey(width, scheme) {
     await click('.place-links a[href$="#main-t2"]');
     await get('[data-map-detail][href$="teaching-2/"]').waitFor();
     assert.match(await get('[data-map-current]').textContent(), /主校区.*第2教学楼/);
+    assert.equal(await get('.map-layer').evaluate(node => getComputedStyle(node).backgroundImage.includes('#night')), nightMap);
 
     await visit('site-guide/');
     await click('.finder-scopes [data-scope="舜耕校区"]');

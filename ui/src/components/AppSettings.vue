@@ -73,7 +73,17 @@ listen(window, 'popstate', close);
                     :aria-pressed="theme === t.id" @click="set({ theme: t.id })">
               <span class="theme-sample" aria-hidden="true">
                 <svg viewBox="0 0 170 59" fill="none">
-                  <g v-if="t.id === 'agenda'">
+                  <g v-if="t.id === 'endfield'">
+                    <rect width="170" height="59" fill="#232426"/>
+                    <path d="M13 13h5m2 0h3m2 0h19" stroke="#fffa00" stroke-width="2"/>
+                    <path d="M12 23h47m-47 9h31" stroke="#f4f4f4" stroke-width="4"/>
+                    <rect x="12" y="41" width="33" height="9" fill="#fffa00" rx="1"/>
+                    <path d="m65 22 67-13 30 9-1 4-31-7-63 12Z" fill="#d5d5d5"/>
+                    <path d="m68 49 64-6 28 4v-4l-28-5-64 8Zm3-19 59-11 30 7" stroke="#a2a2a2"/>
+                    <path d="M73 27v18m7-19v18m8-20v20m7-21v20m19-23v21m7-23v22m7-23v23m8-22v22m5-21v22" stroke="#ddd" stroke-width="3"/>
+                    <path d="M152 50c-1-15-12-18-1-29-2 12 8 13 3 29" fill="#fffa00"/>
+                  </g>
+                  <g v-else-if="t.id === 'agenda'">
                     <rect width="170" height="59" fill="#f0f5ff"/>
                     <rect width="142" height="43" x="14" y="8" rx="6" fill="#185ad0"/>
                     <path d="M26 21h28m-28 8h50m-50 9h34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
@@ -109,7 +119,9 @@ listen(window, 'popstate', close);
                   </g>
                 </svg>
               </span>
-              <span class="theme-name">{{ t.name }}<ElIcon v-if="theme === t.id"><Check /></ElIcon></span>
+              <span class="theme-name">{{ t.name }}<span v-if="t.id === defaults.theme">默认</span>
+                <ElIcon v-if="theme === t.id"><Check /></ElIcon>
+              </span>
               <small>{{ t.note }}</small>
             </button>
           </div>
@@ -154,6 +166,16 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 }
 .campus-settings .theme-name { color: var(--ujn-head); font: 650 15px/1.4 var(--ujn-ui-font); display: flex; align-items: center; justify-content: space-between; margin: 8px 6px 2px; }
 .campus-settings .theme-name i { font-size: 18px; color: var(--ujn-action); }
+.campus-settings .theme-grid [data-theme-pick=endfield] {
+  display: grid; grid-column: 1 / -1; grid-template-columns: 48% minmax(0, 1fr);
+  padding: 5px; align-items: center; column-gap: 9px;
+}
+.campus-settings [data-theme-pick=endfield] .theme-sample { grid-row: 1 / 3; }
+.campus-settings [data-theme-pick=endfield] .theme-name { justify-content: start; gap: 6px; margin-block: 0; }
+.campus-settings [data-theme-pick=endfield] .theme-name i { margin-left: auto; }
+.campus-settings [data-theme-pick=endfield] .theme-name span {
+  background: #262626; color: #fffa00; border-radius: 2px; padding: 1px 5px; font: 600 11px/1.5 var(--ujn-ui-font);
+}
 .campus-settings small { display: block; color: var(--ujn-muted); font-size: 12.5px; line-height: 1.55; }
 .campus-settings .theme-grid small { margin-inline: 6px; }
 .theme-sample svg { display: block; width: 100%; border-radius: 6px; }

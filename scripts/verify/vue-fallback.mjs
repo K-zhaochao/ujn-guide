@@ -71,7 +71,22 @@ try {
           const library = get('.edition-fallback[href$="site-guide/main-campus/library/"]');
           await library.waitFor();
           assert((await library.boundingBox()).height >= 44);
-          await library.locator('img[alt="主校区图书馆"]').evaluate(image => image.decode());
+          if (mode === 'static') {
+            await library.locator('img[alt="主校区图书馆"]').evaluate(image => image.decode());
+          } else {
+            const map = get('.field-map[href$="site-guide/map/"]');
+            assert((await map.boundingBox()).height >= 44, '组件不可用时仍能进入校区地图');
+            assert.equal(await library.locator('img').count(), 0, '默认主题不额外下载校刊图片');
+          }
+        }
+        if (path === 'site-guide/main-campus/teaching-10/') {
+          const detail = get('details:has([data-ujn-map])').first();
+          await detail.locator('summary').click();
+          if (mode === 'normal') await detail.locator('.place-scroll').waitFor();
+          await detail.locator('.place-sheet img').evaluate(image => image.decode());
+          assert(await detail.locator('[data-point=main-t10]').isVisible());
+          assert(await detail.locator('.place-links a[href$="#main-t10"]').isVisible());
+          assert(await detail.locator('.place-links a[target=_blank][href*="amap.com"]').isVisible());
         }
         const links = await get(selector).evaluateAll(elements => elements.map(node =>
           node.href || node.id || node.textContent.replace(/\s/g, '')).sort());
@@ -156,6 +171,16 @@ try {
           await get('#pagefind-search-input').fill('绩点');
           await get('#pagefind-search-list article').first().waitFor();
         }
+      }
+      if (mode === 'unavailable') {
+        // 用户已选校刊时，仍加载响应式实景和馆址链接。
+        await page.evaluate(path => {
+          localStorage.setItem('ujn:' + path + ':appearance-v1',
+            JSON.stringify([{ theme: 'journal', mode: 'system', clockMode: 'dark' }]));
+        }, base.pathname);
+        await page.goto(base.href, { waitUntil: 'domcontentloaded' });
+        await get('.edition-fallback[href$="site-guide/main-campus/library/"] img[alt="主校区图书馆"]')
+          .evaluate(image => image.decode());
       }
       if (mode === 'normal') {
         // 从首页进入全部服务再原路返回。第二次进入时仍要保留组件的栅格和样式。

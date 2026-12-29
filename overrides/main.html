@@ -76,6 +76,8 @@
 {% for sheet in campus_ui.styles %}
 <link rel="stylesheet" href="{{ sheet | url }}">
 {% endfor %}
+{# 首次访问的主题不依赖组件加载。离线或脚本不可用时仍保留页面样式和地图入口。 #}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/endfield.css?v=20261229-5' | url }}">
 <link rel="modulepreload" href="{{ campus_ui.entry | url }}" data-campus-ui>
 {% for bundle in campus_ui.imports %}
 <link rel="modulepreload" href="{{ bundle | url }}">

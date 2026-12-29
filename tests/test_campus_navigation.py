@@ -77,6 +77,13 @@ class FinderTests(unittest.TestCase):
         for campus, data in maps.items():
             drawing = ElementTree.parse(ROOT / f"docs/assets/images/map-{campus}.svg").getroot()
             self.assertEqual(drawing.get("viewBox"), f"0 0 {data['width']} {data['height']}")
+            self.assertEqual(drawing.get("id"), "night")
+            style = drawing.findtext("{http://www.w3.org/2000/svg}style", "")
+            self.assertIn(":root:target", style)
+            for layer in ("campus", "academic", "housing", "road", "water", "path"):
+                self.assertIn(f"--{layer}:", style)
+                self.assertTrue(any(f"var(--{layer}," in attr for node in drawing.iter()
+                                    for attr in node.attrib.values()))
             self.assertEqual(set(data["points"]), {"教学", "生活", "公寓", "运动", "餐饮"})
             self.assertTrue(all(data["points"].values()))
 

@@ -6,7 +6,7 @@ import { enhance, releaseDetached } from '../../ui/src/runtime.js';
 import { destinations } from '../../ui/src/navigation.js';
 import { attach as attachMenu, menuData } from '../../ui/src/drawer.js';
 import * as quick from '../../docs/javascripts/quick-access.js?v=20261229-1';
-import * as calendar from '../../docs/javascripts/calendar.js?v=20261229-2';
+import * as calendar from '../../docs/javascripts/calendar.js?v=20261229-5';
 import { records } from '../../docs/javascripts/personal.js?v=20261226-1';
 
 const source = readFileSync('docs/index.md', 'utf8');
@@ -154,6 +154,10 @@ describe('Vue 组件与静态正文共存', () => {
     }))));
     await mountAgenda(page, term, calendar);
     expect(get('.ujn-agenda-countdown').textContent).toBe('还剩 63 分钟');
+    expect(get('.field-map').getAttribute('href')).toBe('site-guide/map/');
+    expect(get('.summary-text strong').textContent).toContain('复习');
+    expect(get('#agenda-all').hidden).toBe(true);
+    await click('.agenda-more');
     expect(get('#agenda-all').hidden).toBe(false);
     expect(all('#agenda-all li')).toHaveLength(2);
     await click('.ujn-agenda-strip button:nth-child(3)');
