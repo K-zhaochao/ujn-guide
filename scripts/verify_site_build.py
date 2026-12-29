@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from filecmp import cmp
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -71,6 +70,19 @@ class SiteBuildVerificationError(RuntimeError):
     """Raised when a required static-site artifact is missing or malformed."""
 
 
+def same_content(source: Path, target: Path) -> bool:
+    # filecmp 即使 shallow=False 仍按路径、文件大小和修改时间缓存结果。
+    # 连续构建可能在同一时间戳内覆盖同长度文件，每轮都直接核对字节。
+    chunk_size = 128 * 1024
+    with source.open("rb") as original, target.open("rb") as published:
+        while True:
+            chunk = original.read(chunk_size)
+            if chunk != published.read(chunk_size):
+                return False
+            if not chunk:
+                return True
+
+
 def verify_content(site: Path, docs: Path, baseline: Path) -> tuple[int, int]:
     """保留 Vue 迁移前的固定地址，同时核验本次构建中新增的页面和附件。"""
     sources = {p.relative_to(docs) for p in docs.rglob("*")
@@ -89,7 +101,7 @@ def verify_content(site: Path, docs: Path, baseline: Path) -> tuple[int, int]:
             if not target.is_file() or "data-pagefind-body" not in target.read_text(encoding="utf-8"):
                 raise SiteBuildVerificationError(f"未发布正文：{path.as_posix()}")
             pages += 1
-        elif not (site / path).is_file() or not cmp(docs / path, site / path, shallow=False):
+        elif not (site / path).is_file() or not same_content(docs / path, site / path):
             raise SiteBuildVerificationError(f"附件未发布或与源文件不符：{path.as_posix()}")
     return pages, len(sources) - pages
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,27 @@ from scripts.verify_site_build import REQUIRED_FILES, SITE_DIR, ZONGCE_PAGE, Sit
 
 
 class VerifySiteBuildTests(unittest.TestCase):
+    def test_recheck_same_size_and_timestamp_after_overwrite(self):
+        # Windows 上同一时刻多次重写附件时，长度和 mtime 可能完全相同。
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline, docs, site = root / "paths.txt", root / "docs", root / "site"
+            docs.mkdir()
+            site.mkdir()
+            baseline.write_text("照片.webp\n", encoding="utf-8")
+            prefix = bytes(256 * 1024)
+            (docs / "照片.webp").write_bytes(prefix + b"abc")
+            output = site / "照片.webp"
+            for suffix in (b"abc", b"xyz", b"abc", b"abc0", b"ab"):
+                with self.subTest(suffix=suffix):
+                    output.write_bytes(prefix + suffix)
+                    os.utime(output, (1700000000, 1700000000))
+                    if suffix == b"abc":
+                        self.assertEqual(verify_content(site, docs, baseline), (0, 1))
+                    else:
+                        with self.assertRaisesRegex(SiteBuildVerificationError, "与源文件不符"):
+                            verify_content(site, docs, baseline)
+
     def test_protect_routes_and_every_binary_including_new_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -27,9 +49,11 @@ class VerifySiteBuildTests(unittest.TestCase):
             (site / "文化/社团/index.html").write_text("<div data-pagefind-body>社团</div>", encoding="utf-8")
             (docs / "照片.webp").write_bytes(b"abc")
             (site / "照片.webp").write_bytes(b"xyz")
+            os.utime(site / "照片.webp", (1700000000, 1700000000))
             with self.assertRaisesRegex(SiteBuildVerificationError, "与源文件不符"):
                 verify_content(site, docs, baseline)
             (site / "照片.webp").write_bytes(b"abc")
+            os.utime(site / "照片.webp", (1700000000, 1700000000))
             self.assertEqual(verify_content(site, docs, baseline), (2, 1))
 
     def create_valid_site(self, root: Path) -> Path:
