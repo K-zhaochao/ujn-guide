@@ -18,7 +18,7 @@ Vite 按页面拆分脚本，将各组件的 CSS 放在同一份带内容指纹�
 `npm run build:ui` 可单独检查 Vite 编译。完整的 `npm run build` 还会生成原文、搜索索引和离线包。
 
 - `hooks/vue_ui.py` 读取 Vite 清单，预加载入口和同步依赖，发布带内容指纹的资源及 `assets/campus-ui/LICENSES.txt`。组件及图标在本站加载，不依赖外部 CDN。缓存和构建产物不提交。
-- 桌面和手机使用同一个站标源文件 `docs/assets/ujn-logo.webp`。`hooks/app_icons.py` 调用 sharp 生成页头、标签页、苹果主屏幕和 Android 图标，自适应图标的安全边距只在构建时增加。旧版图标保留在原地址。
+- 桌面和手机使用同一个站标源文件 `docs/assets/ujn-logo.webp`。`hooks/app_icons.py` 调用 sharp 生成页头、标签页、苹果主屏幕和 Android 图标，自适应图标的安全边距只在构建时增加。网页优先加载 128 像素 WebP，仍提供 PNG、旧图标与原始站标。
 - `ui/src/main.js` 提供页面级挂载函数。新组件放在 `ui/src/components/`，由 `docs/javascripts/page-assets.js` 根据页面标记按需启用。通过 `ui/src/runtime.js` 的 `enhance` 挂载到独立区域，`listen` 会在卸载时解绑。请保留 Material 的路由和正文容器，避免在即时导航后丢失事件、历史或焦点。
 - 栏目、章节和服务的原始地址在 Markdown 和模板中维护。首页日程与课表共用 `schedule.js`，主页快捷服务与备份共用 `quick-access.js`，收藏只使用 `saved.js` 校验的站内路径。阅读设置单独保存在当前浏览器，不进入个人备份。
 - `tests/fixtures/content-paths.txt` 记录了 Vue 迁移前提交 `c4bd2f6` 的页面与附件地址。严格构建会报告路径缺失，并对所有现有附件逐字节比对源文件和发布副本。增加页面无需重写这份清单。调整目录时要保留旧入口，注意大小写和中文路径。
@@ -92,7 +92,7 @@ GPA 直接使用教务处给出的值；能力分使用学院审核值，不在�
 ## 首页与学校服务
 
 - `AppSettings.vue` 复用 Material 的明暗开关。启动时以站点根路径对应的 `appearance-v1` 设置首屏，四套主题通过根节点的 `data-ujn-theme` 切换。主题备份只接收已知主题和明暗值。首次访问用济大校刊，课间时钟单独记忆明暗设置。
-- 校刊实景使用原站点照片，`hooks/place_media.py` 生成三个稳定的 WebP 文件名。校刊的中文标题使用本机字体和自托管的 Noto Serif CJK SC 子集，更新方法见 `scripts/site/build_serif_font.py`。校园路标读取已有的地点索引与示意图。首页不存储用户输入的地点词。
+- 校刊实景使用原站点照片，`hooks/place_media.py` 为三张照片分别生成三档尺寸的 WebP。仅校刊首页根据屏幕宽度预载首图，候选文件和尺寸取自首页的无脚本图片。校刊的中文标题使用本机字体和自托管的 Noto Serif CJK SC 子集，更新方法见 `scripts/site/build_serif_font.py`。校园路标读取已有的地点索引与示意图。首页不存储用户输入的地点词。
 
 - 默认 7 个入口保留在 `docs/index.md`，无需 JavaScript。编辑功能使用 `docs/javascripts/quick-access.js` 的服务目录，线性图标由 `docs/assets/images/services.svg` 提供。更改默认入口时同时更新两处，运行 `npm run test:frontend -- quick-access.test.js` 确认图标和页面存在。
 - 保持服务标识稳定。本机保存标识和顺序，“全部服务”始终在最后一格。无效值、重复值会被过滤，空位由默认项补齐。图标引用使用 `xlink:href`，避免 Material 的即时导航把 SVG 的 `href` 当作普通链接改写。
@@ -274,7 +274,9 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
   会引入一个阻塞渲染的外部样式表（fonts.googleapis.com），国内网络下经常挂起，还会把访客
   IP 交给 Google；关掉后走系统字体栈，中文由 PingFang SC / 微软雅黑 / Noto Sans CJK 渲染。
 - **公式只在需要的页面加载引擎**，见上一节；不要再往 `main.html` 里加回引擎 `<script>`。
-- **地点实景用预览图**。图片处理统一使用 `npm ci` 安装的 sharp。构建时 `hooks/place_media.py` 和 `scripts/images/place-previews.mjs` 把地点照片转换成宽度不超过 960 像素的 WebP。只有尺寸和体积均减小且正文带原图入口时才替换。楼层图、培养方案和相册放大仍用原件。缓存位于 `.cache/place-previews/`，以原图内容、版本和转换参数区分，丢弃后下次构建会自动生成。原图和预览图均不放入离线包。
+- 地点实拍与图鉴照片由 `hooks/place_media.py` 和 `scripts/images/place-previews.mjs` 在构建时处理。用 `npm ci` 安装的 sharp 直接读取原件，按 400、720、960 像素三档生成 WebP，最长高度 1600 像素。小图不放大，动态图跳过，预览大于原件时放弃该档。缓存放在 `.cache/place-previews/`，按原图内容、转换参数和库版本区分。不要把生成物提交到仓库。
+- 正文只替换带原件链接的照片，`srcset` 标明每个文件的实际宽度。校历、流程图、二维码、楼层图和附件保留原像素。图鉴保留 `data-photos` 中的原始顺序，弹窗只请求正在看的预览，原图仍可单独打开。离线包保留首页题图和地点列表缩略图，不批量下载两套相册。
+- `scripts/images/sections.mjs` 从原四宫格提取栏目配图。更换 `handbook.webp` 或 `student-life.webp` 时同时核对四个象限与页面标题的对应关系。`npm run verify:links` 检查响应式候选、延后加载的封面和相册清单，构建测试还会对照实际 WebP 尺寸。
 - **大图先压缩**。检查并转换超过 200 KB 的位图：
 
   ```powershell

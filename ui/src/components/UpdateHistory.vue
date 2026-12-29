@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
 }
 .ujn-pagination .updates-pages form { margin: 0; }
 .ujn-pagination .updates-pages :is(.el-button, input) {
-  min-height: 44px; margin: 0; border-radius: .55rem; background: var(--ujn-surface);
+  min-height: 44px; margin: 0; border-radius: var(--ujn-field); background: var(--ujn-surface);
   border-color: var(--ujn-border); padding-inline: .57rem; color: var(--ujn-action);
 }
 .ujn-pagination .updates-pages .el-button:disabled { color: var(--ujn-muted); cursor: default; }

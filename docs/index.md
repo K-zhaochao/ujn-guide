@@ -11,8 +11,10 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
   </a>
   <div class="ujn-home-scene" data-home-scene data-pagefind-ignore>
-    <a href="site-guide/main-campus/library/" class="edition-image">
-      <img class="ujn-home-campus" src="assets/images/campus-edition-library.webp" width="960" height="720" loading="lazy" alt="主校区图书馆">
+    <a href="site-guide/main-campus/library/" class="edition-image edition-fallback" aria-label="主校区图书馆">
+      <noscript><img class="ujn-home-campus" src="assets/images/campus-edition-library.webp"
+           srcset="assets/images/campus-edition-library-sm.webp 400w, assets/images/campus-edition-library-md.webp 720w, assets/images/campus-edition-library.webp 960w"
+           sizes="(max-width: 760px) calc(100vw - 34px), 680px" width="960" height="720" loading="lazy" decoding="async" alt="主校区图书馆"></noscript>
     </a>
   </div>
   <section class="ujn-home-agenda ujn-home-panel" aria-labelledby="ujn-agenda" data-home-agenda data-pagefind-ignore>

@@ -248,6 +248,66 @@ describe('猫猫相册弹窗', () => {
     expect(viewer.querySelector('.pet-viewer__link')).toBeNull();
   });
 
+  it('只请求当前预览，翻页同步原图入口，旧版卡片仍能打开', () => {
+    boot(deckHtml(2, 3), { mobile: true });
+    const cards = visibleCards();
+    cards[0].dataset.previews = 'small-1.webp|small-2.webp|photo-1-3.webp';
+    openFirstCard();
+    const viewer = document.getElementById('pet-viewer');
+    const image = viewer.querySelector('.pet-viewer__img');
+    const link = viewer.querySelector('.pet-viewer__original');
+    expect(image.getAttribute('src')).toBe('small-1.webp');
+    expect(link.hidden).toBe(false);
+    expect(link.href).toBe(new URL('photo-1-1.webp', document.baseURI).href);
+    expect(link.target).toBe('_blank');
+    viewer.querySelector('.pet-viewer__nav--next').click();
+    expect(image.getAttribute('src')).toBe('small-2.webp');
+    expect(link.href).toBe(new URL('photo-1-2.webp', document.baseURI).href);
+    viewer.querySelector('.pet-viewer__nav--next').click();
+    expect(image.getAttribute('src')).toBe('photo-1-3.webp');
+    expect(link.hidden).toBe(false);
+    expect(link.href).toBe(new URL('photo-1-3.webp', document.baseURI).href);
+    viewer.querySelector('.pet-viewer__close').click();
+    cards[1].querySelector('.pet-card__shot').click();
+    expect(image.getAttribute('src')).toBe('photo-2-1.webp');
+    expect(link.hidden).toBe(false);
+    expect(link.href).toBe(new URL('photo-2-1.webp', document.baseURI).href);
+  });
+
+  it('原图入口在大图和小图之间切换时保留键盘焦点，遇到站外地址退回关闭按钮', () => {
+    boot(deckHtml(1, 3));
+    const card = visibleCards()[0];
+    card.dataset.photos = 'a.webp|b.webp|https://example.org/c.webp';
+    card.dataset.previews = 'a-small.webp|b.webp|c-small.webp';
+    openFirstCard();
+    const link = document.querySelector('.pet-viewer__original');
+    const next = () => document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    link.focus();
+    next();
+    expect(document.activeElement).toBe(link);
+    expect(link.href).toBe(new URL('b.webp', document.baseURI).href);
+    expect(link.getAttribute('aria-label')).toContain('第 2 张');
+    next();
+    expect(link.hidden).toBe(true);
+    expect(link.hasAttribute('href')).toBe(false);
+    expect(link.hasAttribute('aria-label')).toBe(false);
+    expect(document.activeElement).toBe(document.querySelector('.pet-viewer__close'));
+  });
+
+  it('预览列表长度不匹配时不串图，也不生成站外原图链接', () => {
+    boot(deckHtml(1, 2));
+    const card = visibleCards()[0];
+    card.dataset.previews = 'wrong.webp';
+    openFirstCard();
+    const viewer = document.getElementById('pet-viewer');
+    expect(viewer.querySelector('img').getAttribute('src')).toBe('photo-1-1.webp');
+    viewer.querySelector('.pet-viewer__close').click();
+    card.dataset.photos = 'https://example.org/other.webp|photo-1-2.webp';
+    card.dataset.previews = 'safe.webp|photo-1-2.webp';
+    openFirstCard();
+    expect(viewer.querySelector('.pet-viewer__original').hasAttribute('href')).toBe(false);
+  });
+
   it('箭头、页码圆点与键盘方向键都能翻页，Esc 关闭并恢复隐藏', () => {
     boot(deckHtml(3, 3));
     openFirstCard();
@@ -335,7 +395,7 @@ describe('猫猫相册弹窗', () => {
     openFirstCard();
     const viewer = document.getElementById('pet-viewer');
     const panel = viewer.querySelector('.pet-viewer__panel');
-    const close = viewer.querySelector('.pet-viewer__close');
+    const first = viewer.querySelector('.pet-viewer__original');
     const lastDot = viewer.querySelectorAll('.pet-viewer__dot')[2];
     const tab = (shiftKey = false) => document.dispatchEvent(
       new window.KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }),
@@ -345,7 +405,7 @@ describe('猫猫相册弹窗', () => {
     lastDot.focus();
     expect(panel.contains(document.activeElement)).toBe(true);
     tab();
-    expect(document.activeElement).toBe(close);
+    expect(document.activeElement).toBe(first);
 
     // 开头 Shift+Tab → 末尾
     tab(true);
@@ -354,7 +414,7 @@ describe('猫猫相册弹窗', () => {
     // 焦点在弹窗外（模拟点击背景/浏览器地址栏后回来）→ 拉回第一个可聚焦元素
     document.body.focus();
     tab();
-    expect(document.activeElement).toBe(close);
+    expect(document.activeElement).toBe(first);
   });
 
   it('关闭后焦点回到打开它的卡牌按钮', () => {

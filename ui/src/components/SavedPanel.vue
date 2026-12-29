@@ -95,7 +95,7 @@ listen(props.dialog, 'ujn-open-bookmarks', reset);
   align-items: center;
   gap: .5rem;
   padding-left: .72rem;
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   color: var(--ujn-muted);
   background: var(--ujn-soft);
   margin-block: .4rem;

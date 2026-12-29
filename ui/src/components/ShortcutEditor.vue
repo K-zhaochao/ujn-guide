@@ -118,7 +118,7 @@ onMounted(open);
 .ujn-page .quick-editor .el-button + .el-button { margin-inline-start: 0; }
 .ujn-page .quick-editor .el-button { font-family: var(--ujn-ui-font); }
 .quick-editor .el-button.is-disabled { background: var(--ujn-page-bg); color: var(--ujn-muted); }
-.quick-editor .el-input__wrapper { background: var(--ujn-page-bg); border-radius: .55rem; }
+.quick-editor .el-input__wrapper { background: var(--ujn-page-bg); border-radius: var(--ujn-field); }
 .quick-editor .el-input input.el-input__inner { font-size: max(16px,.74rem); padding: 0; background: none; outline: none; }
 .quick-editor .el-input__wrapper:focus-within { box-shadow: 0 0 0 2px var(--ujn-action); }
 .quick-editor .el-input__inner::placeholder { color: var(--ujn-muted); }

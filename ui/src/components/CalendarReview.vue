@@ -121,7 +121,7 @@ async function more() {
   gap: .32rem;
   padding: .52rem;
   margin: 0 0 .44rem;
-  border-radius: .4rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-soft);
   text-align: center;
   font-size: .68rem;

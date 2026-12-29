@@ -13,6 +13,7 @@ const scenes = [
 ];
 const index = ref(0);
 const scene = computed(() => scenes[index.value]);
+const photo = computed(() => siteURL('assets/images/campus-edition-' + scene.value.photo));
 const failed = ref(false);
 function move(step) {
   failed.value = false;
@@ -34,8 +35,10 @@ function swipe(event) {
        :aria-label="'在地图上查看' + scene.name"
        @touchstart.passive="start = $event.touches.length === 1 ? $event.touches[0] : null"
        @touchend.passive="swipe" @touchcancel="start = null">
-      <img v-if="!failed" :key="scene.photo" class="ujn-home-campus" :src="siteURL('assets/images/campus-edition-' + scene.photo + '.webp')"
-           width="960" height="720" :alt="scene.name" @error="failed = true">
+      <img v-if="!failed" :key="scene.photo" class="ujn-home-campus"
+           sizes="(max-width: 760px) calc(100vw - 34px), 680px"
+           :srcset="photo + '-sm.webp 400w, ' + photo + '-md.webp 720w, ' + photo + '.webp 960w'"
+           :src="photo + '.webp'" width="960" height="720" decoding="async" :alt="scene.name" @error="failed = true">
       <span v-else>查看{{ scene.name }}地图 <SiteIcon name="chevron" /></span>
     </a>
     <div class="edition-line">

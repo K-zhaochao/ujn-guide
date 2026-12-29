@@ -14,7 +14,7 @@
   gap: .34rem;
   min-height: 44px;
   padding: .43rem .7rem;
-  border-radius: .64rem;
+  border-radius: var(--ujn-edge);
   background: var(--ujn-soft);
   color: var(--ujn-action);
   font: 610 .74rem/1.5 var(--ujn-ui-font);
@@ -95,7 +95,7 @@
   font: 400 16px/1.5 var(--ujn-ui-font);
   color: var(--ujn-ink);
   border: 1px solid color-mix(in srgb, var(--ujn-muted) 65%, transparent);
-  border-radius: .56rem;
+  border-radius: var(--ujn-field);
   background-color: var(--ujn-surface);
   color-scheme: var(--ujn-scheme);
 }
@@ -112,14 +112,14 @@
   gap: .65rem;
   padding: .55rem;
   background: var(--ujn-soft);
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
   color: var(--ujn-muted);
   font-size: .68rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.grade-pick button { background: var(--ujn-surface); border-radius: .55rem; padding-inline: .75rem; flex: none; }
-.grade-dialog button.grade-primary { border-radius: .62rem; background: var(--ujn-brand); color: white; padding: .48rem 1rem; }
+.grade-pick button { background: var(--ujn-surface); border-radius: var(--ujn-field); padding-inline: .75rem; flex: none; }
+.grade-dialog button.grade-primary { border-radius: var(--ujn-edge); background: var(--ujn-selected); color: var(--ujn-on-selected); padding: .48rem 1rem; }
 .grade-dialog button:enabled:hover { text-decoration: underline; text-underline-offset: .2rem; }
 .grade-dialog button:disabled { cursor: default; background: var(--ujn-page-bg); color: var(--ujn-muted); }
 .grade-dialog [role=alert], .grade-dialog .grade-warning p, .grade-dialog .grade-course .grade-note { color: var(--grade-warn); }
@@ -128,7 +128,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: .7rem .2rem;
   margin-block: .6rem .24rem;
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
   background: var(--ujn-soft);
   font-size: .68rem;
   text-align: center;
@@ -153,14 +153,14 @@
   margin-block: 0 .55rem;
   overflow-wrap: anywhere;
 }
-.grade-bar span:nth-child(2), .grade-bar i { display: block; height: .45rem; border-radius: .5rem; background: var(--ujn-soft); }
-.grade-bar i { background: var(--ujn-brand); }
+.grade-bar span:nth-child(2), .grade-bar i { display: block; height: .45rem; border-radius: var(--ujn-field); background: var(--ujn-soft); }
+.grade-bar i { background: var(--ujn-selected); }
 .grade-bar b { text-align: right; }
-.grade-dialog input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--ujn-brand); flex: none; }
+.grade-dialog input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--ujn-selected); flex: none; }
 .grade-warning {
   margin-top: .25rem;
   padding: .5rem .72rem;
-  border-radius: .62rem;
+  border-radius: var(--ujn-edge);
   background: color-mix(in srgb, #ffa026 11%, transparent);
 }
 .grade-apply label {
@@ -174,7 +174,7 @@
 .grade-apply:has(label:not([hidden])) { padding-top: .16rem; gap: .06rem; }
 .grade-dialog:has(.grade-apply label:not([hidden])) { scroll-padding-block-end: 6.6rem; }
 .grade-filters { padding-block: .25rem; }
-.grade-filters button { border-radius: .5rem; padding-inline: .5rem; font-size: .7rem; }
+.grade-filters button { border-radius: var(--ujn-field); padding-inline: .5rem; font-size: .7rem; }
 .grade-filters button[aria-pressed=true] { background: var(--ujn-soft); box-shadow: inset 0 0 0 1px var(--ujn-action); }
 .grade-dialog [data-grade-visible]:not(:empty) { margin-top: .4rem; }
 .grade-rows { padding: .25rem 1.14rem .45rem; }

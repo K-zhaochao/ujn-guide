@@ -11,7 +11,7 @@
 .ujn-targets :is(button, input[type=range]):focus-visible {
   outline: 2px solid var(--ujn-action);
   outline-offset: 1px;
-  border-radius: .4rem;
+  border-radius: var(--ujn-field);
 }
 .target-layout {
   display: grid;
@@ -21,7 +21,7 @@
   color: var(--ujn-ink);
 }
 .target-inputs, .target-output {
-  border-radius: .9rem;
+  border-radius: var(--ujn-edge);
   border: 1px solid var(--ujn-border);
   background: var(--ujn-surface);
   padding: .8rem 1.1rem 1rem;
@@ -49,7 +49,7 @@
   align-items: center;
   background: var(--ujn-page-bg);
   border: 1px solid var(--ujn-border);
-  border-radius: .55rem;
+  border-radius: var(--ujn-field);
   padding: 0 .6rem;
   color: var(--ujn-muted);
   font-size: .7rem;

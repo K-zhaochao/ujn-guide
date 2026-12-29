@@ -35,17 +35,17 @@ function reset() {
 </template>
 
 <style>
-.room-controls[data-campus-component] .room-floors { border-radius: .56rem; padding: .16rem; }
+.room-controls[data-campus-component] .room-floors { border-radius: var(--ujn-edge); padding: .16rem; }
 .room-controls[data-campus-component] .room-floors .el-button {
   border: none;
-  border-radius: .44rem;
+  border-radius: var(--ujn-field);
   padding: 0;
   color: var(--ujn-muted);
   font-size: .71rem;
   font-weight: 570;
   min-height: 44px;
 }
-.room-controls .room-floors .el-button.is-text[aria-pressed=true] { color: #fff; background: var(--ujn-brand); }
+.room-controls .room-floors .el-button.is-text[aria-pressed=true] { color: var(--ujn-on-selected); background: var(--ujn-selected); }
 .room-suggestions {
   display: flex;
   gap: .28rem;
@@ -68,6 +68,6 @@ function reset() {
   .room-controls[data-campus-component] { gap: .45rem; }
   .room-controls[data-campus-component] :is(form,.room-floors) { flex-basis: 100%; }
   .room-controls[data-campus-component] .room-floors .el-button { font-size: .68rem; }
-  .room-controls[data-campus-component] + .room-board { margin-top: .55rem; border-radius: .6rem; }
+  .room-controls[data-campus-component] + .room-board { margin-top: .55rem; border-radius: var(--ujn-edge); }
 }
 </style>

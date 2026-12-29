@@ -57,7 +57,7 @@ defineProps({ state: Object });
   align-items: center;
   gap: .28rem;
   color: var(--ujn-action);
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-soft);
   padding: .22rem .5rem;
   font: 550 .66rem/1.55 var(--ujn-ui-font);

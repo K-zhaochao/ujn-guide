@@ -143,6 +143,7 @@ class PageLayoutTests(unittest.TestCase):
         scene = LexborHTMLParser(home)
         picture = scene.css_first('[data-home-scene] .edition-image')
         self.assertEqual(picture.attrs['href'], 'site-guide/main-campus/library/')
+        self.assertIsNotNone(picture.css_first('noscript img[srcset][sizes]'))
         self.assertEqual(picture.css_first('img').attrs['loading'], 'lazy')
         self.assertEqual(picture.css_first('img').attrs['alt'], '主校区图书馆')
         self.assertTrue(picture.css_first('img').attrs['src'].endswith('campus-edition-library.webp'))
@@ -210,7 +211,7 @@ class PageLayoutTests(unittest.TestCase):
     def test_internal_pages_share_a_panel_but_mobile_stays_edge_to_edge(self):
         css = (ROOT / 'docs/assets/stylesheets/experience.css').read_text(encoding='utf-8')
         self.assertIn('.md-content__inner:has(.ujn-page:not(.ujn-page--home))', css)
-        self.assertIn('border-radius: .65rem; background: var(--ujn-surface)', css)
+        self.assertIn('border-radius: var(--ujn-edge); background: var(--ujn-surface)', css)
         self.assertIn('padding: .16rem 0 .5rem; border: 0; border-radius: 0; background: transparent;', css)
         self.assertNotIn('transition: width', css)
         self.assertNotIn('transition: max-width', css)

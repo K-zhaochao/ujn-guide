@@ -266,7 +266,7 @@ onUnmounted(() => {
   gap: .35rem;
 }
 .school-tools, .school-detail-heading, .school-switch { justify-content: space-between; }
-.school-view .school-modes { padding: .15rem; gap: .1rem; border-radius: .62rem; background: var(--ujn-page-bg); }
+.school-view .school-modes { padding: .15rem; gap: .1rem; border-radius: var(--ujn-edge); background: var(--ujn-page-bg); }
 .school-view .school-modes button.el-button {
   min-height: 38px;
   height: auto;
@@ -320,7 +320,7 @@ onUnmounted(() => {
   align-content: center;
   justify-items: center;
   gap: .1rem;
-  border-radius: .57rem;
+  border-radius: var(--ujn-field);
   padding: .25rem 0 .15rem;
   min-height: 52px;
   font-weight: 550;
@@ -330,14 +330,14 @@ onUnmounted(() => {
 }
 .ujn-term .school-dates .date-cell.is-exam { background: var(--school-tint); color: var(--school-exam); }
 .school-dates .date-cell.is-today { box-shadow: inset 0 0 0 1.5px var(--ujn-action); }
-.ujn-term .school-dates .date-cell[aria-pressed=true] { background: var(--ujn-brand); color: #fff; box-shadow: none; }
-.ujn-term .school-dates .date-cell[aria-pressed=true]:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.ujn-term .school-dates .date-cell[aria-pressed=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); box-shadow: none; }
+.ujn-term .school-dates .date-cell[aria-pressed=true]:focus-visible { outline-color: currentColor; outline-offset: -4px; }
 .ujn-term .school-dates .date-cell time {
   display: block; width: auto; height: auto; color: inherit; background: none;
   font: inherit; line-height: 1.55;
 }
 .school-view .school-dots { display: flex; gap: 3px; height: 5px; justify-content: center; }
-.school-dates .date-cell[aria-pressed=true] i { background: white; }
+.school-dates .date-cell[aria-pressed=true] i { background: currentColor; }
 .school-view :is(.date-school, .date-saved, .date-exam) { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: none; }
 .school-view .date-school { background: var(--ujn-teal); }
 .school-view .date-saved { background: var(--ujn-action); }
@@ -345,7 +345,7 @@ onUnmounted(() => {
 .school-view .school-legend { flex-wrap: wrap; font-size: .65rem; color: var(--ujn-muted); gap: .05rem .8rem; margin: .16rem 0; }
 .school-view .school-legend:empty { min-height: .38rem; }
 .school-legend > span { display: flex; align-items: center; gap: .28rem; min-height: 35px; }
-.school-view .school-day { padding: .27rem .88rem; background: var(--ujn-page-bg); border-radius: .68rem; }
+.school-view .school-day { padding: .27rem .88rem; background: var(--ujn-page-bg); border-radius: var(--ujn-edge); }
 .school-detail-heading strong { color: var(--ujn-head); font-size: .8rem; }
 .school-detail-heading a, .school-add a { font-size: .69rem; }
 .school-event { padding: 0 0 .32rem; color: var(--ujn-ink); font-size: .7rem; flex-wrap: wrap; }

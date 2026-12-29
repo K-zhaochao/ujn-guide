@@ -197,7 +197,15 @@ class StaticContentTests(unittest.TestCase):
         for ending in [".pf_index", ".pf_filter", ".pf_meta", ".pf_fragment", ".pagefind"]:
             self.assertTrue(any(p.endswith(ending) for p in paths))
         self.assertNotIn("campus-sw.js", paths)
-        self.assertFalse(any(path.startswith("assets/place-previews/") for path in paths))
+        self.assertFalse(any(path.startswith(("assets/place-previews/", "assets/pet-previews/")) for path in paths))
+        self.assertIn("assets/images/app-ujn-128.webp", paths)
+        self.assertIn("assets/images/library-dusk-sm.webp", paths)
+        for unused in ("app-192.png", "app-512.png", "library-dusk.webp"):
+            self.assertTrue((site / "assets/images" / unused).is_file())
+            self.assertNotIn("assets/images/" + unused, paths)
+        for pattern in ("assets/images/sections/*.webp", "assets/images/campus-edition-*.webp", "assets/images/校历/*.webp"):
+            covers = {p.relative_to(site).as_posix() for p in site.glob(pattern)}
+            self.assertTrue(covers and covers.issubset(paths))
         thumbs = {p.relative_to(site).as_posix() for p in (site / "assets/place-thumbs").glob("*.webp")}
         self.assertTrue(thumbs)
         self.assertEqual({p for p in paths if p.startswith("assets/place-thumbs/")}, thumbs)

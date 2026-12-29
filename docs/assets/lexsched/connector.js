@@ -19,6 +19,11 @@
     channel?.close();
     channel = null;
   }
+  function applyColors(colors) {
+    for (const name of ['ink', 'bg', 'brand', 'onBrand', 'line', 'radius', 'mode']) {
+      if (typeof colors?.[name] === 'string') document.body.style.setProperty('--' + name, colors[name]);
+    }
+  }
   window.addEventListener('pagehide', close);
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== new URL(location.href).origin || channel || !event.ports[0]) return;
@@ -26,10 +31,11 @@
     if (!/^20\d\d$/.test(xnm) || !['3', '12'].includes(xqm)) return;
     semester = new URLSearchParams({ xnm, xqm });
     channel = event.ports[0];
-    channel.onmessage = message => { if (message.data === 'cancel') close(); };
-    for (const name of ['ink', 'bg', 'brand', 'line', 'radius']) {
-      document.body.style.setProperty('--' + name, colors[name]);
-    }
+    channel.onmessage = message => {
+      if (message.data === 'cancel') close();
+      else applyColors(message.data?.colors);
+    };
+    applyColors(colors);
     document.body.hidden = false;
     const measure = () => channel?.postMessage({ height: document.body.offsetHeight });
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);

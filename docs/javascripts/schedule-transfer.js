@@ -1,5 +1,5 @@
 /* 课程表格与校园通备份都只在浏览器内读取。预览阶段不改动日程。 */
-import { lexCourses, lexTerm, loginFrame } from './lexsched.js?v=20261229-2';
+import { lexCourses, lexTerm, loginFrame } from './lexsched.js?v=20261229-3';
 import { cells } from './course-text.js?v=20261226-5';
 import { element } from './personal.js?v=20261226-1';
 import {

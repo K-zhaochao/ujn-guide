@@ -42,11 +42,12 @@ body,
 .ujn-page[data-read-kai] > :is(p, ol, ul, blockquote, .admonition, details:not(.ujn-mobile-toc)),
 .ujn-page[data-read-kai] table:not([class]) { font-family: "UJN WenKai", var(--md-text-font-family); }
 
-/* ===== 设计令牌 =====
-   取值与重构前逐字一致（例如 --ujn-radius-xs 就是原来的 4px），
-   新组件请优先复用这些令牌，别再写裸数值；改一次就能全站生效。 */
+/* 兼容未加载增强样式时的原生控件。Vue 和正文共享面板、输入框和弹窗圆角。 */
 :root {
-  /* 圆角 */
+  --ujn-edge: 13px;
+  --ujn-field: 10px;
+  --ujn-panel: var(--md-code-bg-color);
+  --ujn-title-font: var(--md-text-font-family);
   --ujn-radius-xs: 4px;
   --ujn-radius-sm: 6px;
   --ujn-radius-md: 8px;
@@ -108,12 +109,8 @@ body,
 }
 
 .ujn-pill.is-active {
-  background: var(--ujn-accent);
-  color: #fff;
-}
-
-[data-md-color-scheme="slate"] .ujn-pill.is-active {
-  color: #0b1220;
+  background: var(--ujn-selected);
+  color: var(--ujn-on-selected);
 }
 
 /* ===== 窄屏「本页目录」 =====
@@ -308,7 +305,14 @@ html[data-announce="hidden"] .md-banner {
    需要时再按实际结构写。 */
 
 /* 页脚的站点链接由模板直接渲染，深层页面也能在无脚本时访问。 */
-.md-footer { --md-footer-bg-color: #162a47; --md-footer-bg-color--dark: #11213a; }
+.md-footer {
+  --md-footer-bg-color: color-mix(in srgb, var(--ujn-brand) 33%, #0d141b);
+  --md-footer-bg-color--dark: var(--md-footer-bg-color);
+  --signature: #c3dcff;
+}
+[data-ujn-theme=journal] .md-footer { --md-footer-bg-color: var(--ujn-journal-ink); --signature: #e4cba6; }
+[data-ujn-theme=sign] .md-footer { --md-footer-bg-color: var(--ujn-black); --signature: var(--ujn-road); }
+[data-ujn-theme=clock] .md-footer { --md-footer-bg-color: #131916; --signature: #bcf570; }
 .md-footer-meta__inner { align-items: center; justify-content: space-between; gap: .35rem 1rem; padding-block: .7rem; }
 @media (max-width: 880px) {
   .md-footer-meta__inner { flex-direction: column; }
@@ -321,8 +325,18 @@ html[data-announce="hidden"] .md-banner {
   gap: 0 1.15rem;
   font: 500 .7rem/1.5 var(--ujn-ui-font);
 }
-.md-footer .ujn-footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #e0e5fa; }
+.md-footer .ujn-footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #e6eae7; }
 .md-footer .ujn-footer-links a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; }
+@media (max-width: 560px) {
+  .md-footer .ujn-footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 24rem);
+    gap: 0;
+  }
+  body:has([data-open-settings]) .md-footer .ujn-footer-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .md-footer .ujn-footer-links a { justify-content: center; }
+}
 
 /* 签名用的装饰字体：只用于一行英文，42 KB 自托管（见 assets/fonts/NOTICE.txt）。
    不引第三方 CDN；取不到时回落到系统里的手写体/衬线体。 */
@@ -341,11 +355,7 @@ html[data-announce="hidden"] .md-banner {
   font-size: 1.35rem;
   line-height: 1.3;
   letter-spacing: .03em;
-  background: linear-gradient(96deg, #9fb0ff 0%, #d3a6ff 48%, #8fd0ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: var(--signature);
 }
 
 /* ===== 首页入口卡片（跳蚤市场 / 赞助）：卡片里的按钮与文字对齐 ===== */
@@ -360,22 +370,22 @@ html[data-announce="hidden"] .md-banner {
 .flea-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; padding: 1rem 1rem .7rem; flex-shrink: 0; }
 .flea-header h2 { font-size: .95rem; font-weight: 700; line-height: 1.6; margin: 0; color: var(--md-default-fg-color); }
 .flea-header p { font-size: .62rem; line-height: 1.7; margin: .25rem 0 0; color: var(--md-default-fg-color--light); }
-.flea-close { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin: -.15rem -.2rem 0 0; padding: 0; border: 1px solid var(--md-default-fg-color--lightest); border-radius: .6rem; background: transparent; color: var(--md-default-fg-color); font: 400 1.3rem/1 var(--md-text-font-family); cursor: pointer; }
-.flea-tabs { display: flex; flex-shrink: 0; gap: .2rem; margin: 0 1rem .65rem; padding: .2rem; border: 1px solid var(--md-default-fg-color--lightest); border-radius: .65rem; background: var(--md-default-fg-color--transparent); }
-.flea-tabs button { flex: 1; min-height: 44px; padding: .35rem .3rem; border: 0; border-radius: .45rem; background: transparent; color: var(--md-default-fg-color); font: 600 .68rem/1.5 var(--md-text-font-family); cursor: pointer; }
-.flea-tabs button[aria-selected="true"] { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); box-shadow: var(--ujn-shadow-soft); }
+.flea-close { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin: -.15rem -.2rem 0 0; padding: 0; border: 1px solid var(--md-default-fg-color--lightest); border-radius: var(--ujn-edge); background: transparent; color: var(--md-default-fg-color); font: 400 1.3rem/1 var(--md-text-font-family); cursor: pointer; }
+.flea-tabs { display: flex; flex-shrink: 0; gap: .2rem; margin: 0 1rem .65rem; padding: .2rem; border: 1px solid var(--md-default-fg-color--lightest); border-radius: var(--ujn-edge); background: var(--md-default-fg-color--transparent); }
+.flea-tabs button { flex: 1; min-height: 44px; padding: .35rem .3rem; border: 0; border-radius: var(--ujn-field); background: transparent; color: var(--md-default-fg-color); font: 600 .68rem/1.5 var(--md-text-font-family); cursor: pointer; }
+.flea-tabs button[aria-selected="true"] { background: var(--ujn-selected); color: var(--ujn-on-selected); box-shadow: var(--ujn-shadow-soft); }
 .flea-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .1rem 1rem .7rem; -webkit-overflow-scrolling: touch; }
 .flea-panel { text-align: center; }
 .flea-panel[hidden] { display: none; }
 .flea-qr-frame { display: flex; justify-content: center; }
-.flea-qr-frame img { display: block; max-width: 100%; width: auto; height: auto; max-height: 300px; max-height: min(42dvh, 300px); border-radius: .65rem; object-fit: contain; -webkit-touch-callout: default; touch-action: auto; }
+.flea-qr-frame img { display: block; max-width: 100%; width: auto; height: auto; max-height: 300px; max-height: min(42dvh, 300px); border-radius: var(--ujn-edge); object-fit: contain; -webkit-touch-callout: default; touch-action: auto; }
 .flea-caption { margin: .65rem 0 .2rem; font-size: .62rem; line-height: 1.8; color: var(--md-default-fg-color--light); }
-.flea-join { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: .6rem; padding: .4rem .8rem; border-radius: .5rem; background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); font-size: .7rem; text-decoration: none; }
+.flea-join { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: .6rem; padding: .4rem .8rem; border-radius: var(--ujn-field); background: var(--ujn-selected); color: var(--ujn-on-selected); font-size: .7rem; text-decoration: none; }
 .flea-tip { flex-shrink: 0; margin: 0; padding: .65rem 1rem; border-top: 1px solid var(--md-default-fg-color--lightest); font-size: .6rem; line-height: 1.7; color: var(--md-default-fg-color--light); text-align: center; }
 .flea-card :is(button, a):focus-visible, .flea-panel:focus-visible { outline: 2px solid var(--md-typeset-a-color); outline-offset: 2px; }
 @media (max-width: 600px) {
   .flea-overlay { align-items: flex-end; padding-top: max(1rem, env(safe-area-inset-top)); box-sizing: border-box; }
-  .flea-card { width: 100%; max-width: 100%; max-height: calc(100vh - 1rem); max-height: calc(100dvh - max(1rem, env(safe-area-inset-top))); border-radius: 1rem 1rem 0 0; border-bottom: 0; }
+  .flea-card { width: 100%; max-width: 100%; max-height: calc(100vh - 1rem); max-height: calc(100dvh - max(1rem, env(safe-area-inset-top))); border-radius: var(--ujn-radius-lg) var(--ujn-radius-lg) 0 0; border-bottom: 0; }
   .flea-header { padding-top: .9rem; }
   .flea-tip { padding-bottom: calc(.65rem + env(safe-area-inset-bottom)); }
 }

@@ -40,7 +40,7 @@
 .map-layer[data-plan=main] { background-image: url("../images/map-main.svg?v=20261226-1"); }
 .map-layer[data-plan=shungeng] { background-image: url("../images/map-shungeng.svg?v=20261226-1"); }
 .ujn-map .map-spot {
-  --spot: #225eb5;
+  --spot: var(--map-pin, #225eb5);
   position: absolute;
   display: inline-flex;
   gap: 4px;

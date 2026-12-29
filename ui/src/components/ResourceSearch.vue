@@ -63,7 +63,7 @@ defineExpose({ focus });
 .ujn-page .resource-types .el-button.is-text {
   padding: .2rem .55rem;
   height: 44px;
-  border-radius: .45rem;
+  border-radius: var(--ujn-field);
   font: 540 .7rem/1.5 var(--ujn-ui-font);
   color: var(--ujn-ink);
   background: var(--ujn-page-bg);

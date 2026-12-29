@@ -59,6 +59,18 @@
           document.body.dataset.mdColorScheme = dark ? 'slate' : 'default';
         } catch (_) { /* 无持久存储时仍能使用当前页面 */ }
       })();
+      {% if journal_cover %}
+      // 由浏览器选择校刊首图。隐藏 img 仍可能触发下载，其余主题不创建预加载。
+      if (document.documentElement.dataset.ujnTheme === 'journal') {
+        const cover = document.createElement('link');
+        cover.dataset.journalCover = '';
+        cover.rel = 'preload';
+        cover.as = 'image';
+        cover.imageSizes = {{ journal_cover.sizes | tojson }};
+        cover.imageSrcset = {{ journal_cover.srcset | tojson }};
+        document.head.append(cover);
+      }
+      {% endif %}
     </script>
     {% include "partials/search.html" %}
   </div>

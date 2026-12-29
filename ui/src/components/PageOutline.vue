@@ -153,7 +153,7 @@ onBeforeUnmount(() => sheet.value?.close());
   width: min(100%, 31rem);
   max-height: 80dvh;
   margin: auto auto 0;
-  border-radius: .95rem .95rem 0 0;
+  border-radius: var(--ujn-radius-lg) var(--ujn-radius-lg) 0 0;
   font-family: var(--ujn-ui-font);
   overscroll-behavior: contain;
 }
@@ -179,7 +179,7 @@ onBeforeUnmount(() => sheet.value?.close());
   overflow-wrap: anywhere;
 }
 .outline-content nav a.child { padding-left: 1.4rem; font-size: .73rem; color: var(--ujn-muted); font-weight: 450; }
-.outline-content nav a[aria-current] { background: var(--ujn-soft); border-radius: .4rem; color: var(--ujn-action); }
+.outline-content nav a[aria-current] { background: var(--ujn-soft); border-radius: var(--ujn-field); color: var(--ujn-action); }
 .outline-content nav svg { width: .8rem; height: .8rem; color: var(--ujn-muted); }
 .outline-content nav small { opacity: 1; flex: none; font-size: .65rem; }
 .outline-empty { text-align: center; padding: 1rem 1rem 2rem; }

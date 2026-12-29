@@ -161,8 +161,8 @@ function focusFirst() { results.value?.querySelector('a')?.focus(); }
 .ujn-page .ujn-program-first .el-button { flex: none; }
 .ujn-page [data-program-compare] .ujn-program-table th .el-button { display: flex; margin-inline: auto; }
 @media (max-width: 600px) {
-  .ujn-page [data-program-compare] { background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: .6rem; }
-  .ujn-page [data-program-results] { background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: .6rem; padding-inline: .62rem; }
+  .ujn-page [data-program-compare] { background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); }
+  .ujn-page [data-program-results] { background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); padding-inline: .62rem; }
   .ujn-page .ujn-program-result:last-child { border-bottom: 0; }
 }
 </style>

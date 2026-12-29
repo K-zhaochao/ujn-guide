@@ -172,7 +172,7 @@ onMounted(reveal);
 .club-finder .club-campus {
   grid-template-columns: repeat(3,minmax(0,1fr));
   padding: .18rem;
-  border-radius: .66rem;
+  border-radius: var(--ujn-edge);
   background: color-mix(in srgb,var(--ujn-muted) 9%,transparent);
 }
 .club-finder .club-groups { grid-template-columns: repeat(6,minmax(0,1fr)); }
@@ -189,7 +189,7 @@ onMounted(reveal);
 .club-summary .ujn-icon { width: .9rem; height: .9rem; margin-right: .3rem; }
 .club-finder [aria-pressed="true"] .ujn-icon { fill: currentColor; }
 .club-intro { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem;
-  padding: .5rem .75rem; min-height: 48px; border-radius: .6rem; background: var(--ujn-soft); font-weight: 600; }
+  padding: .5rem .75rem; min-height: 48px; border-radius: var(--ujn-edge); background: var(--ujn-soft); font-weight: 600; }
 .club-intro span { color: var(--ujn-muted); font-size: .68rem; }
 .ujn-page .club-finder ul.club-matches {
   display: grid;
@@ -206,7 +206,7 @@ onMounted(reveal);
   gap: .6rem;
   margin: 0;
   padding: .7rem .4rem .62rem .78rem;
-  border-radius: .68rem;
+  border-radius: var(--ujn-edge);
   border: 1px solid var(--ujn-border);
   background: var(--ujn-surface);
   scroll-margin: 5rem 0;
@@ -215,7 +215,7 @@ onMounted(reveal);
 .club-matches .el-icon[data-kind] {
   width: 1.95rem;
   height: 1.95rem;
-  border-radius: .62rem;
+  border-radius: var(--ujn-edge);
   font-size: 1.05rem;
   color: var(--ujn-action);
   background: var(--ujn-soft);
@@ -239,7 +239,7 @@ onMounted(reveal);
 .club-finder .club-bookmark[aria-pressed=true] { color: var(--ujn-action); }
 .club-actions { margin-top: .85rem; justify-content: center; }
 .club-actions .el-icon { margin-left: .35rem; }
-.club-empty { padding: .7rem .38rem 1rem; border: 1px dashed var(--ujn-border); border-radius: .65rem; text-align: center; }
+.club-empty { padding: .7rem .38rem 1rem; border: 1px dashed var(--ujn-border); border-radius: var(--ujn-edge); text-align: center; }
 .ujn-page .club-empty p { margin: .25rem auto .7rem; }
 @container (max-width: 36rem) {
   .ujn-page .club-finder ul.club-matches { grid-template-columns: minmax(0,1fr); }

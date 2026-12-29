@@ -121,7 +121,7 @@ async function more() {
   color: var(--ujn-ink);
   background-color: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .48rem;
+  border-radius: var(--ujn-field);
 }
 .ujn-library .course-selectors .el-button {
   min-height: 44px; padding-inline: .4rem; background: transparent; color: var(--ujn-action);

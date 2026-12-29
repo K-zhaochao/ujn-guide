@@ -4,8 +4,9 @@ import { ElButton, ElIcon } from 'element-plus';
 import { ArrowRight, Check, Delete, Download, Refresh, Cellphone } from '@element-plus/icons-vue';
 import { listen } from '../runtime.js';
 
-const { host, manager, app, logo, title, manual, format } = defineProps({
-  host: HTMLElement, manager: Object, app: Object, logo: String, title: String, manual: String, format: Function,
+const { host, manager, app, logo, logoWebp, title, manual, format } = defineProps({
+  host: HTMLElement, manager: Object, app: Object, logo: String, logoWebp: String,
+  title: String, manual: String, format: Function,
 });
 const state = shallowRef({ phase: 'idle', status: '正在检查离线资料…' });
 const info = computed(() => state.value.info);
@@ -92,7 +93,10 @@ onUnmounted(() => stop?.());
 <template>
   <div class="pack-panel">
     <div class="offline-intro">
-      <img class="ujn-app-icon" :src="logo" width="62" height="62" alt="">
+      <picture>
+        <source v-if="logoWebp" type="image/webp" :srcset="logoWebp">
+        <img class="ujn-app-icon" :src="logo" width="62" height="62" alt="">
+      </picture>
       <div>
         <strong>{{ title }}</strong>
         <span class="pack-badge" :class="{ 'is-saved': state.canDelete }">

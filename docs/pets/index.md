@@ -16,7 +16,7 @@ hide:
 
 </div>
 
-点击照片翻看相册，点击名字查看猫咪档案。
+<span class="pet-instructions">点击照片翻看相册，<wbr>点击名字查看猫咪档案。</span>
 
 <!-- 按名字找猫：筛选逻辑在 gallery.js（筛选结果同样分页，封面按当前页加载）。
      注意写的是「名字」而不是「相关信息」——卡牌上只有名字可以筛，
@@ -34,29 +34,41 @@ hide:
 .md-typeset .ujn-page .pet-title h1 { font-size: clamp(1.1rem, 5.8vw, 1.42rem); color: var(--ujn-head); font-weight: 700; }
 .md-typeset .ujn-page .pet-title .md-button {
   display: inline-flex; align-items: center; min-height: 44px; font-size: .68rem; padding: .3rem .53rem;
-  color: var(--ujn-action); background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: .5rem;
+  color: var(--ujn-action); background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: var(--ujn-field);
 }
 .md-typeset .pet-title + p { margin: .38rem 0 .65rem; color: var(--ujn-muted); font-size: .72rem; text-wrap: balance; }
+.pet-instructions { word-break: keep-all; }
 .pet-title .ujn-ornament { display: none; }
 #pet-viewer .pet-viewer__panel {
-  --pet-hairline: #354358;
-  --pet-muted: #b3c5df;
-  --pet-accent: #91c4ff;
-  --md-default-fg-color: #f5f8ff;
-  --md-default-bg-color: #131d2e;
-  --md-code-bg-color: #080f1c;
-  color: var(--md-default-fg-color);
+  --pet-hairline: var(--ujn-border);
+  --pet-muted: var(--ujn-muted);
+  --pet-accent: var(--ujn-action);
+  color: var(--ujn-head);
 }
-#pet-viewer .pet-viewer__panel button:focus-visible { outline: 2px solid #97caff; outline-offset: 1px; }
-#pet-viewer .pet-viewer__retry { color: var(--pet-accent); min-height: 48px; padding-inline: .6rem; cursor: pointer; }
-#pet-viewer .pet-viewer__panel :is(button, img)[hidden] { display: none; }
+#pet-viewer .pet-viewer__panel :is(button, a):focus-visible { outline: 2px solid var(--pet-accent); outline-offset: -3px; }
+#pet-viewer .pet-viewer__panel .pet-viewer__nav:focus-visible { outline-color: white; }
+#pet-viewer .pet-viewer__original {
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  font: 600 .7rem/1.4 var(--ujn-ui-font);
+  color: var(--pet-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  border-radius: var(--ujn-field);
+}
+#pet-viewer .pet-viewer__retry { color: var(--ujn-head); background: var(--ujn-surface); border-radius: var(--ujn-field); min-height: 48px; padding-inline: .6rem; cursor: pointer; }
+#pet-viewer .pet-viewer__panel :is(button, img, a)[hidden] { display: none; }
 #pet-viewer .pet-viewer__panel .pet-viewer__dots {
   flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; padding-bottom: calc(.54rem + env(safe-area-inset-bottom));
 }
 #pet-viewer .pet-viewer__panel .pet-viewer__dot {
-  flex: none; min-width: 40px; height: 42px; border-radius: .45rem; font-size: .76rem;
+  flex: none; min-width: 44px; height: 44px; border-radius: var(--ujn-field); font-size: .76rem;
 }
-#pet-viewer .pet-viewer__panel .pet-viewer__dot.is-active { background: var(--ujn-brand); color: white; }
+#pet-viewer .pet-viewer__panel .pet-viewer__dot.is-active { background: var(--ujn-selected); color: var(--ujn-on-selected); outline-color: var(--ujn-on-selected); }
 #pet-viewer .pet-viewer__panel :is(.pet-viewer__nav, .pet-viewer__close) { min-width: 44px; min-height: 44px; }
 #pet-viewer .pet-viewer__panel .pet-viewer__bar { padding-top: calc(.45rem + env(safe-area-inset-top)); }
 .pet-viewer-open .ujn-dock { visibility: hidden; }
@@ -108,7 +120,7 @@ hide:
 #pet-deck,
 #pet-pager,
 #pet-viewer {
-  --pet-accent: var(--md-primary-fg-color);
+  --pet-accent: var(--ujn-action);
   --pet-hairline: var(--md-default-fg-color--lightest);
   --pet-muted: var(--md-default-fg-color--light);
 }
@@ -127,16 +139,14 @@ hide:
   overflow: hidden;
   background: var(--md-default-bg-color);
   border: 1px solid var(--pet-hairline);
-  border-radius: .7rem;
-  box-shadow: 0 .1rem .35rem rgba(0, 0, 0, .08);
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  border-radius: var(--ujn-edge);
+  box-shadow: var(--ujn-card-shadow);
+  transition: border-color .16s ease;
 }
 
 #pet-deck .pet-card:hover,
 #pet-deck .pet-card:focus-within {
-  transform: translateY(-.2rem);
   border-color: var(--pet-accent);
-  box-shadow: 0 .6rem 1.4rem rgba(0, 0, 0, .18);
 }
 
 #pet-deck .pet-card.is-hidden {
@@ -158,7 +168,7 @@ hide:
   aspect-ratio: 3 / 4;
   overflow: hidden;
   cursor: zoom-in;
-  background: linear-gradient(135deg, rgba(63, 81, 181, .18), rgba(63, 81, 181, .06));
+  background: var(--ujn-soft);
 }
 
 #pet-deck .pet-card__shot img {
@@ -186,7 +196,7 @@ hide:
   justify-content: center;
   padding: .5rem .55rem;
   border-top: 1px solid var(--pet-hairline);
-  background: linear-gradient(180deg, rgba(63, 81, 181, .07), transparent);
+  background: var(--ujn-surface);
 }
 
 #pet-deck .pet-card__plate,
@@ -231,7 +241,7 @@ hide:
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--ujn-radius-pill);
+  border-radius: var(--ujn-field);
   font-size: .66rem;
   font-weight: 600;
   line-height: 1;
@@ -253,16 +263,12 @@ hide:
   gap: .2rem;
   padding: .42rem .78rem;
   border: 1px solid color-mix(in srgb, var(--pet-accent) 35%, transparent);
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--pet-accent) 10%, transparent),
-      color-mix(in srgb, var(--pet-accent) 4%, transparent));
-  color: var(--md-default-fg-color);
-  box-shadow: 0 .08rem .28rem rgba(0, 0, 0, .06);
+  background: var(--ujn-soft);
+  color: var(--pet-accent);
 }
 
 #pet-pager .pet-pager__btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .12);
+  border-color: var(--pet-accent);
 }
 
 #pet-pager .pet-pager__btn:disabled {
@@ -283,14 +289,13 @@ hide:
   background: var(--md-default-bg-color);
 }
 
-#pet-pager .pet-pager__num:hover {
+#pet-pager .pet-pager__num:not(.is-active):hover {
   border-color: var(--pet-accent);
   color: var(--pet-accent);
 }
 
 #pet-pager .pet-pager__num.is-active {
   border-color: transparent;
-  box-shadow: 0 .1rem .35rem color-mix(in srgb, var(--pet-accent) 45%, transparent);
 }
 
 #pet-pager .pet-pager__gap {
@@ -334,7 +339,7 @@ body.pet-viewer-open {
 #pet-viewer .pet-viewer__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(12, 16, 28, .74);
+  background: rgb(8 10 12 / 75%);
 }
 
 #pet-viewer .pet-viewer__panel {
@@ -344,8 +349,8 @@ body.pet-viewer-open {
   width: min(100%, 58rem);
   max-height: calc(100dvh - 1.2rem);
   overflow: hidden;
-  background: var(--md-default-bg-color);
-  border-radius: .8rem;
+  background: var(--ujn-surface);
+  border-radius: var(--ujn-edge);
   box-shadow: 0 1rem 2.6rem rgba(0, 0, 0, .45);
   animation: pet-viewer-in .18s ease-out;
 }
@@ -366,17 +371,26 @@ body.pet-viewer-open {
 }
 
 #pet-viewer .pet-viewer__title {
-  font-size: .78rem;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font: .86rem/1.4 var(--ujn-title-font);
   font-weight: 700;
 }
 
 #pet-viewer .pet-viewer__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
   color: var(--pet-muted);
   font-size: .64rem;
 }
 
+#pet-viewer .pet-viewer__original[hidden] + .pet-viewer__close { margin-left: auto; }
+
 #pet-viewer .pet-viewer__close {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -404,7 +418,7 @@ body.pet-viewer-open {
   align-items: center;
   justify-content: center;
   min-height: 0;
-  background: var(--md-code-bg-color);
+  background: color-mix(in srgb, var(--ujn-brand) 16%, #0c0e0f);
   touch-action: pinch-zoom;
 }
 
@@ -436,7 +450,7 @@ body.pet-viewer-open {
   transform: translateY(-50%);
   border: 1px solid rgba(255, 255, 255, .28);
   border-radius: 50%;
-  background: rgba(12, 16, 28, .42);
+  background: rgb(8 10 12 / 65%);
   color: #fff;
   font-size: 1.1rem;
   line-height: 1;
@@ -445,7 +459,7 @@ body.pet-viewer-open {
 }
 
 #pet-viewer .pet-viewer__nav:hover {
-  background: rgba(12, 16, 28, .68);
+  background: rgb(8 10 12 / 82%);
 }
 
 #pet-viewer .pet-viewer__nav:disabled {
@@ -479,7 +493,7 @@ body.pet-viewer-open {
   height: 1.4rem;
   padding: 0 .3rem;
   border: 1px solid var(--pet-hairline);
-  border-radius: 999px;
+  border-radius: var(--ujn-field);
   background: transparent;
   color: var(--md-default-fg-color);
   font-family: inherit;
@@ -496,13 +510,6 @@ body.pet-viewer-open {
 
 #pet-viewer .pet-viewer__dot.is-active {
   border-color: transparent;
-  background: var(--pet-accent);
-  color: #fff;
-}
-
-/* ---------- 深色主题微调 ---------- */
-[data-md-color-scheme="slate"] #pet-deck .pet-card {
-  box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .35);
 }
 
 /* ---------- 窄屏适配 ---------- */
@@ -524,6 +531,20 @@ body.pet-viewer-open {
 
   #pet-viewer {
     padding: 0;
+  }
+
+  #pet-viewer .pet-viewer__panel .pet-viewer__dots {
+    gap: min(1.2vw, 6px);
+    padding-inline: 8px;
+  }
+
+  #pet-viewer .pet-viewer__panel .pet-viewer__dot {
+    min-width: clamp(40px, (100vw - 40px) / 7, 44px);
+  }
+
+  #pet-viewer .pet-viewer__bar {
+    gap: .28rem;
+    padding-inline: max(.55rem, env(safe-area-inset-left)) max(.4rem, env(safe-area-inset-right));
   }
 
   #pet-viewer .pet-viewer__panel {

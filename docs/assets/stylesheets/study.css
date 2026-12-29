@@ -28,7 +28,7 @@
 .ujn-page--tool .study-title .study-book {
   background: var(--ujn-soft);
   padding: .4rem .78rem;
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
 }
 .study {
   container-type: inline-size;
@@ -54,10 +54,10 @@
   grid-template-columns: 1fr 1fr;
   background: var(--ujn-soft);
   padding: .18rem;
-  border-radius: .75rem;
+  border-radius: var(--ujn-edge);
   gap: .1rem;
 }
-.study-campus button, .study-parts button { border-radius: .55rem; padding: 0 .88rem; }
+.study-campus button, .study-parts button { border-radius: var(--ujn-field); padding: 0 .88rem; }
 .study .study-campus button { scroll-margin-block-start: 18rem; }
 .study-campus [aria-pressed=true], .study-parts [aria-pressed=true] {
   background: var(--ujn-surface);
@@ -72,7 +72,7 @@
 .study-days button {
   display: grid;
   justify-items: center;
-  border-radius: .72rem;
+  border-radius: var(--ujn-edge);
   padding: .45rem 0;
   gap: .12rem;
   background: var(--ujn-page-bg);
@@ -82,9 +82,9 @@
 .study-days strong { color: var(--ujn-head); font-weight: 650; font-size: clamp(.65rem, 4.3cqi, .9rem); }
 .study-days i { width: 6px; height: 6px; border-radius: 50%; background: var(--ujn-border); }
 .study-days .has-time i { background: var(--ujn-teal); }
-.study .study-days [aria-pressed=true] { color: white; background: var(--ujn-brand); }
+.study .study-days [aria-pressed=true] { color: var(--ujn-on-selected); background: var(--ujn-selected); }
 .study-days [aria-pressed=true] strong { color: inherit; }
-.study-days [aria-pressed=true].has-time i { background: #a2ffea; }
+.study-days [aria-pressed=true].has-time i { background: currentColor; }
 .study-grid { display: grid; gap: 1rem; }
 .study-options { min-width: 0; }
 .study-query { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -117,7 +117,7 @@
 .study-gaps button {
   border: 1px solid var(--ujn-border);
   padding: .4rem .7rem;
-  border-radius: .62rem;
+  border-radius: var(--ujn-edge);
   text-align: left;
 }
 .study-gaps span { color: var(--ujn-muted); font-size: .7rem; text-align: right; }
@@ -130,7 +130,7 @@
   min-width: 0;
   background: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .65rem;
+  border-radius: var(--ujn-edge);
   padding: 1rem;
 }
 .study-summary { display: grid; grid-template-columns: 1fr min(25%, 4.5rem); gap: .15rem; align-items: center; }
@@ -146,11 +146,11 @@
   grid-area: 1 / 2 / 3;
   width: 100%;
   height: 100%;
-  border-radius: .36rem;
-  background: var(--ujn-soft) url(../images/library-dusk-sm.webp) 76% 70% / cover;
+  border-radius: var(--ujn-radius-sm);
+  background: var(--ujn-soft) url(../images/sections/study.webp) 76% 70% / cover;
 }
 .study:has([data-study-campus=shungeng][aria-pressed=true]) .study-summary::after {
-  background: var(--ujn-soft) url(../images/student-life.webp) 99% 1% / 204% 204%;
+  background: var(--ujn-soft) url(../images/sections/books.webp) center / cover;
 }
 .study-parts {
   grid-template-columns: repeat(3, 1fr);
@@ -166,10 +166,10 @@
   justify-content: center;
   align-items: center;
   padding: .33rem .75rem;
-  color: white;
-  background: var(--ujn-brand);
+  color: var(--ujn-on-selected);
+  background: var(--ujn-selected);
   min-height: 46px;
-  border-radius: .62rem;
+  border-radius: var(--ujn-edge);
   width: 100%;
   margin-top: .85rem;
   font-weight: 670;
@@ -177,9 +177,9 @@
 .ujn-page--tool .study .study-save:disabled { background: var(--ujn-surface); color: var(--ujn-muted); }
 .study-receipt strong { display: block; margin-top: .3rem; }
 .study-receipt p, .study-empty p { margin: .5rem 0; }
-.study .study-reserve { width: 100%; margin-top: .4rem; background: var(--ujn-surface); border-radius: .62rem; }
+.study .study-reserve { width: 100%; margin-top: .4rem; background: var(--ujn-surface); border-radius: var(--ujn-edge); }
 .study-actions { justify-content: space-around; margin-top: .35rem; }
-.study-actions button { padding-inline: .35rem; color: var(--ujn-action); border-radius: .5rem; }
+.study-actions button { padding-inline: .35rem; color: var(--ujn-action); border-radius: var(--ujn-field); }
 @container (min-width: 38rem) {
   .study-grid { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 1.45rem; }
   .study-options { padding: .3rem .1rem 0; }
@@ -196,7 +196,7 @@
 }
 @container (max-width: 14.5rem) {
   .study-days strong { font-size: .6rem; }
-  .study-days button { border-radius: .4rem; }
+  .study-days button { border-radius: var(--ujn-field); }
   .study-summary::after { display: none; }
   .study-summary { grid-template-columns: 1fr; }
 }

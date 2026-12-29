@@ -30,7 +30,7 @@
   align-self: center;
   width: 2rem;
   height: 2rem;
-  border-radius: .55rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-soft);
 }
 [data-program-browse] li:nth-child(3n+2) .twemoji {
@@ -71,7 +71,7 @@
 .ujn-program-result button {
   padding-inline: .7rem;
   font-size: .7rem;
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-soft);
 }
 .ujn-program-result button[aria-pressed=true] { color: var(--ujn-surface); background: var(--ujn-action); }
@@ -79,7 +79,7 @@
   margin-top: .75rem;
   background: var(--ujn-soft);
   border: 1px solid var(--ujn-ring);
-  border-radius: .75rem;
+  border-radius: var(--ujn-edge);
   padding: .75rem;
   font-size: .74rem;
   scroll-margin-block: 3.3rem 4.5rem;
@@ -131,7 +131,7 @@
   padding: .95rem 1rem;
   background: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .78rem;
+  border-radius: var(--ujn-edge);
   box-shadow: var(--ujn-card-shadow);
 }
 .ujn-programs [data-program]:has(h2:target) { border-color: var(--ujn-action); }
@@ -162,7 +162,7 @@
   font-size: .66rem;
   color: var(--ujn-action);
   background: var(--ujn-soft);
-  border-radius: .35rem;
+  border-radius: var(--ujn-radius-sm);
   padding-inline: .38rem;
 }
 .ujn-program-facts [data-field=credits] { color: var(--ujn-teal); font-weight: 650; }
@@ -214,7 +214,7 @@
   font-size: .72rem;
   background: var(--ujn-soft);
   color: var(--ujn-action);
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
   padding: .2rem .65rem;
   font-weight: 600;
 }

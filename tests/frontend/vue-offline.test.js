@@ -156,6 +156,7 @@ describe('Vue 离线使用和主屏幕图标', () => {
   it('保留原图标，下载离线包和添加图标分开，只有获得浏览器邀请才能按下安装按钮', async () => {
     const { host, app, api } = await open();
     expect(host.dataset.campusComponent).toBe('OfflinePanel');
+    expect(get('.offline-intro source[type="image/webp"]').srcset).toContain('/assets/images/app-ujn-128.webp');
     expect(get('.ujn-app-icon').src).toContain('/assets/images/app-ujn-192.png');
     expect(get('.pack-manual').hash).toBe('#manual');
     expect(get('[data-pack-size]').textContent).toContain('268');

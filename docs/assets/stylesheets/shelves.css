@@ -12,7 +12,7 @@
   padding: .85rem 1rem;
   background: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
 }
 .shelf-help span { color: var(--ujn-teal); font-weight: 660; font-size: .72rem; }
 .shelves .shelf-help p { margin: .24rem 0 0; }
@@ -20,8 +20,8 @@
 .shelf-help::after {
   content: "";
   aspect-ratio: 4/5;
-  border-radius: .38rem;
-  background: var(--ujn-soft) url(../images/student-life.webp) 99% 1% / 204% 204%;
+  border-radius: var(--ujn-radius-sm);
+  background: var(--ujn-soft) url(../images/sections/books.webp) center / cover;
 }
 .shelves .shelf-help a, .ujn-page--place .shelves ~ ul li a {
   text-decoration: underline;
@@ -32,7 +32,7 @@
 .shelf-controls button {
   font: inherit;
   min-height: 44px;
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   padding: 0 .65rem;
   color: var(--ujn-action);
   cursor: pointer;
@@ -43,7 +43,7 @@
   gap: .3rem;
   padding-block: .08rem;
   padding-inline: .72rem .13rem;
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
   background: var(--ujn-surface);
   border: 1px solid color-mix(in srgb, var(--ujn-muted), transparent 40%);
 }
@@ -62,7 +62,7 @@
 .shelf-search input::placeholder { color: var(--ujn-muted); opacity: 1; }
 .shelf-chips { display: flex; gap: .35rem; flex-wrap: wrap; margin: .58rem 0; }
 .shelf-chips button, .shelf-empty button { font-weight: 600; font-size: .73rem; background: var(--ujn-soft); }
-.shelf-chips button[aria-pressed=true] { background: var(--ujn-brand); color: white; }
+.shelf-chips button[aria-pressed=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
 .shelf-controls button:hover { box-shadow: inset 0 0 0 1px var(--ujn-ring); }
 .shelves [data-shelf-status] { margin: .55rem .05rem 0; font-size: .7rem; color: var(--ujn-muted); }
 .shelf-empty { color: var(--ujn-head); padding: 0 .08rem .72rem; }
@@ -72,7 +72,7 @@
 .shelf-level article {
   border: 1px solid var(--ujn-border);
   padding: .65rem .88rem .82rem;
-  border-radius: .85rem;
+  border-radius: var(--ujn-edge);
   background: var(--ujn-surface);
   min-width: 0;
   scroll-margin: 5rem 0;

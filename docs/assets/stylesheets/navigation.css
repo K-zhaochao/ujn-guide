@@ -20,7 +20,7 @@
   margin: 0;
   min-width: 44px;
   min-height: 44px;
-  border-radius: .55rem;
+  border-radius: var(--ujn-field);
   color: inherit;
   cursor: pointer;
 }
@@ -134,7 +134,7 @@
     background: color-mix(in srgb, var(--ujn-action) 8%, transparent);
     padding: .35rem .5rem;
     margin-inline: -.5rem 0;
-    border-radius: .45rem;
+    border-radius: var(--ujn-field);
   }
 }
 .ujn-dock { display: none; }
@@ -143,6 +143,24 @@
   outline-offset: -2px;
 }
 @media (max-width: 76.234375em) {
+  /* 阅读长文时保留完整短标题。两行放不下的标题才省略，左右操作始终可点。 */
+  .md-header .md-header__topic[data-md-component=header-topic] {
+    width: 100%;
+    min-width: 0;
+    height: 2.4rem;
+    align-items: center;
+    overflow: hidden;
+  }
+  .md-header .md-header__topic[data-md-component=header-topic] .md-ellipsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-size: clamp(15px, 4.55vw, 17px);
+    line-height: 1.3;
+  }
   .md-header__inner { min-height: 2.85rem; padding: 0 .45rem; gap: .3rem; }
   .md-header :is([for=__drawer], [data-ujn-menu]) { margin: 0; padding: .5rem; min-width: 44px; min-height: 44px; }
   .md-header .md-header__title { font-size: .92rem; }
@@ -251,7 +269,7 @@ body:has(.ujn-dialog[open]) { overflow: hidden; }
   margin-block: .65rem .4rem;
   padding: .5rem .65rem;
   border: 1px solid var(--ujn-border);
-  border-radius: .55rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-soft);
   color: inherit;
   font: 16px/1.5 var(--ujn-ui-font);
@@ -272,7 +290,7 @@ body:has(.ujn-dialog[open]) { overflow: hidden; }
   transform: translateX(-50%);
   width: max-content;
   max-width: 90%;
-  border-radius: .65rem;
+  border-radius: var(--ujn-edge);
   padding: .6rem .95rem;
   background: var(--ujn-ink);
   color: var(--ujn-surface);

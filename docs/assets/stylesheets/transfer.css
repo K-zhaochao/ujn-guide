@@ -9,7 +9,7 @@
   padding: .9rem 1rem .45rem;
   background: linear-gradient(112deg, var(--ujn-soft), color-mix(in srgb, var(--ujn-teal) 7%, var(--ujn-surface)));
   border: 1px solid var(--ujn-border);
-  border-radius: .85rem;
+  border-radius: var(--ujn-edge);
 }
 .md-typeset .ujn-transfer-round p { margin: 0; font-size: .76rem; line-height: 1.7; }
 .ujn-transfer-round p:first-child, .ujn-transfer-round p:last-child {
@@ -26,7 +26,7 @@
 .ujn-transfer-round p:first-child strong { color: var(--ujn-head); font-size: .88rem; }
 .ujn-transfer-round p:first-child span {
   font-weight: 600;
-  border-radius: .45rem;
+  border-radius: var(--ujn-field);
   padding: .12rem .4rem;
   font-size: .65rem;
   background-color: var(--ujn-surface);
@@ -58,7 +58,7 @@
   place-items: center;
   min-height: 2.2rem;
   text-align: center;
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
 }
 .ujn-page--transfer .ujn-service-jumps a:hover { background: var(--ujn-soft); }
 .md-typeset .ujn-page--transfer #plans {
@@ -89,7 +89,7 @@
   box-shadow: var(--ujn-card-shadow);
   border: 1px solid var(--ujn-border);
   padding: 0;
-  border-radius: .65rem;
+  border-radius: var(--ujn-edge);
   margin: 0;
   font-size: .75rem;
   line-height: 1.55;
@@ -100,7 +100,7 @@
   align-items: center;
   padding: .52rem .75rem;
   margin: 0;
-  border-radius: .65rem;
+  border-radius: var(--ujn-edge);
   min-height: 2.65rem;
   font-weight: 650;
   font-size: .78rem;
@@ -140,7 +140,7 @@
 .ujn-transfer-school .ujn-transfer-original {
   margin: 0 .68rem .48rem;
   background: var(--ujn-soft);
-  border-radius: .48rem;
+  border-radius: var(--ujn-field);
   padding: .25rem .55rem;
   font-size: .71rem;
   font-weight: 580;
@@ -207,7 +207,7 @@
   margin-bottom: .9rem;
   border: 1px solid var(--ujn-border);
   background: var(--ujn-surface);
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   overflow: hidden;
   font: .72rem/1.55 var(--ujn-ui-font);
 }

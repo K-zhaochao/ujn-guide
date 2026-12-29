@@ -136,7 +136,7 @@ function nextPage() {
 .import-matches > span { margin-right: auto; }
 .import-review .el-button.is-text { font: 600 .69rem/1.4 var(--ujn-ui-font); color: var(--ujn-action); padding-inline: .45rem; }
 .import-resolve .el-button.is-text { background: var(--ujn-soft); flex: 1; }
-.import-resolve .el-button.is-text[aria-pressed=true] { color: white; background: var(--ujn-brand); }
+.import-resolve .el-button.is-text[aria-pressed=true] { color: var(--ujn-on-selected); background: var(--ujn-selected); }
 .import-review .el-input { margin-top: .26rem; }
 .import-review :deep(.el-input input) { border: 0; padding: 0; background: transparent; scroll-margin-block: 4rem; }
 .import-review [data-import-rows] li { padding: 0; margin-top: .35rem; }

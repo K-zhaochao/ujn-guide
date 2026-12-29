@@ -700,7 +700,7 @@ export function mount(root, createPanel) {
     transfer.disabled = direct.disabled = true;
     try {
       const [module, createReview] = await Promise.all([
-        import('./schedule-transfer.js?v=20261229-2'), panel?.loadReview?.(),
+        import('./schedule-transfer.js?v=20261229-3'), panel?.loadReview?.(),
       ]);
       if (!root.isConnected) return;
       module.open(get('[data-transfer-dialog]'), { ...termFor(terms, selected), terms, periods, method }, items => {

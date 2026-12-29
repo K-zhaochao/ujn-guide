@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { sep } from 'node:path';
 import { chromium } from 'playwright-core';
 import { BASE_URL } from './cdp.mjs';
+import { seedTheme, theme } from './test-theme.mjs';
 
 const base = new URL(BASE_URL.replace(/\/?$/, '/'));
 assert(['localhost', '127.0.0.1'].includes(base.hostname), '只允许本机静态站点');
@@ -34,10 +35,34 @@ async function inspect() {
   for (const img of body.querySelectorAll('img')) {
     const source = img.currentSrc || img.src;
     if (img.complete && source.startsWith(location.origin + '/') && !img.naturalWidth) problems.push('图片未加载 ' + source);
+    if (img.clientWidth && img.matches('a.glightbox img[width][height]')) {
+      const tile = img.closest('.pet-photos > :not(:only-child)');
+      const ratio = tile ? 4 / 3 : Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+      if (Math.abs(img.clientWidth / ratio - img.clientHeight) > 4) problems.push('照片比例错误 ' + img.alt);
+    }
   }
   for (const item of body.querySelectorAll('button,input[placeholder],select')) {
     if (item.clientWidth && item.scrollWidth > item.clientWidth + 3) {
       problems.push('文字截断 ' + (item.id || item.placeholder || item.textContent.trim().slice(0, 30)));
+    }
+  }
+  // axe 的文字检查不衡量选中块与页面底色的区分程度。日期与楼层还需有清晰的状态。
+  const { Color, getContrast } = window.axe.commons.color;
+  function color(value) {
+    const result = new Color();
+    result.parseString(value);
+    return result;
+  }
+  for (const active of body.querySelectorAll(
+    '.ujn-agenda-strip [aria-pressed=true] time, .plan-dates [aria-pressed=true], .date-cell[aria-pressed=true], ' +
+    '.room-floors [aria-pressed=true], .study-days [aria-pressed=true]'
+  )) {
+    if (!active.clientWidth) continue;
+    const style = getComputedStyle(active);
+    const fill = color(style.backgroundColor);
+    const paper = color(style.getPropertyValue('--ujn-surface').trim());
+    if (fill.alpha !== 1 || getContrast(paper, fill) < 3 || getContrast(fill, color(style.color)) < 4.5) {
+      problems.push('选中状态对比度不足 ' + active.textContent.trim().slice(0, 30));
     }
   }
   const result = await window.axe.run(document, {
@@ -58,6 +83,7 @@ try {
       viewport: { width, height: 800 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
       colorScheme, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block',
     });
+    await seedTheme(context, base);
     await context.route('**/*', route =>
       route.request().url().startsWith(base.href) && route.request().method() === 'GET' ? route.continue() : route.abort());
     const queue = [...pages];
@@ -79,6 +105,9 @@ try {
           const response = await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
           assert(response.ok(), '读取页面失败');
           await page.locator('.ujn-dock[data-campus-component=MobileDock]').waitFor({ state: 'attached' });
+          assert.equal(await page.locator('html').getAttribute('data-ujn-theme'), theme || 'journal', '实际主题不符');
+          const scheme = await page.locator('body').getAttribute('data-md-color-scheme');
+          assert.equal(scheme, colorScheme === 'dark' ? 'slate' : 'default', '实际明暗不符');
           await page.addScriptTag({ path: axe });
           problems.push(...await page.evaluate(inspect));
         } catch (error) {
@@ -99,4 +128,4 @@ try {
   await browser.close();
 }
 assert.equal(failures, 0, failures + ' 个页面与配色组合存在问题');
-console.log('通过 ' + pages.length + ' 个页面的浅色、深色手机检查');
+console.log('通过 ' + (theme || 'journal') + ' 主题 ' + pages.length + ' 个页面的浅色、深色手机检查');

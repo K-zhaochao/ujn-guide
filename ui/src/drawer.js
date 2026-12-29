@@ -59,7 +59,7 @@ export function attach(root, drawer) {
   const brand = root.querySelector(':scope > label a.md-logo');
   if (!brand || !model.entries.length) return;
   const logo = { href: brand.href, title: brand.title || '济南大学校园通',
-    src: brand.querySelector('img')?.currentSrc || siteURL('assets/images/app-ujn-128.png') };
+    src: brand.querySelector('img')?.currentSrc || siteURL('assets/images/app-ujn-128.webp') };
   const host = document.createElement('div');
   host.dataset.menuBody = '';
   root.prepend(host);

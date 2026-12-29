@@ -65,12 +65,25 @@ export function loginFrame(host, semester, { success, failed, close }) {
   frame.title = 'LexSched 教务登录';
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.referrerPolicy = 'no-referrer';
-  frame.src = new URL('../assets/lexsched/login.html?v=20261229-2', import.meta.url).href;
+  frame.src = new URL('../assets/lexsched/login.html?v=20261229-3', import.meta.url).href;
   const channel = new MessageChannel();
   let live = true;
+  function palette() {
+    const style = getComputedStyle(host);
+    const css = name => style.getPropertyValue('--ujn-' + name).trim();
+    return {
+      ink: css('ink'), bg: css('surface'), brand: css('selected'), onBrand: css('on-selected'),
+      line: css('muted'), radius: css('field'), mode: css('scheme'),
+    };
+  }
+  // 系统明暗或另一标签页切换主题时只发送颜色，不重新加载登录页。
+  const observer = new MutationObserver(() => {
+    if (live && frame.isConnected) channel.port1.postMessage({ colors: palette() });
+  });
   function dispose() {
     if (!live) return;
     live = false;
+    observer.disconnect();
     clearTimeout(timer);
     channel.port1.postMessage('cancel');
     channel.port1.close();
@@ -91,11 +104,10 @@ export function loginFrame(host, semester, { success, failed, close }) {
   };
   frame.addEventListener('load', () => {
     if (!live || !frame.contentWindow) return;
-    const style = getComputedStyle(host);
-    const css = name => style.getPropertyValue('--ujn-' + name).trim();
-    const colors = { ink: css('ink'), brand: css('brand'), bg: css('surface'), line: css('muted'), radius: css('field') };
+    observer.observe(document.documentElement, { attributeFilter: ['data-ujn-theme'] });
+    observer.observe(document.body, { attributeFilter: ['data-md-color-scheme'] });
     // 沙箱是不透明源，只给此 frame 的 contentWindow 传学期和颜色，不传个人信息。
-    frame.contentWindow.postMessage({ ...semester, colors }, '*', [channel.port2]);
+    frame.contentWindow.postMessage({ ...semester, colors: palette() }, '*', [channel.port2]);
   }, { once: true });
   host.replaceChildren(frame);
   return dispose;

@@ -69,7 +69,7 @@ class PlaceMediaTests(unittest.TestCase):
             tree = LexborHTMLParser(on_page_content(html, page=self.page, files=files))
             self.assertEqual(tree.css_first("a.glightbox").attrs["href"], url)
             first, second = tree.css("img")
-            self.assertEqual(first.attributes, dict(src=url, width="120", height="80", loading="lazy"))
+            self.assertEqual(first.attributes, dict(src=url, width="120", height="80", loading="lazy", decoding="async"))
             self.assertEqual(second.attributes, dict(src=url, width="80", loading="eager"))
 
     def test_lazy_loading_without_file_information(self):
@@ -101,3 +101,86 @@ class PlaceMediaTests(unittest.TestCase):
                 self.assertEqual(image.attrs["loading"], "lazy")
         self.assertGreaterEqual(len(previews), 160)
         self.assertEqual(len(floors), 6)
+
+
+    def test_responsive_images_describe_real_pixels_and_preserve_all_album_sources(self):
+        site = Path(__file__).resolve().parents[1] / "site"
+        if not (site / "pets/index.html").is_file():
+            self.skipTest("请先构建站点")
+
+        def resolve(page, src):
+            return site / unquote(urljoin(page.relative_to(site).as_posix(), src))
+
+        album = {}
+        for section in ["site-guide", "pets/cats"]:
+            for page in (site / section).rglob("index.html"):
+                tree = LexborHTMLParser(page.read_bytes())
+                for image in tree.css("a.glightbox img[src]"):
+                    original = resolve(page, image.parent.attrs["href"])
+                    preview = resolve(page, image.attrs["src"])
+                    if section == "pets/cats":
+                        self.assertTrue(original.is_file())
+                        self.assertEqual(webp_size(preview), (int(image.attrs["width"]), int(image.attrs["height"])))
+                        self.assertEqual(image.attrs["decoding"], "async")
+                        album[original] = preview
+                    srcset = image.attrs.get("srcset", "")
+                    if "内部地图" in str(original):
+                        self.assertFalse(srcset)
+                    if original.name.endswith("校区地图.webp"):
+                        self.assertFalse(srcset)
+                        self.assertIn("data-ujn-diagram", image.parent.attributes)
+                        self.assertGreaterEqual(webp_size(preview)[0], 960)
+                    elif "place-previews" in preview.parts:
+                        self.assertTrue(srcset)
+                    if not srcset:
+                        continue
+                    self.assertTrue(image.attrs["sizes"].startswith("auto, "))
+                    widths = []
+                    for candidate in srcset.split(", "):
+                        url, descriptor = candidate.rsplit(" ", 1)
+                        variant = resolve(page, url)
+                        width, height = webp_size(variant)
+                        widths.append(width)
+                        self.assertEqual(descriptor, f"{width}w")
+                        self.assertLessEqual(width, 960)
+                        self.assertLessEqual(height, 1600)
+                        if variant != original:
+                            self.assertLess(variant.stat().st_size, original.stat().st_size)
+                    self.assertEqual(widths, sorted(set(widths)))
+                    self.assertEqual(variant, preview)
+
+        index = site / "pets/index.html"
+        tree = LexborHTMLParser(index.read_bytes())
+        photos = set()
+        compact = 0
+        for card in tree.css("#pet-deck .pet-card"):
+            originals = card.attrs["data-photos"].split("|")
+            previews = card.attrs.get("data-previews", card.attrs["data-photos"]).split("|")
+            self.assertEqual(len(originals), len(previews))
+            for url, small in zip(originals, previews, strict=True):
+                original, preview = resolve(index, url), resolve(index, small)
+                self.assertEqual(album[original], preview)
+                photos.add(original)
+            photo = card.css_first("img[data-pet-src]")
+            self.assertNotIn("src", photo.attributes, "隐藏卡片不应提前下载")
+            self.assertNotIn("srcset", photo.attributes)
+            self.assertEqual(photo.attrs["data-pet-src"], card.css_first("noscript img").attrs["src"])
+            cover = resolve(index, photo.attrs["data-pet-src"])
+            self.assertEqual((int(photo.attrs["width"]), int(photo.attrs["height"])), webp_size(cover))
+            first = resolve(index, originals[0])
+            self.assertLessEqual(cover.stat().st_size, (first.parent / "thumbs" / first.name).stat().st_size)
+            compact += "pet-previews" in cover.parts
+        self.assertEqual(photos, set(album))
+        self.assertGreaterEqual(len(photos), 93)
+        self.assertGreaterEqual(compact, 30)
+
+    def test_homepage_photo_sizes_and_small_logo(self):
+        root = Path(__file__).resolve().parents[1] / "site/assets/images"
+        if not root.is_dir():
+            self.skipTest("请先构建站点")
+        self.assertEqual(webp_size(root / "app-ujn-128.webp"), (128, 128))
+        self.assertLess((root / "app-ujn-128.webp").stat().st_size, (root / "app-ujn-128.png").stat().st_size)
+        for name in ("library", "track", "square"):
+            for suffix, width in (("-sm", 400), ("-md", 720), ("", 960)):
+                size = webp_size(root / f"campus-edition-{name}{suffix}.webp")
+                self.assertEqual(size[0], width)

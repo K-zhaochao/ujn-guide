@@ -35,6 +35,17 @@ SITE = PROJECT_ROOT / "site"
 SKIP_SCHEMES = ("mailto:", "tel:", "sms:", "data:", "javascript:", "blob:")
 
 
+def srcset_urls(value: str):
+    """读取候选图，忽略像素宽度和倍率。URL 本身可以带逗号，例如内联 data 图片。"""
+    while value := value.lstrip(" \t\r\n\f,"):
+        parts = value.split(maxsplit=1)
+        url = parts[0]
+        yield url.rstrip(",")
+        if len(parts) == 1:
+            return
+        value = parts[1] if url.endswith(",") else parts[1].partition(",")[2]
+
+
 class LinkCollector(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -52,10 +63,15 @@ class LinkCollector(HTMLParser):
         # 旧式 <a name> 也能跳转，表单控件的 name 不参与锚点匹配。
         if tag == "a" and (anchor := values.get("name")):
             self.named_anchors.add(anchor)
-        for attribute in ("href", "src"):
+        for attribute in ("href", "src", "data-pet-src"):
             value = values.get(attribute)
             if value:
                 self.links.append((tag, value))
+        if tag in ("img", "source") and (candidates := values.get("srcset")):
+            self.links.extend((tag, url) for url in srcset_urls(candidates))
+        for attribute in ("data-photos", "data-previews"):
+            if album := values.get(attribute):
+                self.links.extend((tag, url) for url in album.split("|") if url)
 
 
 def page_url(path: Path, site: Path = SITE) -> str:

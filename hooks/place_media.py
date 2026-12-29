@@ -1,4 +1,4 @@
-"""地点通的折叠地图按需创建，本地 WebP 照片预留尺寸后再延迟加载。"""
+"""折叠地图按需创建，实拍照片按显示尺寸加载 WebP，保留原始附件。"""
 
 import json
 from pathlib import Path
@@ -13,7 +13,9 @@ from selectolax.lexbor import LexborHTMLParser, create_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = "assets/images/地点通/"
-# 首页直接复用已压缩的校内实拍。稳定文件名也让离线包只需挑出这三张。
+PETS = "assets/images/宠物收集录/猫猫图集/"
+DIAGRAMS = ("assets/images/校历/", "assets/images/资助管理流程图/")
+# 首页复用校内实拍。使用独立文件名便于离线包只收录相应预览。
 FRONT = {
     PHOTOS + "济大主校区建筑/图书馆/图书馆-正面1.webp": "library",
     PHOTOS + "济大主校区建筑/操场/操场-南苑操场.webp": "track",
@@ -21,38 +23,62 @@ FRONT = {
 }
 
 
+def section_images(files, config):
+    folder = ROOT / ".cache/section-images"
+    process = subprocess.run(
+        ["node", str(ROOT / "scripts/images/sections.mjs"), str(Path(config.docs_dir) / "assets/images"), str(folder)],
+        stdout=subprocess.PIPE, cwd=ROOT, encoding="utf-8", check=True,
+    )
+    for name in json.loads(process.stdout):
+        if not re.fullmatch(r"[a-z-]+\.webp", name):
+            raise PluginError(f"栏目题图文件名无效 {name}")
+        files.append(File.generated(config, "assets/images/sections/" + name, abs_src_path=str(folder / name)))
+
+
 def on_files(files, config, **kwargs):
-    """生成正文预览图。用本轮 File 关联原图和预览，增量构建不会复用上次的文件清单。"""
-    photos = [f for f in files if f.src_uri.startswith(PHOTOS) and f.src_uri.endswith(".webp")
-              and f.abs_src_path and "内部地图/" not in f.src_uri]
+    """按原图生成多档预览。File 关联仅限本轮，增量构建不会拿到上次的资源。"""
+    photos = [f for f in files if f.src_uri.startswith((PHOTOS, PETS)) and f.src_uri.endswith(".webp")
+              and f.abs_src_path and "内部地图/" not in f.src_uri and "/thumbs/" not in f.src_uri]
     if not photos:
         return files
     try:
+        section_images(files, config)
         process = subprocess.run(
             ["node", str(ROOT / "scripts/images/place-previews.mjs")],
             input=json.dumps([str(f.abs_src_path) for f in photos]), stdout=subprocess.PIPE,
             cwd=ROOT, encoding="utf-8", check=True,
         )
     except (OSError, subprocess.CalledProcessError) as error:
-        raise PluginError("地点预览图生成失败，请确认已运行 npm ci，并核对原图。") from error
+        raise PluginError("照片预览生成失败，请确认已运行 npm ci，并核对原图。") from error
     previews = {}
-    for source, name in zip(photos, json.loads(process.stdout), strict=True):
-        if name is None:
-            continue
-        if not re.fullmatch(r"[0-9a-f]{32}\.webp", name):
-            raise PluginError(f"地点预览图文件名无效 {name}")
-        if name not in previews:
-            cached = ROOT / ".cache/place-previews" / name
-            preview = File.generated(config, "assets/place-previews/" + name, abs_src_path=str(cached))
-            files.append(preview)
-            previews[name] = preview
-        source.ujn_preview = previews[name]
-    for source in photos:
+    for source, names in zip(photos, json.loads(process.stdout), strict=True):
+        folder = "pet-previews" if source.src_uri.startswith(PETS) else "place-previews"
+        variants = {}
+        for name in names:
+            if not re.fullmatch(r"[0-9a-f]{32}\.webp", name):
+                raise PluginError(f"照片预览文件名无效 {name}")
+            uri = f"assets/{folder}/{name}"
+            if uri not in previews:
+                cached = ROOT / ".cache/place-previews" / name
+                preview = File.generated(config, uri, abs_src_path=str(cached))
+                files.append(preview)
+                previews[uri] = preview
+            image = previews[uri]
+            width, _ = webp_size(image.abs_src_path)
+            variants[width] = image
+        if variants:
+            # 较小的投稿保留原有分辨率上限，不因只有一档缩略图而在大屏上发糊。
+            width, height = webp_size(source.abs_src_path)
+            if max(variants) < width <= 960 and height <= 1600:
+                variants[width] = source
+            source.ujn_variants = variants
+            source.ujn_preview = variants[max(variants)]
         if key := FRONT.get(source.src_uri):
-            cover = getattr(source, "ujn_preview", source)
-            files.append(File.generated(config, f"assets/images/campus-edition-{key}.webp",
-                                        abs_src_path=cover.abs_src_path))
-    print(f"[place] 已生成 {len(previews)} 张地点预览图")
+            for width, suffix in ((400, "-sm"), (720, "-md"), (960, "")):
+                cover = variants.get(width, getattr(source, "ujn_preview", source))
+                files.append(File.generated(config, f"assets/images/campus-edition-{key}{suffix}.webp",
+                                            abs_src_path=cover.abs_src_path))
+    print(f"[place] 已为 {len(photos)} 张地点与图鉴照片生成 {len(previews)} 张自适应预览")
     return files
 
 
@@ -63,6 +89,11 @@ def on_page_context(context, *, page, **kwargs):
     page-assets.js 仅在当前页面有相册时加载库，兼容从首页即时导航进入。
     """
     page.meta["glightbox"] = False
+    if page.is_homepage:
+        # 首屏预加载与无脚本页面共用同一份候选图和尺寸。
+        cover = LexborHTMLParser(page.content).css_first("[data-home-scene] noscript img[srcset][sizes]")
+        if cover:
+            context["journal_cover"] = {key: cover.attrs[key] for key in ("srcset", "sizes")}
     return context
 
 
@@ -85,13 +116,100 @@ def webp_size(path):
     raise ValueError(f"无法识别 WebP 图片尺寸：{path}")
 
 
+def local_path(page, src):
+    url = urlsplit(urljoin(page.url, src))
+    return "" if url.scheme or url.netloc else unquote(url.path).lstrip("/")
+
+
+def set_dimensions(image, source):
+    if "width" not in image.attributes and "height" not in image.attributes:
+        width, height = webp_size(source.abs_src_path)
+        image.attrs["width"] = str(width)
+        image.attrs["height"] = str(height)
+
+
+def gallery_cards(tree, page, files):
+    """保留卡片的原图清单，弹窗与封面分开选图。旧清单或自定义缩略图也可以独立使用。"""
+    for card in tree.css("#pet-deck .pet-card[data-photos]"):
+        originals = card.attrs["data-photos"].split("|")
+        previews = []
+        for url in originals:
+            path = local_path(page, url)
+            source = files.get_file_from_path(path) if path.startswith(PETS) else None
+            preview = getattr(source, "ujn_preview", None)
+            previews.append(get_relative_url(preview.url, page.url) if preview and preview != source else url)
+        if previews != originals:
+            card.attrs["data-previews"] = "|".join(previews)
+
+        image = card.css_first("img[data-pet-src]")
+        if not image:
+            continue
+        thumb_url = image.attrs["data-pet-src"]
+        path = local_path(page, thumb_url)
+        if not path.startswith(PETS + "thumbs/") or not path.endswith(".webp"):
+            continue
+        thumb = files.get_file_from_path(path)
+        source = files.get_file_from_path(path.replace("/thumbs/", "/"))
+        if not thumb or not thumb.abs_src_path:
+            continue
+        # 不把整套 srcset 放进未翻到的卡片，浏览器会提前请求它们。
+        small = getattr(source, "ujn_variants", {}).get(400)
+        if small and Path(small.abs_src_path).stat().st_size < Path(thumb.abs_src_path).stat().st_size:
+            thumb = small
+            image.attrs["data-pet-src"] = get_relative_url(thumb.url, page.url)
+        set_dimensions(image, thumb)
+        for fallback in card.css("noscript img[src]"):
+            if fallback.attrs["src"] == thumb_url:
+                fallback.attrs["src"] = image.attrs["data-pet-src"]
+                set_dimensions(fallback, thumb)
+
+
+def page_images(tree, page, files):
+    for image in tree.css("img[src]"):
+        path = local_path(page, image.attrs["src"])
+        if not path.startswith((PHOTOS, PETS, "green-book/academic/appendix/培养方案/",
+                                "assets/images/社团与组织/", *DIAGRAMS)):
+            continue
+        if "loading" not in image.attributes:
+            image.attrs["loading"] = "lazy"
+        if not files or not path.lower().endswith(".webp"):
+            continue
+        if "width" in image.attributes or "height" in image.attributes:
+            continue
+        source = files.get_file_from_path(path)
+        if not source or not source.abs_src_path:
+            continue
+        # 仅替换带原图入口的正文实拍。楼层图、校历与流程图保留完整像素。
+        preview = getattr(source, "ujn_preview", None)
+        link = image.parent
+        linked = (link.tag == "a" and "glightbox" in link.attrs.get("class", "").split()
+                  and link.attrs.get("href") == image.attrs["src"])
+        if linked and (path.endswith("校区地图.webp") or path.startswith(DIAGRAMS)):
+            link.attrs["data-ujn-diagram"] = ""
+        if preview and linked and "srcset" not in image.attributes:
+            variants = source.ujn_variants
+            if len(variants) > 1:
+                image.attrs["srcset"] = ", ".join(
+                    f"{get_relative_url(item.url, page.url)} {width}w" for width, item in sorted(variants.items())
+                )
+                # 支持 auto 的浏览器能精确匹配实际栏宽。其余浏览器按手机单列或桌面栏宽选择。
+                auto = "auto, " if image.attrs.get("loading") == "lazy" else ""
+                image.attrs["sizes"] = auto + "(max-width: 774px) calc(100vw - 34px), 740px"
+            source = preview
+            image.attrs["src"] = get_relative_url(preview.url, page.url)
+        set_dimensions(image, source)
+        if "decoding" not in image.attributes:
+            image.attrs["decoding"] = "async"
+
+
 def on_page_content(html, *, page, files, **kwargs):
     # glightbox 处理过的正文可能是完整文档。只剥掉插件添加的那一层，
     # 避免在文章内嵌套 html/head/body，同时保留公式、SVG 和代码的原始文本。
     start, end = "<html><head></head><body>", "</body></html>"
     if html.startswith(start) and html.endswith(end):
         html = html[len(start):-len(end)]
-    if (not page.file.src_uri.startswith(("site-guide/", "green-book/academic/curriculum/"))
+    if (not page.file.src_uri.startswith(("site-guide/", "green-book/academic/curriculum/", "pets/",
+                                          "clubs/societies/", "school-calendar", "green-book/scholarship/"))
             or not ("<iframe" in html or "<img" in html)):
         return html
 
@@ -113,31 +231,8 @@ def on_page_content(html, *, page, files, **kwargs):
         template.insert_child(wrapper)
         wrapper.replace_with(template)
 
-    for image in tree.css("img[src]"):
-        # MkDocs 已将地址改写为相对于发布页面的 URL，只查找项目文件集中的照片。
-        url = urlsplit(urljoin(page.url, image.attrs["src"]))
-        path = unquote(url.path).lstrip("/")
-        if url.scheme or url.netloc or not path.startswith((
-                PHOTOS, "green-book/academic/appendix/培养方案/")):
-            continue
-        if "loading" not in image.attributes:
-            image.attrs["loading"] = "lazy"
-        if not files or not path.lower().endswith(".webp"):
-            continue
-        if "width" in image.attributes or "height" in image.attributes:
-            continue
-        source = files.get_file_from_path(path)
-        if not source or not source.abs_src_path:
-            continue
-        # 仅替换带原图入口的正文照片。自定义缩略图、楼层图和培养方案附件保留原样。
-        preview = getattr(source, "ujn_preview", None)
-        link = image.parent
-        if (preview and link.tag == "a" and "glightbox" in link.attrs.get("class", "").split()
-                and link.attrs.get("href") == image.attrs["src"] and "srcset" not in image.attributes):
-            source = preview
-            image.attrs["src"] = get_relative_url(preview.url, page.url)
-        width, height = webp_size(source.abs_src_path)
-        image.attrs["width"] = str(width)
-        image.attrs["height"] = str(height)
-
+    if page.file.src_uri == "pets/index.md" and files:
+        gallery_cards(tree, page, files)
+    else:
+        page_images(tree, page, files)
     return tree.body.inner_html

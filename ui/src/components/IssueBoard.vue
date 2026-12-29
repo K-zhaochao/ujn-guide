@@ -134,13 +134,13 @@ onUnmounted(() => { revision++; });
 </template>
 
 <style scoped>
-.issue-form { display: grid; min-width: 0; margin: .8rem 0 1.2rem; padding: .8rem; border: 1px solid var(--ujn-border); border-radius: .75rem; background: var(--ujn-surface); }
+.issue-form { display: grid; min-width: 0; margin: .8rem 0 1.2rem; padding: .8rem; border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); background: var(--ujn-surface); }
 .issue-form label { display: flex; justify-content: space-between; margin-bottom: .25rem; font: 600 .76rem/1.5 var(--ujn-ui-font); }
 .issue-form label:not(:first-child), .issue-actions { margin-top: .65rem; }
 .issue-form small, .issue-form p { opacity: 1; font: 400 .67rem/1.6 var(--ujn-ui-font); color: var(--ujn-muted); }
 .issue-form p { margin: .4rem 0 0; }
 .issue-form .issue-error { font-weight: 600; color: var(--ujn-head); }
-.issue-form :deep(.el-textarea__inner) { padding: .45rem .6rem; font: 400 16px/1.6 var(--ujn-ui-font); border-radius: .5rem; }
+.issue-form :deep(.el-textarea__inner) { padding: .45rem .6rem; font: 400 16px/1.6 var(--ujn-ui-font); border-radius: var(--ujn-field); }
 .issue-actions, .issue-filters, .issue-tabs, .issue-status, .issue-pager {
   display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; font: .72rem/1.5 var(--ujn-ui-font);
 }
@@ -148,8 +148,8 @@ onUnmounted(() => { revision++; });
 .issue-actions svg, .issue-filters svg { width: .78rem; height: .78rem; margin-left: .15rem; }
 .issue-actions .el-button, .issue-pager .el-button, .issue-tabs .el-button { min-height: 44px; }
 .issue-filters { scroll-margin-top: 5.7rem; justify-content: space-between; margin-bottom: .45rem; }
-.issue-tabs { gap: .1rem; padding: .1rem; background: var(--ujn-border); border-radius: .62rem; }
-.issue-tabs .el-button { color: var(--ujn-ink); padding: .4rem .65rem; border: none; border-radius: .5rem; }
+.issue-tabs { gap: .1rem; padding: .1rem; background: var(--ujn-border); border-radius: var(--ujn-edge); }
+.issue-tabs .el-button { color: var(--ujn-ink); padding: .4rem .65rem; border: none; border-radius: var(--ujn-field); }
 .issue-tabs .el-button[aria-selected=true] { color: var(--ujn-action); background: var(--ujn-surface); }
 .issue-status { color: var(--ujn-muted); margin-top: .55rem; }
 .issue-status:empty { display: none; }

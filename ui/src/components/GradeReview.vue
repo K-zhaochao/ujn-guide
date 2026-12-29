@@ -161,7 +161,7 @@ onMounted(() => selector.value.focus({ preventScroll: true }));
 .grade-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .grade-bulk :is(.el-button.is-text, .el-button.is-text:enabled) { font-size: .68rem; font-weight: 550; padding-inline: .18rem; }
 .grade-dashboard button.grade-bar {
-  width: 100%; padding-inline: .4rem; margin: .15rem 0; text-align: left; border-radius: .44rem;
+  width: 100%; padding-inline: .4rem; margin: .15rem 0; text-align: left; border-radius: var(--ujn-field);
   font-size: .72rem; background: var(--ujn-page-bg); color: var(--ujn-ink);
 }
 .grade-dashboard .grade-bar[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--ujn-action); }

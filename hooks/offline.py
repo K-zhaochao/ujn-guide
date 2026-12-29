@@ -18,9 +18,11 @@ TEXT = {
 BINARY = {".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2"}
 PATTERNS = (
     "**/index.html", "manifest.webmanifest", "sitemap.xml", "assets/ujn-logo.webp",
-    "assets/images/library-dusk*.webp", "assets/images/campus-edition-*.webp", "assets/images/student-life.webp",
-    "assets/images/map-model.webp", "assets/images/campus-walk.webp", "assets/images/handbook.webp",
-    "assets/images/*.svg", "assets/images/app-*.png", "assets/fonts/*.woff2", "assets/fonts/NOTICE.txt",
+    "assets/images/library-dusk-sm.webp", "assets/images/campus-edition-*.webp", "assets/images/student-life.webp",
+    "assets/images/map-model.webp", "assets/images/campus-walk.webp",
+    # 旧图标和未被样式引用的全尺寸背景仍在原地址发布，无需在每份离线包中重复保存。
+    "assets/images/*.svg", "assets/images/app-ujn-*.png", "assets/images/app-ujn-128.webp",
+    "assets/images/sections/*.webp", "assets/images/校历/*.webp", "assets/fonts/*.woff2", "assets/fonts/NOTICE.txt",
     "assets/stylesheets/*.css", "assets/javascripts/bundle.*.js", "assets/javascripts/glightbox*.js",
     "assets/workbook/fflate.js", "assets/workbook/fflate-LICENSE.txt",
     "assets/campus-ui/*.js", "assets/campus-ui/*.css", "assets/campus-ui/*.txt",

@@ -9,19 +9,19 @@
   <title>LexSched 教务导入</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font: 500 15px/1.5 system-ui, sans-serif; color: var(--ink); padding: 3px; }
+    body { margin: 0; font: 500 15px/1.5 system-ui, sans-serif; color: var(--ink); color-scheme: var(--mode, normal); padding: 3px; }
     label { display: block; margin-bottom: 10px; }
     input, button {
       display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 9px 12px; font: inherit; font-size: 16px;
       border-radius: var(--radius, 4px); color: inherit; border: 1px solid var(--line); background: var(--bg);
     }
-    button { cursor: pointer; background: var(--brand); border: 0; color: white; font-weight: 650; }
+    button { cursor: pointer; background: var(--brand); border: 0; color: var(--onBrand, white); font-weight: 650; }
     button:disabled { opacity: .75; cursor: wait; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
     p { margin: 8px 0 0; font-size: 14px; }
     p:empty { display: none; }
   </style>
-  <script src="connector.js?v=20261229-2" defer></script>
+  <script src="connector.js?v=20261229-3" defer></script>
 </head>
 <body hidden>
   <label>学号<input id="account" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" maxlength="64" spellcheck="false" required></label>

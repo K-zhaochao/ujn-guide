@@ -124,7 +124,7 @@ function submit(event) {
 .menu-brand { padding: max(.58rem, env(safe-area-inset-top)) .6rem .38rem .88rem; justify-content: space-between; }
 .menu-brand a { color: var(--ujn-head); font-size: .9rem; font-weight: 720; min-height: 48px; gap: .52rem; }
 .menu-brand img { background: white; width: 36px; height: 36px; border-radius: 50%; }
-.el-button.is-text { min-width: 46px; min-height: 46px; padding: .35rem; border-radius: .42rem; color: var(--ujn-muted); }
+.el-button.is-text { min-width: 46px; min-height: 46px; padding: .35rem; border-radius: var(--ujn-field); color: var(--ujn-muted); }
 .el-button .ujn-icon { width: 20px; height: 20px; }
 .menu-find { margin: .18rem .88rem .58rem; }
 .menu-parent { gap: .12rem; padding: 0 .45rem 0 .32rem; font-size: .82rem; font-weight: 650; }
@@ -134,7 +134,7 @@ function submit(event) {
 .menu-count { padding: 0 .9rem .45rem; font-size: .7rem; color: var(--ujn-muted); }
 .menu-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 .45rem max(.85rem, env(safe-area-inset-bottom)); }
 .menu-tree { margin: 0; padding: 0; list-style: none; }
-.menu-tree li { min-height: 49px; gap: .25rem; border-radius: .55rem; }
+.menu-tree li { min-height: 49px; gap: .25rem; border-radius: var(--ujn-field); }
 .menu-tree .in-section { background: var(--ujn-soft); }
 .menu-tree a { align-self: stretch; min-width: 0; flex: 1; padding: .55rem .53rem; gap: .68rem; color: var(--ujn-ink); overflow-wrap: anywhere; }
 .menu-tree a[aria-current], .menu-tree .in-section a, .menu-tree a:hover { color: var(--ujn-action); font-weight: 650; }

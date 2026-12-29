@@ -38,6 +38,18 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(collector.ids, {"sec"})
         self.assertEqual(collector.named_anchors, {"legacy"})
 
+    def test_collects_responsive_sources_and_deferred_gallery_urls(self):
+        collector = check_links.LinkCollector()
+        collector.feed(
+            '<source srcset="small.webp 400w,large.webp 960w">'
+            '<img srcset="data:image/webp;base64,AAAA 1x, sharp.webp 2x" data-pet-src="cover.webp">'
+            '<div data-photos="a.webp|b.webp" data-previews="a-sm.webp|b-sm.webp"></div>'
+        )
+        self.assertEqual([url for _, url in collector.links], [
+            "small.webp", "large.webp", "cover.webp", "data:image/webp;base64,AAAA",
+            "sharp.webp", "a.webp", "b.webp", "a-sm.webp", "b-sm.webp",
+        ])
+
     def test_decodes_entities(self) -> None:
         collector = check_links.LinkCollector()
         collector.feed('<a href="/a/?x=1&amp;y=2">x</a>')

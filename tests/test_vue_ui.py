@@ -70,7 +70,9 @@ class CampusUITests(unittest.TestCase):
             self.assertTrue(tree.css_first('link[rel=icon][href$="/app-ujn-64.png"]'), path)
             self.assertTrue(tree.css_first('link[rel=apple-touch-icon][href$="/app-ujn-180.png"]'), path)
             self.assertTrue(tree.css_first('.md-header .md-logo img[src$="assets/ujn-logo.webp"]'), path)
-            self.assertTrue(tree.css_first('.md-header .md-logo source[srcset$="/app-ujn-128.png"]'), path)
+            sources = tree.css('.md-header .md-logo source')
+            self.assertEqual([s.attrs['srcset'].rsplit('/', 1)[-1] for s in sources],
+                             ["app-ujn-128.webp", "app-ujn-128.png"], path)
         self.assertEqual(len(entries), 1)
         folder = site / "assets/campus-ui"
         bundle = (folder / entries.pop()).read_text(encoding="utf-8")

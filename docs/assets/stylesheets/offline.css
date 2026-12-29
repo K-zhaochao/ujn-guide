@@ -2,12 +2,13 @@
   color: var(--ujn-ink);
   background: linear-gradient(130deg, var(--ujn-soft), var(--ujn-surface));
   border: 1px solid var(--ujn-border);
-  border-radius: .9rem;
+  border-radius: var(--ujn-edge);
   padding: 1.1rem;
   font: .78rem/1.7 var(--ujn-ui-font);
 }
 .ujn-offline [hidden] { display: none; }
 .offline-intro { display: flex; gap: .85rem; align-items: center; }
+.offline-intro picture { display: flex; flex: none; }
 .offline-intro img { width: 3.1rem; height: 3.1rem; flex-shrink: 0; border-radius: 23%; }
 .offline-intro strong { color: var(--ujn-head); font-size: .93rem; }
 .ujn-offline .offline-intro p { font-size: .7rem; color: var(--ujn-muted); margin: .12rem 0 0; }
@@ -20,11 +21,11 @@
   color: var(--ujn-action);
   border: 1px solid var(--ujn-border);
   background: var(--ujn-surface);
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
 }
 .offline-buttons button:hover { border-color: var(--ujn-action); }
-.offline-buttons [data-pack-save] { background: var(--ujn-brand); color: #fff; border-color: transparent; }
-.ujn-offline progress { appearance: auto; height: .56rem; width: 100%; margin: 0 0 .65rem; accent-color: var(--ujn-brand); }
+.offline-buttons [data-pack-save] { background: var(--ujn-selected); color: var(--ujn-on-selected); border-color: transparent; }
+.ujn-offline progress { appearance: auto; height: .56rem; width: 100%; margin: 0 0 .65rem; accent-color: var(--ujn-selected); }
 @media (max-width: 600px) {
   .ujn-offline { padding: .85rem; background: var(--ujn-surface); }
   .offline-intro { gap: .62rem; }
@@ -37,7 +38,7 @@
   padding: 0; border: 0; background: none; container-type: inline-size;
 }
 .pack-panel, .install-panel {
-  border: 1px solid var(--ujn-border); border-radius: .9rem;
+  border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge);
   padding: 1rem; background: var(--ujn-surface);
 }
 .pack-panel .offline-intro { gap: .67rem; }
@@ -51,7 +52,7 @@
 .ujn-page .pack-size {
   display: grid; grid-template-columns: 1fr 1fr 1fr;
   margin: .8rem 0; padding: .68rem 0;
-  border-radius: .68rem; background: var(--ujn-soft);
+  border-radius: var(--ujn-edge); background: var(--ujn-soft);
 }
 .pack-size > div { text-align: center; }
 .pack-size > div + div { border-left: 1px solid var(--ujn-border); }
@@ -67,7 +68,7 @@
 .ujn-offline [data-pack-remove] { margin-left: auto; color: var(--ujn-muted); }
 .install-panel { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .65rem; }
 .install-panel .install-icon {
-  flex: none; font-size: 1.15rem; color: var(--ujn-action); border-radius: .6rem;
+  flex: none; font-size: 1.15rem; color: var(--ujn-action); border-radius: var(--ujn-edge);
   width: 2.24rem; height: 2.24rem; background: var(--ujn-soft);
 }
 .install-panel > div { flex: auto; }

@@ -114,10 +114,10 @@ async function advance(event, i) {
 <style>
 .target-layout[data-campus-component] { gap: .65rem; }
 .target-layout[data-campus-component] .target-inputs, .target-layout[data-campus-component] .target-output {
-  border-radius: .62rem;
+  border-radius: var(--ujn-edge);
   box-shadow: none;
 }
-.target-layout .target-field .el-input__wrapper { border-radius: .45rem; }
+.target-layout .target-field .el-input__wrapper { border-radius: var(--ujn-field); }
 .target-layout .target-field .el-input__wrapper:has([aria-invalid=true]) { border-color: var(--target-warn); }
 .target-layout .target-field input.el-input__inner { font-size: max(.83rem, 16px); min-height: 44px; }
 .target-layout .target-field input.el-input__inner::placeholder { font-size: .73rem; }

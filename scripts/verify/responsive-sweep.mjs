@@ -91,6 +91,28 @@ const PROBE = `JSON.stringify((() => {
   };
 })())`;
 
+// 暖缓存与首次解压组件的耗时差异很大。确认本次导航的正文和 Vue 外壳已就绪，
+// 避免读到上一个页面，或在 DOM 还没有 body 时把空白页当成布局问题。
+async function inspectPage(cdp, page) {
+  const url = new URL(BASE_URL.replace(/\/+$/, '') + page);
+  await cdp.goto(url.href, 0);
+  const ready = `location.origin + location.pathname === ${JSON.stringify(url.origin + url.pathname)} &&
+    document.readyState === 'complete' && !!document.querySelector('.ujn-page') &&
+    !!document.querySelector('.ujn-dock[data-campus-component=MobileDock]') && document.fonts.status === 'loaded'`;
+  const deadline = Date.now() + 20000;
+  while (Date.now() < deadline) {
+    if (await cdp.evaluate(ready) === true) {
+      return cdp.evaluate(`(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return ${PROBE};
+      })()`);
+    }
+    await sleep(120);
+  }
+  return { error: '未能在 20 秒内加载目标页、组件或字体' };
+}
+
 const cdp = await connect();
 const pages = collectPages();
 console.log(`共 ${pages.length} 个页面 × ${WIDTHS.length} 个宽度 = ${pages.length * WIDTHS.length} 次检查`);
@@ -99,8 +121,7 @@ const problems = [];
 for (const width of WIDTHS) {
   await cdp.viewport({ width, height: 900, mobile: width < 800 });
   for (const page of pages) {
-    await cdp.goto(BASE_URL + page, 2100);
-    const raw = await cdp.evaluate(PROBE);
+    const raw = await inspectPage(cdp, page);
     if (typeof raw !== 'string') {
       problems.push({ width, page, kind: '取数失败', detail: raw?.error || '未知' });
       continue;

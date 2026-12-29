@@ -11,7 +11,7 @@
   min-width: 0;
   min-height: 44px;
   color: inherit;
-  border-radius: .56rem;
+  border-radius: var(--ujn-field);
   cursor: pointer;
   font-size: inherit;
   font-weight: 550;
@@ -26,20 +26,20 @@
   justify-content: space-between;
   gap: .4rem;
 }
-.ujn-planner .plan-views { background: var(--plan-surface); border-radius: .7rem; gap: .12rem; padding: .18rem; }
+.ujn-planner .plan-views { background: var(--plan-surface); border-radius: var(--ujn-edge); gap: .12rem; padding: .18rem; }
 .plan-views button { min-height: 40px; color: var(--ujn-muted); padding-inline: .9rem; font-size: .72rem; }
 .plan-views [aria-pressed="true"] { background: var(--ujn-surface); box-shadow: 0 1px 4px #20366714; color: var(--ujn-action); }
 .ujn-planner .plan-button, .plan-files > * { display: inline-flex; align-items: center; justify-content: center; gap: .32rem; padding-inline: .9rem; min-height: 44px; }
 .ujn-planner .plan-button { border: 1px solid var(--ujn-border); background: var(--ujn-surface); }
 .ujn-planner .plan-button:enabled:hover { border-color: var(--ujn-ring); }
-.ujn-planner .plan-primary, .ujn-planner .plan-primary:enabled:hover { background: var(--ujn-brand); color: white; border-color: transparent; }
+.ujn-planner .plan-primary, .ujn-planner .plan-primary:enabled:hover { background: var(--ujn-selected); color: var(--ujn-on-selected); border-color: transparent; }
 .ujn-planner .plan-primary:hover { filter: brightness(.94); }
 .ujn-planner .ujn-icon { width: .95rem; height: .95rem; }
 .plan-week {
   margin-top: .9rem;
   padding: .8rem 1rem;
   background: linear-gradient(165deg, var(--ujn-soft), var(--plan-surface));
-  border-radius: .8rem;
+  border-radius: var(--ujn-edge);
   border: 1px solid var(--ujn-border);
 }
 .plan-header { text-align: center; }
@@ -61,8 +61,8 @@
 .plan-dates time { font-size: 1rem; color: var(--ujn-ink); font-weight: 700; }
 .plan-dates small { min-height: .94rem; font-size: .6rem; }
 .plan-dates time[aria-current] { color: var(--ujn-action); text-decoration: underline; text-underline-offset: .18rem; }
-.plan-dates button[aria-pressed=true] { background: var(--ujn-brand); color: white; }
-.plan-dates button[aria-pressed=true]:enabled:hover, .plan-dates [aria-pressed=true] time { color: white; }
+.plan-dates button[aria-pressed=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+.plan-dates button[aria-pressed=true]:enabled:hover, .plan-dates [aria-pressed=true] time { color: var(--ujn-on-selected); }
 .ujn-planner .plan-jump { justify-content: center; flex-wrap: wrap; font-size: .69rem; }
 .ujn-page .plan-jump select:not([multiple], [size]) { font-size: .69rem; border-color: var(--ujn-border); max-width: 100%; }
 .ujn-planner .plan-title { margin: 1.2rem 0 .62rem; flex-wrap: wrap; }
@@ -74,7 +74,7 @@
   align-items: center;
   padding: 1rem .6rem .6rem;
   background: var(--plan-surface);
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
   text-align: center;
   gap: .2rem;
 }
@@ -82,7 +82,7 @@
 .plan-empty button { display: flex; align-items: center; gap: .3rem; color: var(--ujn-action); font-size: .72rem; }
 .plan-empty button:hover { text-decoration: underline; text-underline-offset: .17rem; }
 .ujn-planner .plan-row, .ujn-planner .plan-day-link { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .8rem; text-align: left; }
-.ujn-planner .plan-row { --tint: var(--ujn-action); border: 1px solid var(--ujn-border); border-radius: .7rem; background: var(--ujn-surface); }
+.ujn-planner .plan-row { --tint: var(--ujn-action); border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); background: var(--ujn-surface); }
 .plan-row + .plan-row { margin-top: .45rem; }
 .plan-day-entry { display: flex; align-items: stretch; min-width: 0; }
 .plan-day-entry + .plan-day-entry { margin-top: .45rem; }
@@ -128,7 +128,7 @@
 .ujn-planner .plan-row[data-kind=task] { --tint: var(--ujn-teal); }
 .plan-row .plan-time { display: grid; gap: .08rem; flex: none; padding-right: .75rem; border-right: .15rem solid var(--tint); }
 .plan-description, .plan-day-link span { display: grid; flex: 1; min-width: 0; gap: .1rem; overflow-wrap: anywhere; }
-.plan-row .plan-kind { font-size: .66rem; color: var(--tint); padding: .15rem .47rem; background: color-mix(in srgb, var(--tint) 9%, transparent); border-radius: .4rem; }
+.plan-row .plan-kind { font-size: .66rem; color: var(--tint); padding: .15rem .47rem; background: color-mix(in srgb, var(--tint) 9%, transparent); border-radius: var(--ujn-field); }
 .ujn-planner :is(.plan-row, .plan-day-link) > .ujn-icon { width: .72rem; color: var(--ujn-muted); }
 .ujn-planner [data-other-days] h3 { font-size: .8rem; margin-top: .95rem; }
 .ujn-planner .plan-day-link { font-size: .69rem; padding: .48rem 0; border-bottom: 1px solid var(--ujn-border); border-radius: 0; }
@@ -165,14 +165,14 @@
   color: var(--ujn-ink);
   background-color: var(--plan-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .48rem;
+  border-radius: var(--ujn-field);
 }
 .plan-fields input::placeholder { color: var(--ujn-muted); }
 .plan-lesson { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
 .plan-lesson:has([data-campus-periods][hidden]) { display: none; }
 .plan-lesson [data-lesson-range] { display: contents; }
 .ujn-page .plan-preview {
-  margin: 0; font-size: .71rem; line-height: 1.5; padding: .5rem .6rem; border-radius: .48rem;
+  margin: 0; font-size: .71rem; line-height: 1.5; padding: .5rem .6rem; border-radius: var(--ujn-field);
   color: var(--ujn-head); background: color-mix(in srgb, #efa238 16%, var(--ujn-surface));
   border-inline-start: 3px solid #ce8325;
 }
@@ -270,7 +270,7 @@
   width: 100%;
   min-width: 0;
   padding: .56rem;
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
   background: var(--plan-surface);
   color: var(--ujn-ink);
   border: 1px solid var(--ujn-border);
@@ -290,7 +290,7 @@
   padding: .65rem .72rem;
   list-style: none;
   background: var(--plan-surface);
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   overflow-wrap: anywhere;
 }
 .plan-transfer li span { display: block; font-size: .69rem; color: var(--ujn-muted); }
@@ -318,12 +318,13 @@
 }
 .plan-day-heading :is(small, span) { color: var(--ujn-muted); font-size: .67rem; font-weight: 500; }
 .plan-day-heading span { margin-left: auto; }
-.ujn-planner .plan-day-heading[aria-current=date] { background: var(--ujn-brand); color: white; }
-.ujn-planner .plan-day-heading[aria-current=date] :is(small, span) { color: white; }
+.ujn-planner .plan-day-heading[aria-current=date] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+.ujn-planner .plan-day-heading[aria-current=date] :is(small, span),
+.ujn-planner .plan-day-heading[aria-current=date]:enabled:hover { color: var(--ujn-on-selected); }
 @media screen and (max-width: 819px) {
-  .plan-column { background: var(--ujn-surface); padding: .22rem; border-radius: .76rem; }
+  .plan-column { background: var(--ujn-surface); padding: .22rem; border-radius: var(--ujn-edge); }
   .plan-cell:not(:empty) { padding: .23rem; }
-  .plan-column .plan-row { border-radius: .4rem; }
+  .plan-column .plan-row { border-radius: var(--ujn-field); }
 }
 @media print, (min-width: 820px) {
   .plan-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -333,7 +334,7 @@
   .plan-cell {
     min-width: 0;
     padding: .24rem;
-    border-radius: .55rem;
+    border-radius: var(--ujn-field);
     background: var(--ujn-page-bg);
   }
   .plan-cell:empty { min-height: 3.1rem; display: grid; place-items: center; color: var(--ujn-muted); }
@@ -344,7 +345,7 @@
     min-width: 0;
     gap: .23rem;
     padding: .45rem .33rem;
-    border-radius: .42rem;
+    border-radius: var(--ujn-field);
     border: 0;
     border-top: .15rem solid var(--tint);
     background: var(--ujn-surface);
@@ -474,11 +475,8 @@
   :root[data-ujn-theme=journal] .plan-day-entry .plan-time small { font: 600 15px/1.3 var(--ujn-title-font); }
   :root[data-ujn-theme=journal] .plan-day-entry .plan-description strong { font-size: 18px; }
   :root[data-ujn-theme=journal] .plan-day-entry .plan-row[data-phase] :is(strong,small:not(.plan-conflict)) { color: var(--ujn-action); }
-  :root[data-ujn-theme=journal] .plan-dates [aria-pressed=true] { background: #964124; }
   :root[data-ujn-theme=journal] .plan-dates time { font-family: var(--ujn-title-font); }
-  :root[data-ujn-theme=sign] .plan-dates [aria-pressed=true],
-  :root[data-ujn-theme=sign] .plan-toolbar [aria-pressed=true] { color: var(--ujn-road); background: var(--ujn-black); }
-  :root[data-ujn-theme=sign] .plan-dates [aria-pressed=true] time { color: inherit; }
+  :root[data-ujn-theme=sign] .plan-toolbar [aria-pressed=true] { color: var(--ujn-on-selected); background: var(--ujn-selected); }
   :root[data-ujn-theme=sign] .plan-day-entry:has([data-phase]) {
     background: var(--ujn-black); color: #fff;
     --ujn-border: #41474a; --ujn-muted: #d2d8da; --ujn-action: var(--ujn-road);
@@ -488,8 +486,6 @@
   :root[data-ujn-theme=sign] .plan-day-entry .plan-row[data-phase] { padding-left: 10px; color: #fff; }
   :root[data-ujn-theme=sign] .plan-day-entry .plan-row[data-phase] .plan-kind { background: #333; }
   :root[data-ujn-theme=sign] .plan-day-entry .plan-row .plan-time { border-width: 1px; }
-  :root[data-ujn-theme=clock] .plan-dates button[aria-pressed=true] { background: var(--ujn-soft); color: var(--ujn-action); }
-  :root[data-ujn-theme=clock] .plan-dates [aria-pressed=true] time { color: inherit; }
   :root[data-ujn-theme=clock] .ujn-planner .plan-title { border-color: var(--ujn-border); }
   :root[data-ujn-theme=clock] .plan-day-entry .plan-time {
     position: relative; padding-right: 20px; border: none; font-family: Arial, sans-serif;

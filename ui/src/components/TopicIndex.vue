@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
   appearance: none;
   width: 100%;
   min-width: 0;
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   padding: 0 1.56rem 0 .6rem;
   border: 1px solid var(--ujn-border);
   background: var(--ujn-surface);

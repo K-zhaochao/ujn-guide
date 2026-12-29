@@ -9,6 +9,9 @@ import { createRequire } from 'node:module';
 import { strToU8, zipSync } from 'fflate';
 import { chromium, firefox, webkit } from 'playwright-core';
 import { BASE_URL } from './cdp.mjs';
+import { seedTheme, theme } from './test-theme.mjs';
+
+const categories = theme ? 7 : 6;
 
 const source = new URL(BASE_URL.replace(/\/?$/, '/'));
 assert(['localhost', '127.0.0.1'].includes(source.hostname), '请在本机预览地址上运行验收');
@@ -198,13 +201,13 @@ async function restoreOnNewDevice(base, json, errors) {
     await get('[data-backup-list] input[value=timetable]').waitFor();
     const stored = () => page.evaluate(() => JSON.stringify(localStorage).includes('示例课程'));
     assert(!await stored(), '预览时不得提前修改课表');
-    assert.equal(await get('[data-backup-list] input').count(), 6);
+    assert.equal(await get('[data-backup-list] input').count(), categories);
     const timetable = get('[data-backup-list] input[value=timetable]');
     assert(!await timetable.isChecked(), '有冲突的日程需要本人确认');
     await timetable.check();
     await check(page, '换机恢复预览');
     await get('[data-backup-apply]').click();
-    assert.match(await get('[data-backup-status]').textContent(), /已恢复 6 类/);
+    assert.match(await get('[data-backup-status]').textContent(), new RegExp('已恢复 ' + categories + ' 类'));
     assert(await stored());
     assert(await get('[data-backup-apply]').isDisabled());
     // 不依赖运行测试时的真实学期。校历首日的两项重叠安排已由导入前的步骤添加。
@@ -214,7 +217,9 @@ async function restoreOnNewDevice(base, json, errors) {
     await get('.ujn-home-quick [data-quick=seat]').waitFor();
     await get('.ujn-agenda-route').waitFor();
     assert.equal(await get('.ujn-agenda-countdown').textContent(), '还剩 63 分钟');
-    assert.match(await get('.ujn-agenda-summary').textContent(), /示例课程进行中/);
+    const summary = await get('.ujn-agenda-summary').textContent();
+    assert(summary.includes('示例课程') && summary.includes('进行中'));
+    if (theme) assert.equal(await get('html').getAttribute('data-ujn-theme'), theme, '换机恢复主题');
     assert.equal(await get('.ujn-agenda-route').getAttribute('href'), new URL('site-guide/map/#main-t10', base).href);
     await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')]
       .filter(node => node.getAttribute('xlink:href').includes('services.svg#') && node.getBBox().width > 0).length === 8);
@@ -303,6 +308,7 @@ async function journey(width, scheme) {
   context.setDefaultTimeout(15000);
   const server = mobile && engine !== 'chromium' ? await switchableServer() : null;
   const base = server?.base || source;
+  await seedTheme(context, base);
   const errors = [];
   context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
   // 同源请求也只允许读取静态资源。测试使用合成日程，绝不拨号。
@@ -324,10 +330,11 @@ async function journey(width, scheme) {
   try {
     await visit('');
     await get('.ujn-agenda-strip').waitFor();
+    assert.equal(await get('html').getAttribute('data-ujn-theme'), theme || 'journal');
     const logo = get('.md-header .md-logo img');
     await logo.waitFor();
     await logo.evaluate(image => image.decode());
-    assert(await logo.evaluate(image => image.currentSrc.endsWith('/app-ujn-128.png') &&
+    assert(await logo.evaluate(image => image.currentSrc.endsWith('/app-ujn-128.webp') &&
       image.naturalWidth === 128 && image.clientWidth >= 32 && image.clientWidth === image.clientHeight));
     assert(await get('link[rel=icon]').evaluate(link => link.href.endsWith('/app-ujn-64.png')));
     assert(await get('link[rel=apple-touch-icon]').evaluate(link => link.href.endsWith('/app-ujn-180.png')));
@@ -337,6 +344,9 @@ async function journey(width, scheme) {
     const unusedOnHome = await page.evaluate(() => performance.getEntriesByType('resource')
       .filter(e => /glightbox|photos\.js|lxgw-wenkai|fflate\.js|clubs\/finder\.json|ClubFinder-/.test(e.name)).map(e => e.name));
     assert.deepEqual(unusedOnHome, [], '首页不应预载原图相册、正文字体或 Excel 解析器');
+    const covers = await page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(entry => entry.name.includes('/campus-edition-')).map(entry => entry.name));
+    if (theme && theme !== 'journal') assert.deepEqual(covers, [], '非校刊首页不应请求实景');
     await check(page, '首页');
     if (!mobile) {
       const tab = get('.md-tabs__link').filter({ hasText: '绿皮书' }).first();
@@ -809,7 +819,7 @@ async function journey(width, scheme) {
     await check(page, '校外访问与图书馆服务');
     await visit('tools/backup/');
     await get('[data-backup-list] input:checked').first().waitFor();
-    assert.equal(await get('[data-backup-list] input:checked').count(), 6);
+    assert.equal(await get('[data-backup-list] input:checked').count(), categories);
     await check(page, '本机备份');
     const json = await fileText(page, get('[data-backup-apply]'));
     assert(!json.includes('sample-only'));
@@ -1026,8 +1036,20 @@ async function journey(width, scheme) {
     assert.equal(await petShot.count(), 1);
     await petShot.click();
     await get('#pet-viewer').waitFor();
+    const photos = await petShot.evaluate(shot => shot.closest('.pet-card').dataset.photos.split('|')
+      .map(src => new URL(src, document.baseURI).href));
+    const viewerImage = get('#pet-viewer .pet-viewer__img');
+    const original = get('#pet-viewer .pet-viewer__original');
+    await viewerImage.evaluate(img => img.decode());
+    assert.match(await viewerImage.getAttribute('src'), /\/pet-previews\//);
+    assert.equal(await original.evaluate(link => link.href), photos[0]);
     await page.keyboard.press('ArrowRight');
     await get('.pet-viewer__img[alt*="2/7"]').waitFor();
+    await viewerImage.evaluate(img => img.decode());
+    assert.equal(await original.evaluate(link => link.href), photos[1]);
+    assert(!await page.evaluate(paths => performance.getEntriesByType('resource')
+      .some(item => paths.includes(item.name)), photos), '翻页不应触发原图下载');
+    await check(page, '相册按需预览和原图入口');
     await page.keyboard.press('Escape');
     assert(await petShot.evaluate(el => el === document.activeElement));
     await favoritePet.click();
@@ -1237,6 +1259,13 @@ async function journey(width, scheme) {
       await get('[data-campus-component=SchoolCalendar] [data-jump-month]').waitFor();
       assert.match(await get('.school-event').textContent(), /暑期学校/);
       assert.equal(await get('.date-cell.is-exam').count(), 4);
+      await click('.ujn-page--calendar details:has([data-ujn-diagram]) > summary');
+      await page.waitForFunction(() => typeof window.GLightbox === 'function');
+      await click('.ujn-page--calendar a[data-ujn-diagram]');
+      await page.waitForFunction(() => document.querySelector('.gslide.current img')?.naturalWidth >= 1000);
+      await check(page, '断网展开并放大秋季校历原图');
+      await page.keyboard.press('Escape');
+      await get('.glightbox-container').waitFor({ state: 'detached' });
       assert((await visit('site-guide/')).fromServiceWorker());
       await click('.finder-scopes [data-scope="主校区"]');
       const thumbnail = get('.finder-place img').first();

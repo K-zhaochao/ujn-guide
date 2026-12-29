@@ -86,7 +86,7 @@ defineExpose({ open });
   align-items: center;
   margin: 0 0 .85rem;
   padding: .7rem;
-  border-radius: .7rem;
+  border-radius: var(--ujn-edge);
   min-height: 5.8rem;
   background: var(--ujn-soft);
   color: var(--ujn-head);
@@ -101,7 +101,11 @@ defineExpose({ open });
 .reading-preferences .read-confirm { margin-block: .8rem 0; }
 .reading-preferences .read-confirm button { min-height: 44px; }
 .read-choice .el-radio-button__inner { min-width: 44px; padding: .7rem .56rem; }
-.read-choice .el-radio-button { --el-radio-button-checked-bg-color: var(--ujn-brand); }
+.read-choice .el-radio-button {
+  --el-radio-button-checked-bg-color: var(--ujn-selected);
+  --el-radio-button-checked-text-color: var(--ujn-on-selected);
+  --el-radio-button-checked-border-color: var(--ujn-selected);
+}
 .read-choice .el-switch { --el-switch-on-color: var(--ujn-brand); --el-switch-off-color: var(--ujn-muted); }
 .read-choice .el-radio-button:has(:focus-visible) .el-radio-button__inner { outline: 2px solid var(--ujn-action); outline-offset: 3px; }
 </style>

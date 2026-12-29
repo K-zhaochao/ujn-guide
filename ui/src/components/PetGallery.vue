@@ -187,7 +187,7 @@ function save(row) {
   background: var(--ujn-surface);
   box-shadow: none;
   border-color: var(--ujn-border);
-  border-radius: .6rem;
+  border-radius: var(--ujn-edge);
   transform: none;
 }
 .ujn-page #pet-deck[data-gallery-live] .pet-card__plate {
@@ -206,8 +206,8 @@ function save(row) {
 #pet-deck .pet-save.el-button[aria-pressed=true] { color: var(--ujn-action); }
 #pet-deck .pet-save[aria-pressed=true] svg { fill: currentColor; }
 #pet-deck .pet-tag {
-  position: absolute; right: .4rem; top: .4rem; background: rgb(9 24 41 / 78%); color: white;
-  pointer-events: none; display: inline-flex; align-items: center; gap: .16rem; border-radius: .28rem;
+  position: absolute; right: .4rem; top: .4rem; background: rgb(10 13 14 / 74%); color: white;
+  pointer-events: none; display: inline-flex; align-items: center; gap: .16rem; border-radius: min(var(--ujn-field), .28rem);
   font: 600 .62rem/1.5 var(--ujn-ui-font); padding: .12rem .35rem;
 }
 #pet-deck .pet-tag svg { width: .72rem; fill: currentColor; }
@@ -222,7 +222,7 @@ function save(row) {
 }
 .pet-jump #pet-page-input {
   min-height: 44px; width: 3.3rem; border: 1px solid var(--ujn-border); background: var(--ujn-surface);
-  border-radius: .4rem; padding: .26rem; font-size: 16px; text-align: center; color: var(--ujn-ink);
+  border-radius: var(--ujn-field); padding: .26rem; font-size: 16px; text-align: center; color: var(--ujn-ink);
 }
 #pet-pager .pet-jump .el-button.is-text { padding-inline: .6rem; color: var(--ujn-action); }
 #pet-pager #pet-page-error { text-align: center; color: var(--ujn-ink); font-size: .7rem; margin: 0; }

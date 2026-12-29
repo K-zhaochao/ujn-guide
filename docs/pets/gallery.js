@@ -287,6 +287,7 @@
         '    <span class="pet-viewer__title" id="pet-viewer-title"></span>',
         '    <span class="pet-viewer__count" aria-hidden="true"></span>',
         '    <span class="ujn-visually-hidden" role="status" aria-live="polite"></span>',
+        '    <a class="pet-viewer__original" target="_blank" rel="noopener noreferrer" hidden>原图</a>',
         '    <button class="pet-viewer__close" type="button" aria-label="关闭">✕</button>',
         '  </div>',
         '  <div class="pet-viewer__stage">',
@@ -302,7 +303,7 @@
       return root;
     }
 
-    var state = { name: '', photos: [], index: 0, opener: null, drag: null };
+    var state = { name: '', photos: [], previews: [], index: 0, opener: null, drag: null };
     var parts = null;
 
     function ensureViewer() {
@@ -313,6 +314,7 @@
         retry: viewer.querySelector('.pet-viewer__retry'),
         title: viewer.querySelector('.pet-viewer__title'),
         count: viewer.querySelector('.pet-viewer__count'),
+        original: viewer.querySelector('.pet-viewer__original'),
         status: viewer.querySelector('[role="status"]'),
         panel: viewer.querySelector('.pet-viewer__panel'),
         close: viewer.querySelector('.pet-viewer__close'),
@@ -346,10 +348,14 @@
       parts.stage.addEventListener('pointercancel', onPointerUp);
     }
 
-    function preload(index) {
-      if (index < 0 || index >= state.photos.length) return;
-      var image = new Image();
-      image.src = state.photos[index];
+    function originalURL(path) {
+      try {
+        var url = new URL(path, document.baseURI);
+        if (url.origin === location.origin && /^https?:$/.test(url.protocol) && /\.webp$/i.test(url.pathname)) {
+          return url.href;
+        }
+      } catch (error) { /* 无效的地址不生成可点击链接。 */ }
+      return '';
     }
 
     function show(index) {
@@ -364,7 +370,21 @@
       parts.img.style.transition = 'none';
       parts.img.style.transform = '';
       parts.img.classList.add('is-loading');
-      parts.img.src = state.photos[wrapped];
+      // 只请求当前一张预览。切换时同步原件地址，避免在移动网络上预取大图。
+      var photo = state.photos[wrapped];
+      var preview = state.previews[wrapped] || photo;
+      // 预览已是原尺寸的小图也能单独打开、缩放和保存，翻页时入口不跳动。
+      var original = originalURL(photo);
+      if (!original && document.activeElement === parts.original) parts.close.focus({ preventScroll: true });
+      parts.original.hidden = !original;
+      if (original) {
+        parts.original.href = original;
+        parts.original.setAttribute('aria-label', '在新标签页查看第 ' + (wrapped + 1) + ' 张原图');
+      } else {
+        parts.original.removeAttribute('href');
+        parts.original.removeAttribute('aria-label');
+      }
+      parts.img.src = preview;
       parts.img.alt = state.name + ' 的照片 ' + (wrapped + 1) + '/' + total;
       // 视觉上的 3 / 7 对读屏是模糊的，用 live region 播报一句完整的话
       parts.count.textContent = (wrapped + 1) + ' / ' + total;
@@ -382,8 +402,6 @@
       if (dots[wrapped] && parts.dots.scrollWidth > parts.dots.clientWidth) {
         parts.dots.scrollLeft = dots[wrapped].offsetLeft - (parts.dots.clientWidth - dots[wrapped].offsetWidth) / 2;
       }
-      preload(wrapped + 1);
-      preload(wrapped - 1);
       window.requestAnimationFrame(function () {
         if (parts) parts.img.style.transition = '';
       });
@@ -395,6 +413,8 @@
       ensureViewer();
       state.name = card.getAttribute('data-name') || '';
       state.photos = photos;
+      var previews = (card.getAttribute('data-previews') || '').split('|');
+      state.previews = previews.length === photos.length ? previews : [];
       state.index = 0;
       state.opener = opener || null;
       parts.title.textContent = state.name;
@@ -423,6 +443,8 @@
         parts.img.style.transform = '';
       }
       state.photos = [];
+      state.previews = [];
+      state.drag = null;
       if (state.opener && typeof state.opener.focus === 'function') {
         state.opener.focus({ preventScroll: true });
       }

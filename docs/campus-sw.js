@@ -49,8 +49,10 @@ function unavailable(request) {
   if (request.destination === 'image') {
     return new Response(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190">' +
-      '<rect width="420" height="190" fill="#ecf3ff"/><path d="m172 95 24-30 19 20 13-12 21 22z" fill="#96b4ec"/>' +
-      '<text x="210" y="128" fill="#41567a" text-anchor="middle" font-size="16">图片需联网查看</text></svg>',
+      '<style>rect{fill:#eff1ee}path{fill:#84928c}text{fill:#414c47}' +
+      '@media(prefers-color-scheme:dark){rect{fill:#222927}path{fill:#93a59d}text{fill:#e2e9e5}}</style>' +
+      '<rect width="420" height="190"/><path d="m172 95 24-30 19 20 13-12 21 22z"/>' +
+      '<text x="210" y="128" text-anchor="middle" font-size="17">图片需联网查看</text></svg>',
       { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8' } }
     );
   }
@@ -59,7 +61,7 @@ function unavailable(request) {
     const home = scope.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     return new Response(
       '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<title>需要网络 · 济南大学校园通</title><main style="font:16px/1.8 system-ui;max-width:32em;margin:16vh auto;padding:1.4em">' +
+      '<meta name="color-scheme" content="light dark"><title>需要网络 · 济南大学校园通</title><main style="font:16px/1.8 system-ui;max-width:32em;margin:16vh auto;padding:1.4em">' +
       '<h1>这项内容需要联网</h1><p>当前离线包未包含此文件。请联网后刷新，或返回查看已下载的指南。</p>' +
       '<a href="' + home + '">回到校园通首页</a></main></html>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }

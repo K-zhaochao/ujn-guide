@@ -20,7 +20,7 @@ def on_files(files, config, **kwargs):
                        cwd=ROOT, check=True)
     except (OSError, subprocess.CalledProcessError) as exc:
         raise PluginError("站标生成失败，请确认 npm ci 已完成并检查原图。") from exc
-    for size in (64, 128, 180, 192, 512, "maskable"):
-        filename = f"app-ujn-{size}.png"
+    names = [f"app-ujn-{size}.png" for size in (64, 128, 180, 192, 512, "maskable")]
+    for filename in [*names, "app-ujn-128.webp"]:
         files.append(File.generated(config, "assets/images/" + filename, abs_src_path=str(OUTPUT / filename)))
     return files

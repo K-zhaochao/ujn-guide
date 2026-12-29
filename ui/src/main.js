@@ -363,11 +363,12 @@ export async function mountOffline(page, host, offline, app) {
   if (!host?.isConnected || host.dataset.mounted) return false;
   const { default: OfflinePanel } = await import('./components/OfflinePanel.vue');
   const logo = host.querySelector('.ujn-app-icon')?.src;
+  const logoWebp = host.querySelector('.offline-intro source[type="image/webp"]')?.srcset;
   const title = host.querySelector('.offline-intro strong')?.textContent.trim();
   const guide = page.querySelector('[data-install-guide][id]');
   const manual = guide && '#' + guide.id;
   if (!host.isConnected || host.dataset.mounted || !logo || !title) return false;
-  if (!enhance(host, OfflinePanel, { host, manager: offline.manager, format: offline.size, app, logo, title, manual })) {
+  if (!enhance(host, OfflinePanel, { host, manager: offline.manager, format: offline.size, app, logo, logoWebp, title, manual })) {
     return false;
   }
   host.dataset.mounted = 'true';

@@ -67,6 +67,12 @@ try {
         if (mode === 'normal') await get('.md-tabs [data-campus-component=TopNavigation]').waitFor({ state: 'attached' });
         if (mode === 'normal' && selector.includes('.ujn-page table')) await get('.table-reader').first().waitFor();
         if (mode !== 'static' && !path) await get('.ujn-agenda-strip').waitFor();
+        if (!path && mode !== 'normal') {
+          const library = get('.edition-fallback[href$="site-guide/main-campus/library/"]');
+          await library.waitFor();
+          assert((await library.boundingBox()).height >= 44);
+          await library.locator('img[alt="主校区图书馆"]').evaluate(image => image.decode());
+        }
         const links = await get(selector).evaluateAll(elements => elements.map(node =>
           node.href || node.id || node.textContent.replace(/\s/g, '')).sort());
         assert(links.length > 0, path + ' 原始链接或正文为空');

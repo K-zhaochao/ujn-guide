@@ -40,9 +40,11 @@ REQUIRED_FILES = (
         "campus-tour.svg", "campus-library.svg", "map-main.svg", "map-shungeng.svg", "map-card.svg",
         "library-dusk.webp", "library-dusk-sm.webp", "student-life.webp", "services.svg", "handbook.webp",
         "map-model.webp", "campus-walk.webp",
-        "campus-edition-library.webp", "campus-edition-square.webp", "campus-edition-track.webp",
+        *(f"campus-edition-{photo}{suffix}.webp" for photo in ("library", "track", "square")
+          for suffix in ("", "-sm", "-md")),
+        *(f"sections/{tile}.webp" for tile in ("guide", "rules", "repair", "network", "books", "student-life-sm", "study")),
         "app-192.png", "app-512.png", "app-icon.svg", "shortcuts.svg",
-        "app-ujn-64.png", "app-ujn-128.png", "app-ujn-180.png", "app-ujn-192.png",
+        "app-ujn-64.png", "app-ujn-128.png", "app-ujn-128.webp", "app-ujn-180.png", "app-ujn-192.png",
         "app-ujn-512.png", "app-ujn-maskable.png",
     )),
     *(SITE_DIR / "assets" / "stylesheets" / name for name in (

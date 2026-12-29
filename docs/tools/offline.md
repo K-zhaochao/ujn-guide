@@ -8,7 +8,10 @@ hide: [footer, toc]
 
 <div class="ujn-offline" data-offline data-pagefind-ignore>
   <div class="offline-intro">
-    <img class="ujn-app-icon" src="../../assets/images/app-ujn-192.png" width="62" height="62" alt="">
+    <picture>
+      <source type="image/webp" srcset="../../assets/images/app-ujn-128.webp">
+      <img class="ujn-app-icon" src="../../assets/images/app-ujn-192.png" width="62" height="62" alt="">
+    </picture>
     <div>
       <strong>校园通离线包</strong>
       <p data-pack-size>保存指南正文、搜索索引和本地工具。</p>
@@ -28,7 +31,7 @@ hide: [footer, toc]
 
 - **查信息**　搜索已下载的全站正文，查看地点示意图、地点列表中的实拍小图、电话、校历、校内办事流程和规章制度。
 - **用工具**　增改课表、导出日历、试算成绩和综测，查看收藏与新生清单。
-- **需要联网**　地点详情页的实拍大图、PDF 等附件、外部网站、实时资料、3D 漫游和 AI 问答。
+- **需要联网**　地点详情页的实拍大图、宠物相册、PDF 等附件、外部网站、实时资料、3D 漫游和 AI 问答。
 
 联网时优先显示在线内容。离线包是下载时的副本，重要通知和办事时限请联网核实。更新离线包、删除离线包都不会改动课表和收藏。浏览器清理站点数据时可能同时移除它们。
 

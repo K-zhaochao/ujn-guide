@@ -58,7 +58,7 @@ function submit() {
   font-size: .92rem;
 }
 .ujn-page .location-field .el-button[type=submit] {
-  color: #fff;
+  color: var(--ujn-on-selected);
   height: 48px;
   padding-inline: .86rem;
   font-size: .74rem;

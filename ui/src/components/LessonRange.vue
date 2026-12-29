@@ -59,16 +59,16 @@ async function select(index) {
 </template>
 
 <style scoped>
-.range-toggle.el-button { min-height: 44px; padding: 0 .55rem; border-radius: .48rem; margin-inline-start: .38rem; color: var(--ujn-action); }
+.range-toggle.el-button { min-height: 44px; padding: 0 .55rem; border-radius: var(--ujn-field); margin-inline-start: .38rem; color: var(--ujn-action); }
 .range-options { grid-column: 1 / -1; margin-top: .4rem; }
 .range-options p { margin: .3rem 0; font-size: .7rem; color: var(--ujn-muted); }
 .range-options > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
-.range-options .el-button { color: var(--ujn-ink); background: var(--ujn-page-bg); height: 2.9rem; padding: .2rem 0; border-radius: .5rem; }
+.range-options .el-button { color: var(--ujn-ink); background: var(--ujn-page-bg); height: 2.9rem; padding: .2rem 0; border-radius: var(--ujn-field); }
 .range-options .el-button :deep(> span) { display: grid; gap: .23rem; }
 .range-options small { font-size: .63rem; font-weight: 500; color: var(--ujn-muted); opacity: 1; }
 .range-options strong { color: inherit; font-size: .7rem; }
-.range-options .el-button.is-text[aria-pressed=true] { background: var(--ujn-brand); color: white; }
-.range-options .el-button.is-text[aria-pressed=true]:hover { color: white; }
+.range-options .el-button.is-text[aria-pressed=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); }
+.range-options .el-button.is-text[aria-pressed=true]:hover { color: var(--ujn-on-selected); }
 .range-options .el-button[aria-pressed=true] small { color: inherit; }
 @media(max-width: 350px) { .range-verb { display: none; } }
 </style>

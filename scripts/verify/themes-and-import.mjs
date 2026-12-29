@@ -31,7 +31,7 @@ async function run() {
   });
   const page = await context.newPage();
   const get = selector => page.locator(selector);
-  const errors = [], requests = [];
+  const errors = [], requests = [], covers = [];
   let answer = 'success';
   context.setDefaultTimeout(10000);
   page.on('pageerror', e => errors.push(e.message));
@@ -41,6 +41,7 @@ async function run() {
   });
   await context.route('**/*', async route => {
     const req = route.request();
+    if (req.url().startsWith(url('assets/images/campus-edition-'))) covers.push(req.url());
     if (req.url().startsWith(base.origin + '/') && req.method() === 'GET') return route.continue();
     if (!req.url().startsWith(api)) return route.abort();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -55,6 +56,11 @@ async function run() {
   await page.clock.setFixedTime(new Date('2026-12-29T09:50:00+08:00'));
   await page.goto(url(''));
   await get('.ujn-agenda-strip').waitFor();
+  const selected = await get('.edition-image img').evaluate(async image => {
+    await image.decode();
+    return image.currentSrc;
+  });
+  assert.deepEqual(covers, [selected], '校刊首屏只下载一张适合当前宽度的照片');
   await page.reload();
   await get('.ujn-agenda-strip').waitFor();
   assert.equal(await get('[data-color-pick=system]').getAttribute('aria-pressed'), 'true');
@@ -81,8 +87,24 @@ async function run() {
     await get('#ujn-settings header button').click();
     assert.equal(await get('.ujn-agenda-strip button').nth(3).getAttribute('aria-pressed'), 'true');
     if (theme === 'sign') {
+      // 在另一个页面冷启动，避免干扰当前页面选好的日期。
+      const fresh = await context.newPage();
+      try {
+        covers.length = 0;
+        await fresh.goto(url(''));
+        await fresh.locator('.inset-label.target').waitFor();
+        assert.deepEqual(covers, [], '路标主题不应下载隐藏的校刊实景');
+      } finally {
+        await fresh.close();
+      }
       await get('.inset-switch').click();
       await get('.inset-label.target[href$="#shungeng-library"]').waitFor();
+      // 地图底图加载失败时仍可打开刚选中的校区，保留足够大的触区。
+      await get('.map-inset > img').dispatchEvent('error');
+      const fallback = get('.inset-fallback[href$="#shungeng-library"]');
+      await fallback.waitFor();
+      assert.match(await fallback.innerText(), /舜耕/);
+      assert((await fallback.boundingBox()).height >= 44);
     }
     if (theme === 'journal') {
       await get('.edition-line button').last().click();
@@ -138,8 +160,29 @@ async function run() {
     catch (error) { return error.name === 'SecurityError'; }
   }));
   assert.equal(await get('[data-lexsched-login] iframe').getAttribute('sandbox'), 'allow-scripts');
-  // 切换网络状态后清除输入，不自动重连。网络恢复后无需关闭弹窗。
+  // 另一标签页更新偏好时，表单原地换色，不应重新加载或发送登录请求。
   await frame.locator('#account').fill(account);
+  const settings = await context.newPage();
+  try {
+    await settings.goto(url(''));
+    await settings.locator('[data-open-settings]').click();
+    for (const theme of ['clock', 'agenda']) {
+      await settings.locator('[data-theme-pick=' + theme + ']').click();
+      await get('html[data-ujn-theme=' + theme + ']').waitFor({ state: 'attached' });
+      const mode = theme === 'clock' ? 'dark' : 'light';
+      await settings.locator('[data-color-pick=' + mode + ']').click();
+      await frame.locator('body[style*="--mode: ' + mode + '"]').waitFor();
+      const colors = await get('[data-lexsched-login]').evaluate(host => ['selected', 'on-selected', 'field']
+        .map(name => getComputedStyle(host).getPropertyValue('--ujn-' + name).trim()));
+      assert.deepEqual(await frame.locator('body').evaluate(body => ['brand', 'onBrand', 'radius']
+        .map(name => body.style.getPropertyValue('--' + name).trim())), colors);
+      assert.equal(await frame.locator('#account').inputValue(), account);
+    }
+  } finally {
+    await settings.close();
+  }
+  assert.equal(requests.length, 0);
+  // 切换网络状态后清除输入，不自动重连。网络恢复后无需关闭弹窗。
   await context.setOffline(true);
   await get('[data-lexsched-login] iframe').waitFor({ state: 'detached' });
   assert(await get('[data-lexsched-consent]').isDisabled());

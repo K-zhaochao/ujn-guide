@@ -183,11 +183,24 @@
       }),
       load(page.querySelector('[data-term-start]'), async term => {
         if (term.hasAttribute('data-ujn-timetable')) {
-          const api = await import('./timetable.js?v=20261229-2');
+          const api = await import('./timetable.js?v=20261229-3');
           if (!await enhance(page, 'mountPlanner', term, api)) api.mount(term);
         } else if (term.hasAttribute('data-ujn-today')) {
           const calendar = await import('./calendar.js?v=20261229-2');
-          if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
+          if (!await enhance(page, 'mountAgenda', term, calendar)) {
+            calendar.mount(term);
+            // 组件未能加载时仍展示已经预载的校刊实景。图片失败则保留馆址链接。
+            const scene = page.querySelector('.edition-fallback');
+            const cover = document.head.querySelector('link[data-journal-cover]');
+            if (scene?.isConnected && cover?.imageSrcset && document.documentElement.dataset.ujnTheme === 'journal') {
+              const image = new Image();
+              image.className = 'ujn-home-campus';
+              image.alt = scene.getAttribute('aria-label');
+              image.addEventListener('load', () => scene.replaceChildren(image), { once: true });
+              image.sizes = cover.imageSizes;
+              image.srcset = cover.imageSrcset;
+            }
+          }
         } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261229-2'))) {
           (await import('./calendar.js?v=20261229-2')).mount(term);
         }
@@ -221,7 +234,7 @@
         if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);
       }),
       load(page.querySelector('[data-ujn-backup]'), async node => {
-        const backup = await import('./backup.js?v=20261229-2');
+        const backup = await import('./backup.js?v=20261229-3');
         if (!await enhance(page, 'mountBackup', node, backup)) backup.mount(node);
       }),
       load(page.querySelector('[data-ujn-support]'), node =>
@@ -236,7 +249,7 @@
         if (components) await enhance(page, 'mountScoring', root);
       }),
       load(page.querySelector('#pet-deck'), async deck => {
-        await import('../pets/gallery.js?v=20261229-1');
+        await import('../pets/gallery.js?v=20261229-3');
         if (components) await enhance(page, 'mountPets', deck, await import('./saved.js?v=20261226-7'));
       }),
       load(page.querySelector('a.glightbox'), async () => (await import('./photos.js?v=20261226-1')).mount(page)),

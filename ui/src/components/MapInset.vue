@@ -95,6 +95,8 @@ const mapURL = id => siteURL('site-guide/map/' + (id ? '#' + id : ''));
         </svg>
       </a>
     </template>
-    <a v-else :href="mapURL(target)">打开校园地图 <SiteIcon name="chevron" /></a>
+    <a v-else class="inset-fallback" :href="mapURL(center?.id || target)">
+      打开{{ center?.campus || '校园' }}地图 <SiteIcon name="chevron" />
+    </a>
   </div>
 </template>

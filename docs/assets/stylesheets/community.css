@@ -1,6 +1,6 @@
 /* Shared theme-aware updates and discussion components. */
 .ujn-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:1rem 0; font-size:.68rem; }
-.ujn-pagination button,.ujn-pagination input,.gh-issues__tab,.gh-issue__expand,.gh-replies__more { padding:.35rem .7rem; min-height:2rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:.4rem; background:var(--md-default-bg-color); color:var(--md-default-fg-color); font:inherit; cursor:pointer; }
+.ujn-pagination button,.ujn-pagination input,.gh-issues__tab,.gh-issue__expand,.gh-replies__more { padding:.35rem .7rem; min-height:2rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:var(--ujn-field); background:var(--md-default-bg-color); color:var(--md-default-fg-color); font:inherit; cursor:pointer; }
 .ujn-pagination button:disabled { opacity:.45; cursor:default; }
 .ujn-pagination__jump { display:flex; align-items:center; gap:.3rem; white-space:nowrap; }
 .ujn-pagination input { width:3rem; text-align:center; cursor:text; font-variant-numeric:tabular-nums; }
@@ -28,14 +28,14 @@
   text-decoration-color: var(--ujn-ring);
 }
 .ujn-page--updates .ujn-change__scope a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.gh-composer { padding:1rem; margin:1rem 0; border:1px solid var(--md-default-fg-color--lightest); border-radius:.65rem; background:var(--md-code-bg-color); }
+.gh-composer { padding:1rem; margin:1rem 0; border:1px solid var(--md-default-fg-color--lightest); border-radius:var(--ujn-edge); background:var(--md-code-bg-color); }
 .gh-composer label { display:block; font-size:.7rem; font-weight:600; margin-bottom:.7rem; }
-.gh-composer input,.gh-composer textarea { display:block; box-sizing:border-box; width:100%; margin-top:.3rem; padding:.5rem .65rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:.4rem; background:var(--md-default-bg-color); color:var(--md-default-fg-color); font:inherit; resize:vertical; }
+.gh-composer input,.gh-composer textarea { display:block; box-sizing:border-box; width:100%; margin-top:.3rem; padding:.5rem .65rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:var(--ujn-field); background:var(--md-default-bg-color); color:var(--md-default-fg-color); font:inherit; resize:vertical; }
 .gh-composer__actions { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem; font-size:.68rem; }
 .md-typeset .gh-composer__hint,.gh-issues__status,.gh-issues__hint { font-size:.65rem; color:var(--md-default-fg-color); margin-bottom:0; }
 .gh-issues__tabs { display:flex; gap:.4rem; font-size:.68rem; }
 .md-typeset .gh-issues__list { padding:0; margin:.7rem 0; list-style:none; }
-.md-typeset .gh-issue { padding:1rem; margin:0 0 .7rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:.6rem; background:var(--md-default-bg-color); }
+.md-typeset .gh-issue { padding:1rem; margin:0 0 .7rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:var(--ujn-edge); background:var(--md-default-bg-color); }
 .gh-issue__header { display:flex; align-items:center; gap:.5rem; margin-bottom:.6rem; }
 .gh-issue__avatar { width:30px; height:30px; flex:0 0 30px; border-radius:50%; display:grid; place-items:center; background:var(--md-code-bg-color); object-fit:cover; font-size:.7rem; }
 .gh-issue__meta { font-size:.62rem; color:var(--md-default-fg-color); }
@@ -44,14 +44,14 @@
 .gh-issue__body,.gh-reply__body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.72rem; line-height:1.65; }
 .gh-issue__body { max-height:12rem; overflow:auto; }
 .gh-issue__labels { display:flex; flex-wrap:wrap; gap:.3rem; margin:.5rem 0; }
-.gh-issue__label { border:1px solid var(--md-default-fg-color--lightest); background:var(--md-code-bg-color); color:var(--md-default-fg-color); border-radius:1rem; padding:.08rem .4rem; font-size:.6rem; }
+.gh-issue__label { border:1px solid var(--md-default-fg-color--lightest); background:var(--md-code-bg-color); color:var(--md-default-fg-color); border-radius:var(--ujn-radius-lg); padding:.08rem .4rem; font-size:.6rem; }
 .gh-issue__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; font-size:.65rem; margin-top:.6rem; }
 .gh-replies { border-left:2px solid var(--md-default-fg-color--lightest); margin-top:.8rem; padding-left:.8rem; }
 .gh-reply { padding:.6rem 0; border-bottom:1px solid var(--md-default-fg-color--lightest); }
 .gh-reply__body { margin:.35rem 0 0!important; }
 .gh-replies__status { font-size:.65rem; }
 /* Image preparation card, shared by all contribution methods. */
-.ujn-image-guide { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin:1.2rem 0 1.8rem; padding:1rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:.7rem; background:var(--md-code-bg-color); }
+.ujn-image-guide { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin:1.2rem 0 1.8rem; padding:1rem; border:1px solid var(--md-default-fg-color--lightest); border-radius:var(--ujn-edge); background:var(--md-code-bg-color); }
 .ujn-image-guide__copy { flex:1 1 16rem; min-width:0; }
 .md-typeset .ujn-image-guide p { margin:.3rem 0; font-size:.72rem; overflow-wrap:anywhere; }
 .md-typeset .ujn-image-guide__title { font-size:.85rem; font-weight:700; color:var(--md-default-fg-color); }

@@ -52,7 +52,7 @@ listen(document, 'ujn-bookmarks', () => {
 .start-options .el-button[aria-pressed=true]::after { position: absolute; content: ""; bottom: 0; height: 2px; inset-inline: .48rem; background: currentColor; border-radius: 3px; }
 .start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding-top: .7rem; }
 .start-grid a, .start-saved a { display: flex; align-items: center; gap: .48rem; min-height: 48px; padding: .44rem .55rem; font: 550 .76rem/1.5 var(--ujn-ui-font); color: var(--ujn-ink); }
-.start-grid a { background: var(--ujn-page-bg); border-radius: .54rem; }
+.start-grid a { background: var(--ujn-page-bg); border-radius: var(--ujn-field); }
 .start-saved a { border-bottom: 1px solid var(--ujn-border); overflow-wrap: anywhere; }
 .start-grid .ujn-icon, .start-saved .ujn-icon { color: var(--ujn-action); width: 1.05rem; height: 1.05rem; }
 .start-grid a:hover, .start-saved a:hover { color: var(--ujn-action); background: var(--ujn-soft); }

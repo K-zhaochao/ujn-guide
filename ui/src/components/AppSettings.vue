@@ -138,7 +138,7 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 [data-settings-host] { display: flex; }
 .ujn-icon-button[data-open-settings] svg, .campus-settings .el-icon svg { fill: currentColor; stroke: none; width: 1em; height: 1em; }
 [data-open-settings] .el-icon, .campus-settings .el-icon { font-size: 22px; }
-.campus-settings[open] { width: min(94%, 458px); max-height: min(92dvh, 750px); border-radius: 19px; }
+.campus-settings[open] { width: min(94%, 458px); max-height: min(92dvh, 750px); border-radius: var(--ujn-radius-lg); }
 .campus-settings header { padding: 7px 12px 7px 21px; background: var(--ujn-surface); position: sticky; top: 0; z-index: 2; }
 .campus-settings header h2 { font: 700 19px/1.45 var(--ujn-title-font); color: var(--ujn-head); }
 .settings-body { padding: 14px 21px 8px; }
@@ -146,7 +146,7 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 .campus-settings .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }
 .campus-settings .theme-grid button {
   padding: 5px 5px 10px; border: 1px solid var(--ujn-border); overflow: hidden; text-align: left;
-  border-radius: 11px; background: var(--ujn-surface); min-width: 0; cursor: pointer;
+  border-radius: var(--ujn-field); background: var(--ujn-surface); min-width: 0; cursor: pointer;
 }
 .campus-settings button[aria-pressed=true] { color: var(--ujn-action); }
 .campus-settings .theme-grid button[aria-pressed=true] {
@@ -159,7 +159,7 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 .theme-sample svg { display: block; width: 100%; border-radius: 6px; }
 .campus-settings .mode-switch { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 17px 0; }
 .campus-settings .mode-switch [role=group] { display: flex; gap: 2px; padding: 3px; background: var(--ujn-panel); border-radius: 9px; }
-.campus-settings .mode-switch .el-button { font-size: 14px; font-weight: 500; height: 40px; padding-inline: 14px; margin: 0; border-radius: 7px; color: var(--ujn-muted); }
+.campus-settings .mode-switch .el-button { font-size: 14px; font-weight: 500; height: 40px; padding-inline: 14px; margin: 0; border-radius: var(--ujn-radius-sm); color: var(--ujn-muted); }
 .campus-settings .mode-switch .el-button[aria-pressed=true] { background: var(--ujn-surface); color: var(--ujn-action); box-shadow: 0 1px 3px #14223819; font-weight: 650; }
 .campus-settings .settings-link { display: flex; align-items: center; padding: 11px 0; border-top: 1px solid var(--ujn-border); gap: 14px; min-height: 65px; }
 .campus-settings .settings-link > span { flex: 1; }
@@ -169,7 +169,7 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 .campus-settings p { margin: -5px 0 10px; color: var(--ujn-muted); font-size: 13px; }
 @media (max-width: 540px) {
   body:has(.campus-settings[open]) .ujn-dock { visibility: hidden; }
-  .campus-settings[open] { margin: auto auto 0; width: 100%; box-sizing: border-box; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .campus-settings[open] { margin: auto auto 0; width: 100%; box-sizing: border-box; border-radius: var(--ujn-radius-lg) var(--ujn-radius-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .campus-settings .settings-body { padding-inline: 17px; }
 }
 @media (max-width: 360px) {

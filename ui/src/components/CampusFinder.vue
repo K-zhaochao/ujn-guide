@@ -312,11 +312,11 @@ onMounted(() => {
   inset: .23rem 0;
   z-index: -1;
   background: var(--ujn-soft);
-  border-radius: .54rem;
+  border-radius: var(--ujn-field);
 }
 .campus-finder :is(.finder-choices,.finder-types) .el-button:is(.is-text:hover, .is-text:focus) { background: transparent; }
-.campus-finder :is(.finder-choices,.finder-types) .el-button[aria-pressed=true] { color: #fff; }
-.campus-finder :is(.finder-choices,.finder-types) .el-button[aria-pressed=true]::before { background: var(--ujn-brand); }
+.campus-finder :is(.finder-choices,.finder-types) .el-button[aria-pressed=true] { color: var(--ujn-on-selected); }
+.campus-finder :is(.finder-choices,.finder-types) .el-button[aria-pressed=true]::before { background: var(--ujn-selected); }
 .campus-finder :is(.finder-choices,.finder-types) .el-button:hover::before { box-shadow: inset 0 0 0 1px var(--ujn-action); }
 .campus-finder .finder-info, .campus-finder .finder-unit-title { justify-content: space-between; }
 .campus-finder .finder-info a {
@@ -334,13 +334,13 @@ onMounted(() => {
   margin: .35rem 0 .68rem;
 }
 .md-typeset .ujn-page .campus-finder .finder-results li {
-  border: 1px solid var(--ujn-border); border-radius: .72rem; background: var(--ujn-surface);
+  border: 1px solid var(--ujn-border); border-radius: var(--ujn-edge); background: var(--ujn-surface);
   margin: 0; min-width: 0; padding: .27rem .7rem; gap: .35rem;
 }
 .campus-finder .finder-results li:only-child { grid-column: 1/-1; }
 .campus-finder .finder-results strong { color: var(--ujn-head); font-size: .78rem; line-height: 1.46; overflow-wrap: anywhere; }
 .campus-finder .finder-results li:focus-within { border-color: var(--ujn-ring); }
-.campus-finder .finder-results .finder-primary { border-radius: .57rem; }
+.campus-finder .finder-results .finder-primary { border-radius: var(--ujn-field); }
 .campus-finder .finder-unit-title > span { flex: none; }
 .campus-finder .finder-phone .ujn-finder__group { min-height: 44px; }
 .campus-finder .finder-phone .finder-original {
@@ -356,7 +356,7 @@ onMounted(() => {
   align-items: center; padding: .22rem 0; text-align: left; min-height: 52px;
 }
 .finder-units .finder-primary .el-icon:first-child {
-  background: var(--ujn-soft); width: 1.72rem; height: 1.72rem; border-radius: .52rem; font-size: .95rem;
+  background: var(--ujn-soft); width: 1.72rem; height: 1.72rem; border-radius: var(--ujn-field); font-size: .95rem;
 }
 .finder-units .finder-primary .el-icon:last-child { color: var(--ujn-muted); font-size: .65rem; }
 .finder-units small { white-space: nowrap; }
@@ -367,7 +367,7 @@ onMounted(() => {
 }
 .campus-finder .finder-place .finder-photo {
   display: grid; position: relative; width: 4.7rem; aspect-ratio: 4/3; place-items: center;
-  overflow: hidden; border-radius: .5rem; background: var(--ujn-soft); color: var(--ujn-action);
+  overflow: hidden; border-radius: var(--ujn-field); background: var(--ujn-soft); color: var(--ujn-action);
 }
 .finder-photo .el-icon { font-size: 1.2rem; }
 .ujn-page .finder-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }

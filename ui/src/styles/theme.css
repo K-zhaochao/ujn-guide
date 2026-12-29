@@ -25,7 +25,7 @@
   --el-border-color-light: var(--ujn-border);
   --el-border-color-lighter: var(--ujn-border);
   --el-border-color-hover: var(--ujn-ring);
-  --el-border-radius-base: .55rem;
+  --el-border-radius-base: var(--ujn-field);
   --el-font-size-base: .73rem;
   --el-component-size: 44px;
   --el-component-size-large: 48px;
@@ -40,23 +40,36 @@
   --el-button-active-text-color: var(--ujn-head);
 }
 [data-campus-component] .el-button--primary:not(.is-text, .is-link, .is-plain) {
-  --el-button-bg-color: var(--ujn-brand);
-  --el-button-border-color: var(--ujn-brand);
-  --el-button-hover-bg-color: #144fc2;
-  --el-button-hover-border-color: #144fc2;
-  --el-button-active-bg-color: #1249b3;
-  --el-button-active-border-color: #1249b3;
+  --el-button-bg-color: var(--ujn-selected);
+  --el-button-border-color: var(--ujn-selected);
+  --el-button-text-color: var(--ujn-on-selected);
+  --el-button-hover-text-color: var(--ujn-on-selected);
+  --el-button-active-text-color: var(--ujn-on-selected);
+  --el-button-hover-bg-color: color-mix(in srgb, var(--ujn-selected) 90%, var(--ujn-ink));
+  --el-button-active-bg-color: color-mix(in srgb, var(--ujn-selected) 82%, var(--ujn-ink));
+  --el-button-hover-border-color: var(--el-button-hover-bg-color);
+  --el-button-active-border-color: var(--el-button-active-bg-color);
 }
+[data-campus-component] .el-button.is-text:enabled:focus-visible,
 [data-campus-component] :is(button,a,[tabindex="0"]):focus-visible {
   outline: 2px solid var(--ujn-action);
   outline-offset: -2px;
+}
+/* 实底控件的焦点画在按钮内侧，与文字使用相同的对比色。 */
+[data-campus-component] .el-button.is-text[aria-pressed=true]:focus-visible,
+[data-campus-component] button[aria-pressed=true]:focus-visible,
+[data-campus-component] .plan-day-heading[aria-current=date]:focus-visible,
+.ujn-page button.plan-primary:focus-visible,
+[data-campus-component] .el-button--primary:not(.is-text,.is-link,.is-plain):focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
 }
 [data-campus-component] .el-input__wrapper {
   box-shadow: none;
   background: var(--ujn-page-bg);
   border: 1px solid var(--ujn-border);
   padding: 0 .65rem;
-  border-radius: .65rem;
+  border-radius: var(--ujn-field);
   gap: .15rem;
 }
 [data-campus-component] .el-input__wrapper.is-focus {

@@ -98,7 +98,7 @@ function selectPoint(point) {
   height: 2.2rem;
   flex: none;
   margin-right: .14rem;
-  border-radius: .34rem;
+  border-radius: var(--ujn-radius-sm);
   object-fit: cover;
 }
 .map-current:has(.map-thumb) > svg { display: none; }
@@ -111,7 +111,7 @@ function selectPoint(point) {
   place-items: center;
   min-height: 44px;
   min-width: 44px;
-  border-radius: .48rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-surface);
   color: var(--ujn-head);
   box-shadow: 0 2px 9px #17284224;
@@ -150,7 +150,7 @@ body:has(#map-enlarged[open]) { overflow: hidden; }
 }
 @media (max-width: 600px) {
   .ujn-map .map-toolbar .location-field { flex-basis: 100%; }
-  .ujn-page .ujn-map .map-frame { border-radius: .62rem; }
+  .ujn-page .ujn-map .map-frame { border-radius: var(--ujn-edge); }
   .ujn-map .map-current:has(.map-thumb) { padding-block: .38rem; }
   .ujn-map .map-current:has(.map-thumb) > a { gap: .1rem; }
   .ujn-map .map-count { line-height: 1.5; }

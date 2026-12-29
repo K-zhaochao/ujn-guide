@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-.ujn-arrival[data-campus-component] { border-radius: .62rem; padding-block: .35rem .5rem; }
+.ujn-arrival[data-campus-component] { border-radius: var(--ujn-edge); padding-block: .35rem .5rem; }
 .ujn-arrival .el-button { min-height: 44px; background: transparent; padding-inline: .2rem; font-weight: 550; }
 .ujn-arrival .arrival-actions { margin-top: .37rem; gap: .15rem; flex-wrap: wrap; }
 .arrival-actions label {

@@ -212,9 +212,9 @@ function end(event) {
 </template>
 
 <style>
-[data-campus-component=PlannerPanel] .plan-week { touch-action: pan-y pinch-zoom; border-radius: .62rem; }
+[data-campus-component=PlannerPanel] .plan-week { touch-action: pan-y pinch-zoom; border-radius: var(--ujn-edge); }
 [data-campus-component=PlannerPanel] .plan-dates { gap: .18rem; margin-block: .55rem .42rem; }
-[data-campus-component=PlannerPanel] .plan-dates button { border-radius: .42rem; font-weight: 500; }
+[data-campus-component=PlannerPanel] .plan-dates button { border-radius: var(--ujn-field); font-weight: 500; }
 [data-campus-component=PlannerPanel] .plan-dates button:not([aria-pressed=true]) { background: transparent; }
 [data-campus-component=PlannerPanel] .plan-dates small { font-weight: 450; min-height: .83rem; }
 [data-campus-component=PlannerPanel] .plan-jump { gap: .36rem; }
@@ -227,7 +227,7 @@ function end(event) {
   display: grid;
   place-items: center;
   border: 1px solid var(--ujn-border);
-  border-radius: .5rem;
+  border-radius: var(--ujn-field);
   background: var(--ujn-surface);
   color: var(--ujn-action);
 }
@@ -249,7 +249,7 @@ function end(event) {
 .plan-filters [role=group] { display: flex; gap: .24rem; margin-top: .36rem; }
 .plan-filters .el-button.is-text { flex: 1; height: 44px; padding: 0; color: var(--ujn-muted); font-size: .7rem; }
 .plan-filters .el-button.is-text[aria-pressed=true] { background: var(--ujn-soft); color: var(--ujn-action); box-shadow: inset 0 0 0 1px var(--ujn-ring); }
-[data-campus-component=PlannerPanel] .plan-empty, [data-campus-component=PlannerPanel] .plan-column { border-radius: .62rem; }
+[data-campus-component=PlannerPanel] .plan-empty, [data-campus-component=PlannerPanel] .plan-column { border-radius: var(--ujn-edge); }
 @media (max-width: 600px) {
   .ujn-planner [data-campus-component=PlannerPanel] .plan-week { border: 1px solid var(--ujn-border); padding: .55rem .36rem; }
   .ujn-planner .plan-filters .el-input__wrapper { background: var(--ujn-surface); }

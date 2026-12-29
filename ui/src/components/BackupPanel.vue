@@ -190,7 +190,7 @@ render();
   background: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
   border-left: 3px solid var(--ujn-teal);
-  border-radius: .45rem;
+  border-radius: var(--ujn-field);
 }
 .ujn-backup .backup-alert p { margin: .18rem 0 0; color: var(--ujn-muted); font-size: .69rem; }
 .ujn-backup .backup-alert .el-button.is-text { margin: 0 .6rem 0 0; padding: 0; font-size: .68rem; }

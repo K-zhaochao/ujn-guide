@@ -235,7 +235,7 @@ refresh();
 </template>
 
 <style>
-.study .study-days button { background: transparent; border-radius: .5rem; }
+.study .study-days button { background: transparent; border-radius: var(--ujn-field); }
 .study-days .has-time[aria-pressed="false"] i { height: 3px; width: .6rem; border-radius: 4px; }
 .study .study-track b {
   position: absolute;
@@ -249,7 +249,7 @@ refresh();
   background: repeating-linear-gradient(120deg, var(--ujn-brand) 0 4px, #ffffff77 4px 6px), var(--ujn-brand);
 }
 .study-start-row { display: grid; grid-template-columns: auto 44px minmax(0,1fr) 44px; align-items: center; gap: .38rem; }
-.study-start-row .el-button { min-width: 44px; height: 44px; color: var(--ujn-action); border-radius: .46rem; }
+.study-start-row .el-button { min-width: 44px; height: 44px; color: var(--ujn-action); border-radius: var(--ujn-field); }
 .study-start-row .el-button.is-disabled { opacity: .55; }
 .study-start-row select { width: 100%; height: 44px; text-align: center; text-align-last: center; font-variant-numeric: tabular-nums; }
 .study .study-actions .el-button { background: transparent; font-size: .74rem; }
