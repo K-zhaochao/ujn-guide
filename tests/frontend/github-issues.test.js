@@ -9,12 +9,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const source = readFileSync(resolve(process.cwd(), 'docs/javascripts/github-issues.js'), 'utf8');
+import { mount } from '../../docs/javascripts/github-issues.js';
 const pageSource = readFileSync(resolve(process.cwd(), 'docs/contribute/index.md'), 'utf8');
 const loader = readFileSync(resolve(process.cwd(), 'docs/javascripts/page-assets.js'), 'utf8');
 
-const handlers = [];
-globalThis.document$ = { subscribe: fn => handlers.push(fn) };
+// 模拟 page-assets 只在当前页面调用模块入口。
+const handlers = [() => mount(document.getElementById('gh-issues'))];
 
 /** 与 docs/contribute/index.md 中的容器结构保持一致 */
 const CONTAINER = `
@@ -55,9 +55,6 @@ function status() {
 function rows() {
   return Array.from(document.querySelectorAll('#gh-issues .gh-issue'));
 }
-
-// 脚本在模块加载时执行一次；此时页面里没有容器，安全返回
-new Function(source)();
 
 beforeEach(() => {
   document.body.innerHTML = '';

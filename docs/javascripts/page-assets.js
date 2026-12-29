@@ -228,7 +228,15 @@
           await import('./changelog.js?v=20261215-3');
         }
       }),
-      load(page.querySelector('#gh-issues'), () => import('./github-issues.js?v=20261008-1')),
+      load(page.querySelector('#gh-issues'), async host => {
+        // 无法载入外站头像时显示原有的姓名首字母。
+        for (const image of page.querySelectorAll('.ujn-contributor__portrait img')) {
+          if (image.complete && !image.naturalWidth) image.hidden = true;
+          else image.addEventListener('error', () => { image.hidden = true; }, { once: true });
+        }
+        const issues = await import('./github-issues.js?v=20261229-1');
+        if (!await enhance(page, 'mountIssues', host, issues)) issues.mount(host);
+      }),
       load(page.querySelector('template[data-ujn-map]'), () => import('./place-maps.js?v=20261215-1')),
     ]);
   }

@@ -103,6 +103,23 @@ export async function mountPets(page, deck, saved) {
   return (await import('./pets.js')).attach(page, deck, saved);
 }
 
+export async function mountIssues(page, host, issues) {
+  const { default: IssueBoard } = await import('./components/IssueBoard.vue');
+  const form = host.querySelector('form.gh-composer');
+  if (!host.isConnected || !form || host.contains(document.activeElement)) return false;
+  const title = form.elements.namedItem('title');
+  const body = form.elements.namedItem('body');
+  const mirror = form.querySelector('a');
+  if (!title || !body || !mirror) return false;
+  const initial = {
+    title: title.value, titleHint: title.placeholder, body: body.value, bodyHint: body.placeholder,
+    mirror: mirror.href, mirrorText: mirror.textContent, hint: form.querySelector('.gh-composer__hint')?.textContent,
+    state: host.dataset.state === 'closed' ? 'closed' : 'open',
+  };
+  issues.mount(host, api => enhance(host, IssueBoard, { api, initial }));
+  return true;
+}
+
 export async function mountScoring(page, root) {
   return (await import('./scoring.js')).attach(root);
 }

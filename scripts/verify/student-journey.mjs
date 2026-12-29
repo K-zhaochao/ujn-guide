@@ -908,6 +908,39 @@ async function journey(width, scheme) {
     }, await major.getAttribute('id'));
     assert(await major.evaluate(el => el.nextElementSibling.textContent.includes('拟接收计划人数')));
 
+    // 拦截公开接口并返回本地样例，整个旅程从不向仓库发布消息。
+    const issueRoute = 'https://api.github.com/repos/K-zhaochao/ujn-guide/issues**';
+    let apiCalls = 0;
+    await page.route(issueRoute, route => {
+      assert.equal(route.request().method(), 'GET');
+      const url = route.request().url();
+      if (++apiCalls === 1) return route.abort();
+      const issue = { number: 11, title: '预约时间', body_text: '补充预约规则', labels: ['图书馆'],
+        user: { login: 'student' }, comments: 1 };
+      const other = { ...issue, number: 12, title: '校历', labels: ['教务'] };
+      const json = url.includes('/comments?') ? [{ body_text: '感谢反馈' }]
+        : url.includes('state=closed') ? [other] : [{ number: 13, pull_request: {} }, issue, other];
+      return route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await visit('contribute/');
+    await get('[data-campus-component=IssueBoard]').waitFor();
+    await get('.issue-status button').waitFor();
+    await check(page, '留言断线重试和发布入口');
+    await click('.issue-status button');
+    await get('.gh-issue').first().waitFor();
+    assert.equal(await get('.gh-issue').count(), 2);
+    await get('#issue-results input').fill('图书馆');
+    await get('#issue-results input').blur();
+    await get('.gh-issue:visible .thread-actions button').click();
+    await get('.gh-reply').waitFor();
+    await check(page, '留言筛选与加载回复');
+    await get('.issue-tabs button').first().press('End');
+    await get('.gh-issue__title').filter({ hasText: '校历' }).waitFor();
+    await get('.issue-tabs button').first().click();
+    await get('.gh-issue__title').filter({ hasText: '预约' }).waitFor();
+    assert.equal(apiCalls, 4);
+    await page.unroute(issueRoute);
+
     await visit('pets/');
     await get('[data-campus-component=PetGallery]').waitFor();
     const petSearch = get('#pet-filter-input');
