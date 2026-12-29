@@ -210,9 +210,10 @@
         styled(node, 'study.css', import('./study.js?v=20261229-1'), 'mountStudy')),
       load(page.querySelector('[data-ujn-shelves]'), node =>
         styled(node, 'shelves.css', import('./shelves.js?v=20261229-1'), 'mountReference')),
-      load(page.querySelector('[data-zc-calculator]'), async () => {
+      load(page.querySelector('[data-zc-calculator]'), async root => {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
-        await import('../assets/zongce-calculator/calculator.js?v=20261226-1');
+        await import('../assets/zongce-calculator/calculator.js?v=20261229-1');
+        if (components) await enhance(page, 'mountScoring', root);
       }),
       load(page.querySelector('#pet-deck'), () => import('../pets/gallery.js?v=20261009-4')),
       load(page.querySelector('a.glightbox'), async () => (await import('./photos.js?v=20261226-1')).mount(page)),

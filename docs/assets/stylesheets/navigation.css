@@ -195,8 +195,11 @@
   }
   .ujn-dock [aria-current] svg { fill: color-mix(in srgb, currentColor 9%, transparent); stroke-width: 2; }
   /* 屏幕键盘、试算栏和全屏浮层打开时，把空间留给当前操作。 */
-  body:has(:is(#__drawer:checked, #__search:checked, .zc-summary:not([hidden]),
+  body:has(:is(#__drawer:checked, #__search:checked,
     .ujn-page :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus)) .ujn-dock { display: none; }
+}
+@media (max-width: 760px) {
+  body:has(.zc-summary:not([hidden], [data-past])) .ujn-dock { display: none; }
 }
 @media (max-width: 374px) {
   .md-header__inner { padding-inline: .2rem; gap: .1rem; }

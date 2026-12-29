@@ -3,6 +3,8 @@
  * https://github.com/WHHWWHHWWHHWWHHW/zongce-calculator
  * Modified by 济南大学校园通, 2026-09-07: scoped event handling,
  * accessible validation, local file import and MkDocs instant navigation.
+ * Modified 2026-12-29: share the validated calculation and course imports with
+ * the optional Vue results and course editor, keeping the native fallback.
  * See NOTICE.txt / LICENSE.txt. No scores are stored or transmitted.
  */
 (function () {
@@ -18,8 +20,9 @@
     const all = selector => [...root.querySelectorAll(selector)];
     const form = query('[data-zc-form]');
     const summary = query('[data-zc-summary]');
+    const ui = { core };
     const view = query('[data-zc-view]');
-    const target = () => query('[aria-invalid="true"]') ||
+    const target = () => query('.zc-fields [aria-invalid="true"]') ||
       (!query('#zc-gpa').value ? query('#zc-gpa') : query('.zc-result'));
     view.addEventListener('click', () => {
       const destination = target();
@@ -29,7 +32,8 @@
     // 首次输入时成绩栏才出现。它若盖住正在编辑的控件，只滚动被挡住的距离。
     function revealField() {
       const field = document.activeElement;
-      if (summary.hidden || !form.contains(field) || !field.matches('input:not([type=radio]), select, textarea')) return;
+      if (summary.hidden || !form.contains(field) || !field.closest('.zc-fields') ||
+          !field.matches('input:not([type=radio]), select, textarea')) return;
       requestAnimationFrame(() => {
         if (document.activeElement !== field || !summary.offsetHeight) return;
         const overlap = field.getBoundingClientRect().bottom + 8 - summary.getBoundingClientRect().top;
@@ -83,7 +87,7 @@
       query('[data-zc-quality-detail]').hidden = mode !== 'detail';
       all('[data-zc-detail-result]').forEach(element => { element.hidden = mode !== 'detail'; });
       all('.zc-error').forEach(element => { element.hidden = true; });
-      all('[aria-invalid]').forEach(element => { element.removeAttribute('aria-invalid'); });
+      all('.zc-fields [aria-invalid]').forEach(element => { element.removeAttribute('aria-invalid'); });
       for (const field of core.REVIEW_FIELDS) {
         const list = query(`[data-zc-review-mode="${field.id}"]`).value === 'list';
         query(`#zc-${field.id}`).hidden = list;
@@ -94,6 +98,7 @@
       let filled = false;
       let blank = 0;
       const errors = [];
+      const pending = [];
       const values = {};
       for (const field of core.activeFields(mode)) {
         const control = fieldControl(field);
@@ -122,29 +127,42 @@
           hint.hidden = false;
           if (field.review) query(`#zc-preview-${field.id}`).textContent = '';
         }
+        const invalid = control.hasAttribute('aria-invalid');
+        if (!raw || invalid) pending.push({ label: field.label, control, invalid });
       }
       // 未填写和明确输入 0 的 GPA 含义不同，避免把素质分误当成综测总分。
       const needsGpa = filled && !query('#zc-gpa').value;
       const result = errors.length || !filled || needsGpa ? null : core.calculate(values, mode);
       const display = value => value === undefined || value === null ? '—' : value.toFixed(4);
-      query('[data-zc-total]').textContent = display(result?.total);
-      query('[data-zc-academic-part]').textContent = display(result?.academicPart);
-      query('[data-zc-quality-part]').textContent = display(result?.qualityPart);
-      query('[data-zc-gpa-total]').textContent = display(result?.gpa);
-      query('[data-zc-quality-total]').textContent = display(result?.quality);
-      query('[data-zc-review-total]').textContent = display(result?.review);
-      query('[data-zc-ability-total]').textContent = display(result?.ability);
-      query('.zc-result').dataset.invalid = String(errors.length > 0);
-      query('[data-zc-result-state]').textContent = errors.length ? '请先修正标红的输入，再查看结果。'
+      const message = errors.length ? '请先修正标红的输入，再查看结果。'
         : needsGpa ? '请补填平均学分绩点（GPA）后查看结果。'
         : !filled ? '填写成绩后自动计算'
         : blank ? '还有 ' + blank + ' 项未填，暂按 0 分试算。' : '已填完所有项目，请核对成绩。';
+      // 漏填项按页面上的填写顺序排列，优先修正无法计算的输入。
+      pending.sort((a, b) => Number(b.invalid) - Number(a.invalid) ||
+        (a.control.compareDocumentPosition(b.control) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      ui.snapshot = {
+        result, message, mode, pending, total: core.activeFields(mode).length,
+        gpa: query('#zc-gpa').value ? values.gpa : undefined,
+      };
+      if (ui.publish) ui.publish(ui.snapshot);
+      else {
+        query('[data-zc-total]').textContent = display(result?.total);
+        query('[data-zc-academic-part]').textContent = display(result?.academicPart);
+        query('[data-zc-quality-part]').textContent = display(result?.qualityPart);
+        query('[data-zc-gpa-total]').textContent = display(result?.gpa);
+        query('[data-zc-quality-total]').textContent = display(result?.quality);
+        query('[data-zc-review-total]').textContent = display(result?.review);
+        query('[data-zc-ability-total]').textContent = display(result?.ability);
+        query('.zc-result').dataset.invalid = String(errors.length > 0);
+        query('[data-zc-result-state]').textContent = message;
+      }
       // 只复用这次计算的值。正式结果区负责读屏播报，不让两处同时报数。
       const wasHidden = summary.hidden;
       summary.hidden = !filled && !errors.length;
       query('[data-zc-summary-total]').textContent = display(result?.total);
       query('[data-zc-summary-label]').textContent = errors.length ? '输入有误'
-        : needsGpa ? '缺少 GPA' : blank ? '试算 · 未填按 0 分' : '当前试算';
+        : needsGpa ? '缺少 GPA' : blank ? '未填按 0 分' : '当前试算';
       view.textContent = errors.length ? '检查输入' : needsGpa ? '补填 GPA' : '查看明细';
       if (wasHidden && !summary.hidden) revealField();
     }
@@ -164,6 +182,10 @@
       return value;
     }
 
+    function resetCourses() {
+      if (ui.resetCourses) ui.resetCourses();
+      else { query('[data-zc-courses]').replaceChildren(); addCourse(); }
+    }
     function addCourse() {
       courseId++;
       const row = document.createElement('div');
@@ -199,8 +221,7 @@
       }
       missingImported = new Set(parsed.missing.map(field => field.id));
       window.UJNSelects?.(form);
-      query('[data-zc-courses]').replaceChildren();
-      addCourse();
+      resetCourses();
       render();
       const used = core.activeFields(parsed.mode).filter(field => parsed.entries[field.id]);
       const messages = [`已填入 ${used.length} 项：${used.map(field => field.label).join('、')}。`];
@@ -253,10 +274,16 @@
       fileReadVersion++;
       if (importing) { importing = false; importStatus('已取消文件读取，保留当前输入。'); }
     }
+    ui.reset = () => {
+      invalidatePendingFile();
+      form.reset(); forgetWorkbook(); missingImported.clear(); importStatus('');
+      resetCourses(); render();
+      window.UJNSelects?.(form);
+    };
 
     root.addEventListener('input', event => {
       invalidatePendingFile();
-      if (event.target.closest('[data-zc-course]')) updateCourses();
+      if (!ui.resetCourses && event.target.closest('[data-zc-course]')) updateCourses();
       if (event.target.matches('[data-zc-field], [data-zc-list]')) render();
     });
     root.addEventListener('change', event => {
@@ -276,10 +303,7 @@
         if (value !== null) { query('#zc-gpa').value = value.toFixed(4); render(); }
       } else if (action === 'sample') { query('#zc-import-text').value = core.IMPORT_TEMPLATE; importStatus('示例已填入，点击「读取并填入」即可试算。'); }
       else if (action === 'import') applyImport(query('#zc-import-text').value);
-      else if (action === 'reset') {
-        form.reset(); forgetWorkbook(); missingImported.clear(); importStatus('');
-        query('[data-zc-courses]').replaceChildren(); addCourse(); render();
-      }
+      else if (action === 'reset') ui.reset();
     });
     form.addEventListener('submit', event => { event.preventDefault(); render(); });
     addCourse(); render();
@@ -287,6 +311,8 @@
     window.UJNSelects?.(form);
     const loading = query('[data-zc-loading]');
     if (loading) loading.hidden = true;
+    root.ujnScoring = ui;
+    root.dispatchEvent(new Event('ujn-scoring-ready'));
   }
 
   function boot() { document.querySelectorAll('[data-zc-calculator]').forEach(mount); }

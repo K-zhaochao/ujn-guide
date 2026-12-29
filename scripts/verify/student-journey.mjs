@@ -798,6 +798,37 @@ async function journey(width, scheme) {
     assert.equal(await get('[data-shelf]:visible').count(), 16);
     await check(page, '楼层表与收藏');
 
+    await visit('green-book/scholarship/zongce-calculator/');
+    await get('[data-campus-component=ScoreResults]').waitFor();
+    await click('.zc-card .zc-disclosure > summary');
+    const courseFields = get('[data-zc-course] input');
+    await courseFields.nth(1).fill('3');
+    await courseFields.nth(2).fill('4');
+    await page.keyboard.press('Enter');
+    await courseFields.nth(4).fill('1');
+    await courseFields.nth(5).fill('2');
+    await click('[data-zc-action=apply-gpa]');
+    assert.equal(await get('#zc-gpa').inputValue(), '3.5000');
+    await click(mobile ? '.zc-next button' : '[data-zc-next]');
+    assert(await get('#zc-zhengzhi').evaluate(input => input === document.activeElement));
+    if (mobile) await click('[data-zc-view]');
+    await click('.zc-target summary');
+    await get('#zc-goal').fill('3.625');
+    assert.match(await get('#zc-goal-hint').textContent(), /至少需要 80.00 分/);
+    await page.waitForFunction(() => {
+      const box = document.querySelector('#zc-goal').getBoundingClientRect();
+      return box.top >= 44 && box.bottom < innerHeight;
+    });
+    await check(page, '综测课程加权与目标分反推');
+    await click('.zc-reset');
+    await click('[data-zc-action=reset]');
+    assert.equal(await get('#zc-gpa').inputValue(), '');
+    await click('.zc-import > summary');
+    await click('[data-zc-action=sample]');
+    await click('[data-zc-action=import]');
+    assert.equal(await get('[data-zc-total]').textContent(), '3.7252');
+    await check(page, '综测表格导入与明细');
+
     await visit('tools/library/');
     await get('[data-campus-component=CourseLibrary]').waitFor();
     await get('.course-controls input').fill('操作系统');

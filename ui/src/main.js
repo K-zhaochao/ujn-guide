@@ -99,6 +99,10 @@ export async function mountRooms(page, root, rooms) {
   return true;
 }
 
+export async function mountScoring(page, root) {
+  return (await import('./scoring.js')).attach(root);
+}
+
 export async function mountBackup(page, root, backup) {
   const { default: BackupPanel } = await import('./components/BackupPanel.vue');
   if (!root.isConnected || root.dataset.mounted) return false;
