@@ -35,7 +35,7 @@ REQUIRED_FILES = (
     SITE_DIR / "manifest.webmanifest",
     *(SITE_DIR / "assets" / "images" / name for name in (
         "campus-tour.svg", "campus-library.svg", "map-main.svg", "map-shungeng.svg", "map-card.svg",
-        "library-dusk.webp", "library-dusk-sm.webp", "student-life.webp", "services.svg",
+        "library-dusk.webp", "library-dusk-sm.webp", "student-life.webp", "services.svg", "handbook.webp",
         "map-model.webp", "campus-walk.webp",
         "app-192.png", "app-512.png", "app-icon.svg", "shortcuts.svg",
         "app-ujn-64.png", "app-ujn-128.png", "app-ujn-180.png", "app-ujn-192.png",

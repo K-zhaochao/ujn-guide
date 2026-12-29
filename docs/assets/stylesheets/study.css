@@ -128,9 +128,9 @@
 .study-choose {
   align-self: start;
   min-width: 0;
-  background: linear-gradient(140deg, var(--ujn-soft) 35%, color-mix(in srgb, var(--ujn-teal) 10%, var(--ujn-surface)));
-  border: 1px solid color-mix(in srgb, var(--ujn-action) 22%, var(--ujn-surface));
-  border-radius: 1rem;
+  background: var(--ujn-surface);
+  border: 1px solid var(--ujn-border);
+  border-radius: .65rem;
   padding: 1rem;
 }
 .study-summary { display: grid; grid-template-columns: 1fr min(25%, 4.5rem); gap: .15rem; align-items: center; }
@@ -140,7 +140,18 @@
   line-height: 1.35;
   letter-spacing: -.03em;
 }
-.study-summary svg { grid-area: 1 / 2 / 3; width: 100%; }
+.study-summary svg { display: none; }
+.study-summary::after {
+  content: "";
+  grid-area: 1 / 2 / 3;
+  width: 100%;
+  height: 100%;
+  border-radius: .36rem;
+  background: var(--ujn-soft) url(../images/library-dusk-sm.webp) 76% 70% / cover;
+}
+.study:has([data-study-campus=shungeng][aria-pressed=true]) .study-summary::after {
+  background: var(--ujn-soft) url(../images/student-life.webp) 99% 1% / 204% 204%;
+}
 .study-parts {
   grid-template-columns: repeat(3, 1fr);
   margin-block: .68rem;
@@ -186,6 +197,6 @@
 @container (max-width: 14.5rem) {
   .study-days strong { font-size: .6rem; }
   .study-days button { border-radius: .4rem; }
-  .study-summary svg { display: none; }
+  .study-summary::after { display: none; }
   .study-summary { grid-template-columns: 1fr; }
 }

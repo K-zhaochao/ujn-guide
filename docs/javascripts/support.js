@@ -43,7 +43,7 @@ for (const event of ['hashchange', 'ujn-fragment', 'online', 'offline']) {
   });
 }
 
-export function mount(root) {
+export function mount(root, createView) {
   if (!root?.isConnected || root.dataset.supportReady) return;
   const links = [...root.querySelectorAll('.support-nav a')];
   const panels = [...root.querySelectorAll('.support-panel')];
@@ -56,6 +56,16 @@ export function mount(root) {
   const copy = root.querySelector('[data-draft-copy]');
   const defaultCampus = preference.read()[0] || 'main';
   const drafts = { repair: defaults(defaultCampus), network: defaults(defaultCampus) };
+  const view = createView?.({
+    root, composer, drafts, defaults, modes, campuses, compose,
+    hint: composer.querySelector('.support-note').textContent,
+    placeLimit: place.maxLength, detailLimit: description.maxLength,
+    markCampus(value) {
+      for (const row of root.querySelectorAll('[data-service-campus]')) {
+        row.classList.toggle('current', row.dataset.serviceCampus === value);
+      }
+    },
+  });
   let mode;
   let revision = 0;
 
@@ -115,7 +125,8 @@ export function mount(root) {
     }
     for (const panel of panels) panel.hidden = panel.id !== name;
     composer.hidden = !drafts[name];
-    draw();
+    if (view) view.show(name);
+    else draw();
   }
 
   function locationChanged() {
@@ -141,6 +152,7 @@ export function mount(root) {
   for (const button of root.querySelectorAll('[data-write]')) {
     button.hidden = false;
     button.addEventListener('click', () => {
+      if (view) return view.focus();
       const field = place.value.trim() ? description : place;
       field.focus({ preventScroll: true });
       composer.scrollIntoView({ block: 'nearest' });
@@ -151,6 +163,12 @@ export function mount(root) {
   }
   const online = () => { root.querySelector('[data-support-offline]').hidden = navigator.onLine !== false; };
   root.addEventListener('supportonline', online);
+  if (view) {
+    root.dataset.supportReady = 'true';
+    online();
+    locationChanged();
+    return;
+  }
   composer.addEventListener('input', update);
   composer.querySelector('[data-draft-clear]').addEventListener('click', () => {
     drafts[mode] = defaults(drafts[mode].campus);

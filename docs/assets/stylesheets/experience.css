@@ -645,7 +645,7 @@ html:has(body[data-md-color-scheme="slate"]) {
   .ujn-page :is(.ujn-topics h2, .ujn-browse a strong) { color: var(--ujn-head); font-weight: 630; }
   .ujn-page .ujn-browse:not(.club-guides) a { grid-template-columns: 1.8rem 1fr .6rem; gap: .1rem .62rem; }
   .ujn-page .ujn-browse:not(.club-guides) .twemoji { width: 1.8rem; height: 1.8rem; border-radius: .48rem; }
-  .ujn-page .ujn-browse:not(.club-guides) a small { font-size: .665rem; }
+  .ujn-page .ujn-browse:not(.club-guides) a small { font-size: .665rem; text-wrap: balance; }
 }
 .ujn-page:has(.ujn-browse) > h2, .ujn-page .ujn-topics h2 { margin: 1.35rem 0 .65rem; font-size: .95rem; padding: 0; border: none; }
 .ujn-page .club-guides ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -1164,4 +1164,50 @@ html.glightbox-open { overflow: initial; height: 100%; }
   .ujn-arrival { background: var(--ujn-surface); padding-inline: .72rem; }
   .ujn-arrival strong { font-size: .72rem; }
   .ujn-page:has(.ujn-arrival) > h2 { margin-top: 1.3rem; }
+}
+
+/* 手册目录只在标题区使用题图，正文页为目录、表格和原图留足空间。 */
+.ujn-page--hub[data-page-section=green-book]:has(.ujn-topics) {
+  --cover-ink: #11362f;
+  --cover-photo: url(../images/handbook.webp);
+  --cover-x: 1%;
+}
+.ujn-page--hub[data-page-section=rules] {
+  --cover-ink: #14273f;
+  --cover-photo: url(../images/handbook.webp);
+  --cover-x: 99%;
+}
+.ujn-page--hub[data-page-section=campus-life] {
+  --cover-ink: #182f42;
+  --cover-photo: url(../images/campus-walk.webp);
+  --cover-x: 62%;
+}
+.md-typeset .ujn-page--hub:is([data-page-section=green-book]:has(.ujn-topics), [data-page-section=rules], [data-page-section=campus-life]) > h1 {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: .75rem 1rem;
+  min-height: clamp(4.1rem, 12vw, 5.6rem);
+  font: 700 clamp(1.2rem, 4vw, 1.55rem)/1.3 var(--ujn-ui-font);
+  color: white;
+  background: var(--cover-ink);
+  border-radius: .65rem;
+  overflow: hidden;
+}
+.md-typeset .ujn-page--hub:is([data-page-section=green-book]:has(.ujn-topics), [data-page-section=rules], [data-page-section=campus-life]) > h1::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(62%, 19rem);
+  background: var(--cover-photo) var(--cover-x) 16% / 204% auto no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 56%);
+}
+.md-typeset .ujn-page--hub[data-page-section=campus-life] > h1::after {
+  background-size: cover;
+  background-position-y: 56%;
+}
+@media (forced-colors: active) {
+  .md-typeset .ujn-page--hub > h1::after { display: none; }
 }

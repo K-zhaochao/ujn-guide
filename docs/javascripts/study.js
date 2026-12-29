@@ -39,20 +39,87 @@ function tick() {
   timer = setTimeout(() => signal('studychange'), interval - Date.now() % interval + 1);
 }
 
-export function mount(root) {
+const currentCampus = () => campusInURL() || preference.read()[0] || 'main';
+const dayLink = stamp => '../timetable/#day-' + iso(stamp);
+const placeName = campus => campuses[campus] + '图书馆';
+const reservedAt = (selected, today, start) =>
+  (selected > today + DAY ? shortDate(selected - DAY) + ' 起可约座。' : '可前往学校约座。') +
+  '已约座请在 ' + clock(start + 15) + ' 前签到，可提前 45 分钟。';
+
+function agenda(terms, query, campus, selected, start) {
+  const entries = schedule.read();
+  const today = beijingDay(query.now);
+  const week = availableWeek(today, entries, query);
+  const day = week.find(item => item.date === selected) || week.find(item => item.starts.length) || week[0];
+  const date = day.date;
+  const term = termFor(terms, date);
+  const info = [];
+  if (weekday(date) === 1) info.push('周二 12:00–16:00 闭馆。');
+  if (!term || !inTerm(term, date)) info.push('不在已录入的学期内，请核对假期开放安排。');
+  if (campus === 'shungeng') info.push('舜耕各阅览室请以馆内通知为准。');
+  const summary = !entries.length ? '还没有本机课表，暂按常规开放时间估算。' :
+    !day.count ? '当天没有录入日程，按常规开放时间估算。' :
+    '已避开 ' + day.count + ' 项日程' + (query.walk ? '，前后各留 ' + query.walk + ' 分钟。' : '，未预留路程时间。');
+  const suggested = periods.map(period => choicesFor(day.starts, period).suggested);
+  // 改时长或新日程释放空间后，原来恰好贴边的非整刻时间仍可能有效。
+  const choice = fits(day, start, query.duration) ? start : suggested.find(value => value != null);
+  const times = choice == null || day.starts.includes(choice) ?
+    day.starts : [...day.starts, choice].sort((a, b) => a - b);
+  const next = week.find(item => item.date > date && item.starts.length) || week.find(item => item.starts.length);
+  return { today, week, day, date, summary, special: info.join(''), suggested, choice, times, next };
+}
+
+// 保存时重新读取课表和北京时间。预览期间其他标签页可能修改过日程。
+function addStudy(query, selected, start, campus) {
+  const entries = schedule.read();
+  const current = availableWeek(beijingDay(query.now), entries, query).find(item => item.date === selected);
+  if (!fits(current, start, query.duration)) return { conflict: true };
+  const entry = {
+    id: entryId(), title: '图书馆自习', kind: 'task', date: iso(selected), place: placeName(campus),
+    start: clock(start), end: clock(start + query.duration), repeat: 'once',
+  };
+  if (!schedule.valid(entry)) return { error: '无法安排，请检查日期和时段。' };
+  return { entry, saved: schedule.write([...entries, entry]) };
+}
+
+function unchangedIndex(receipt, entries) {
+  // 只允许撤销这次添加的原始记录。其他标签页编辑或导入后不要删掉新内容。
+  return entries.findIndex(entry => Object.keys(entry).length === Object.keys(receipt.entry).length &&
+    Object.entries(receipt.entry).every(([key, value]) => entry[key] === value));
+}
+
+function removeStudy(receipt) {
+  const entries = schedule.read();
+  const i = unchangedIndex(receipt, entries);
+  if (i === -1) return '这项自习已被修改或删除，没有更改课表。';
+  entries.splice(i, 1);
+  return schedule.write(entries) ? '已撤销添加。' : '仅在当前标签页撤销了添加。';
+}
+
+export function mount(root, createView) {
   if (!root?.isConnected || root.dataset.studyMounted) return;
   const get = key => root.querySelector('[data-study-' + key + ']');
   const terms = termsOf(root);
+  if (createView?.({
+    root, campuses, currentCampus, dayLink, placeName, reservedAt, addStudy, removeStudy,
+    periods, range, percent, opens, clock, durationLabel, shortDate, iso, tick,
+    weekdayText: stamp => '周' + weekdays[weekday(stamp)],
+    agenda: (...args) => agenda(terms, ...args),
+    changed: (receipt, date) => unchangedIndex(receipt, schedule.read()) === -1 || date < beijingDay(),
+  })) {
+    get('loading').hidden = true;
+    get('ready').hidden = false;
+    root.dataset.studyMounted = 'true';
+    return;
+  }
   const campusButtons = [...root.querySelectorAll('[data-study-campus]')];
   const startInput = get('start');
   const options = () => ({ duration: +get('duration').value, walk: +get('walk').value, now: Date.now() });
   const status = get('status');
-  let campus = campusInURL() || preference.read()[0] || 'main';
-  let today, week, day, selected, start, duration, walk, receipt;
-  const place = () => campuses[campus] + '图书馆';
-  const dayLink = stamp => '../timetable/#day-' + iso(stamp);
-  const reserved = () => (selected > today + DAY ? shortDate(selected - DAY) + ' 起可约座。' : '可前往学校约座。') +
-    '已约座请在 ' + clock(start + 15) + ' 前签到，可提前 45 分钟。';
+  let campus = currentCampus();
+  let today, week, day, selected, start, duration, receipt, plan;
+  const place = () => placeName(campus);
+  const reserved = () => reservedAt(selected, today, start);
 
   const dayButtons = Array.from({ length: 7 }, (_, i) => {
     const item = button('', () => changeDay(week[i]));
@@ -85,7 +152,7 @@ export function mount(root) {
     if (receipt) {
       receipt = undefined;
       start = value;
-      drawChoice();
+      render();
       focusChoice();
       return;
     }
@@ -120,7 +187,7 @@ export function mount(root) {
     reveal(get('choice'));
   }
 
-  function drawGaps(count) {
+  function drawGaps() {
     get('date').textContent = shortDate(selected) + ' 周' + weekdays[weekday(selected)];
     get('amount').textContent = day.gaps.length + ' 段空档';
     get('track').replaceChildren(...day.gaps.map(([from, until]) => {
@@ -135,16 +202,9 @@ export function mount(root) {
       item.setAttribute('aria-label', item.textContent + '，选择 ' + clock(from) + ' 开始');
       return item;
     }));
-    get('summary').textContent = !count ? '还没有本机课表，暂按常规开放时间估算。' :
-      !day.count ? '当天没有录入日程，按常规开放时间估算。' :
-      '已避开 ' + day.count + ' 项日程' + (walk ? '，前后各留 ' + walk + ' 分钟。' : '，未预留路程时间。');
-    const term = termFor(terms, selected);
-    const info = [];
-    if (weekday(selected) === 1) info.push('周二 12:00–16:00 闭馆。');
-    if (!term || !inTerm(term, selected)) info.push('不在已录入的学期内，请核对假期开放安排。');
-    if (campus === 'shungeng') info.push('舜耕各阅览室请以馆内通知为准。');
-    get('special').textContent = info.join('');
-    get('special').hidden = !info.length;
+    get('summary').textContent = plan.summary;
+    get('special').textContent = plan.special;
+    get('special').hidden = !plan.special;
     get('plan').href = dayLink(selected);
   }
 
@@ -167,17 +227,14 @@ export function mount(root) {
       get('result-tip').textContent = '尚未预约座位。' + reserved();
       get('open').href = dayLink(selected);
     } else if (available) {
-      const suggestions = periods.map(period => choicesFor(day.starts, period).suggested);
-      if (!fits(day, start, duration)) start = suggestions.find(value => value != null);
-      // 改时长或新日程释放空间后，原来恰好贴边的非整刻时间仍可能有效。
-      const times = day.starts.includes(start) ? day.starts : [...day.starts, start].sort((a, b) => a - b);
+      const { suggested: suggestions, choice, times } = plan;
+      start = choice;
       startInput.replaceChildren(...times.map(time => new Option(clock(time), String(time))));
       for (const [i, item] of [...get('parts').children].entries()) item.disabled = suggestions[i] == null;
       selectStart(start);
     } else {
       start = undefined;
-      const next = week.find(item => item.date > selected && item.starts.length) ||
-        week.find(item => item.starts.length);
+      const { next } = plan;
       get('reason').textContent = '当天没有连续 ' + durationLabel(duration) + ' 的可用时间。可以缩短时长或换一天。';
       get('next').hidden = !next;
       if (next) {
@@ -192,26 +249,16 @@ export function mount(root) {
   }
 
   function render() {
-    const entries = schedule.read();
     const query = options();
-    today = beijingDay(query.now);
     duration = query.duration;
-    walk = query.walk;
-    week = availableWeek(today, entries, query);
-    day = week.find(item => item.date === selected) || week.find(item => item.starts.length) || week[0];
-    selected = day.date;
+    plan = agenda(terms, query, campus, selected, start);
+    ({ today, week, day, date: selected } = plan);
     for (const item of campusButtons) item.setAttribute('aria-pressed', String(campus === item.dataset.studyCampus));
     get('map').href = '../../site-guide/map/#' + campus + '-library';
     drawDays();
-    drawGaps(entries.length);
+    drawGaps();
     drawChoice();
     tick();
-  }
-
-  function unchangedIndex(entries) {
-    // 只允许撤销这次添加的原始记录。其它标签页编辑或导入后不要删掉新内容。
-    return entries.findIndex(entry => Object.keys(entry).length === Object.keys(receipt.entry).length &&
-      Object.entries(receipt.entry).every(([key, value]) => entry[key] === value));
   }
 
   function moved() {
@@ -231,23 +278,18 @@ export function mount(root) {
 
   function save() {
     if (receipt || !startInput.value || get('add').disabled || !day.starts.length) return;
-    const entries = schedule.read();
     const query = options();
-    const current = availableWeek(beijingDay(query.now), entries, query).find(item => item.date === selected);
-    if (duration !== query.duration || !fits(current, start, query.duration)) {
+    const result = duration === query.duration ? addStudy(query, selected, start, campus) : { conflict: true };
+    if (result.conflict) {
       edit();
       moved();
       return;
     }
-    const entry = {
-      id: entryId(), title: '图书馆自习', kind: 'task', date: iso(selected), place: place(),
-      start: clock(start), end: clock(start + duration), repeat: 'once',
-    };
-    if (!schedule.valid(entry)) {
-      status.textContent = '无法安排，请检查日期和时段。';
+    if (result.error) {
+      status.textContent = result.error;
       return;
     }
-    receipt = { entry, saved: schedule.write([...entries, entry]) };
+    receipt = result;
     status.textContent = '';
     render();
     get('result-heading').focus({ preventScroll: true });
@@ -256,13 +298,7 @@ export function mount(root) {
 
   function undo() {
     if (!receipt) return;
-    const entries = schedule.read();
-    const i = unchangedIndex(entries);
-    let message = '这项自习已被修改或删除，没有更改课表。';
-    if (i !== -1) {
-      entries.splice(i, 1);
-      message = schedule.write(entries) ? '已撤销添加。' : '仅在当前标签页撤销了添加。';
-    }
+    const message = removeStudy(receipt);
     edit();
     status.textContent = message;
     focusChoice();
@@ -286,9 +322,9 @@ export function mount(root) {
       history.replaceState(history.state, '', '#' + value);
     });
   }
-  root.addEventListener('studylocation', () => changeCampus(campusInURL() || preference.read()[0] || 'main'));
+  root.addEventListener('studylocation', () => changeCampus(currentCampus()));
   root.addEventListener('studychange', () => {
-    if (receipt && (unchangedIndex(schedule.read()) === -1 || selected < beijingDay())) {
+    if (receipt && (unchangedIndex(receipt, schedule.read()) === -1 || selected < beijingDay())) {
       edit();
       status.textContent = '日程已更新，请在课表中核对。';
       return;

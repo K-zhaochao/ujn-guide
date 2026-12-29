@@ -99,6 +99,34 @@ export async function mountRooms(page, root, rooms) {
   return true;
 }
 
+export async function mountSupport(page, root, support) {
+  const { default: SupportDraft } = await import('./components/SupportDraft.vue');
+  if (!root.isConnected || root.dataset.supportReady) return false;
+  support.mount(root, api => {
+    const mode = ref('');
+    const source = { api, mode };
+    if (!enhance(api.composer, SupportDraft, { source })) return null;
+    return { show(value) { mode.value = value; }, focus() { source.focus(); } };
+  });
+  return true;
+}
+
+export async function mountStudy(page, root, study) {
+  const { default: StudyPlanner } = await import('./components/StudyPlanner.vue');
+  const host = root.querySelector('[data-study-ready]');
+  if (!host?.isConnected || root.dataset.studyMounted) return false;
+  const read = key => {
+    const field = host.querySelector('[data-study-' + key + ']');
+    return { value: +field.value, options: [...field.options].map(o => ({ value: +o.value, label: o.textContent })) };
+  };
+  const source = {
+    duration: read('duration'), walk: read('walk'), reserve: host.querySelector('.study-reserve').href,
+    reminder: host.querySelector('[data-study-add]').nextElementSibling.textContent,
+  };
+  study.mount(root, api => enhance(host, StudyPlanner, { api, source }));
+  return true;
+}
+
 export async function mountPlanner(page, root, api) {
   const { connect } = await import('./planner.js');
   const panel = root.querySelector('[data-planner-panel]');

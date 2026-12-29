@@ -45,10 +45,10 @@
 /* 开启脚本时各入口在同一处切换，直达链接也能看到标题和另外两个入口。 */
 .ujn-support[data-support-ready] .support-panel[id] { scroll-margin-block-start: 18rem; }
 .support-hero {
-  border: 1px solid color-mix(in srgb, var(--ujn-action) 18%, var(--ujn-surface));
+  border: 1px solid var(--ujn-border);
   padding: 1rem 1.1rem 1.12rem;
-  background: linear-gradient(132deg, var(--ujn-soft) 38%, color-mix(in srgb, var(--ujn-teal) 9%, var(--ujn-surface)));
-  border-radius: 1rem;
+  background: var(--ujn-surface);
+  border-radius: .65rem;
 }
 .support-hero-title {
   display: flex;
@@ -56,7 +56,16 @@
   justify-content: space-between;
   gap: .5rem;
 }
-.support-hero-title svg { width: 24%; max-width: 4.65rem; flex: none; }
+.support-hero-title svg { display: none; }
+.support-hero-title::after {
+  content: "";
+  width: min(30%, 5.4rem);
+  aspect-ratio: 3 / 2;
+  border-radius: .42rem;
+  background: var(--ujn-soft) url(../images/handbook.webp) 1% 99% / 204% 204%;
+}
+#network .support-hero-title::after { background-position: 99% 99%; }
+.support-hero .support-numbers > div { background: var(--ujn-page-bg); border-color: transparent; }
 .ujn-support .support-hero-title h2 { font-size: 1.15rem; margin-top: .15rem; }
 .support-kicker { font-weight: 600; font-size: .69rem; line-height: 1.5; color: var(--ujn-teal); }
 .support-numbers { font-variant-numeric: tabular-nums; margin-block: .55rem .65rem; }
@@ -159,7 +168,7 @@
   min-width: 0;
   padding: .72rem 1.05rem 1rem;
   border: 1px solid var(--ujn-border);
-  border-radius: 1rem;
+  border-radius: .65rem;
   background: var(--ujn-surface);
 }
 .support-draft-title { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }

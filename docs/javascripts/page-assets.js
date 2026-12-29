@@ -202,9 +202,9 @@
       }),
       load(page.querySelector('[data-ujn-backup]'), async node => (await import('./backup.js?v=20261227-1')).mount(node)),
       load(page.querySelector('[data-ujn-support]'), node =>
-        styled(node, 'support.css', import('./support.js?v=20261226-2'))),
+        styled(node, 'support.css', import('./support.js?v=20261229-1'), 'mountSupport')),
       load(page.querySelector('[data-ujn-study]'), node =>
-        styled(node, 'study.css', import('./study.js?v=20261226-6'))),
+        styled(node, 'study.css', import('./study.js?v=20261229-1'), 'mountStudy')),
       load(page.querySelector('[data-ujn-shelves]'), node =>
         styled(node, 'shelves.css', import('./shelves.js?v=20261229-1'), 'mountReference')),
       load(page.querySelector('[data-zc-calculator]'), async () => {

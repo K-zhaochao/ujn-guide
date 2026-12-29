@@ -19,7 +19,7 @@ BINARY = {".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2"}
 PATTERNS = (
     "**/index.html", "manifest.webmanifest", "sitemap.xml", "assets/ujn-logo.webp",
     "assets/images/library-dusk*.webp", "assets/images/student-life.webp",
-    "assets/images/map-model.webp", "assets/images/campus-walk.webp",
+    "assets/images/map-model.webp", "assets/images/campus-walk.webp", "assets/images/handbook.webp",
     "assets/images/*.svg", "assets/images/app-*.png", "assets/fonts/*.woff2", "assets/fonts/NOTICE.txt",
     "assets/stylesheets/*.css", "assets/javascripts/bundle.*.js", "assets/javascripts/glightbox*.js",
     "assets/workbook/fflate.js", "assets/workbook/fflate-LICENSE.txt",

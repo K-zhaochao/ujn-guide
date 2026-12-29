@@ -717,6 +717,10 @@ async function journey(width, scheme) {
     await get('[data-draft-description]').fill('水龙头滴水');
     const preview = get('[data-draft-preview]');
     assert.match(await preview.inputValue(), /舜耕校区 · 模拟楼一层\n水龙头滴水/);
+    await click('[data-draft-clear]');
+    assert.equal(await preview.inputValue(), '');
+    await click('[data-draft-undo]');
+    assert.match(await preview.inputValue(), /模拟楼一层\n水龙头滴水/);
     await check(page, '设施报修说明预览');
     await click('.support-nav a[href$="#network"]');
     assert.equal(await preview.inputValue(), '');
@@ -750,6 +754,9 @@ async function journey(width, scheme) {
     await click('[data-study-parts] button:last-child');
     assert.equal(await get('[data-study-clock]').textContent(), '19:00–20:30');
     assert.match(await get('[data-study-arrive]').textContent(), /19:15/);
+    await click('.study-start-row button[aria-label="下一个可选时间"]');
+    assert.equal(await get('[data-study-clock]').textContent(), '19:15–20:45');
+    await click('.study-start-row button[aria-label="上一个可选时间"]');
     await check(page, '图书馆自习空档与签到提示');
     await click('[data-study-add]');
     await get('[data-study-result]').waitFor();
