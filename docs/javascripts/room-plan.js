@@ -100,7 +100,7 @@ for (const type of ['hashchange', 'ujn-fragment']) {
   });
 }
 
-export function mount(root) {
+export function mount(root, createControls) {
   if (!root?.isConnected || root.dataset.ready) return;
   root.dataset.ready = 'true';
   const get = selector => root.querySelector(selector);
@@ -110,7 +110,10 @@ export function mount(root) {
   const page = root.closest('.ujn-page');
   get('[data-room-campus]').href = mapURL;
   let current;
-  const tabs = floors.map((_, index) => {
+  const controls = createControls?.({
+    root, floors, search, choose(floor, id) { select(locate(floor, id)); },
+  });
+  const tabs = !controls && floors.map((_, index) => {
     const tab = element('button', '', (index + 1) + '楼');
     tab.type = 'button';
     tab.dataset.floor = index + 1;
@@ -122,15 +125,19 @@ export function mount(root) {
   function select(target, { address = true, typed = false, message = '' } = {}) {
     current = target;
     const { floor, room, fragment } = target;
-    if (!typed) input.value = room && /^\d+$/.test(room.id) ? room.id : '';
-    clear.hidden = !input.value;
+    const number = room && /^\d+$/.test(room.id) ? room.id : '';
+    if (controls) controls.update(target, typed ? null : number);
+    else {
+      if (!typed) input.value = number;
+      clear.hidden = !input.value;
+    }
     const source = page.querySelector('img[alt="第10教学楼' + floor + '楼"]')?.closest('a.glightbox');
     original.hidden = !source;
     if (source) {
       original.href = source.href;
       original.setAttribute('aria-label', '本层原图，查看第 ' + floor + ' 楼');
     }
-    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i + 1 === floor)));
+    if (tabs) tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i + 1 === floor)));
     showRoom(root, target, message);
     if (address && location.hash !== '#' + fragment) {
       history.replaceState(history.state, '', location.pathname + location.search + '#' + fragment);
@@ -140,8 +147,8 @@ export function mount(root) {
     root.dispatchEvent(new Event('ujn-mapselect', { bubbles: true }));
   }
 
-  function search(final) {
-    const text = input.value.normalize('NFKC').trim();
+  function search(final, value = input.value) {
+    const text = value.normalize('NFKC').trim();
     const hit = roomQuery(text, true);
     if (hit) {
       select(hit, { typed: !final });
@@ -159,18 +166,20 @@ export function mount(root) {
     select(target || locate(1), { address: false });
     if (target) root.scrollIntoView({ block: 'start' });
   }
-  get('form').addEventListener('submit', event => {
-    event.preventDefault();
-    search(true);
-    input.blur();
-  });
-  clear.addEventListener('click', () => {
-    select(locate(current.floor));
-    input.focus();
-  });
-  input.addEventListener('focus', () => input.select());
-  input.addEventListener('input', event => { if (!event.isComposing) search(false); });
-  input.addEventListener('compositionend', () => search(false));
+  if (!controls) {
+    get('form').addEventListener('submit', event => {
+      event.preventDefault();
+      search(true);
+      input.blur();
+    });
+    clear.addEventListener('click', () => {
+      select(locate(current.floor));
+      input.focus();
+    });
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('input', event => { if (!event.isComposing) search(false); });
+    input.addEventListener('compositionend', () => search(false));
+  }
   get('.room-grid').addEventListener('click', event => {
     const button = event.target.closest('[data-room]');
     if (button) select(locate(current.floor, button.dataset.room));

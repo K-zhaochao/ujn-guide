@@ -117,9 +117,11 @@
     }
     // 即时导航回访时脚本可能已经缓存，新的网格样式却还没生效。
     // 先并行加载两者，再显示结果。加载失败仍可使用正文里的学院列表或楼层原图。
-    async function styled(node, filename, module) {
+    async function styled(node, filename, module, method) {
       const [available, feature] = await Promise.all([stylesheet(filename), module]);
-      if (available && node.isConnected) await feature.mount(node);
+      if (!available || !node.isConnected) return;
+      if (method && await enhance(page, method, node, feature)) return;
+      if (node.isConnected) await feature.mount(node);
     }
     await Promise.all([
       load(components && page, async () => {
@@ -179,9 +181,10 @@
         styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
       load(page.querySelector('[data-history-link]'), async () =>
         (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
-      load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261227-1')).mount(node)),
+      load(page.querySelector('[data-campus-map]'), node =>
+        styled(node, 'campus-map.css', import('./campus-map.js?v=20261229-1'), 'mountMap')),
       load(page.querySelector('[data-room-plan]'), node =>
-        styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
+        styled(node, 'room-plan.css', import('./room-plan.js?v=20261229-1'), 'mountRooms')),
       load(page.querySelector('[data-arrival-progress]'), async () => {
         const api = await import('./arrival.js?v=20261229-1');
         const source = api.prepare(page);

@@ -27,7 +27,7 @@ export function visibleLabels(rects, gap = 5) {
 
 const abbreviated = label => label.replace(/^第(\d+)教学楼$/, '$1教').replace(/^第(\d+)食堂$/, '$1食堂');
 
-export async function mount(root) {
+export async function mount(root, createControls) {
   if (!root?.isConnected || root.dataset.mounted) return;
   root.dataset.mounted = 'true';
   const get = selector => root.querySelector(selector);
@@ -56,6 +56,13 @@ export async function mount(root) {
   const zoomOut = get('[data-zoom=out]');
   const campuses = root.querySelectorAll('[data-campus]');
   const pins = new Map();
+  let term = '';
+  const controls = createControls?.({
+    root, frame, viewport, groups, select, changeCampus, changeGroup, search, submit,
+    campuses: [...campuses].map(button => ({ id: button.dataset.campus, label: button.textContent })),
+    center() { if (root.isConnected) scale(width); },
+  });
+
   let campus, points, popular, active, group, hits, width;
   const minWidth = () => Math.min(viewport.clientWidth, viewport.clientHeight * maps[campus].width / maps[campus].height);
   const maxWidth = () => maps[campus].width * 2;
@@ -69,7 +76,7 @@ export async function mount(root) {
       pin.textContent = name;
       pin.setAttribute('aria-label', name === point.name ? name : name + '，' + point.name);
     }
-    const order = [...new Set([active, ...(group === '常用' && !input.value ? [] : hits), ...popular, ...points])];
+    const order = [...new Set([active, ...(group === '常用' && !term ? [] : hits), ...popular, ...points])];
     const height = width * maps[campus].height / maps[campus].width;
     const rects = order.map(point => {
       const pin = pins.get(point);
@@ -105,7 +112,7 @@ export async function mount(root) {
 
   function updateDetail() {
     const indoor = active.id === 'main-t10';
-    const target = indoor && roomQuery(input.value);
+    const target = indoor && roomQuery(term);
     const text = indoor ? '找教室' : '看实拍';
     detail.href = active.detail + (target ? '#' + target.fragment : '');
     const label = detail.querySelector('span');
@@ -117,7 +124,8 @@ export async function mount(root) {
     active = point;
     updateDetail();
     get('[data-map-current]').textContent = point.campus + ' · ' + point.name;
-    for (const item of list.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item.dataset.location === point.id));
+    if (controls) controls.select(point);
+    else for (const item of list.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item.dataset.location === point.id));
     scale(Math.max(defaultWidth(), width || 0));
     if (updateAddress) {
       // 地址仅包含公开的地点编号，便于分享，不记录输入的搜索词。
@@ -130,28 +138,36 @@ export async function mount(root) {
     if (fromList && frame.getBoundingClientRect().top < 70) frame.scrollIntoView({ block: 'start' });
   }
 
-  const choices = groups.map(name => {
+  function changeGroup(name) {
+    term = '';
+    group = name;
+    renderResults();
+    draw();
+  }
+
+  const choices = !controls && groups.map(name => {
     const button = element('button', '', name);
     button.type = 'button';
-    button.addEventListener('click', () => {
-      input.value = '';
-      group = name;
-      renderResults();
-      draw();
-    });
+    button.addEventListener('click', () => changeGroup(name));
     get('.map-groups').append(button);
     return button;
   });
 
   function renderResults() {
-    const query = input.value.trim();
+    const query = term.trim();
     hits = query ? filterPoints(points, query) : group === '常用' ? popular : points.filter(p => p.group === group);
     if (active) updateDetail();
-    reset.hidden = !input.value;
     status.hidden = !query;
     status.textContent = !query ? '' : hits.length
       ? '找到 ' + hits.length + ' 处，点选下方地点可在地图上查看。'
       : '当前校区没有匹配地点。试试切换校区或搜索楼号。';
+    if (controls) {
+      const other = query && !hits.length && filterPoints(data.filter(point => !points.includes(point)), query);
+      controls.results({ campus, hits, group, term, other: other?.length || 0 });
+      return;
+    }
+    if (input.value !== term) input.value = term;
+    reset.hidden = !term;
     choices.forEach(button => button.setAttribute('aria-pressed', String(!query && button.textContent === group)));
     list.replaceChildren(...hits.map(point => {
       const button = element('button', '', point.name);
@@ -169,8 +185,10 @@ export async function mount(root) {
     popular = maps[code].popular.map(key => points.find(p => p.id === code + '-' + key)).filter(Boolean);
     const selected = points.find(p => p.id === id) || popular[0] || points[0];
     group = popular.includes(selected) ? '常用' : selected.group;
-    for (const button of campuses) button.setAttribute('aria-pressed', String(code === button.dataset.campus));
-    input.placeholder = code === 'main' ? '搜十教、学12、校医院…' : '搜文史楼、学8、六食堂…';
+    if (!controls) {
+      for (const button of campuses) button.setAttribute('aria-pressed', String(code === button.dataset.campus));
+      input.placeholder = code === 'main' ? '搜十教、学12、校医院…' : '搜文史楼、学8、六食堂…';
+    }
     layer.dataset.plan = code;
     pins.clear();
     layer.replaceChildren(...points.map(point => {
@@ -181,7 +199,7 @@ export async function mount(root) {
       button.style.left = point.x * 100 + '%';
       button.style.top = point.y * 100 + '%';
       button.addEventListener('click', () => {
-        input.value = '';
+        term = '';
         group = popular.includes(point) ? '常用' : point.group;
         renderResults();
         select(point);
@@ -191,29 +209,36 @@ export async function mount(root) {
     }));
     width = defaultWidth();
     renderResults();
-    select(input.value.trim() && hits.length ? hits[0] : selected, { updateAddress });
+    select(term.trim() && hits.length ? hits[0] : selected, { updateAddress });
   }
 
-  for (const button of campuses) {
-    button.addEventListener('click', () => {
-      if (campus !== button.dataset.campus) changeCampus(button.dataset.campus);
-    });
-  }
-  function search() {
+  function search(value) {
+    term = value;
     renderResults();
-    if (hits.length && input.value.trim()) select(hits[0]);
+    if (hits.length && term.trim()) select(hits[0]);
     else draw();
   }
-  input.addEventListener('input', event => { if (!event.isComposing) search(); });
-  input.addEventListener('compositionend', search);
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 && hits.length) {
-      event.preventDefault();
-      select(hits[0]);
-      viewport.focus({ preventScroll: true });
+  function submit() {
+    if (!hits.length) return;
+    select(hits[0]);
+    viewport.focus({ preventScroll: true });
+  }
+  if (!controls) {
+    for (const button of campuses) {
+      button.addEventListener('click', () => {
+        if (campus !== button.dataset.campus) changeCampus(button.dataset.campus);
+      });
     }
-  });
-  reset.addEventListener('click', () => { input.value = ''; search(); input.focus(); });
+    input.addEventListener('input', event => { if (!event.isComposing) search(input.value); });
+    input.addEventListener('compositionend', () => search(input.value));
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 && hits.length) {
+        event.preventDefault();
+        submit();
+      }
+    });
+    reset.addEventListener('click', () => { search(''); input.focus(); });
+  }
   get('[data-center]').addEventListener('click', () => select(active));
   get('[data-zoom=fit]').addEventListener('click', () => scale(minWidth()));
   zoomIn.addEventListener('click', () => zoom(1.45));
@@ -246,7 +271,7 @@ export async function mount(root) {
   function fromAddress() {
     const id = location.hash.slice(1);
     if (id && id === active?.id) return;
-    input.value = '';
+    term = '';
     changeCampus(/^shungeng(?:-|$)/.test(id) ? 'shungeng' : 'main', id, false);
   }
   root.addEventListener('ujn-maplocation', fromAddress);

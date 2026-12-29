@@ -3,7 +3,7 @@ import 'element-plus/theme-chalk/el-icon.css';
 import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 import { enhance, linkData, releaseDetached } from './runtime.js';
 import TopNavigation from './components/TopNavigation.vue';
 import MobileDock from './components/MobileDock.vue';
@@ -42,6 +42,38 @@ export function mountShell(page, saved, personal) {
   const dialog = document.getElementById('ujn-saved');
   if (dialog && !dialog.open) enhance(dialog.querySelector('.ujn-saved__body'), SavedPanel, { saved, dialog });
   saved.bindPage();
+  return true;
+}
+
+export async function mountMap(page, root, map) {
+  const { default: MapControls } = await import('./components/MapControls.vue');
+  const host = root.querySelector('.map-toolbar');
+  if (!host?.isConnected || root.dataset.mounted) return false;
+  await map.mount(root, api => {
+    const state = shallowRef({ campus: '', hits: [], term: '', group: '' });
+    const active = shallowRef(null);
+    if (!enhance(host, MapControls, { source: { api, state, active } })) return null;
+    return {
+      results(snapshot) { state.value = snapshot; },
+      select(point) { active.value = point; },
+    };
+  });
+  return true;
+}
+
+export async function mountRooms(page, root, rooms) {
+  const { default: RoomControls } = await import('./components/RoomControls.vue');
+  const host = root.querySelector('.room-controls');
+  if (!host?.isConnected || root.dataset.ready) return false;
+  rooms.mount(root, api => {
+    const current = shallowRef(null);
+    const query = ref('');
+    if (!enhance(host, RoomControls, { source: { api, current, query } })) return null;
+    return { update(target, value) {
+      current.value = target;
+      if (value !== null) query.value = value;
+    } };
+  });
   return true;
 }
 

@@ -109,7 +109,7 @@ export function mount(root, createPanel) {
   get('[data-close-room]').addEventListener('click', () => roomDialog.close());
   async function openRoom(target) {
     try {
-      const { preview } = await import('./room-plan.js?v=20261226-1');
+      const { preview } = await import('./room-plan.js?v=20261229-1');
       if (root.isConnected && !roomDialog.open) preview(roomDialog, target);
     } catch {
       notice('无法载入楼层图，请刷新后重试。');
