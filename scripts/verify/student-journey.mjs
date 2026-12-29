@@ -497,6 +497,7 @@ async function journey(width, scheme) {
     await click(mobile ? '.ujn-dock a' : '.ujn-context a');
     await click('.ujn-home-agenda a[href$="tools/timetable/"]');
     await get('[data-planner-ready]').waitFor();
+    await get('[data-campus-component=PlannerPanel]').waitFor();
     const date = await get('[data-ujn-timetable]').getAttribute('data-term-start');
     await click('[data-new]');
     const field = name => get('.plan-edit [name=' + name + ']');
@@ -538,6 +539,14 @@ async function journey(width, scheme) {
     assert.equal(await get('.plan-conflict').count(), 2);
     assert.equal(await get('.plan-column').count(), 7);
     await check(page, '整周课表');
+    await click('[data-view=list]');
+    await click('[data-filter-kind=conflict]');
+    assert.equal(await get('.plan-row').count(), 2);
+    await get('.plan-filters input').fill('示例 十教');
+    await get('.plan-filters input').press('Enter');
+    assert.equal(await get('.plan-row').count(), 1);
+    await check(page, '按冲突和上课地点筛选课表');
+    await click('[data-view=week]');
     await click('[data-download]');
     await get('[data-export-dialog][open]').waitFor();
     const reminder = get('.cal-download [name=reminder]');

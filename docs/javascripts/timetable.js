@@ -7,7 +7,31 @@ import {
   exceptDate, weekDate, weekNumbers,
 } from './schedule.js?v=20261226-6';
 
-export function mount(root) {
+function weekOptions(terms) {
+  return terms.map(term => ({
+    label: term.label, options: Array.from({ length: term.weeks }, (_, i) => ({
+      label: (term.name + ' 第 ' + (i + 1) + ' 周' + (examWeek(term, i + 1) ? ' · 考试' : '')).trim(),
+      value: term.start + i * WEEK,
+    })),
+  }));
+}
+
+async function locationsFor(items) {
+  if (!items.some(item => item.place)) return new Map();
+  const { mapPoints, venue } = await import('./campus-index.js?v=20261227-1');
+  const points = await mapPoints();
+  const links = new Map();
+  for (const item of items) {
+    if (!item.place) continue;
+    const match = venue(points, item.place);
+    if (!match) continue;
+    const target = match.url.endsWith('#main-t10') && roomQuery(item.place);
+    links.set(item.id, { ...match, room: target?.room ? target : null });
+  }
+  return links;
+}
+
+export function mount(root, createPanel) {
   if (!root?.isConnected || root.dataset.mounted) return;
   const terms = termsOf(root);
   const periods = JSON.parse(root.dataset.periods || '[]');
@@ -18,18 +42,23 @@ export function mount(root) {
   const dialog = get('dialog');
   const form = get('form');
   const field = name => form.elements.namedItem(name);
-  const jump = get('[data-plan-week]');
-  const blank = new Option('选择学期和周次', '');
-  blank.disabled = true;
-  jump.add(blank);
-  for (const term of terms) {
-    const group = element('optgroup');
-    group.label = term.label;
-    for (let n = 1; n <= term.weeks; n++) {
-      const label = term.name + ' 第 ' + n + ' 周' + (examWeek(term, n) ? ' · 考试' : '');
-      group.append(new Option(label.trim(), term.start + (n - 1) * WEEK));
+  // 编辑、冲突检查和导入导出只维护一份状态。Vue 视图不可用时保留原生控件。
+  const optionsByTerm = weekOptions(terms);
+  const panel = createPanel?.({
+    DAY, WEEK, weekdays, kinds, weekday, description, shortDate, iso, validDate, optionsByTerm,
+    edit, openRoom, locationsFor, go, jumpWeek,
+  });
+  const jump = !panel && get('[data-plan-week]');
+  if (jump) {
+    const blank = new Option('选择学期和周次', '');
+    blank.disabled = true;
+    jump.add(blank);
+    for (const { label, options } of optionsByTerm) {
+      const group = element('optgroup');
+      group.label = label;
+      for (const item of options) group.append(new Option(item.label, item.value));
+      jump.append(group);
     }
-    jump.append(group);
   }
   if (periods.length) {
     const lesson = field('lesson');
@@ -43,7 +72,7 @@ export function mount(root) {
     get('[data-campus-periods]').hidden = false;
   }
   weekdays.forEach((name, i) => field('weekday').add(new Option('星期' + name, i)));
-  const dateButtons = weekdays.map((day, i) => {
+  const dateButtons = !panel && weekdays.map((day, i) => {
     const button = element('button');
     button.type = 'button';
     button.append(element('span', '', '周' + day), element('span', 'ujn-visually-hidden'),
@@ -59,6 +88,7 @@ export function mount(root) {
   let pendingConflict = '';
   const liveRows = new Map();
   const refreshClock = minuteClock(root, now => {
+    if (panel) return panel.tick(now, currentSlots);
     const live = currentSlots([...liveRows.keys()], today, now);
     for (const [item, { button, badge }] of liveRows) {
       const state = live.get(item);
@@ -77,35 +107,36 @@ export function mount(root) {
   const roomDialog = get('.plan-room');
   roomDialog.addEventListener('keydown', event => event.stopPropagation());
   get('[data-close-room]').addEventListener('click', () => roomDialog.close());
+  async function openRoom(target) {
+    try {
+      const { preview } = await import('./room-plan.js?v=20261226-1');
+      if (root.isConnected && !roomDialog.open) preview(roomDialog, target);
+    } catch {
+      notice('无法载入楼层图，请刷新后重试。');
+    }
+  }
+
   function roomButton(target) {
     const button = element('button', 'plan-find-room', '教室');
     button.type = 'button';
     button.setAttribute('aria-label', '教室，查看十教 ' + target.title + ' 的位置');
     button.setAttribute('aria-haspopup', 'dialog');
-    button.addEventListener('click', async () => {
-      try {
-        const { preview } = await import('./room-plan.js?v=20261226-1');
-        if (button.isConnected && !roomDialog.open) preview(roomDialog, target);
-      } catch {
-        notice('无法载入楼层图，请刷新后重试。');
-      }
-    });
+    button.addEventListener('click', () => openRoom(target));
     return button;
   }
 
   async function connectMap(rows) {
     try {
-      const { mapPoints, venue } = await import('./campus-index.js?v=20261227-1');
-      const points = await mapPoints();
-      for (const [entry, place] of rows) {
+      const links = await locationsFor(rows.map(([, item]) => item));
+      for (const [entry, item] of rows) {
         if (!entry.isConnected) continue;
-        const match = venue(points, place);
+        const match = links.get(item.id);
         if (!match) continue;
         const link = element('a', 'plan-map', '地图');
         link.href = match.url;
         link.setAttribute('aria-label', '地图，查看' + match.label);
         link.prepend(icon('place'));
-        const target = match.url.endsWith('#main-t10') && roomQuery(place);
+        const target = match.room;
         if (target?.room) {
           const actions = element('div', 'plan-locate');
           actions.append(roomButton(target), link);
@@ -188,6 +219,16 @@ export function mount(root) {
     });
   }
 
+  function go(stamp, nextView = view) {
+    if (!Number.isFinite(stamp) || !validDate(iso(stamp))) return;
+    view = nextView;
+    show(stamp);
+  }
+
+  function jumpWeek(first) {
+    go(Math.min(first + weekday(selected) * DAY, termFor(terms, first).end));
+  }
+
   function show(date = selected) {
     liveRows.clear();
     selected = date;
@@ -198,34 +239,46 @@ export function mount(root) {
     const withinTerm = week >= 1 && week <= term.weeks && selected <= term.end;
     const days = view === 'list' ? byDay(entries) : byDay(entries, first, first + WEEK);
     const conflicts = conflictIds(days);
+    // 从地图返回时还原正在看的那一天。地址里仅保存日期，切换日期不增加历史条目。
+    if (view === 'day' && (!location.hash || location.hash.startsWith('#day-'))) {
+      const hash = selected === today ? '' : '#day-' + iso(selected);
+      if (location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
+    const weekLabel = withinTerm
+      ? '第 ' + week + ' 周 · ' + (examWeek(term, week) ? '集中考试周' : week % 2 ? '单周' : '双周')
+      : '校历学期外';
+    const weekDates = iso(first) + ' 至 ' + iso(first + 6 * DAY);
+    get('[data-download]').disabled = !entries.length;
+    if (view === 'list') entries.sort((a, b) => datesOf(a)[0] - datesOf(b)[0] || a.start.localeCompare(b.start));
+    for (const button of root.querySelectorAll('[data-view]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    }
+    if (panel) {
+      panel.show({ today, selected, view, first, days, entries, conflicts, weekLabel, weekDates, withinTerm });
+      refreshClock();
+      return;
+    }
     const list = get('[data-events]');
     const others = get('[data-other-days]');
     const label = get('[data-list-label]');
     const total = get('[data-total]');
-    get('[data-download]').disabled = !entries.length;
     get('[data-week-panel]').hidden = view === 'list';
     get('[data-week-days]').hidden = view !== 'day';
     get('[data-print-week]').hidden = view !== 'week';
     list.classList.toggle('plan-matrix', view === 'week');
-    for (const button of root.querySelectorAll('[data-view]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.view === view));
-    }
     others.replaceChildren();
     list.replaceChildren();
     if (view === 'list') {
       label.textContent = '全部安排';
       total.textContent = entries.length + ' 项 · 重复日程合并显示';
-      entries.sort((a, b) => datesOf(a)[0] - datesOf(b)[0] || a.start.localeCompare(b.start));
       for (const entry of entries) list.append(row(entry, conflicts.has(entry.id)));
       if (!entries.length) list.append(empty());
       refreshClock();
       return;
     }
 
-    get('[data-week-label]').textContent = withinTerm
-      ? '第 ' + week + ' 周 · ' + (examWeek(term, week) ? '集中考试周' : week % 2 ? '单周' : '双周')
-      : '校历学期外';
-    get('[data-week-dates]').textContent = iso(first) + ' 至 ' + iso(first + 6 * DAY);
+    get('[data-week-label]').textContent = weekLabel;
+    get('[data-week-dates]').textContent = weekDates;
     jump.value = withinTerm ? String(first) : '';
     get('[data-now]').disabled = selected === today;
     get('[data-earlier]').disabled = !validDate(iso(selected - WEEK));
@@ -263,18 +316,13 @@ export function mount(root) {
       refreshClock();
       return;
     }
-    // 从地图返回时还原正在看的那一天。地址里仅保存日期，切换日期不增加历史条目。
-    if (!location.hash || location.hash.startsWith('#day-')) {
-      const hash = selected === today ? '' : '#day-' + iso(selected);
-      if (location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
-    }
     label.textContent = (selected === today ? '今天 · ' : '') + shortDate(selected) + ' 周' + weekdays[weekday(selected)];
     const items = days.get(selected) || [];
     const locations = [];
     for (const item of items) {
       const entry = element('div', 'plan-day-entry');
       entry.append(row(item, conflicts.has(item.id)));
-      if (item.place) locations.push([entry, item.place]);
+      if (item.place) locations.push([entry, item]);
       list.append(entry);
     }
     if (locations.length) connectMap(locations);
@@ -557,10 +605,13 @@ export function mount(root) {
       show();
     });
   }
-  get('[data-earlier]').addEventListener('click', () => show(selected - WEEK));
-  get('[data-later]').addEventListener('click', () => show(selected + WEEK));
-  get('[data-now]').addEventListener('click', () => show(today));
-  get('[data-print-week]').addEventListener('click', () => window.print());
+  if (!panel) {
+    get('[data-earlier]').addEventListener('click', () => show(selected - WEEK));
+    get('[data-later]').addEventListener('click', () => show(selected + WEEK));
+    get('[data-now]').addEventListener('click', () => show(today));
+    get('[data-print-week]').addEventListener('click', () => window.print());
+    jump.addEventListener('change', () => jumpWeek(Number(jump.value)));
+  }
   get('[data-new]').addEventListener('click', () => edit());
   const download = get('[data-download]');
   download.addEventListener('click', async () => {
@@ -593,10 +644,6 @@ export function mount(root) {
     } finally {
       transfer.disabled = false;
     }
-  });
-  jump.addEventListener('change', () => {
-    const stamp = Number(jump.value);
-    show(Math.min(stamp + weekday(selected) * DAY, termFor(terms, stamp).end));
   });
   root.addEventListener('schedulechange', () => show());
   get('[data-schedule-loading]').hidden = true;

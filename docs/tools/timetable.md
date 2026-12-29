@@ -19,26 +19,28 @@ hide: [toc, footer]
         <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-plus"/></svg>添加日程
       </button>
     </div>
-    <div class="plan-week" data-week-panel>
-      <div class="plan-header">
-        <button type="button" class="ujn-icon-button" data-earlier aria-label="上一周">
-          <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
-        </button>
-        <div role="status"><strong data-week-label></strong><small data-week-dates></small></div>
-        <button type="button" class="ujn-icon-button" data-later aria-label="下一周">
-          <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
-        </button>
+    <div data-planner-panel>
+      <div class="plan-week" data-week-panel>
+        <div class="plan-header">
+          <button type="button" class="ujn-icon-button" data-earlier aria-label="上一周">
+            <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
+          </button>
+          <div role="status"><strong data-week-label></strong><small data-week-dates></small></div>
+          <button type="button" class="ujn-icon-button" data-later aria-label="下一周">
+            <svg class="ujn-icon" aria-hidden="true"><use xlink:href="#ujn-i-chevron"/></svg>
+          </button>
+        </div>
+        <div class="plan-dates" role="group" aria-label="选择日期" data-week-days></div>
+        <div class="plan-jump">
+          <select aria-label="选择学期和教学周" data-plan-week></select>
+          <button type="button" class="plan-button" data-now>回到今天</button>
+          <button type="button" class="plan-button" data-print-week hidden>打印本周</button>
+        </div>
       </div>
-      <div class="plan-dates" role="group" aria-label="选择日期" data-week-days></div>
-      <div class="plan-jump">
-        <select aria-label="选择学期和教学周" data-plan-week></select>
-        <button type="button" class="plan-button" data-now>回到今天</button>
-        <button type="button" class="plan-button" data-print-week hidden>打印本周</button>
-      </div>
+      <div class="plan-title"><h2 data-list-label></h2><span data-total></span></div>
+      <div data-events></div>
+      <div data-other-days></div>
     </div>
-    <div class="plan-title"><h2 data-list-label></h2><span data-total></span></div>
-    <div data-events></div>
-    <div data-other-days></div>
     <div class="plan-files">
       <a href="../../school-calendar/">查看校历</a>
       <a href="../study/">找自习空档</a>

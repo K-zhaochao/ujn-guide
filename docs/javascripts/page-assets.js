@@ -159,8 +159,10 @@
         if (!await enhance(page, 'mountShortcuts', quick)) quick.mount(page);
       }),
       load(page.querySelector('[data-term-start]'), async term => {
-        if (term.hasAttribute('data-ujn-timetable')) (await import('./timetable.js?v=20261227-1')).mount(term);
-        else if (term.hasAttribute('data-ujn-today')) {
+        if (term.hasAttribute('data-ujn-timetable')) {
+          const api = await import('./timetable.js?v=20261229-1');
+          if (!await enhance(page, 'mountPlanner', term, api)) api.mount(term);
+        } else if (term.hasAttribute('data-ujn-today')) {
           const calendar = await import('./calendar.js?v=20261227-1');
           if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
         } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261226-10'))) {

@@ -45,6 +45,14 @@ export function mountShell(page, saved, personal) {
   return true;
 }
 
+export async function mountPlanner(page, root, api) {
+  const { connect } = await import('./planner.js');
+  const panel = root.querySelector('[data-planner-panel]');
+  if (!panel?.isConnected || root.dataset.mounted) return false;
+  api.mount(root, controls => connect(panel, controls));
+  return true;
+}
+
 export async function mountArrival(page, source) {
   const { default: ArrivalChecklist } = await import('./components/ArrivalChecklist.vue');
   const panel = source?.panel;
