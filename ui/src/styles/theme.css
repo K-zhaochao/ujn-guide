@@ -69,6 +69,10 @@
   font: 450 max(16px,.76rem)/1.6 var(--ujn-ui-font);
 }
 [data-campus-component] .el-input input.el-input__inner:focus { outline: 0; }
+/* 原生搜索栏与 Element Plus 同时给出清空按钮时，只显示组件的按钮。 */
+[data-campus-component] .el-input:has(.el-input__clear) input::-webkit-search-cancel-button { display: none; }
+[data-campus-component] .el-input .el-input__clear { min-width: 35px; min-height: 40px; margin-inline: 0 -8px; color: var(--ujn-muted); }
+[data-campus-component] .el-input__clear svg { width: 18px; height: 18px; }
 [data-campus-component] .el-input .el-input__prefix .el-icon { font-size: 1.03rem; color: var(--ujn-muted); }
 [data-campus-component] [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {

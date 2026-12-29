@@ -21,6 +21,9 @@
 
   let root, sidebar;
   let previousPath = location.pathname;
+  function customMenu() {
+    return narrow.matches && root?.querySelector(':scope > [data-campus-component="MobileMenu"]');
+  }
   function level() {
     let current = root;
     let child;
@@ -28,6 +31,9 @@
     return current;
   }
   function links() {
+    const menu = customMenu();
+    if (menu) return [...menu.querySelectorAll('a[href], button:not(:disabled), input')]
+      .filter(node => node.tabIndex >= 0 && node.getClientRects().length);
     const current = level();
     if (!current) return [];
     return [...current.querySelectorAll('a[href], [role="button"]')].filter(el =>
@@ -107,11 +113,15 @@
       return;
     }
     if (!opened()) return;
+    if (event.key === 'ArrowLeft' && event.target.matches('input, textarea')) return;
     if (event.key === 'Escape' || event.key === 'ArrowLeft') {
       event.preventDefault();
       event.stopPropagation();
       const current = level();
-      if (event.key === 'ArrowLeft' && current && current !== root) current.querySelector(':scope > label')?.click();
+      const menu = customMenu();
+      const back = menu && menu.querySelector('[data-menu-back]');
+      if (event.key === 'ArrowLeft' && back) back.click();
+      else if (!menu && event.key === 'ArrowLeft' && current && current !== root) current.querySelector(':scope > label')?.click();
       else drawer.click();
     } else if (event.key === 'Tab') {
       const controls = links();

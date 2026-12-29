@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import { mountAgenda, mountCatalog, mountGuide, mountShell, mountShortcuts } from '../../ui/src/main.js';
 import { enhance, releaseDetached } from '../../ui/src/runtime.js';
 import { destinations } from '../../ui/src/navigation.js';
+import { attach as attachMenu, menuData } from '../../ui/src/drawer.js';
 import * as quick from '../../docs/javascripts/quick-access.js?v=20261226-7';
 import * as calendar from '../../docs/javascripts/calendar.js?v=20261226-7';
 import { records } from '../../docs/javascripts/personal.js?v=20261226-1';
@@ -33,6 +34,42 @@ afterEach(() => {
 });
 
 describe('Vue 组件与静态正文共存', () => {
+  it('移动菜单从原结构提取栏目、无独立页面的分组和本页锚点，关闭后重置', async () => {
+    document.body.innerHTML = `
+      <input type="checkbox" id="__drawer"><nav class="md-nav--primary">
+        <label><a class="md-logo" title="校园通" href="/ujn-guide/"></a></label>
+        <ul class="md-nav__list"><li>
+          <div class="md-nav__container"><a href="/places/"><span class="md-ellipsis"><span class="ujn-ornament">🏫</span> 主校区</span></a></div>
+          <nav><ul><li><label>教学楼</label><nav><ul><li>
+            <a href="/library/">图书馆</a>
+            <nav class="md-nav--secondary"><ul><li><a href="#book">找书</a></li></ul></nav>
+          </li></ul></nav></li></ul></nav>
+        </li></ul></nav>`;
+    const root = get('nav');
+    const drawer = get('input');
+    const links = all('.md-nav__list a');
+    const { all: pages, entries } = menuData(root);
+    expect(entries[0].title).toBe('主校区');
+    expect(entries[0].children[0].title).toBe('教学楼');
+    for (const link of links) expect(pages.some(row => row.href === link.href)).toBe(true);
+    attachMenu(root, drawer);
+    attachMenu(root, drawer);
+    expect(all('[data-menu-body]')).toHaveLength(1);
+    drawer.click();
+    await click('[data-menu-expand]');
+    await click('[data-menu-expand]');
+    expect(get('.menu-tree a').textContent).toBe('图书馆');
+    const input = get('.menu-find input');
+    input.value = '主校区 找书';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextTick();
+    expect(get('.menu-tree a').hash).toBe('#book');
+    drawer.click();
+    await nextTick();
+    expect(get('.menu-tree a').pathname).toBe('/places/');
+    expect(all('.md-nav__list a')).toEqual(links);
+  });
+
   it('快捷目标都有真实页面，保留部署前缀和一级导航，回访不会重复挂载', async () => {
     for (const [, path] of Object.values(destinations).flat()) {
       const route = path.split('#')[0].replace(/\/$/, '');

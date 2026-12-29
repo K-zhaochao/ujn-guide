@@ -25,10 +25,24 @@ function keepHeading(page) {
   };
 }
 
+let menuWidth;
+function enableMenu() {
+  const nav = document.querySelector('.md-sidebar--primary .md-nav--primary');
+  const drawer = document.getElementById('__drawer');
+  if (!nav || !drawer || !window.matchMedia) return;
+  if (!menuWidth) {
+    menuWidth = window.matchMedia('(max-width: 76.234375em)');
+    menuWidth.addEventListener?.('change', enableMenu);
+  }
+  if (menuWidth.matches) import('./drawer.js').then(({ attach }) => attach(nav, drawer))
+    .catch(error => console.warn('使用原有网站导航', error));
+}
+
 export function mountShell(page, saved, personal) {
   releaseDetached();
   if (!page.isConnected) return false;
   connectSearch();
+  enableMenu();
   const top = document.querySelector('.md-header .md-tabs .md-grid');
   if (top) enhance(top, TopNavigation, { links: linkData(top, 'a.md-tabs__link') });
   const dock = document.querySelector('.ujn-dock');

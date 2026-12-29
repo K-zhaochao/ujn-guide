@@ -431,7 +431,9 @@
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-ujn-search], [data-ujn-open-search]');
     if (!trigger) return;
-    openSearch(trigger);
+    // Vue 关闭抽屉后会立即卸载搜索按钮。用事件开始时的路径找到仍在页头的入口。
+    const fromMenu = event.composedPath().some(node => node.hasAttribute?.('data-menu-body'));
+    openSearch(fromMenu ? document.querySelector('[data-ujn-menu]') : trigger);
     if (trigger.dataset.query) {
       setArea('');
       input.value = trigger.dataset.query;

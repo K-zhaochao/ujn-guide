@@ -364,12 +364,32 @@ async function journey(width, scheme) {
     assert.equal(await second.getAttribute('rel'), 'noopener noreferrer');
     await page.waitForFunction(() => [...document.querySelectorAll('.ujn-home-quick use')].filter(node => node.getBBox().width > 0).length === 8);
     if (mobile) {
+      await get('[data-campus-component=MobileMenu]').waitFor({ state: 'attached' });
       await click('[data-ujn-menu]');
       await get('[data-ujn-menu][aria-expanded=true]').waitFor();
       await page.keyboard.press('Tab');
       assert(await get('.md-nav--primary').evaluate(nav => nav.contains(document.activeElement)));
+      await click('button[aria-label="展开地点通子目录"]');
+      await click('button[aria-label="展开主校区子目录"]');
+      await click('button[aria-label*="展开主校区 · 教学楼"]');
+      await get('.menu-tree a[href*="teaching-10/"]').waitFor();
+      await page.keyboard.press('ArrowLeft');
+      assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label')?.includes('教学楼')));
+      const menuInput = get('.menu-find input');
+      await menuInput.fill('图书馆');
+      await menuInput.press('ArrowLeft');
+      assert(await menuInput.evaluate(input => input === document.activeElement));
+      await get('.menu-tree a[href*="shungeng-campus/library/"]').first().waitFor();
+      await check(page, '抽屉导航逐级返回和跨校区筛选');
+      await click('.menu-full');
+      await get('#pagefind-search-input').waitFor();
+      assert.equal(await get('#pagefind-search-input').inputValue(), '图书馆');
+      await get('.md-search-result__item a').first().waitFor();
       await page.keyboard.press('Escape');
       assert(await get('[data-ujn-menu]').evaluate(button => document.activeElement === button));
+      await click('[data-ujn-menu]');
+      assert.equal(await menuInput.inputValue(), '');
+      await page.keyboard.press('Escape');
     }
     await page.keyboard.press('Control+k');
     await get('#pagefind-search-input').fill('图书馆');
