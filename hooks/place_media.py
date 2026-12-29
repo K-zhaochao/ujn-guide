@@ -1,5 +1,6 @@
-"""折叠地图按需创建，实拍照片按显示尺寸加载 WebP，保留原始附件。"""
+"""折叠地图使用本地校区示意图，实拍照片按显示尺寸加载 WebP，保留原始附件。"""
 
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from mkdocs.exceptions import PluginError
 from mkdocs.structure.files import File
 from mkdocs.utils import get_relative_url
-from selectolax.lexbor import LexborHTMLParser, create_tag
+from selectolax.lexbor import LexborHTMLParser
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = "assets/images/地点通/"
@@ -202,6 +203,79 @@ def page_images(tree, page, files):
             image.attrs["decoding"] = "async"
 
 
+# 没有独立楼号的房间或店铺，用有据可查的建筑作参照，不把参照点冒充目的地。
+MAP_REFERENCES = {
+    ("main", "canteen-1", "学府宴"): ("c1", "学府宴在第1食堂旁，图中标出食堂。"),
+    ("main", "halls", "第5学术报告厅"): ("t10", "第5学术报告厅在第10教学楼二楼，图中标出教学楼。"),
+    ("main", "express", "南苑邮政快递站"): (None, "此站已拆除，仅保留旧址资料。取件请以物流通知为准。"),
+    ("main", "other", "校园卡业务部"): ("hall2", "校园卡业务部在第2学术报告厅对面，图中标出报告厅。"),
+    ("shungeng", "other", "移动 & 联通营业厅"): ("mobile", "图中标出营业厅所在区域，请以现场门牌为准。"),
+    ("shungeng", "dormitories", "济大小语种学生公寓"): ("staff", "图中标出附近的教师公寓，具体楼址请查看高德地图。"),
+}
+
+
+def place_preview(wrapper, page, campus, plan):
+    """第三方分享页可能重定向到 HTTP。以同源示意图替换内嵌页，原外链仍能单独打开。"""
+    details = wrapper.parent
+    summary = details.css_first("summary")
+    text = summary.text(strip=True).removeprefix("📍").strip() if summary else ""
+    label = text.removeprefix("查看").removesuffix("地图").strip()
+    name = "主校区" if campus == "main" else "舜耕校区"
+    slug = Path(page.file.src_uri).stem
+    overview = not label or text == "在高德地图中查看"
+    if overview and summary:
+        summary.replace_with(LexborHTMLParser(f"<summary>查看{name}地图</summary>").css_first("summary"))
+    points = [point for group in plan["points"].values() for point in group]
+    selected = []
+    note = ""
+    if not overview:
+        # 合并小节中的学25、学28有不同的分享链接。学36、学37则共用一个入口。
+        selected = [p for p in points if p[4] == slug and label == p[1]]
+        if not selected:
+            selected = [p for p in points if p[4] == slug and len(p) > 5 and p[5].split("（")[0] == label]
+        if not selected:
+            reference, note = MAP_REFERENCES.get((campus, slug, label), (None, ""))
+            if reference:
+                selected = [next(p for p in points if p[0] == reference)]
+            if not selected and not note:
+                note = "这里显示校区总览，具体位置请打开高德地图查看。"
+
+    src = get_relative_url(f"assets/images/map-{campus}.svg", page.url)
+    original = get_relative_url(f"{PHOTOS}济大{name}建筑/{name}地图.webp", page.url)
+    target = get_relative_url("site-guide/map/", page.url)
+    width, height = plan["width"], plan["height"]
+    markers, links = [], []
+    for code, title, x, y, *_ in selected:
+        point = f"{campus}-{code}"
+        left = f"{100*x/width:.4f}"
+        top = " near-top" if y < height * .4 else ""
+        markers.append(f'<span class="place-marker{top}" data-point="{point}" '
+                       f'style="left:{left}%;top:{100*y/height:.4f}%;--pin-x:{left}cqw">{escape(title)}</span>')
+        caption = title if len(selected) > 1 else "校区地图"
+        links.append(f'<a href="{target}#{point}" aria-label="在{name}地图查看{escape(title)}">{escape(caption)}</a>')
+    if not links:
+        links.append(f'<a href="{target}#{campus}">校区地图</a>')
+
+    url = wrapper.css_first("iframe").attrs["src"]
+    external = next((link for link in details.css("a[href]") if link.attrs["href"] == url), None)
+    if external is not None:
+        external.attrs["rel"] = "noopener noreferrer"
+        external.attrs["target"] = "_blank"
+        links.append(external.html)
+        external.decompose()
+    else:
+        links.append(f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">在高德地图中打开</a>')
+    hint = f'<p class="place-note">{escape(note)}</p>' if note else ""
+    result = LexborHTMLParser(
+        f'<div class="place-map" data-pagefind-ignore>'
+        f'<div class="place-view" data-ujn-map="{campus}" data-original="{original}"><div class="place-sheet">'
+        f'<img loading="lazy" decoding="async" alt="{name}示意图" src="{src}" width="{width}" height="{height}">'
+        f'{"".join(markers)}</div></div>{hint}'
+        f'<div class="place-links">{"".join(links)}</div></div>'
+    )
+    wrapper.replace_with(result.css_first(".place-map"))
+
+
 def on_page_content(html, *, page, files, **kwargs):
     # glightbox 处理过的正文可能是完整文档。只剥掉插件添加的那一层，
     # 避免在文章内嵌套 html/head/body，同时保留公式、SVG 和代码的原始文本。
@@ -213,23 +287,14 @@ def on_page_content(html, *, page, files, **kwargs):
             or not ("<iframe" in html or "<img" in html)):
         return html
 
-    # 与 mkdocs-glightbox 共用 HTML 解析器。只包裹地图本身，保留无脚本可用的外链。
     tree = LexborHTMLParser(html)
-    for frame in tree.css("details > .iframe-wrapper > iframe[src]"):
-        if urlsplit(frame.attrs["src"]).hostname not in {"surl.amap.com", "uri.amap.com"}:
-            continue
-        wrapper = frame.parent
-        if not frame.attributes.get("title"):
-            summary = wrapper.parent.css_first("summary")
-            label = summary.text(strip=True).removeprefix("📍").strip() if summary else ""
-            place = label.removeprefix("查看").removesuffix("地图")
-            if not place or place == "在高德地图中查看":
-                place = page.title
-            frame.attrs["title"] = f"高德地图 · {place}"
-        template = create_tag("template")
-        template.attrs["data-ujn-map"] = ""
-        template.insert_child(wrapper)
-        wrapper.replace_with(template)
+    campus = re.fullmatch(r"site-guide/(main|shungeng)-campus/[^/]+\.md", page.file.src_uri)
+    if campus and "<iframe" in html:
+        plan = json.loads(Path(__file__).with_name("campus-points.json").read_text(encoding="utf-8"))[campus[1]]
+        for frame in tree.css("details > .iframe-wrapper > iframe[src]"):
+            parsed = urlsplit(frame.attrs["src"])
+            if parsed.scheme == "https" and parsed.hostname in {"surl.amap.com", "uri.amap.com"}:
+                place_preview(frame.parent, page, campus[1], plan)
 
     if page.file.src_uri == "pets/index.md" and files:
         gallery_cards(tree, page, files)

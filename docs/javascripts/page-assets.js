@@ -270,7 +270,10 @@
         const issues = await import('./github-issues.js?v=20261229-1');
         if (!await enhance(page, 'mountIssues', host, issues)) issues.mount(host);
       }),
-      load(page.querySelector('template[data-ujn-map]'), () => import('./place-maps.js?v=20261215-1')),
+      load(page.querySelector('[data-ujn-map]'), async () => {
+        const { bindPlaceMaps } = await import('./place-maps.js?v=20261229-4');
+        if (page.isConnected) bindPlaceMaps(page, (host, source) => enhance(page, 'mountPlacePreview', host, source));
+      }),
     ]);
   }
 

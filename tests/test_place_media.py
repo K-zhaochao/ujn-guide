@@ -1,6 +1,8 @@
 """地点通页面构建后的地图、外链和照片。"""
 
+from html import unescape
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -18,24 +20,69 @@ class PlaceMediaTests(unittest.TestCase):
             url="site-guide/main-campus/dormitories/", title="主校区",
         )
 
-    def test_map_is_inert_but_link_and_title_survive(self):
+    def test_map_uses_local_plan_and_keeps_external_navigation(self):
         url = "https://uri.amap.com/search?query=学1&amp;city=济南"
         result = on_page_content(
             f'<details><summary>📍 查看学1地图</summary><div class="iframe-wrapper">'
             f'<iframe src="{url}" allowfullscreen></iframe></div>'
             f'<a href="{url}">打开地图</a></details>', page=self.page, files=None,
         )
-        self.assertIn('<template data-ujn-map=""><div class="iframe-wrapper">', result)
-        self.assertIn(f'<iframe src="{url}"', result)
-        self.assertIn('title="高德地图 · 学1"', result)
-        self.assertIn(f'</template><a href="{url}">打开地图</a>', result)
+        tree = LexborHTMLParser(result)
+        self.assertFalse(tree.css("iframe"))
+        self.assertTrue(tree.css_first('[data-ujn-map="main"] img').attrs["src"].endswith("map-main.svg"))
+        self.assertEqual(tree.css_first("[data-point]").attrs["data-point"], "main-d1")
+        self.assertEqual(tree.css_first(".place-links a").attrs["href"], "../../map/#main-d1")
+        external = tree.css_first('a[target="_blank"]')
+        self.assertEqual(external.attrs["href"], unescape(url))
+        self.assertIn("noopener", external.attrs["rel"])
 
     def test_map_uses_page_name_when_summary_has_no_place(self):
         html = ('<details open><summary>📍 在高德地图中查看</summary><div class="iframe-wrapper">'
                 '<iframe src="https://surl.amap.com/x"></iframe></div></details>')
-        self.assertIn('title="高德地图 · 主校区"', on_page_content(html, page=self.page, files=None))
+        result = on_page_content(html, page=self.page, files=None)
+        self.assertIn("<summary>查看主校区地图</summary>", result)
+        self.assertIn('href="../../map/#main"', result)
+        self.assertIn('href="https://surl.amap.com/x"', result)
         self.page.file.src_uri = "other/index.md"
         self.assertEqual(html, on_page_content(html, page=self.page, files=None))
+
+    def test_every_campus_embed_has_a_plan_and_original_link(self):
+        root = Path(__file__).resolve().parents[1]
+        site = root / "site"
+        if not (site / "site-guide/index.html").is_file():
+            self.skipTest("请先构建站点")
+        count = 0
+        for source in (root / "docs/site-guide").glob("*-campus/*.md"):
+            links = re.findall(r'<iframe src="(https://(?:uri|surl)\.amap\.com/[^"]+)"',
+                               source.read_text(encoding="utf-8"))
+            if not links:
+                continue
+            count += len(links)
+            path = source.relative_to(root / "docs").with_suffix("")
+            html = site / (path.parent if path.name == "index" else path) / "index.html"
+            tree = LexborHTMLParser(html.read_bytes())
+            with self.subTest(source=source.name):
+                self.assertFalse(tree.css('iframe[src*="amap.com"]'))
+                views = tree.css("details .place-view")
+                self.assertEqual(len(views), len(links))
+                self.assertEqual([unquote(a.attrs["href"]) for a in tree.css(".place-links a[target]")],
+                                 [unescape(link) for link in links])
+                for view in views:
+                    self.assertTrue(view.css_first("img").attrs["src"].endswith(".svg"))
+                    self.assertTrue((html.parent / unquote(view.attrs["data-original"])).is_file())
+                    pins = [p.attrs["data-point"] for p in view.css("[data-point]")]
+                    targets = [a.attrs["href"].split("#")[-1] for a in view.parent.css("a:not([target])")]
+                    self.assertEqual(targets, pins or [view.attrs["data-ujn-map"]])
+                    summary = view.parent.parent.css_first("summary").text(strip=True)
+                    if not pins and source.stem != "index":
+                        self.assertTrue(view.parent.css(".place-note"))
+                    if source.parent.name == "main-campus":
+                        for title, expected in [("第2教学楼", ["main-t2"]), ("学25", ["main-d25"]),
+                                                ("学28", ["main-d28"]), ("学36 & 学37", ["main-d36", "main-d37"]),
+                                                ("南苑邮政快递站", [])]:
+                            if title in summary:
+                                self.assertEqual(pins, expected)
+        self.assertGreaterEqual(count, 122)
 
     def test_unrelated_embeds_and_icons_are_untouched(self):
         html = ('<details><div class="iframe-wrapper"><iframe src="https://example.org/map"></iframe>'

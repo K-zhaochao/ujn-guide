@@ -31,6 +31,9 @@
 {% if kind == 'community' %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/ujn-contributors.css?v=20261229-3' | url }}">
 {% endif %}
+{% if page.content and 'data-ujn-map=' in page.content %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/place-preview.css?v=20261229-4' | url }}">
+{% endif %}
 {% if page.content and 'class="glightbox"' in page.content %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/glightbox.min.css' | url }}">
 {% endif %}

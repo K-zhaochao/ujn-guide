@@ -497,6 +497,29 @@ async function journey(width, scheme) {
     });
     await check(page, '定位到置顶的教学运行科');
 
+    await visit('site-guide/main-campus/teaching-2/');
+    assert.equal(await get('iframe[src*="amap.com"]').count(), 0);
+    await click('details:has([data-ujn-map]) > summary');
+    const mapView = get('.place-scroll');
+    const spot = mapView.locator('[data-point="main-t2"]');
+    await spot.waitFor();
+    await mapView.locator('img').evaluate(image => image.decode());
+    const initial = await mapView.evaluate(view => view.scrollWidth);
+    await click('.place-tools [aria-label="放大地图"]');
+    await page.waitForFunction(w => document.querySelector('.place-scroll').scrollWidth > w, initial);
+    await click('.place-tools [aria-label="地图复位"]');
+    await page.waitForFunction(w => document.querySelector('.place-scroll').scrollWidth === w, initial);
+    assert(await spot.evaluate(pin => {
+      const rect = pin.getBoundingClientRect();
+      const area = pin.closest('.place-scroll').getBoundingClientRect();
+      return rect.left >= area.left && rect.right <= area.right && rect.top >= area.top && rect.bottom <= area.bottom;
+    }), '复位后能看到第2教学楼标记');
+    assert.match(await get('.place-links a[target]').getAttribute('href'), /^https:\/\/surl\.amap\.com\//);
+    await check(page, '第2教学楼展开、缩放与复位');
+    await click('.place-links a[href$="#main-t2"]');
+    await get('[data-map-detail][href$="teaching-2/"]').waitFor();
+    assert.match(await get('[data-map-current]').textContent(), /主校区.*第2教学楼/);
+
     await visit('site-guide/');
     await click('.finder-scopes [data-scope="舜耕校区"]');
     await get('.finder-place img').first().waitFor();
@@ -1274,6 +1297,11 @@ async function journey(width, scheme) {
       await thumbnail.evaluate(image => image.decode());
       assert.equal(await thumbnail.evaluate(image => image.naturalWidth), 176);
       await check(page, '断网查看地点实拍小图');
+      assert((await visit('site-guide/main-campus/teaching-2/')).fromServiceWorker());
+      await click('details:has([data-ujn-map]) > summary');
+      await get('.place-scroll [data-point="main-t2"]').waitFor();
+      await get('.place-scroll img').evaluate(image => image.decode());
+      await check(page, '断网展开教学楼地图');
       assert((await visit('tools/support/#repair')).fromServiceWorker());
       await get('[data-support-ready] #repair .ujn-copy-phone').waitFor();
       assert.equal(await get('[data-draft-place]').inputValue(), '');

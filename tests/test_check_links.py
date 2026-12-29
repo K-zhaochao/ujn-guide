@@ -117,6 +117,17 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(problems["javascript: 伪链接"], ["/ -> javascript:void(0)"])
         self.assertEqual(len(problems), 3)
 
+    def test_only_published_location_ids_resolve_on_the_map(self) -> None:
+        write(self.site, "index.html", """
+            <a href="site-guide/map/#main-t2">存在</a>
+            <a href="site-guide/map/#main-t999">不存在</a>
+            <a href="pets/#main-t2">其他页面</a>
+        """)
+        write(self.site, "site-guide/map/index.html", "<main>地图</main>")
+        write(self.site, "site-guide/finder.json", '[{"points":[{"id":"main-t2"}]}]')
+        _, _, problems = check_links.audit(self.site)
+        self.assertEqual(problems, {"锚点不存在": ["/ -> site-guide/map/#main-t999", "/ -> pets/#main-t2"]})
+
     def test_audit_summarises_pages_and_links(self) -> None:
         page_count, link_count, problems = check_links.audit(self.site)
         self.assertEqual(page_count, 2)

@@ -86,6 +86,12 @@ export async function mountLibrary(page, root) {
   return true;
 }
 
+export async function mountPlacePreview(page, host, source) {
+  const { default: PlacePreview } = await import('./components/PlacePreview.vue');
+  if (!page.isConnected || !host.closest('details')?.open) return false;
+  return enhance(host, PlacePreview, { source });
+}
+
 export async function mountMap(page, root, map) {
   const { default: MapControls } = await import('./components/MapControls.vue');
   const host = root.querySelector('.map-toolbar');

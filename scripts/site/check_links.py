@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import posixpath
 import re
 import sys
@@ -109,6 +110,13 @@ def resolve(target: str, base: str, site: Path = SITE, *, prefix: str | None = N
 def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[str, list[str]]:
     problems: dict[str, list[str]] = defaultdict(list)
     prefix = deployment_prefix()
+    # 校区地图由前端读取 finder.json 后按片段选中地点。仅接受本轮实际发布的编号。
+    map_url = "/site-guide/map/"
+    index = site / "site-guide/finder.json"
+    locations = set()
+    if map_url in pages and index.is_file():
+        places = json.loads(index.read_text(encoding="utf-8"))
+        locations = {point["id"] for place in places for point in place.get("points", [])}
     for url, collector in pages.items():
         for element_id in sorted(collector.duplicate_ids):
             problems["页面 id 重复"].append(f"{url}#{element_id}")
@@ -141,6 +149,8 @@ def check_internal(pages: dict[str, LinkCollector], site: Path = SITE) -> dict[s
                 anchor = unquote(fragment)
                 if other is None:
                     problems["锚点指向的页面不在扫描范围"].append(f"{url} -> {target}")
+                elif target_url == map_url and anchor in locations:
+                    continue
                 elif anchor not in other.ids and anchor not in other.named_anchors:
                     problems["锚点不存在"].append(f"{url} -> {target}")
     return problems

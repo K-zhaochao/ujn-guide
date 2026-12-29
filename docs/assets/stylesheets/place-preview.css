@@ -1,0 +1,86 @@
+/* 地点详情中的局部示意图。仅地点页加载，坐标与完整校区地图一致。 */
+.ujn-page .place-map {
+  margin: .58rem 0 0;
+  color: var(--ujn-ink);
+  font: 400 15px/1.55 var(--ujn-ui-font);
+}
+.place-map .place-view {
+  overflow: hidden;
+  border: 1px solid var(--ujn-border);
+  border-radius: var(--ujn-field);
+  background: var(--ujn-surface);
+}
+.place-map .place-scroll {
+  display: flex;
+  width: 100%;
+  height: clamp(210px, 35dvh, 372px);
+  overflow: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  background: #eef2ef;
+}
+.place-map .place-scroll::-webkit-scrollbar { display: none; }
+.place-map .place-scroll:active { cursor: grabbing; }
+.place-map .place-scroll:focus-visible { outline: 3px solid var(--ujn-action); outline-offset: -3px; }
+.place-map .place-sheet { position: relative; container-type: inline-size; flex: none; margin: auto; pointer-events: none; }
+.ujn-page .place-sheet img {
+  display: block; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+}
+.ujn-page .place-view > .place-sheet img { height: auto; }
+[data-md-color-scheme=slate] .place-scroll { background: #1e2424; }
+[data-md-color-scheme=slate] .place-sheet img { filter: invert(.89) hue-rotate(172deg) saturate(.7); }
+.place-map :is(.place-marker,.place-nearby) {
+  position: absolute; width: max-content; color: #25322f; background: #ffffffeb;
+  padding: 2px 6px; border-radius: 3px; font-size: 13px; line-height: 1.4;
+  transform: translate(-50%, -50%); box-shadow: 0 1px 4px #0001;
+}
+.place-map .place-nearby::before { content: "•"; margin-right: 3px; }
+[data-md-color-scheme=slate] .place-nearby { background: #171a19e8; color: #f4f7f6; }
+.place-map .place-marker {
+  background: var(--ujn-selected); color: var(--ujn-on-selected);
+  padding: 4px 9px; font-size: 14px; font-weight: 700;
+  border: 1px solid var(--ujn-on-selected);
+  --rise: calc(-100% - 13px);
+  --dot: calc(100% + 14px);
+  --offset: 0px;
+  transform: translate(calc(-50% + var(--offset)), var(--rise)); box-shadow: 0 2px 8px #0003;
+}
+.place-map .place-marker::after {
+  content: ""; position: absolute; width: 13px; height: 13px; left: calc(50% - var(--offset)); top: var(--dot);
+  transform: translate(-50%, -50%); background: var(--ujn-selected); border-radius: 50%;
+  border: 2px solid var(--ujn-on-selected); box-shadow: 0 0 0 3px var(--ujn-selected),0 1px 7px #0004;
+}
+.place-map .place-marker + .place-marker { --rise: 13px; --dot: -14px; }
+@supports (width: 1cqw) {
+  .place-map .place-marker {
+    --offset: clamp(50% + 4px - var(--pin-x), 0px, 100cqw - var(--pin-x) - 50% - 4px);
+  }
+}
+@container (max-width: 620px) {
+  .place-map .place-marker.near-top { --rise: 13px; --dot: -14px; }
+}
+.place-view:not([data-campus-component]):has(.place-marker + .place-marker) { padding-bottom: 22px; }
+.place-map .place-tools {
+  display: flex; align-items: center; min-height: 46px; padding: 0 4px 0 12px;
+  border-top: 1px solid var(--ujn-border);
+}
+.place-map .place-tools > span { margin-right: auto; font-size: 13px; color: var(--ujn-muted); }
+.place-map .place-tools .el-button { width: 44px; height: 44px; padding: 0; margin: 0; font-size: 19px; }
+.place-map .place-tools .el-button:not(:disabled) { color: var(--ujn-action); }
+.place-map .place-tools .el-button:focus-visible { outline: 2px solid var(--ujn-action); outline-offset: -3px; }
+.place-map .place-links {
+  display: flex; gap: 0 14px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; padding: 4px 0;
+}
+.ujn-page .place-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.ujn-page .place-links a:not([target])::after { content: " →"; margin-left: 5px; }
+.ujn-page .place-note { margin: .45rem 0 0; color: var(--ujn-muted); font-size: 14px; }
+.place-map .place-failed { display: grid; gap: 8px; padding: 1rem; text-align: center; }
+@media (max-width: 440px) {
+  .place-map .place-links { gap: 0 9px; font-size: 14px; }
+  .place-map .place-tools { padding-inline: 7px 1px; }
+  .place-map .place-tools > span { font-size: 12px; }
+  .place-map .place-view > .place-sheet .place-marker { font-size: 11px; padding: 2px; }
+}
