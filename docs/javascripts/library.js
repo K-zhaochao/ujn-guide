@@ -89,14 +89,17 @@
     return batch[0];
   }
 
+  function find(query, group, type) {
+    return courses.filter(course =>
+      (!group || course.category === group) && (!type || course[type] > 0) &&
+      (!query || course.terms.some(term => term.includes(query))));
+  }
+
   function filter() {
     const next = [normalize(input.value), category.value, resource.value];
     if (!courses || selection?.every((value, index) => value === next[index])) return;
     selection = next;
-    const [query, group, type] = selection;
-    matches = courses.filter(course =>
-      (!group || course.category === group) && (!type || course[type] > 0) &&
-      (!query || course.terms.some(term => term.includes(query))));
+    matches = find(...selection);
     shown = 0;
     renderBatch();
   }
@@ -147,10 +150,18 @@
         note.textContent = (localFirst ? '站内目录 · ' : '站内备用目录 · ') + directory.date + ' 同步，数量以资料站为准。';
         note.hidden = false;
       }
-      filter();
-      controls.hidden = false;
-      window.UJNSelects?.(controls);
       root.querySelector('.ujn-library__title small').hidden = false;
+      // 即时导航与整页加载的顺序不同。目录只读取和校验一次，两种界面共用同一份数据。
+      root.ujnCatalogue = {
+        origin, groups, batchSize, source: note.textContent, normalize, find,
+        current: () => ({ query: input.value, group: category.value, type: resource.value, shown }),
+      };
+      root.dispatchEvent(new Event('ujn-catalogue-ready'));
+      if (controls.isConnected) {
+        filter();
+        controls.hidden = false;
+        window.UJNSelects?.(controls);
+      }
     } catch {
       if (!root.isConnected) return;
       status.textContent = '暂时无法加载课程目录。请稍后重试，或先加入下方的 QQ 群查找资料。';
@@ -164,7 +175,7 @@
   retry.addEventListener('click', async () => {
     await load();
     if (root.isConnected && (document.activeElement === document.body || document.activeElement === retry)) {
-      (retry.hidden ? input : retry).focus();
+      (retry.hidden ? root.querySelector('input') : retry)?.focus();
     }
   });
   // The new links precede the button in tab order. Continue at the first one.

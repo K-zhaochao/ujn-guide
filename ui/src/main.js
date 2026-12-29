@@ -45,6 +45,28 @@ export function mountShell(page, saved, personal) {
   return true;
 }
 
+export async function mountPrograms(page, root, api) {
+  return (await import('./resources.js')).programs(root, api);
+}
+
+export async function mountReference(page, root, api) {
+  return (await import('./resources.js')).reference(root, api);
+}
+
+export async function mountLibrary(page, root) {
+  const { default: CourseLibrary } = await import('./components/CourseLibrary.vue');
+  const host = root.querySelector('.ujn-library__panel');
+  if (!host?.isConnected) return false;
+  function show() {
+    // 读取较慢时不打断已经在输入、使用选择器或浏览结果的同学。
+    if (!host.isConnected || host.contains(document.activeElement) && !document.activeElement.matches('.ujn-library__retry')) return false;
+    return enhance(host, CourseLibrary, { api: root.ujnCatalogue });
+  }
+  if (root.ujnCatalogue) return show();
+  root.addEventListener('ujn-catalogue-ready', show, { once: true });
+  return true;
+}
+
 export async function mountMap(page, root, map) {
   const { default: MapControls } = await import('./components/MapControls.vue');
   const host = root.querySelector('.map-toolbar');

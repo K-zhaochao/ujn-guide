@@ -789,6 +789,19 @@ async function journey(width, scheme) {
     assert.equal(await get('[data-shelf]:visible').count(), 16);
     await check(page, '楼层表与收藏');
 
+    await visit('tools/library/');
+    await get('[data-campus-component=CourseLibrary]').waitFor();
+    await get('.course-controls input').fill('操作系统');
+    await get('.ujn-library__course').first().waitFor();
+    await get('.course-selectors select[name=order]').selectOption('papers');
+    await click('.course-controls .resource-types button:nth-child(2)');
+    assert.match(await get('.ujn-library__course').first().textContent(), /操作系统/);
+    assert.equal(await get('.ujn-library__course').first().getAttribute('rel'), 'noopener noreferrer');
+    await check(page, '课程资料筛选与排序');
+    await click('.course-selectors button');
+    assert.equal(await get('.course-controls input').inputValue(), '');
+    assert.equal(await get('.ujn-library__group a').getAttribute('href'), 'https://qm.qq.com/q/ur1KpvaqT6');
+
     await visit('green-book/academic/curriculum/');
     await get('[data-program-controls]').waitFor();
     await check(page, '培养方案与学院入口');
@@ -800,6 +813,12 @@ async function journey(width, scheme) {
     await pair.waitFor();
     assert.match(await pair.textContent(), /168 学分160 学分/);
     await check(page, '专业对比');
+    const rows = pair.locator('tbody tr');
+    const allRows = await rows.count();
+    await click('.compare-toolbar .el-switch');
+    assert((await rows.count()) < allRows);
+    assert.match(await pair.textContent(), /168 学分160 学分/);
+    await check(page, '培养方案只看差异');
     await click('.ujn-program-table a[href$="#major-080903-joint"]');
     await get('#major-080903-joint [data-save-section]').waitFor();
     await click('[data-program]:has(#major-080903-joint) summary');
@@ -833,6 +852,12 @@ async function journey(width, scheme) {
     assert(await initialControls.evaluate(el => el.isConnected), '同页查询不应重新加载正文');
     assert.match(await plan.textContent(), /2025 春 · 11 人2024 春 · 6 人/);
     await check(page, '转专业往年计划');
+    await click('[data-transfer-clear]');
+    await click('.reference-meta button');
+    assert.equal(await get('.ujn-transfer-school[open]').count(), await get('.ujn-transfer-school').count());
+    await click('.reference-meta button');
+    assert.equal(await get('.ujn-transfer-school[open]').count(), 0);
+    await transferInput.fill('计科');
     await plan.locator('a').first().click();
     const major = get('h3[data-history-major="2025"]').filter({ hasText: '计算机科学与技术' });
     await major.locator('[data-save-section]').waitFor();

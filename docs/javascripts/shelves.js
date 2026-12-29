@@ -73,10 +73,11 @@ for (const event of ['hashchange', 'ujn-fragment']) {
   });
 }
 
-export function mount(root) {
+export function mount(root, createView) {
   if (!root?.isConnected || root.dataset.shelvesMounted) return;
   const get = key => root.querySelector('[data-shelf-' + key + ']');
   const input = get('query');
+  const clear = get('clear');
   const levels = [...root.querySelectorAll('.shelf-level')];
   const chips = [...root.querySelectorAll('.shelf-chips button')];
   const rooms = [...root.querySelectorAll('article[data-shelf]')].map(node => ({
@@ -95,12 +96,12 @@ export function mount(root) {
       else room.node.removeAttribute('aria-current');
     }
     for (const level of levels) level.hidden = !level.querySelector('article:not([hidden])');
-    for (const item of chips) item.setAttribute('aria-pressed', String(query === clean(item.textContent)));
+    if (input.isConnected) for (const item of chips) item.setAttribute('aria-pressed', String(query === clean(item.textContent)));
     get('status').textContent = !query ? '共 ' + rooms.length + ' 间 · 可收藏常去的阅览室' :
       !visible.length ? '没有匹配的阅览室' : visible.length === 1 ? '找到 ' + current.label :
         '找到 ' + visible.length + ' 间，请按分类号核对馆藏地';
     get('empty').hidden = visible.length !== 0;
-    get('clear').hidden = !query;
+    if (input.isConnected) clear.hidden = !query;
     if (!fromAddress && (query || location.hash.startsWith('#shelf-'))) {
       // 分享链接里只保留公开房号，完整索书号和输入内容不进入历史记录。
       const url = location.pathname + location.search + (current ? '#shelf-' + current.number : '');
@@ -119,6 +120,11 @@ export function mount(root) {
     input.value = '';
     show('');
     input.focus();
+  }
+  if (createView?.({ rooms, root, show, clean })) {
+    get('controls').hidden = false;
+    root.dataset.shelvesMounted = 'true';
+    return;
   }
   let composing = false;
   input.addEventListener('compositionstart', () => { composing = true; });

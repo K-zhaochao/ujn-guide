@@ -137,7 +137,8 @@
       load(page.matches('.ujn-page--directory') && page, () => enhance(page, 'mountDirectory', window.UJNDirectory)),
       load(page.matches('.ujn-page--reading') && page.querySelector('table:not([class]) thead th:nth-child(4)'),
         () => enhance(page, 'mountTables')),
-      load(page.querySelector('.ujn-service-jumps'), nav => enhance(page, 'mountCatalog', nav)),
+      load(page.dataset.pageSection === 'tools' && page.querySelector('.ujn-service-jumps'),
+        nav => enhance(page, 'mountCatalog', nav)),
       load(components && page.matches('.ujn-page--hub') &&
         page.querySelector(':scope > .ujn-topics, :scope > h2 + .ujn-place-list:not(.club-guides, [data-finder-browse])'), async () => {
         if (!['green-book', 'rules', 'site-guide'].includes(page.dataset.pageSection)) return;
@@ -176,11 +177,12 @@
         if (!await enhance(page, 'mountFinder', node, finder)) finder.mount(node);
       }),
       load(page.querySelector('[data-program-search]'), node =>
-        styled(node, 'curriculum.css', import('./curriculum.js?v=20261226-1'))),
+        styled(node, 'curriculum.css', import('./curriculum.js?v=20261229-1'), 'mountPrograms')),
+      load(components && page.querySelector('[data-ujn-library]'), node => enhance(page, 'mountLibrary', node)),
       load(page.querySelector('[data-transfer-finder]'), node =>
-        styled(node, 'transfer.css', import('./transfer.js?v=20261226-1'))),
+        styled(node, 'transfer.css', import('./transfer.js?v=20261229-1'), 'mountReference')),
       load(page.querySelector('[data-history-link]'), async () =>
-        (await import('./transfer.js?v=20261226-1')).historyLinks(page)),
+        (await import('./transfer.js?v=20261229-1')).historyLinks(page)),
       load(page.querySelector('[data-campus-map]'), node =>
         styled(node, 'campus-map.css', import('./campus-map.js?v=20261229-1'), 'mountMap')),
       load(page.querySelector('[data-room-plan]'), node =>
@@ -204,7 +206,7 @@
       load(page.querySelector('[data-ujn-study]'), node =>
         styled(node, 'study.css', import('./study.js?v=20261226-6'))),
       load(page.querySelector('[data-ujn-shelves]'), node =>
-        styled(node, 'shelves.css', import('./shelves.js?v=20261226-3'))),
+        styled(node, 'shelves.css', import('./shelves.js?v=20261229-1'), 'mountReference')),
       load(page.querySelector('[data-zc-calculator]'), async () => {
         await import('../assets/zongce-calculator/calculator-core.js?v=20261215-1');
         await import('../assets/zongce-calculator/calculator.js?v=20261226-1');

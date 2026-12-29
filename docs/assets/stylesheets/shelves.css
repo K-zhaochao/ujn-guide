@@ -10,13 +10,19 @@
   align-items: center;
   gap: .6rem;
   padding: .85rem 1rem;
-  background: linear-gradient(130deg, var(--ujn-soft) 50%, color-mix(in srgb, var(--ujn-teal) 10%, var(--ujn-surface)));
+  background: var(--ujn-surface);
   border: 1px solid var(--ujn-border);
-  border-radius: .9rem;
+  border-radius: .6rem;
 }
 .shelf-help span { color: var(--ujn-teal); font-weight: 660; font-size: .72rem; }
 .shelves .shelf-help p { margin: .24rem 0 0; }
-.shelf-help svg { width: 100%; }
+.shelf-help svg { display: none; }
+.shelf-help::after {
+  content: "";
+  aspect-ratio: 4/5;
+  border-radius: .38rem;
+  background: var(--ujn-soft) url(../images/student-life.webp) 99% 1% / 204% 204%;
+}
 .shelves .shelf-help a, .ujn-page--place .shelves ~ ul li a {
   text-decoration: underline;
   text-underline-offset: .18em;
@@ -111,6 +117,6 @@
   .shelves .shelf-help { padding: .7rem; font-size: .75rem; }
 }
 @container (max-width: 16rem) {
-  .shelf-help svg { display: none; }
+  .shelf-help::after { display: none; }
   .shelves .shelf-help { grid-template-columns: minmax(0,1fr); }
 }

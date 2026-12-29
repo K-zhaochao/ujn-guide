@@ -351,7 +351,7 @@ export async function shortcuts(query) {
   if (!/^(?:j\d|舜耕|东校)/.test(key) &&
       /图书馆|找书|馆藏|索书号|分类号|阅览室|的?书(?:在|哪|怎么|$)|^(?:t[a-z]|i\d|[a-z]\d{2})/.test(key)) {
     try {
-      const shelves = await import('./shelves.js?v=20261226-3');
+      const shelves = await import('./shelves.js?v=20261229-1');
       const matches = await shelves.roomShortcuts(key);
       if (matches.length) return matches;
     } catch { /* 离线索引尚未下载时仍可继续搜索正文。 */ }
@@ -365,7 +365,7 @@ export async function shortcuts(query) {
   }
   if (/培养方案|核心课程|毕业学分|专业代码/.test(key)) {
     try {
-      const mod = await import('./curriculum.js?v=20261226-1');
+      const mod = await import('./curriculum.js?v=20261229-1');
       const programs = await mod.programShortcuts(query);
       if (programs.length) return programs;
     } catch { /* 原件目录和正文仍可通过全文检索访问。 */ }

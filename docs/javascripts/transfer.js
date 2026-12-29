@@ -10,7 +10,7 @@ export function historyLinks(page) {
   }
 }
 
-export function mount(root) {
+export function mount(root, createView) {
   if (root.dataset.ready) return;
   const groups = Array.from(root.querySelectorAll('.ujn-transfer-school'), node => {
     const school = node.querySelector('[data-school]').dataset.school;
@@ -27,8 +27,8 @@ export function mount(root) {
   const status = controls.querySelector('[role=status]');
   const chips = controls.querySelectorAll('[aria-pressed]');
 
-  function update() {
-    previous = input.value;
+  function update(value = input.value) {
+    previous = value;
     const keywords = terms(previous);
     let count = 0;
     let schools = 0;
@@ -43,25 +43,37 @@ export function mount(root) {
       node.open = keywords.length ? !node.hidden : expanded.has(school);
       count += matches;
     }
-    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.textContent === previous.trim()));
-    clear.hidden = !previous;
-    status.textContent = schools ? schools + ' 个学院 · ' + count + ' 个专业方向' :
+    const message = schools ? schools + ' 个学院 · ' + count + ' 个专业方向' :
       '往年汇总里没有匹配项，可以换用学院名，或查看下方的官方方案。';
+    if (controls.contains(input)) {
+      for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.textContent === previous.trim()));
+      clear.hidden = !previous;
+      status.textContent = message;
+    }
+    return { message, schools };
   }
   for (const { node, school } of groups) {
     node.addEventListener('toggle', () => {
-      if (input.value || !root.isConnected) return;
+      if (previous || !root.isConnected) return;
       if (node.open) expanded.add(school);
       else expanded.delete(school);
     });
   }
 
+  const focus = () => groups.find(group => !group.node.hidden)?.node.querySelector('summary').focus();
+  if (createView?.({
+    groups, previous, update, focus,
+    bind: receive => bindQuery(root, () => receive(root.querySelector('input').value), '#plans'),
+  })) {
+    controls.hidden = false;
+    return;
+  }
   input.addEventListener('input', event => { if (!event.isComposing) update(); });
-  input.addEventListener('compositionend', update);
+  input.addEventListener('compositionend', () => update());
   input.addEventListener('keydown', event => {
     if (event.isComposing || event.key !== 'Enter' || !input.value) return;
     event.preventDefault();
-    groups.find(group => !group.node.hidden)?.node.querySelector('summary').focus();
+    focus();
   });
   clear.addEventListener('click', () => {
     input.value = '';

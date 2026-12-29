@@ -118,13 +118,17 @@ function comparison(node, selected, remove) {
   node.append(table, element('p', '', '仅对比已收录的附件。不同版本可能有变化，请核对适用年级。'));
 }
 
+function summaryText(item) {
+  return item.collection ? item.files.join(' · ') :
+    [item.length, item.degree, item.credits, item.edition].filter(Boolean).join(' · ');
+}
+
 function result(hit, selected, toggle) {
   const { item, matchedCourse } = hit;
   const row = element('div', 'ujn-program-result');
   const link = titleLink(item);
   link.prepend(element('small', '', item.school + (item.code ? ' · ' + item.code : '')));
-  const text = item.collection ? item.files.join(' · ') :
-    [item.length, item.degree, item.credits, item.edition].filter(Boolean).join(' · ');
+  const text = summaryText(item);
   if (text) link.append(element('small', '', text));
   if (matchedCourse) link.append(element('span', '', '核心课程含“' + matchedCourse + '”'));
   row.append(link);
@@ -139,7 +143,7 @@ function result(hit, selected, toggle) {
   return row;
 }
 
-export async function mount(node) {
+export async function mount(node, createView) {
   if (node.dataset.mounted) return;
   node.dataset.mounted = 'true';
   const browse = node.parentElement.querySelector('[data-program-browse]');
@@ -160,7 +164,7 @@ export async function mount(node) {
     delete node.dataset.mounted;
     status.textContent = '暂时无法搜索，可以按学院浏览。';
     retry.hidden = false;
-    retry.onclick = () => mount(node);
+    retry.onclick = () => mount(node, createView);
     return;
   }
   if (!node.isConnected) return;
@@ -172,6 +176,12 @@ export async function mount(node) {
   }
 
   const state = draft || { query: '', filter: '', selected: [] };
+  if (createView?.({
+    programs, fields, root: node.parentElement, browse, collections, state, findPrograms, summaryText, notice,
+    schoolCount: schools.length, link: item => new URL(item.url, base).href,
+    bind: receive => bindQuery(node, () => receive(node.querySelector('input').value)),
+    remember: value => { draft = value; },
+  })) return;
   input.value = state.query;
 
   function toggle(item, control) {
