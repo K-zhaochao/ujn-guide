@@ -45,6 +45,28 @@ export function mountShell(page, saved, personal) {
   return true;
 }
 
+export async function mountArrival(page, source) {
+  const { default: ArrivalChecklist } = await import('./components/ArrivalChecklist.vue');
+  const panel = source?.panel;
+  if (!panel?.isConnected || panel.dataset.ready || !enhance(panel, ArrivalChecklist, { source })) return false;
+  panel.dataset.ready = 'true';
+  panel.hidden = false;
+  return true;
+}
+
+export async function mountTargets(page, root, api) {
+  const { default: GradeTargets } = await import('./components/GradeTargets.vue');
+  const layout = root.querySelector('.target-layout');
+  const ready = root.querySelector('[data-target-ready]');
+  const loading = root.querySelector('[data-target-loading]');
+  if (!layout || !ready || !loading || !root.isConnected || root.dataset.mounted || !api.plans) return false;
+  if (!enhance(layout, GradeTargets, { root, api })) return false;
+  root.dataset.mounted = 'true';
+  loading.hidden = true;
+  ready.hidden = false;
+  return true;
+}
+
 export async function mountDirectory(page, api) {
   const source = api?.source?.(page);
   if (!source?.form.isConnected) return false;

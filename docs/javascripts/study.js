@@ -1,4 +1,4 @@
-import { preference } from './arrival.js?v=20261226-1';
+import { preference } from './arrival.js?v=20261229-1';
 import { element } from './personal.js?v=20261226-1';
 import {
   DAY, beijingDay, entryId, inTerm, iso, schedule, shortDate, termFor, termsOf, weekday, weekdays,

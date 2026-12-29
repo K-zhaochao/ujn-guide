@@ -18,15 +18,15 @@ for (const type of ['hashchange', 'ujn-fragment']) {
   });
 }
 
-export function mount(page) {
+const controllers = new WeakMap();
+export function prepare(page) {
   const panel = page?.querySelector('[data-arrival-progress]');
   if (!panel?.isConnected || panel.dataset.ready) return;
+  if (controllers.has(panel)) return controllers.get(panel);
   const tabs = [...page.querySelectorAll('.tabbed-set > input[type=radio]')];
   const slots = [...page.querySelectorAll('[data-arrival]')];
   if (tabs.length !== campuses.length || !slots.length) return;
-  const count = panel.querySelector('[data-arrival-count]');
-  const bar = panel.querySelector('progress');
-  const reset = panel.querySelector('[data-reset-progress]');
+  const hint = panel.querySelector('small')?.textContent;
   const tasks = new Map();
   const current = () => Math.max(0, tabs.findIndex(tab => tab.checked));
   const visible = key => key.startsWith('shared-') || key.startsWith(campuses[current()] + '-');
@@ -56,10 +56,10 @@ export function mount(page) {
         if (box.checked) checked++;
       }
     }
-    bar.max = total;
-    bar.value = checked;
-    count.textContent = names[current()] + ' · ' + (checked === total ? '清单已完成' : '已完成 ' + checked + ' / ' + total + ' 项');
-    reset.disabled = checked === 0;
+    const title = names[current()] + ' · ' + (checked === total ? '清单已完成' : '已完成 ' + checked + ' / ' + total + ' 项');
+    const pending = [...tasks].filter(([id, box]) => visible(id) && !box.checked).map(([, box]) => box);
+    controller.state = { title, checked, total, pending };
+    panel.dispatchEvent(new Event('arrivalupdate'));
   }
 
   for (const slot of slots) {
@@ -110,13 +110,35 @@ export function mount(page) {
     refresh();
   });
   panel.addEventListener('arrivallocation', followAddress);
-  reset.addEventListener('click', () => {
+  function reset() {
     if (!window.confirm('重置' + names[current()] + '的到校任务和两个校区共用的开学第一周任务？')) return;
     completed.write(completed.read().filter(key => !visible(key)), '已重置当前清单');
     refresh();
-  });
+  }
   panel.addEventListener('progresschange', refresh);
+  const controller = { panel, hint, reset, tasks };
+  controllers.set(panel, controller);
   refresh();
+  return controller;
+}
+
+export function mount(page) {
+  const controller = prepare(page);
+  if (!controller) return;
+  const { panel } = controller;
+  const bar = panel.querySelector('progress');
+  const reset = panel.querySelector('[data-reset-progress]');
+  const count = panel.querySelector('[data-arrival-count]');
+  function render() {
+    const { title, checked, total } = controller.state;
+    bar.max = total;
+    bar.value = checked;
+    count.textContent = title;
+    reset.disabled = checked === 0;
+  }
+  panel.addEventListener('arrivalupdate', render);
+  reset.addEventListener('click', controller.reset);
+  render();
   panel.dataset.ready = 'true';
   panel.hidden = false;
 }

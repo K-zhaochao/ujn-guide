@@ -1,6 +1,6 @@
 import { element } from './personal.js?v=20261226-1';
 
-const plans = {
+export const plans = {
   exam: {
     title: '课程成绩', need: '期末至少要考', estimate: '假设期末考到', total: '预计总评',
     help: '平时分按百分制填写，占比请查看课程要求。',
@@ -68,6 +68,47 @@ export function calculate(mode, values) {
   return { required: possible ? ticks / units : null, possible, project };
 }
 
+export function formatScore(mode, value) {
+  return value.toFixed(mode === 'gpa' ? 2 : 0) + plans[mode].suffix;
+}
+
+// 原生与 Vue 视图共用同一套边界判断和提示语，尤其区分“已足够”和“无法达到”。
+export function summary(mode, result, empty) {
+  const plan = plans[mode];
+  if (result.missing) {
+    const info = Object.keys(result.errors).length ? '请检查标出的数值。' :
+      empty ? '填写成绩和目标后自动试算，也可以先试试示例。' : '还需填写 ' + result.missing + ' 项。';
+    return { title: plan.need, score: '—', info };
+  }
+  if (!result.possible) {
+    const info = (mode === 'exam' ? '期末即使考到 100 分，总评最高为 ' : '新增课程若均为 5.0，累计 GPA 最高为 ') +
+      result.project(plan.max).label + plan.suffix + '。';
+    return { title: '按当前条件', score: '暂时无法达到', info };
+  }
+  const info = result.required === 0
+    ? mode === 'exam' ? '平时成绩的加权分已达到目标。仍需参加考试并满足课程要求。' : '按当前学分计算，已有绩点足以保持目标。'
+    : mode === 'exam' ? '按整数分向上取整，还需满足课程的卷面分要求。' : '按学分加权估算，所需平均绩点向上取到两位小数。';
+  return { title: plan.need, score: formatScore(mode, result.required), info };
+}
+
+export function focusResult(root) {
+  const get = selector => root.querySelector(selector);
+  const range = get('input[type=range]');
+  if (!range?.isConnected) return;
+  // 点击示例是为了看结果。聚焦滑块可直接试算，也不会让手机键盘盖住结果。
+  range.focus({ preventScroll: true });
+  const output = get('.target-output');
+  const bottom = output?.getBoundingClientRect().bottom;
+  const dock = document.querySelector('.ujn-dock')?.getBoundingClientRect().height || 0;
+  if (!output || bottom <= window.innerHeight - dock - 8) return;
+  // 在小屏上尽量同时展示输入和结果，避免把方式切换按钮截在固定页头下方。
+  const header = document.querySelector('.md-header')?.getBoundingClientRect().height || 0;
+  const space = window.innerHeight - header - dock - 24;
+  const anchor = [get('.ujn-switch'), get('.target-inputs')].find(node =>
+    node && bottom - node.getBoundingClientRect().top <= space);
+  (anchor || output).scrollIntoView?.({ block: 'start' });
+}
+
 export function mount(root) {
   if (!root?.isConnected || root.dataset.mounted) return;
   root.dataset.mounted = 'true';
@@ -78,16 +119,12 @@ export function mount(root) {
   const drafts = { exam: {}, gpa: {} };
   let mode, plan, result, rows;
 
-  function format(value) {
-    return value.toFixed(mode === 'gpa' ? 2 : 0) + plan.suffix;
-  }
-
   function preview() {
     if (!result?.project) return;
     const value = Number(range.value);
     const predicted = result.project(value);
-    get('[data-range-value]').textContent = format(value);
-    range.setAttribute('aria-valuetext', format(value));
+    get('[data-range-value]').textContent = formatScore(mode, value);
+    range.setAttribute('aria-valuetext', formatScore(mode, value));
     get('[data-projection]').textContent = predicted.label + plan.suffix + (predicted.meets ? ' · 达标' : ' · 未达标');
     get('[data-projection]').classList.toggle('meets-target', predicted.meets);
   }
@@ -102,28 +139,13 @@ export function mount(root) {
       error.textContent = result.errors?.[key] || '';
       input.setAttribute('aria-invalid', String(Boolean(error.textContent)));
     }
-    const score = get('[data-result]');
-    const info = get('[data-explain]');
+    const { title, score, info } = summary(mode, result, empty);
     get('[data-simulation]').hidden = !result.project;
-    get('[data-result-label]').textContent = plan.need;
-    score.classList.toggle('unreachable', result.possible === false);
-    if (result.missing) {
-      score.textContent = '—';
-      info.textContent = Object.keys(result.errors).length ? '请检查标出的数值。' :
-        empty ? '填写成绩和目标后自动试算，也可以先试试示例。' : '还需填写 ' + result.missing + ' 项。';
-      return;
-    }
-    if (result.possible) {
-      score.textContent = format(result.required);
-      info.textContent = result.required === 0
-        ? mode === 'exam' ? '平时成绩的加权分已达到目标。仍需参加考试并满足课程要求。' : '按当前学分计算，已有绩点足以保持目标。'
-        : mode === 'exam' ? '按整数分向上取整，还需满足课程的卷面分要求。' : '按学分加权估算，所需平均绩点向上取到两位小数。';
-    } else {
-      get('[data-result-label]').textContent = '按当前条件';
-      score.textContent = '暂时无法达到';
-      info.textContent = (mode === 'exam' ? '期末即使考到 100 分，总评最高为 ' : '新增课程若均为 5.0，累计 GPA 最高为 ') +
-        result.project(plan.max).label + plan.suffix + '。';
-    }
+    get('[data-result-label]').textContent = title;
+    get('[data-result]').textContent = score;
+    get('[data-result]').classList.toggle('unreachable', result.possible === false);
+    get('[data-explain]').textContent = info;
+    if (result.missing) return;
     range.value = result.required ?? plan.max;
     preview();
   }
@@ -174,18 +196,7 @@ export function mount(root) {
   get('[data-example]').addEventListener('click', () => {
     for (const { input, example } of rows) input.value = example;
     update();
-    // 点击示例是为了看结果。聚焦滑块可直接试算，也不会让手机键盘盖住结果。
-    range.focus({ preventScroll: true });
-    const output = get('.target-output');
-    const bottom = output?.getBoundingClientRect().bottom;
-    const dock = document.querySelector('.ujn-dock')?.getBoundingClientRect().height || 0;
-    if (!output || bottom <= window.innerHeight - dock - 8) return;
-    // 在小屏上尽量同时展示输入和结果，避免把方式切换按钮截在固定页头下方。
-    const header = document.querySelector('.md-header')?.getBoundingClientRect().height || 0;
-    const space = window.innerHeight - header - dock - 24;
-    const anchor = [get('.ujn-switch'), get('.target-inputs')].find(node =>
-      node && bottom - node.getBoundingClientRect().top <= space);
-    (anchor || output).scrollIntoView?.({ block: 'start' });
+    focusResult(root);
   });
   get('[data-clear]').addEventListener('click', () => {
     for (const { input } of rows) input.value = '';

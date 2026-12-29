@@ -642,11 +642,16 @@ async function journey(width, scheme) {
     if (!mobile) await previewWorkbook(page);
 
     await visit('tools/targets/');
+    await get('[data-campus-component=GradeTargets]').waitFor();
     await click('[data-example]');
     assert.equal(await get('[data-result]').textContent(), '77 分');
+    await click('.target-adjust button');
+    assert.equal(await get('[data-projection]').textContent(), '79.6 分 · 未达标');
     await click('[data-mode=gpa]');
     await click('[data-example]');
     assert.equal(await get('[data-result]').textContent(), '3.90');
+    await click('.target-adjust button');
+    assert.equal(await get('[data-range-value]').textContent(), '3.89');
     await check(page, '成绩规划');
     await importGrades(page, false);
     assert.equal(await get('#target-credits').inputValue(), '20');
@@ -656,7 +661,15 @@ async function journey(width, scheme) {
     await page.keyboard.press('Escape');
 
     await visit('campus-life/getting-started/#arrival-main');
+    await get('[data-campus-component=ArrivalChecklist]').waitFor();
     await get('#arrival-main [data-address-copy]').waitFor();
+    await click('.arrival-actions .el-switch');
+    await click('[data-next-arrival]');
+    assert(await get('#arrival-main-gates').evaluate(el => el === document.activeElement));
+    await get('#arrival-main-gates').check();
+    assert(await get('#arrival-main-gates').isHidden());
+    await click('.arrival-actions .el-switch');
+    await get('#arrival-main-gates').uncheck();
     await click('.tabbed-labels label:nth-child(2)');
     await get('#arrival-shungeng-class').check();
     assert.match(await get('[data-arrival-count]').textContent(), /舜耕校区.*1 \/ 8/);

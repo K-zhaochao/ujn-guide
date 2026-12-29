@@ -93,7 +93,7 @@
         if (grades.hasAttribute('aria-busy')) return;
         grades.setAttribute('aria-busy', 'true');
         try {
-          const mod = await import('./grade-import.js?v=20261226-7');
+          const mod = await import('./grade-import.js?v=20261229-1');
           if (page.isConnected) mod.openGrades(page.querySelector('[data-grade-dialog]'));
         } catch {
           const message = page.querySelector('[data-grade-status]');
@@ -180,8 +180,15 @@
       load(page.querySelector('[data-campus-map]'), async node => (await import('./campus-map.js?v=20261227-1')).mount(node)),
       load(page.querySelector('[data-room-plan]'), node =>
         styled(node, 'room-plan.css', import('./room-plan.js?v=20261226-1'))),
-      load(page.querySelector('[data-arrival-progress]'), async () => (await import('./arrival.js?v=20261226-1')).mount(page)),
-      load(page.querySelector('[data-targets]'), async node => (await import('./targets.js?v=20261226-1')).mount(node)),
+      load(page.querySelector('[data-arrival-progress]'), async () => {
+        const api = await import('./arrival.js?v=20261229-1');
+        const source = api.prepare(page);
+        if (source && !await enhance(page, 'mountArrival', source)) api.mount(page);
+      }),
+      load(page.querySelector('[data-targets]'), async root => {
+        const api = await import('./targets.js?v=20261229-1');
+        if (!await enhance(page, 'mountTargets', root, api)) api.mount(root);
+      }),
       load(page.querySelector('[data-offline]'), async node => {
         const offline = await import('./offline.js?v=20261227-2');
         if (!await enhance(page, 'mountOffline', node, offline, appInstall)) offline.mount(node);

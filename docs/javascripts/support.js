@@ -1,4 +1,4 @@
-import { preference } from './arrival.js?v=20261226-1';
+import { preference } from './arrival.js?v=20261229-1';
 
 const modes = {
   repair: {

@@ -214,7 +214,18 @@ function bind(dialog) {
     if (!rows || apply.disabled) return;
     const { gpa, credits } = update();
     if (apply.disabled) return;
-    if (!calculator) page.querySelector('[data-mode=gpa]').click();
+    if (!calculator) {
+      // Vue 视图会在下个渲染周期创建目标 GPA 输入框。只传递经过确认的汇总数。
+      const target = page.querySelector('[data-targets]');
+      const event = new CustomEvent('ujn-grade-result', {
+        cancelable: true, detail: { current: gpa.toFixed(4), earned: String(credits) },
+      });
+      if (target && !target.dispatchEvent(event)) {
+        dialog.close();
+        return;
+      }
+      page.querySelector('[data-mode=gpa]').click();
+    }
     const input = page.querySelector(calculator ? '#zc-gpa' : '#target-current');
     if (!calculator) page.querySelector('#target-earned').value = String(credits);
     input.value = gpa.toFixed(4);
