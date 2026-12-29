@@ -5,8 +5,8 @@ import { mountAgenda, mountCatalog, mountGuide, mountShell, mountShortcuts } fro
 import { enhance, releaseDetached } from '../../ui/src/runtime.js';
 import { destinations } from '../../ui/src/navigation.js';
 import { attach as attachMenu, menuData } from '../../ui/src/drawer.js';
-import * as quick from '../../docs/javascripts/quick-access.js?v=20261226-7';
-import * as calendar from '../../docs/javascripts/calendar.js?v=20261226-7';
+import * as quick from '../../docs/javascripts/quick-access.js?v=20261229-1';
+import * as calendar from '../../docs/javascripts/calendar.js?v=20261229-1';
 import { records } from '../../docs/javascripts/personal.js?v=20261226-1';
 
 const source = readFileSync('docs/index.md', 'utf8');

@@ -1,5 +1,5 @@
-import { browseLocations, isCampusTour, lookup, phoneRows } from './campus-index.js?v=20261227-1';
-import { contacts } from './contacts.js?v=20261227-1';
+import { browseLocations, isCampusTour, lookup, phoneRows } from './campus-index.js?v=20261229-1';
+import { contacts } from './contacts.js?v=20261229-1';
 
 const batch = 10;
 // 不加载 Vue 时，基础检索只在本标签的即时导航中暂存。

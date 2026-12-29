@@ -142,7 +142,7 @@
   async function shortcuts(query, signal) {
     if (!window.UJNDirectory || query.length < 2) return [];
     try {
-      const mod = await import('./campus-index.js?v=20261227-1');
+      const mod = await import('./campus-index.js?v=20261229-1');
       return signal.aborted ? [] : await mod.shortcuts(query);
     } catch {
       return [];

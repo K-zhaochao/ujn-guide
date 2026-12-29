@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findShelves, mount, roomShortcuts } from '../../docs/javascripts/shelves.js?v=20261226-3';
+import { findShelves, mount, roomShortcuts } from '../../docs/javascripts/shelves.js?v=20261229-1';
 import { shortcuts } from '../../docs/javascripts/campus-index.js';
 
 const markup = readFileSync('docs/site-guide/main-campus/library-shelves.md', 'utf8');

@@ -163,7 +163,7 @@
         page.querySelector(':scope > .ujn-topics, :scope > h2 + .ujn-place-list:not(.club-guides, [data-finder-browse])'), async () => {
         if (!['green-book', 'rules', 'site-guide'].includes(page.dataset.pageSection)) return;
         const places = page.dataset.pageSection === 'site-guide' &&
-          await import('./campus-index.js?v=20261227-1').catch(() => null);
+          await import('./campus-index.js?v=20261229-1').catch(() => null);
         await enhance(page, 'mountTopics', places?.filterPoints);
       }),
       load(page.querySelector('li[id^=entry-]'), async () => (await import('./clubs.js?v=20261226-8')).highlight()),
@@ -186,14 +186,14 @@
           const api = await import('./timetable.js?v=20261229-1');
           if (!await enhance(page, 'mountPlanner', term, api)) api.mount(term);
         } else if (term.hasAttribute('data-ujn-today')) {
-          const calendar = await import('./calendar.js?v=20261227-1');
+          const calendar = await import('./calendar.js?v=20261229-1');
           if (!await enhance(page, 'mountAgenda', term, calendar)) calendar.mount(term);
         } else if (!await enhance(page, 'mountCalendar', term, () => import('./academic-calendar.js?v=20261226-10'))) {
-          (await import('./calendar.js?v=20261227-1')).mount(term);
+          (await import('./calendar.js?v=20261229-1')).mount(term);
         }
       }),
       load(page.querySelector('[data-ujn-finder]'), async node => {
-        const finder = await import('./finder.js?v=20261227-1');
+        const finder = await import('./finder.js?v=20261229-1');
         if (!await enhance(page, 'mountFinder', node, finder)) finder.mount(node);
       }),
       load(page.querySelector('[data-program-search]'), node =>

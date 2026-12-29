@@ -148,7 +148,7 @@ extra_css:
   - assets/stylesheets/navigation.css?v=20261229-1
 
 extra_javascript:
-  - javascripts/navigation.js?v=20261226-1
+  - javascripts/navigation.js?v=20261229-1
   - javascripts/directory.js?v=20261229-1
   - javascripts/mathjax.js?v=20261226-1
   # 搜索面板的「大家都在搜」（标记在 overrides/partials/search.html）

@@ -18,7 +18,7 @@ function weekOptions(terms) {
 
 async function locationsFor(items) {
   if (!items.some(item => item.place)) return new Map();
-  const { mapPoints, venue } = await import('./campus-index.js?v=20261227-1');
+  const { mapPoints, venue } = await import('./campus-index.js?v=20261229-1');
   const points = await mapPoints();
   const links = new Map();
   for (const item of items) {

@@ -1,6 +1,6 @@
 /* 只保存分组和科室名。打开电话页时从当前索引取号码，避免把旧电话永久留在置顶列表。 */
 import { element, icon, records } from './personal.js?v=20261226-1';
-import { phoneRows } from './campus-index.js?v=20261227-1';
+import { phoneRows } from './campus-index.js?v=20261229-1';
 
 export const pins = records('pinned-phones-v1', key => {
   if (typeof key !== 'string' || key.length > 1024) return false;
