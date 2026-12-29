@@ -1,0 +1,15 @@
+{
+  "name": "ujn-guide-readership",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ujn-guide-readership" }
+  ],
+  "ratelimits": [
+    { "name": "READ_LIMIT", "namespace_id": "480731", "simple": { "limit": 240, "period": 60 } },
+    { "name": "VOTE_LIMIT", "namespace_id": "480732", "simple": { "limit": 6, "period": 60 } }
+  ]
+}

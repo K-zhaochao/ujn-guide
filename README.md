@@ -9,6 +9,8 @@
 - GitHub：<https://github.com/K-zhaochao/ujn-guide>
 - Gitee：<https://gitee.com/Draven323/ujn-guide>
 
+站长可在最新的 GitHub `main` 分支运行 `npm run stats:deploy` 开通阅读统计。命令会引导登录 Cloudflare，部署独立的 Worker 和 D1，并在验证后提交公开服务地址。详见[阅读统计与隐私说明](workers/readership/README.md)。
+
 ## 内容一览
 
 | 栏目 | 说明 |

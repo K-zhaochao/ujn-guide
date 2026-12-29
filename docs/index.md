@@ -46,7 +46,7 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
       <strong>搜索</strong>
     </button>
     <div class="ujn-home-queries" data-pagefind-ignore>
-      <span>热门搜索</span>
+      <span>常用搜索</span>
       <button type="button" data-ujn-open-search data-query="快递站">快递站</button>
       <button type="button" data-ujn-open-search data-query="图书馆">图书馆</button>
       <button type="button" data-ujn-open-search data-query="转专业">转专业</button>
@@ -93,6 +93,8 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
     </div>
   </nav>
 </section>
+
+<div data-reading-top data-pagefind-ignore hidden></div>
 
 <div class="ujn-home-dashboard">
   <section class="ujn-home-services ujn-home-panel" aria-labelledby="ujn-services">
@@ -157,6 +159,7 @@ description: 济南大学校园通，查询主校区与舜耕校区的地点、�
   </section>
   <section class="ujn-home-about" aria-labelledby="ujn-about">
     <h2 id="ujn-about">关于本站</h2>
+    <div class="ujn-site-history" data-pagefind-ignore><span data-maintained-since="2026-07-28">自 2026 年 7 月起共同维护</span><span data-reading-total></span></div>
     <p>校园通由济大学生共同维护。发现地图位置有误、办事流程有变化，或是有经验想分享，欢迎来补充。</p>
     <nav aria-label="参与与支持">
       <a class="ujn-tour-link" href="https://3d.济大资料.cc/" target="_blank" rel="noopener noreferrer" aria-label="3D 视角走济大，在新标签页漫游主校区" data-pagefind-ignore>

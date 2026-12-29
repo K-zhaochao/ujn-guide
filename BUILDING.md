@@ -302,7 +302,13 @@ Escape 先退出设置，再退出搜索并恢复焦点。切换模式、清空�
 
   宠物缩略图是**提交进仓库的产物**，换图后要重新生成，否则
   `scripts/pets/build_gallery.py` 会明确报错，`npm run test:build` 也会失败。
-- **外部运行时依赖保持最小**。仅在正式域名加载自托管 Umami，尊重 DNT 和 GPC 信号，排除查询和地址片段。jsDelivr 上的 MathJax 只用于回退。优先自托管静态资源，外部实时目录、反馈、地图和 AI 分别验证失败时的界面。
+- **外部运行时依赖保持最小**。只有正式站点配置了独立统计服务后才启用阅读统计，尊重 DNT 和 GPC 信号。jsDelivr 上的 MathJax 只用于回退。优先自托管静态资源，外部实时目录、反馈、地图和 AI 分别验证失败时的界面。
+
+## 开通阅读统计
+
+在最新的 GitHub `main` 仓库根目录运行 `npm run stats:deploy`。命令会引导登录 Cloudflare，初始化 D1、部署 Worker，验证成功后只提交服务的公开地址到 GitHub `main`。可先运行 `npm run stats:check` 在本地临时建表并试打包。两条命令均由 npm 下载固定版本的 Wrangler，不要求全局安装。
+
+未开通时，首页只计算共同维护天数，指南只展示实际 Git 提交日期。有关数据范围、限流和切换域名，见[阅读统计部署说明](workers/readership/README.md)。
 
 ## 样式与脚本放在哪里
 

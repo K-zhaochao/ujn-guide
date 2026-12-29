@@ -4,6 +4,7 @@ import 'element-plus/theme-chalk/el-button.css';
 import 'element-plus/theme-chalk/el-input.css';
 import './styles/theme.css';
 import './styles/appearances.css';
+import './styles/readership.css';
 import './styles/endfield/controls.css';
 import './styles/endfield/panels.css';
 import './styles/endfield/navigation.css';
@@ -22,6 +23,7 @@ import ContextToolbar from './components/ContextToolbar.vue';
 import SavedPanel from './components/SavedPanel.vue';
 import { connectSearch } from './search.js';
 import { updateNavigation } from './endfield.js';
+import { endpoint } from './reading-preference.js';
 
 // 异步内容改变上方的文档高度时，保持已经定位到的章节可见。不抢回已经移动的视口。
 function keepHeading(page) {
@@ -71,6 +73,18 @@ export function mountShell(page, saved, personal) {
   const dialog = document.getElementById('ujn-saved');
   if (dialog && !dialog.open) enhance(dialog.querySelector('.ujn-saved__body'), SavedPanel, { saved, dialog });
   saved.bindPage();
+  const history = page.querySelector('[data-maintained-since]');
+  if (history) {
+    const firstDay = Date.parse(history.dataset.maintainedSince + 'T00:00:00+08:00');
+    const days = Math.floor((Date.now() - firstDay) / 86400000);
+    if (days > 0) history.textContent = '已共同维护 ' + days + ' 天';
+  }
+  const stats = page.querySelector('[data-readership]');
+  if (endpoint && stats && !stats.dataset.campusComponent) {
+    import('./components/Readership.vue').then(({ default: Readership }) => {
+      if (page.isConnected) enhance(stats, Readership, { page, id: stats.dataset.readership });
+    }).catch(() => {}); // 统计资源失败不打断正文和目录。
+  }
   return true;
 }
 

@@ -6,6 +6,7 @@ import { Setting, Files, Download, Check, Close, ArrowRight } from '@element-plu
 import { appearanceFields, defaults, modes, themes } from '../../../docs/javascripts/appearance.js';
 import { appearance, applyColors, colorMode, theme } from '../appearance.js';
 import { listen, siteURL } from '../runtime.js';
+import { blocked, endpoint, readKey, readingEnabled, setReading, syncReading } from '../reading-preference.js';
 
 const { store } = defineProps({ store: Object });
 const dialog = ref(null);
@@ -35,6 +36,9 @@ function set(change) {
 function chooseMode(mode) {
   set(theme.value === 'clock' ? { clockMode: mode } : { mode });
 }
+function toggleReading() {
+  warning.value = setReading(!readingEnabled.value) ? '' : '浏览器无法保存，设置仅在本标签页生效。';
+}
 function close() {
   if (dialog.value?.open) dialog.value.close();
 }
@@ -50,6 +54,7 @@ onMounted(() => {
 if (system?.addEventListener) listen(system, 'change', () => applyColors(system.matches));
 listen(window, 'storage', event => {
   if (!event.key || event.key === store.name) sync();
+  if (endpoint && (!event.key || event.key === readKey)) syncReading();
 });
 listen(window, 'pageshow', sync);
 listen(document, 'ujn-restored', sync);
@@ -144,6 +149,15 @@ listen(window, 'popstate', close);
             <span><strong>{{ link.title }}</strong><small>{{ link.detail }}</small></span>
             <ElIcon><ArrowRight /></ElIcon>
           </a>
+          <div v-if="endpoint" class="settings-link reading-choice">
+            <span><strong id="reading-setting">参与阅读统计</strong>
+              <small id="reading-description">{{ blocked() ? '已按浏览器隐私信号停用' : '只统计公开页面浏览次数和帮助反馈' }}</small>
+            </span>
+            <button type="button" role="switch" aria-labelledby="reading-setting" aria-describedby="reading-description"
+                    :aria-checked="readingEnabled" :disabled="blocked()" @click="toggleReading">
+              {{ readingEnabled ? '已开启' : '已关闭' }}
+            </button>
+          </div>
         </div>
       </div>
     </dialog>
@@ -192,6 +206,12 @@ body:has([data-open-settings]) .ujn-footer-links .ujn-setting-fallback,
 .campus-settings .settings-link { display: flex; align-items: center; padding: 11px 0; border-top: 1px solid var(--ujn-border); gap: 14px; min-height: 65px; }
 .campus-settings .settings-link > span { flex: 1; }
 .campus-settings .settings-link strong { font: 600 15px/1.6 var(--ujn-ui-font); color: var(--ujn-head); }
+.campus-settings .reading-choice button {
+  height: 44px; min-width: 74px; font: 600 14px var(--ujn-ui-font); color: var(--ujn-ink);
+  border: 1px solid var(--ujn-border); border-radius: var(--ujn-radius-sm); cursor: pointer;
+}
+.campus-settings .reading-choice [aria-checked=true] { background: var(--ujn-selected); color: var(--ujn-on-selected); border-color: transparent; }
+.campus-settings .reading-choice button:disabled { cursor: default; }
 .campus-settings .settings-link > i { color: var(--ujn-action); }
 .campus-settings .settings-link > i:last-child { font-size: 16px; color: var(--ujn-muted); }
 .campus-settings p { margin: -5px 0 10px; color: var(--ujn-muted); font-size: 13px; }

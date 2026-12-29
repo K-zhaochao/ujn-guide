@@ -9,6 +9,8 @@
   "scripts": {
     "build": "python scripts/build_site.py",
     "build:ui": "vite build --config ui/vite.config.mjs",
+    "stats:deploy": "node workers/readership/deploy.mjs",
+    "stats:check": "node workers/readership/deploy.mjs --check",
     "dev:site": "python -m mkdocs serve --dev-addr 127.0.0.1:8787",
     "test:build": "python -m unittest discover -s tests -p test_*.py",
     "test:frontend": "vitest run",

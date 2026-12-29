@@ -78,6 +78,7 @@ hooks:
   - hooks/mathml.py
   - hooks/finder.py
   - hooks/clubs.py
+  - hooks/readership.py
   - hooks/pagefind.py
   - hooks/offline.py
 

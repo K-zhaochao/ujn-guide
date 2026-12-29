@@ -135,4 +135,7 @@
   {% if src in ['tools/targets.md', 'green-book/scholarship/zongce-calculator.md'] %}
     {% include "partials/grade-import.html" %}
   {% endif %}
+  {% if reading_id and config.extra.readership.endpoint %}
+    <div data-readership="{{ reading_id | e }}" data-pagefind-ignore></div>
+  {% endif %}
 </div>
