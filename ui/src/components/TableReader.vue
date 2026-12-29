@@ -234,6 +234,41 @@ listen(window, 'ujn-fragment', reveal);
     text-decoration: underline;
     text-underline-offset: .19em;
   }
+  /* 小屏并排核对两档分数，完整表格和打印仍使用同一份原始数据。 */
+  .ujn-page table[data-recommendation][data-table-view="list"]:not([class]) tbody tr:not([data-cell-away]) {
+    display: grid;
+    grid-template-columns: 40% 30% 30%;
+    align-items: stretch;
+  }
+  .ujn-page table[data-recommendation][data-table-view="list"]:not([class]) td[data-cell-label] {
+    padding-inline: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ujn-page table[data-recommendation][data-table-view="list"] td[data-cell-label]:not([data-row-title])::before {
+    float: none;
+    display: block;
+    width: auto;
+    margin: 0;
+    font-size: .84em;
+  }
+  .ujn-page table[data-recommendation][data-table-view="list"]:not([class]) td[data-row-title] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-right: 2.6rem;
+  }
+  .ujn-page table[data-recommendation][data-table-view="list"]:not([class]) td:first-child {
+    grid-column: 3;
+    grid-row: 1;
+    color: var(--ujn-muted);
+    font-size: .9em;
+    text-align: right;
+  }
+  .ujn-page table[data-recommendation][data-table-view="list"] td[data-cell-label]:first-child::before { display: inline; margin-right: .2em; }
+  .ujn-page table[data-recommendation][data-table-view="list"]:not([class]) td:nth-child(n+4) {
+    color: var(--ujn-action);
+    font-weight: 650;
+    text-align: center;
+  }
 }
 @media screen and (max-width: 600px) {
   .ujn-page table[data-table-view="list"]:not([class]) td[data-cell-label] { --label-width: min(5.55rem, 33vw); }

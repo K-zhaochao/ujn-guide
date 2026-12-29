@@ -45,8 +45,32 @@ def on_page_context(context, *, page, **kwargs):
     return context
 
 
+def _table_headers(html):
+    """仅识别三张附件的完整表头，保留其他表格和原始数据行。"""
+    # Markdown 只支持单层表头。推免附件的第一行实际是一类、二类的子表头。
+    html = re.sub(
+        r"<table>\s*<thead>\s*<tr>\s*<th>序号</th>\s*<th>类别</th>\s*<th>细分项</th>\s*"
+        r"<th>附加分值标准（分）</th>\s*<th></th>\s*</tr>\s*</thead>\s*<tbody>\s*"
+        r"<tr>(?:\s*<td></td>){3}\s*<td>一类</td>\s*<td>二类</td>\s*</tr>",
+        '<table data-recommendation><thead><tr><th scope="col" rowspan="2">序号</th>'
+        '<th scope="col" rowspan="2">类别</th><th scope="col" rowspan="2">细分项</th>'
+        '<th scope="colgroup" colspan="2">附加分值标准（分）</th></tr>'
+        '<tr><th scope="col">一类</th><th scope="col">二类</th></tr></thead><tbody>',
+        html,
+    )
+    # 纸质表格的留白是填写处，不是没有名字的列。保留空格供打印填写。
+    for fields in (("姓名", "性别", "学号"), ("动火动气单位", "动火动气地点")):
+        pattern = r"<table>\s*<thead>\s*<tr>" + "".join(
+            rf"\s*<th>{name}</th>\s*<th></th>" for name in fields) + r"\s*</tr>"
+        header = "".join(f'<th>{name}</th><td aria-label="{name}填写处"></td>' for name in fields)
+        html = re.sub(pattern, f'<table data-paper-form><thead><tr>{header}</tr>', html)
+    return html
+
+
 def on_page_content(html, *, page, **kwargs):
     page.meta.pop("ujn_parent", None)
+    if "<th></th>" in html:
+        html = _table_headers(html)
     # 制度附件使用 :arrow_left:。离线阅读时也能看到返回箭头，保留原来的 alt、标题和链接。
     if 'title=":arrow_left:"' in html:
         icon = get_relative_url("assets/images/back-to-list.svg", page.url)

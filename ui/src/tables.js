@@ -1,11 +1,16 @@
-// 只对标题清楚、表头单层的普通宽表增加阅读方式。申请表、合并单元格和交互工具保留原样。
+// 只处理表头清楚的普通宽表和已标注两级表头的推免附件，保留其他纸质表格和交互工具。
 const flat = value => value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
 
 export function readTable(table) {
-  if (table.className || !table.tHead || table.tHead.rows.length !== 1 || table.tBodies.length !== 1 ||
-      table.tFoot || table.caption || table.querySelector('input,button,select,textarea,table,[rowspan],[colspan]')) return;
-  const heads = Array.from(table.tHead.rows[0].cells);
-  const labels = heads.map(cell => cell.textContent.trim());
+  if (table.className || !table.tHead || table.tBodies.length !== 1 ||
+      table.tFoot || table.caption || table.querySelector('input,button,select,textarea,table')) return;
+  const header = table.tHead.rows;
+  const recommendation = table.hasAttribute('data-recommendation') && header.length === 2 &&
+    header[0].cells.length === 4 && header[0].cells[3].colSpan === 2 && header[1].cells.length === 2;
+  if (!recommendation && (header.length !== 1 || table.querySelector('thead [rowspan],thead [colspan]'))) return;
+  if (table.querySelector('tbody [rowspan],tbody [colspan]')) return;
+  const heads = recommendation ? [...Array.from(header[0].cells).slice(0, 3), ...header[1].cells] : Array.from(header[0].cells);
+  const labels = heads.map((cell, i) => cell.textContent.trim() + (recommendation && i >= 3 ? '（分）' : ''));
   const rows = Array.from(table.tBodies[0].rows);
   if (heads.length < 4 || rows.length < 3 || labels.some(label => !label || label.length > 32) ||
       rows.some(row => row.cells.length !== heads.length || !row.textContent.trim())) return;
@@ -15,17 +20,18 @@ export function readTable(table) {
     i % 2 ? label === '对应绩点' : ['五分制', '五级制', '百分制'].includes(label));
   const columns = grade ? labels.filter((_, i) => !(i % 2)) : [];
   if (!grade && new Set(labels).size !== labels.length) return;
-  const titleColumn = labels.findIndex(label => /^(?:名称|赛事名称|荣誉名称|主要任务|奖励类别)$/.test(label));
-  // 仅这两种科创奖励表的空白首列明确延续上一项，不能把其他表格的空白视为相同数据。
+  const titleColumn = recommendation ? 1 : labels.findIndex(label => /^(?:名称|赛事名称|荣誉名称|主要任务|奖励类别)$/.test(label));
+  // 仅这些表格的空白首列明确延续上一项，不能把分数或申请表留白补成上一行的数据。
   const continuation = (labels[0] === '赛事名称' && labels[1] === '细分赛道') ||
     (labels[0] === '奖励类别' && labels[1] === '细分层级');
-  let parent = '';
+  const repeated = recommendation ? [0, 1] : continuation ? [0] : [];
+  let parent = [];
   const records = rows.map(row => {
     const cells = Array.from(row.cells);
     const values = cells.map(cell => flat(cell.textContent));
-    const continued = continuation && !values[0] ? parent : '';
-    if (continued) values[0] = flat(continued);
-    else if (continuation) parent = cells[0].textContent.trim();
+    const continued = repeated.length && repeated.every(i => !values[i]) ? parent : [];
+    if (continued.length) continued.forEach((value, i) => { values[i] = flat(value); });
+    else parent = repeated.map(i => cells[i].textContent.trim());
     return { row, cells, values, continued };
   });
   return { table, heads, labels, columns, records, titleColumn };
@@ -60,18 +66,18 @@ export function configureTable(data, title) {
   add(table, 'role', 'table');
   add(table.tHead, 'role', 'rowgroup');
   add(table.tBodies[0], 'role', 'rowgroup');
-  add(table.tHead.rows[0], 'role', 'row');
+  for (const row of table.tHead.rows) add(row, 'role', 'row');
   for (const head of heads) {
     add(head, 'role', 'columnheader');
     add(head, 'scope', 'col');
   }
   for (const { row, cells, continued } of records) {
     add(row, 'role', 'row');
-    const name = continued || cells[titleColumn]?.textContent.trim();
-    if (continued) {
-      add(cells[0], 'data-continued', continued);
-      add(cells[0], 'aria-label', '承接上项，' + continued);
-    }
+    const name = continued[titleColumn] || cells[titleColumn]?.textContent.trim();
+    continued.forEach((value, i) => {
+      add(cells[i], 'data-continued', value);
+      add(cells[i], 'aria-label', '承接上项，' + value);
+    });
     if (name) {
       for (const link of row.querySelectorAll('a[href]')) {
         if (link.textContent.trim() === '查看') add(link, 'aria-label', '查看' + name + '的详细办法');

@@ -5,6 +5,7 @@ from gzip import decompress
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 from urllib.parse import unquote
@@ -18,6 +19,47 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StaticContentTests(unittest.TestCase):
+    def test_markdown_tables_do_not_silently_truncate_nonempty_cells(self):
+        # Markdown 直接丢弃多于表头列数的内容，比如体测申请表的签名栏。
+        for path in (ROOT / "docs").rglob("*.md"):
+            width = None
+            previous = []
+            fence = ""
+            for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                line = line.strip()
+                if fence:
+                    if line.startswith(fence):
+                        fence = ""
+                    continue
+                if line.startswith(("```", "~~~")):
+                    fence = line[:3]
+                if not line.startswith("|") or not line.endswith("|"):
+                    previous = []
+                    width = None
+                    continue
+                cells = re.split(r"(?<!\\)\|", line[1:-1])
+                if previous and all(re.fullmatch(r":?-+:?", cell.strip()) for cell in cells):
+                    width = len(previous)
+                if width:
+                    self.assertFalse(any(cell.strip() for cell in cells[width:]),
+                                     f"{path}:{line_no} 表头共 {width} 列，多出的内容会丢失")
+                previous = cells
+
+    def test_form_signatures_and_recommendation_score_groups_survive_publishing(self):
+        site = ROOT / "site"
+        if not (site / "index.html").exists():
+            self.skipTest("请先构建站点")
+        form = next(site.rglob("附件 免予执行《国家学生体质健康标准》申请表/index.html"))
+        doc = LexborHTMLParser(form.read_bytes())
+        self.assertEqual([n.text() for n in doc.css('.ujn-page table[data-paper-form] th')], ['姓名', '性别', '学号'])
+        self.assertEqual([n.text() for n in doc.css('.ujn-page td') if '签字' in n.text()], ['体育教师签字', '家长签字'])
+        score = next(site.rglob("附件 济南大学推免生附加分值表/index.html"))
+        table = LexborHTMLParser(score.read_bytes()).css_first("table[data-recommendation]")
+        self.assertEqual([x.text() for x in table.css("thead th")],
+                         ["序号", "类别", "细分项", "附加分值标准（分）", "一类", "二类"])
+        self.assertEqual([x.text() for x in table.css('tbody tr:first-child td')][-2:], ["30", "15"])
+        self.assertEqual(len(table.css("tbody tr")), 9)
+
     def test_both_library_guides_and_older_faqs_use_verified_school_links(self):
         for campus, location in (("main", "二楼大厅东南角"), ("shungeng", "二楼西北角")):
             base = ROOT / "docs/site-guide" / (campus + "-campus")

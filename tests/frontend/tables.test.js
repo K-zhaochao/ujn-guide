@@ -193,6 +193,35 @@ describe('表格阅读', () => {
     expect(get('table').outerHTML).toBe(original);
   });
 
+  it('推免附件区分两档分值，按类别和论文筛选续行，保留原表、空白和分数', async () => {
+    const rows = table(['空'], [
+      ['5', '专利', '—', '3', '—'], ['6', '收录论文', '顶级论文', '5', '—'],
+      ['', '', '高水平论文', '2.5', '—'], ['', '', '核心期刊论文', '1', '—'],
+    ]);
+    const root = page(rows.replace('<table><thead><tr><th>空</th></tr>',
+      '<table data-recommendation><thead><tr><th rowspan="2">序号</th><th rowspan="2">类别</th>' +
+      '<th rowspan="2">细分项</th><th colspan="2" scope="colgroup">附加分值标准（分）</th></tr>' +
+      '<tr><th>一类</th><th>二类</th></tr>'));
+    const original = get('table').outerHTML;
+    await mountTables(root);
+    expect(get('table').dataset.tableView).toBe('list');
+    expect(get('.table-toolbar').textContent).toContain('共 4 条');
+    await click('.table-toolbar > button');
+    get('input').value = '收录 高水平';
+    get('input').dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(all('tbody tr:not([data-cell-away])')).toHaveLength(1);
+    const cells = all('tbody tr:not([data-cell-away]) td');
+    expect(cells.map(el => el.textContent)).toEqual(['', '', '高水平论文', '2.5', '—']);
+    expect(cells.map(el => el.dataset.cellLabel)).toEqual(['序号', '类别', '细分项', '一类（分）', '二类（分）']);
+    expect(cells[0].dataset.continued).toBe('6');
+    expect(cells[1].dataset.continued).toBe('收录论文');
+    await click('.table-view button:last-child');
+    expect(get('th[scope=colgroup]').textContent).toBe('附加分值标准（分）');
+    release(get('[data-campus-component=TableReader]'));
+    expect(get('table').outerHTML).toBe(original);
+  });
+
   it('同一篇长文里的各张表可以分别切换，桌面默认保留原表', async () => {
     await mountTables(page(awards + '<h2>绩点</h2>' + grades, 900));
     expect(all('table').map(table => table.dataset.tableView)).toEqual(['grid', 'grades']);

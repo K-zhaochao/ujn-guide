@@ -131,11 +131,35 @@ div.ujn-math math { min-width: max-content; margin-inline: auto; }
 @media (max-width: 600px) {
   .md-main__inner:has(.ujn-context) { margin-top: 0; }
 }
-.ujn-page--error { max-width: 28rem; margin: 2rem auto; padding: 1.4rem; text-align: center; border: 1px solid var(--ujn-border); border-radius: 1rem; background: var(--ujn-soft); }
-.ujn-page--error .ujn-error-code { font: 800 4rem/1 var(--ujn-ui-font); margin: .5rem 0 1rem; color: var(--md-typeset-a-color); }
-.ujn-page--error .md-button { margin: .3rem; }
+.ujn-page--error {
+  --inset: clamp(.8rem, 4vw, 1.35rem);
+  max-width: 27rem;
+  margin: clamp(.5rem, 4vh, 2rem) auto;
+  padding: 0 var(--inset) var(--inset);
+  background: var(--ujn-surface);
+  border: 1px solid var(--ujn-border);
+  border-radius: .82rem;
+  overflow: hidden;
+}
+.ujn-page--error .ujn-error-code {
+  display: flex;
+  align-items: end;
+  margin: 0 calc(0rem - var(--inset)) 1rem;
+  min-height: clamp(6.4rem, 38vw, 10rem);
+  padding: .68rem var(--inset);
+  background: linear-gradient(90deg, #102748b3, transparent 75%), #152c4e url(../images/library-dusk-sm.webp) 78% center / cover;
+  font: 680 clamp(2.8rem, 14vw, 4rem)/1 var(--ujn-ui-font);
+  color: white;
+  letter-spacing: -.035em;
+}
+.ujn-page--error h1 { font-size: clamp(1.04rem, 6.2vw, 1.4rem); line-height: 1.45; }
+.ujn-page--error h1 + p { font-size: .76rem; line-height: 1.8; color: var(--ujn-muted); }
+.ujn-error-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1rem; }
+.ujn-page--error .ujn-error-actions .md-button { display: grid; place-items: center; padding-inline: .15rem; flex: 1 0 4rem; }
+.no-js .ujn-error-actions button { display: none !important; }
 .ujn-page--reading { max-width: 78ch; margin-inline: auto; }
 .ujn-page--reading :where(p, li) > a:not([class]):not(.ujn-place-list a),
+:is(.ujn-page--reading, .ujn-page--place) td > a:not([class]),
 :is(.ujn-page--hub, .ujn-page--place) > :is(ol, ul) li > a:not([class]),
 .ujn-page :is(.admonition, blockquote) p > a:not([class]),
 :is(.ujn-page--hub, .ujn-page--place, .ujn-page--calendar) > p > a:not([class]),
@@ -795,6 +819,21 @@ html:has(body[data-md-color-scheme="slate"]) {
 /* Material 为排序箭头预留了一栏。普通静态表格没有排序动作。 */
 .ujn-page--reading table:not([class]) th:not([aria-sort],[role="button"])::after { display: none; }
 .ujn-page--reading table:not([class]) :is(th,td) { overflow-wrap: anywhere; }
+.ujn-page--reading table[data-recommendation]:not([class]) th { min-width: 0; text-align: center; vertical-align: middle; }
+.ujn-page--reading table[data-recommendation]:not([data-table-view=list]) :is(td,th):not(:nth-child(2)) { text-align: center; }
+.ujn-page--reading table[data-recommendation]:not([data-table-view=list]) td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
+.ujn-page--reading table[data-paper-form]:not([class]) th { min-width: 3.7rem; }
+.ujn-page--reading table[data-paper-form] thead td { min-width: 4rem; background: var(--ujn-surface); }
+@media screen and (max-width: 640px) {
+  .ujn-page--reading table[data-paper-form]:not([class]) :is(thead, tbody, tr) { display: block; }
+  .ujn-page--reading table[data-paper-form]:not([class]) tr { display: grid; grid-template-columns: 44% 1fr; }
+  .ujn-page--reading table[data-paper-form]:not([class]) :is(td,th) { min-width: 0; border-bottom: 1px solid var(--ujn-border); border-top: 0; }
+  .ujn-page--reading table[data-paper-form] tbody td:nth-child(odd):not(:empty):not(:has(br)) {
+    background: var(--ujn-soft);
+    font: 650 .7rem/1.6 var(--ujn-ui-font);
+  }
+  .ujn-page--reading table[data-paper-form] tr:has(td:nth-child(3):empty) td:nth-child(n+3):empty { display: none; }
+}
 .ujn-page--directory table:not([class]) { min-width: 0; }
 /* 标题、收藏、原生折叠栏共用同一个分组。原始锚点和表格不移动。 */
 .ujn-page--directory[data-page-section="phone-book"] > h2:has(+ details) {

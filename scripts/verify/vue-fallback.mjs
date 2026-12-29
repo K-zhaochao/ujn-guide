@@ -19,6 +19,8 @@ const checks = [
   ['changelog/', '[data-change-item] time, [data-change-item] p, .ujn-change__scope a[href]'],
   ['green-book/academic/score-rules/', '.ujn-page > p a, .ujn-page h2[id], .ujn-page table'],
   ['green-book/scholarship/honor-award/', '.ujn-page table, .ujn-page table a[href]'],
+  ['green-book/academic/appendix/推免相关/附件 济南大学推免生附加分值表/', '.ujn-page table, .ujn-page tbody td'],
+  ['rules/appendix/教育管理规定/济南大学学生体质健康测试工作实施办法/附件 免予执行《国家学生体质健康标准》申请表/', 'td'],
   ['green-book/academic/curriculum/', '.ujn-page a[href]:not(.ujn-context a)'],
   ['site-guide/', '[data-finder-browse] a, .ujn-map-entries a'],
   ['phone-book/', '[data-finder-browse] a, #urgent a[href^="tel:"]'],
