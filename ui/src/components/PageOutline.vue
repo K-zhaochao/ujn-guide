@@ -63,6 +63,12 @@ function select(item) {
     }
   }
   sheet.value.close();
+  // 主题会拦截普通锚点并重新挂载整篇文章，刚输入的筛选词也会丢失。
+  // 只更新当前文档的历史记录，链接仍可复制或在新标签页打开。
+  if (location.hash !== item.href) {
+    history.pushState(history.state, '', location.pathname + location.search + item.href);
+    window.dispatchEvent(new Event('ujn-fragment'));
+  }
   requestAnimationFrame(() => {
     const heading = item.target;
     if (!heading.isConnected) return;
@@ -71,8 +77,7 @@ function select(item) {
       heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), { once: true });
     }
     heading.focus({ preventScroll: true });
-    const pos = heading.getBoundingClientRect().top;
-    if (pos < 48 || pos > window.innerHeight - 98) heading.scrollIntoView({ block: 'start' });
+    heading.scrollIntoView?.({ block: 'start' });
   });
 }
 function keydown(event) {
@@ -124,7 +129,7 @@ onBeforeUnmount(() => sheet.value?.close());
       <nav v-if="matches.length" aria-label="跳至本页章节">
         <a v-for="item in matches" :key="item.id" :href="item.href"
            :aria-current="item.id === current ? 'location' : undefined"
-           :class="{ child: item.sub }" @click.exact="select(item)">
+           :class="{ child: item.sub }" @click.exact.prevent.stop="select(item)">
           <span>{{ item.title }}</span>
           <small v-if="item.id === current">正在读</small>
           <SiteIcon v-else name="chevron" />

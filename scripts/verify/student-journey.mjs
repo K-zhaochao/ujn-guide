@@ -501,10 +501,12 @@ async function journey(width, scheme) {
     await get('.ujn-mobile-toc').waitFor({ state: 'attached' });
     if (mobile) {
       await click('[data-open-outline]');
+      const originalMenu = await get('.ujn-mobile-toc').elementHandle();
       const section = await get('#page-outline nav a').first().evaluate(link => link.hash);
       await click('#page-outline nav a');
       await page.waitForURL(url => url.hash === section);
       assert.equal(await get('#page-outline').getAttribute('open'), null);
+      assert(await originalMenu.evaluate(menu => menu.isConnected), '目录跳转应保留当前页面与筛选状态');
       assert(await get('.ujn-mobile-toc').isHidden());
     } else assert(await get('.ujn-mobile-toc').isHidden());
 
