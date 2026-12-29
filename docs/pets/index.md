@@ -8,11 +8,15 @@ hide:
   - toc
 ---
 
+<div class="pet-title" markdown>
+
 # 🐾 宠物收集录
 
-点击照片翻看相册，点击名字查看猫咪档案。
+[:fontawesome-brands-qq: 加入图鉴群聊](https://qm.qq.com/q/IucYbisPys){ .md-button target="_blank" rel="noopener noreferrer" }
 
-[:fontawesome-brands-qq: 加入图鉴群聊](https://qm.qq.com/q/IucYbisPys){ .md-button }
+</div>
+
+点击照片翻看相册，点击名字查看猫咪档案。
 
 <!-- 按名字找猫：筛选逻辑在 gallery.js（筛选结果同样分页，封面按当前页加载）。
      注意写的是「名字」而不是「相关信息」——卡牌上只有名字可以筛，
@@ -25,6 +29,37 @@ hide:
 </div>
 
 <style>
+.pet-title { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.md-typeset .ujn-page .pet-title :is(h1,p) { margin: 0; }
+.md-typeset .ujn-page .pet-title h1 { font-size: clamp(1.1rem, 5.8vw, 1.42rem); color: var(--ujn-head); font-weight: 700; }
+.md-typeset .ujn-page .pet-title .md-button {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: .68rem; padding: .3rem .53rem;
+  color: var(--ujn-action); background: var(--ujn-surface); border: 1px solid var(--ujn-border); border-radius: .5rem;
+}
+.md-typeset .pet-title + p { margin: .38rem 0 .65rem; color: var(--ujn-muted); font-size: .72rem; text-wrap: balance; }
+.pet-title .ujn-ornament { display: none; }
+#pet-viewer .pet-viewer__panel {
+  --pet-hairline: #354358;
+  --pet-muted: #b3c5df;
+  --pet-accent: #91c4ff;
+  --md-default-fg-color: #f5f8ff;
+  --md-default-bg-color: #131d2e;
+  --md-code-bg-color: #080f1c;
+  color: var(--md-default-fg-color);
+}
+#pet-viewer .pet-viewer__panel button:focus-visible { outline: 2px solid #97caff; outline-offset: 1px; }
+#pet-viewer .pet-viewer__retry { color: var(--pet-accent); min-height: 48px; padding-inline: .6rem; cursor: pointer; }
+#pet-viewer .pet-viewer__panel :is(button, img)[hidden] { display: none; }
+#pet-viewer .pet-viewer__panel .pet-viewer__dots {
+  flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; padding-bottom: calc(.54rem + env(safe-area-inset-bottom));
+}
+#pet-viewer .pet-viewer__panel .pet-viewer__dot {
+  flex: none; min-width: 40px; height: 42px; border-radius: .45rem; font-size: .76rem;
+}
+#pet-viewer .pet-viewer__panel .pet-viewer__dot.is-active { background: var(--ujn-brand); color: white; }
+#pet-viewer .pet-viewer__panel :is(.pet-viewer__nav, .pet-viewer__close) { min-width: 44px; min-height: 44px; }
+#pet-viewer .pet-viewer__panel .pet-viewer__bar { padding-top: calc(.45rem + env(safe-area-inset-top)); }
+.pet-viewer-open .ujn-dock { visibility: hidden; }
 /* 按名字找猫 */
 .pet-filter {
   display: flex;
@@ -370,7 +405,7 @@ body.pet-viewer-open {
   justify-content: center;
   min-height: 0;
   background: var(--md-code-bg-color);
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 
 #pet-viewer .pet-viewer__img {
@@ -466,11 +501,6 @@ body.pet-viewer-open {
 }
 
 /* ---------- 深色主题微调 ---------- */
-/* 深色主题下选中态的文字色由 .ujn-pill.is-active 统一处理，这里只剩查看器圆点 */
-[data-md-color-scheme="slate"] #pet-viewer .pet-viewer__dot.is-active {
-  color: #0b1220;
-}
-
 [data-md-color-scheme="slate"] #pet-deck .pet-card {
   box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .35);
 }

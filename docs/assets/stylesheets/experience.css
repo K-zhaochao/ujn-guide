@@ -884,6 +884,19 @@ html:has(body[data-md-color-scheme="slate"]) {
 }
 
 /* Photo-oriented pages remain visual; original aspect ratios and zoom links stay intact. */
+.md-typeset .pet-photos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-width: 37rem;
+}
+.md-typeset .ujn-page .pet-photos p { margin: 0; }
+.pet-photos > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.pet-photos .glightbox { display: block; overflow: hidden; border-radius: .6rem; background: var(--ujn-border); }
+.md-typeset .pet-photos a img { display: block; aspect-ratio: 4/3; width: 100%; object-fit: cover; }
+.md-typeset .pet-photos > :only-child a img { aspect-ratio: auto; }
+.md-typeset .ujn-page a.pet-movie {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 46px; padding: .3rem .75rem;
+  border-radius: .5rem; color: white; background: var(--ujn-brand); font: 600 .74rem var(--ujn-ui-font);
+}
+.pet-movie::before { content: ""; border: .3rem solid transparent; border-left: .48rem solid; border-right: 0; }
 html.glightbox-open { overflow: initial; height: 100%; }
 .glightbox-container .gslide-image img { background: white; }
 .glightbox-container .gslide-title { margin-top: 0; user-select: text; }

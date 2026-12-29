@@ -908,6 +908,34 @@ async function journey(width, scheme) {
     }, await major.getAttribute('id'));
     assert(await major.evaluate(el => el.nextElementSibling.textContent.includes('拟接收计划人数')));
 
+    await visit('pets/');
+    await get('[data-campus-component=PetGallery]').waitFor();
+    const petSearch = get('#pet-filter-input');
+    const petShot = get('.pet-card:not(.is-hidden) .pet-card__shot');
+    const favoritePet = get('.pet-card:not(.is-hidden) .pet-save');
+    await petSearch.fill('图书馆学长');
+    await petSearch.press('Enter');
+    assert.equal(await petShot.count(), 1);
+    await petShot.click();
+    await get('#pet-viewer').waitFor();
+    await page.keyboard.press('ArrowRight');
+    await get('.pet-viewer__img[alt*="2/7"]').waitFor();
+    await page.keyboard.press('Escape');
+    assert(await petShot.evaluate(el => el === document.activeElement));
+    await favoritePet.click();
+    await petSearch.fill('');
+    await get('.pet-modes button').last().click();
+    assert.equal(await petShot.count(), 1);
+    await check(page, '图鉴筛选、相册翻页和收藏');
+    await get('.pet-card:not(.is-hidden) .pet-card__plate').click();
+    await get('.pet-photos').waitFor();
+    assert.equal(await get('.pet-photos a.glightbox').count(), 7);
+    await page.goBack();
+    await get('[data-campus-component=PetGallery]').waitFor();
+    await favoritePet.click();
+    await click('#pet-filter-count button');
+    assert((await petShot.count()) > 1);
+
     await visit('clubs/');
     await get('[data-campus-component=ClubFinder]').waitFor();
     const clubQuery = get('.club-finder input');

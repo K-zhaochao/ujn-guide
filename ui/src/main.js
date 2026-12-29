@@ -99,6 +99,10 @@ export async function mountRooms(page, root, rooms) {
   return true;
 }
 
+export async function mountPets(page, deck, saved) {
+  return (await import('./pets.js')).attach(page, deck, saved);
+}
+
 export async function mountScoring(page, root) {
   return (await import('./scoring.js')).attach(root);
 }

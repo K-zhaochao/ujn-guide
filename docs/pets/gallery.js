@@ -82,6 +82,7 @@
     }
 
     function applyPage() {
+      if (deck.hasAttribute('data-gallery-live')) return;
       var pages = totalPages();
       page = clamp(page, 1, pages);
       var hits = applyFilter();
@@ -291,6 +292,7 @@
         '  <div class="pet-viewer__stage">',
         '    <button class="pet-viewer__nav pet-viewer__nav--prev" type="button" aria-label="上一张">‹</button>',
         '    <img class="pet-viewer__img" alt="" decoding="async">',
+        '    <button type="button" class="pet-viewer__retry" hidden>照片加载失败，点击重试</button>',
         '    <button class="pet-viewer__nav pet-viewer__nav--next" type="button" aria-label="下一张">›</button>',
         '  </div>',
         '  <div class="pet-viewer__dots"></div>',
@@ -308,6 +310,7 @@
       viewer = buildViewer();
       parts = {
         img: viewer.querySelector('.pet-viewer__img'),
+        retry: viewer.querySelector('.pet-viewer__retry'),
         title: viewer.querySelector('.pet-viewer__title'),
         count: viewer.querySelector('.pet-viewer__count'),
         status: viewer.querySelector('[role="status"]'),
@@ -327,7 +330,16 @@
       // 这里绑定元素本身而不是 parts，避免销毁后访问空对象。
       var image = parts.img;
       image.addEventListener('load', function () { image.classList.remove('is-loading'); });
-      image.addEventListener('error', function () { image.classList.remove('is-loading'); });
+      image.addEventListener('error', function () {
+        if (!parts || !image.getAttribute('src') || !state.photos.length) return;
+        image.classList.remove('is-loading');
+        image.hidden = true;
+        parts.retry.hidden = false;
+      });
+      parts.retry.addEventListener('click', function () {
+        parts.close.focus({ preventScroll: true });
+        show(state.index);
+      });
       parts.stage.addEventListener('pointerdown', onPointerDown);
       parts.stage.addEventListener('pointermove', onPointerMove);
       parts.stage.addEventListener('pointerup', onPointerUp);
@@ -346,6 +358,8 @@
       if (!total) return;
       var wrapped = index < 0 ? total - 1 : (index >= total ? 0 : index);
       state.index = wrapped;
+      parts.retry.hidden = true;
+      parts.img.hidden = false;
       parts.img.classList.remove('is-loading');
       parts.img.style.transition = 'none';
       parts.img.style.transform = '';
@@ -364,6 +378,9 @@
         dots[i].classList.toggle('is-active', i === wrapped);
         if (i === wrapped) dots[i].setAttribute('aria-current', 'true');
         else dots[i].removeAttribute('aria-current');
+      }
+      if (dots[wrapped] && parts.dots.scrollWidth > parts.dots.clientWidth) {
+        parts.dots.scrollLeft = dots[wrapped].offsetLeft - (parts.dots.clientWidth - dots[wrapped].offsetWidth) / 2;
       }
       preload(wrapped + 1);
       preload(wrapped - 1);
@@ -412,7 +429,7 @@
     }
 
     function onPointerDown(event) {
-      if (!parts || event.target.closest('.pet-viewer__nav')) return;
+      if (!parts || event.isPrimary === false || event.target.closest('button')) return;
       state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
       parts.img.style.transition = 'none';
       if (parts.stage.setPointerCapture) {
@@ -438,7 +455,7 @@
         parts.img.style.transform = '';
         parts.img.style.transition = '';
       }
-      if (state.photos.length < 2) return;
+      if (event.type === 'pointercancel' || state.photos.length < 2) return;
       if (Math.abs(drag.dx) >= SWIPE_THRESHOLD && Math.abs(drag.dx) > Math.abs(drag.dy)) {
         show(drag.dx < 0 ? state.index + 1 : state.index - 1);
       }
@@ -452,7 +469,7 @@
       return Array.prototype.slice
         .call(parts.panel.querySelectorAll(FOCUSABLE))
         .filter(function (node) {
-          return !node.disabled && node.getAttribute('aria-hidden') !== 'true';
+          return !node.hidden && !node.disabled && node.getAttribute('aria-hidden') !== 'true';
         });
     }
 
@@ -533,20 +550,24 @@
       applyPage();
     }
 
-    return { start: start, destroy: destroy, setFilter: setFilter };
+    return { start: start, destroy: destroy, setFilter: setFilter, deck: deck,
+      current: function () { return { page: page, size: pageSize, chosen: sizeChosen }; } };
   }
 
   function init() {
+    var deck = document.getElementById('pet-deck');
+    if (controller && deck === controller.deck && deck.hasAttribute('data-gallery-live')) return;
     if (controller) {
       controller.destroy();
       controller = null;
     }
-    var deck = document.getElementById('pet-deck');
     if (!deck) return;
     var cards = Array.prototype.slice.call(deck.querySelectorAll('.pet-card'));
     if (!cards.length) return;
     controller = createController(deck, cards);
     controller.start();
+    deck.ujnGallery = controller;
+    deck.dispatchEvent(new Event('ujn-gallery-ready'));
   }
 
   if (document.readyState === 'loading') {

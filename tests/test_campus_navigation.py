@@ -186,6 +186,17 @@ class FinderTests(unittest.TestCase):
 
 
 class NavigationTests(unittest.TestCase):
+    def test_pet_album_keeps_photos_links_order_and_interleaved_text(self):
+        photo = '<p><a class="glightbox" href="{0}"><img alt="小米花" src="{0}"></a></p>'
+        html = photo.format('a') + '\n' + photo.format('b') + '<p>拍摄说明</p>' + photo.format('c')
+        page = SimpleNamespace(file=SimpleNamespace(src_uri='pets/cats/小米花.md'))
+        parsed = LexborHTMLParser(navigation.on_post_page(html, page=page))
+        self.assertEqual([x.attrs['href'] for x in parsed.css('.pet-photos a')], ['a', 'b', 'c'])
+        self.assertEqual([img.attrs.get('loading') for img in parsed.css('img')], [None, 'lazy', None])
+        self.assertEqual(parsed.css_first('.pet-photos + p').text(), '拍摄说明')
+        page.file.src_uri = 'pets/index.md'
+        self.assertEqual(navigation.on_post_page(html, page=page), html)
+
     def test_shortcuts_render_without_script_or_gradient_dependencies(self):
         current = ROOT / "docs/assets/images/services.svg"
         icons = ElementTree.parse(current).getroot()

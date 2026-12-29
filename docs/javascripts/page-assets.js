@@ -215,7 +215,10 @@
         await import('../assets/zongce-calculator/calculator.js?v=20261229-1');
         if (components) await enhance(page, 'mountScoring', root);
       }),
-      load(page.querySelector('#pet-deck'), () => import('../pets/gallery.js?v=20261009-4')),
+      load(page.querySelector('#pet-deck'), async deck => {
+        await import('../pets/gallery.js?v=20261229-1');
+        if (components) await enhance(page, 'mountPets', deck, await import('./saved.js?v=20261226-7'));
+      }),
       load(page.querySelector('a.glightbox'), async () => (await import('./photos.js?v=20261226-1')).mount(page)),
       load(page.querySelector('#ujn-changelog'), async node => {
         // 即时返回时先让原列表完成排版，再切换回上次离开时的结果和滚动位置。

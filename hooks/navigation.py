@@ -86,6 +86,27 @@ _DECORATION = re.compile(
 )
 
 
-def on_post_page(output, **kwargs):
+_ALBUM = re.compile(r'(?:<p><a class="glightbox" [^>]*><img [^>]+></a></p>\s*)+')
+
+
+def _album(match):
+    # 只给连续的相片分组，保留完整的原图链接、说明顺序和灯箱属性。
+    first = True
+
+    def defer_image(image):
+        nonlocal first
+        tag = image[0]
+        if not first and 'loading=' not in tag:
+            tag = tag.replace('<img ', '<img loading="lazy" decoding="async" ', 1)
+        first = False
+        return tag
+
+    pictures = re.sub(r'<img [^>]+>', defer_image, match[0])
+    return f'<div class="pet-photos">{pictures}</div>'
+
+
+def on_post_page(output, *, page=None, **kwargs):
     """静态页面和即时换页共用相同的标题排版。标题在生成锚点和搜索元数据后处理。"""
+    if page is not None and page.file.src_uri.startswith("pets/cats/"):
+        output = _ALBUM.sub(_album, output)
     return _DECORATION.sub(r'\g<start>\g<space><span class="ujn-ornament" aria-hidden="true">\g<icon></span>', output)
