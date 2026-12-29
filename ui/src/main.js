@@ -229,7 +229,11 @@ export async function mountDirectory(page, api) {
   if (!source?.form.isConnected) return false;
   const { default: DirectoryFilter } = await import('./components/DirectoryFilter.vue');
   if (!source.form.isConnected || source.form.contains(document.activeElement)) return false;
-  return enhance(source.form, DirectoryFilter, { source });
+  // Firefox 有时会在置顶科室定位后才换上筛选栏，不能依赖浏览器自动补偿高度。
+  const align = keepHeading(page);
+  if (!enhance(source.form, DirectoryFilter, { source })) return false;
+  align();
+  return true;
 }
 
 export async function mountOutline(page, menu) {

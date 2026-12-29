@@ -910,14 +910,14 @@ html:has(body[data-md-color-scheme="slate"]) {
   }
   .ujn-page--directory[data-page-section="phone-book"] table:not([class]) tr + tr { border-top: 1px solid var(--ujn-border); }
 }
-.ujn-directory-search { margin: 1rem 0 1.5rem; padding: .9rem; border: 1px solid var(--ujn-border); border-radius: .7rem; background: var(--ujn-soft); }
-.ujn-directory-search label { display: block; font-weight: 650; font-size: .75rem; margin-bottom: .5rem; }
-.ujn-directory-search__controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* 原生筛选和延迟加载的 Vue 控件共用上下间距，避免定位到的号码被页头遮住。 */
+.ujn-page .ujn-directory-search { margin: .75rem 0 .55rem; }
+.ujn-directory-search > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ujn-directory-search__controls { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 48px; }
 .ujn-directory-search input { flex: 1 1 10rem; min-width: 0; min-height: 2.3rem; padding: .5rem .65rem; border: 1px solid var(--ujn-border); border-radius: .4rem; background: var(--ujn-surface); color: var(--ujn-ink); font: inherit; font-size: 16px; }
 .ujn-directory-search button { padding: .5rem .7rem; min-height: 2.3rem; border: 1px solid var(--ujn-border); border-radius: .4rem; background: var(--ujn-surface); color: var(--ujn-ink); cursor: pointer; }
-.ujn-directory-search__status { display: block; font-size: .65rem; color: var(--ujn-muted); margin-top: .45rem; }
+.ujn-directory-search__status { display: flex; align-items: center; min-height: 44px; font-size: .67rem; color: var(--ujn-muted); }
 @media (max-width: 420px) {
-  .ujn-directory-search { padding: .6rem; }
   .ujn-directory-search input { flex-basis: 7rem; padding-inline: .45rem; }
   .ujn-directory-search button { padding-inline: .48rem; font-size: .7rem; }
 }

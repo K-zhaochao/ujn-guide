@@ -62,13 +62,6 @@ const canExpand = computed(() => groups.length > 0 && result.value.count > 0);
 </template>
 
 <style>
-.ujn-page .ujn-directory-search[data-campus-component] {
-  margin: .75rem 0 .55rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
 .directory-filter, .directory-summary {
   display: flex;
   align-items: center;
@@ -89,7 +82,7 @@ const canExpand = computed(() => groups.length > 0 && result.value.count > 0);
   justify-content: space-between;
   color: var(--ujn-muted);
   font-size: .67rem;
-  min-height: 42px;
+  min-height: 44px;
 }
 .directory-summary .el-button .el-icon + span { margin-left: .2rem; }
 </style>

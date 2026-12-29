@@ -69,6 +69,23 @@ describe('指南和校区分类查找', () => {
 });
 
 describe('通讯录和随身目录', () => {
+  it.each([[80, -11, 1], [80, 80, 0], [-600, -691, 0]])(
+    '从置顶科室直达后仅修正筛选栏挂载造成的位移（%i → %i）', async (before, after, count) => {
+      document.body.innerHTML = '<main class="ujn-page ujn-page--directory" data-page-section="phone-book"><h1>通讯录</h1>' +
+        '<h2>教务处</h2><details><summary>展开</summary><table><tbody>' +
+        '<tr id="office-123"><td>教学运行科</td><td>0531-82769230</td></tr></tbody></table></details></main>';
+      history.replaceState({}, '', '#office-123');
+      window.eval(readFileSync('docs/javascripts/directory.js', 'utf8'));
+      window.UJNDirectory.sync();
+      const row = get('#office-123');
+      expect(row.closest('details').open).toBe(true);
+      vi.spyOn(row, 'getBoundingClientRect').mockImplementation(() => ({ top: get('.directory-filter') ? after : before }));
+      row.scrollIntoView = vi.fn();
+      expect(await mountDirectory(get('main'), window.UJNDirectory)).toBe(true);
+      expect(row.scrollIntoView).toHaveBeenCalledTimes(count);
+    },
+  );
+
   it('分组可点，查询保留原行，跨分组直达时同步 Vue 输入与原生折叠状态', async () => {
     document.body.innerHTML = '<main class="ujn-page ujn-page--directory" data-page-section="phone-book"><h1>通讯录</h1>' +
       ['数学学院','文学院'].map((name,i) => '<h2 id="school-' + i + '">' + name + '<button>收藏</button></h2>' +
