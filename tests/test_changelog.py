@@ -111,6 +111,13 @@ class RenderTests(unittest.TestCase):
             ("ClubFinder", "按兴趣查社团", "clubs/index.md"),
             ("OfflinePanel", "安装到主屏幕", "tools/offline.md"),
             ("TableReader", "按赛道查奖项", "green-book/scholarship/honor-award.md"),
+            ("TableReader", "核对推免分值", "green-book/academic/postgraduate-recommendation.md"),
+            ("ImportReview", "导入课表可跳过重叠", "tools/timetable.md"),
+            ("CalendarReview", "导出校历", "school-calendar/index.md"),
+            ("GradeReview", "按学期核对成绩单", "tools/targets.md"),
+            ("RoomControls", "门牌补全", "site-guide/main-campus/teaching-10.md"),
+            ("ProgramFinder", "对照专业方案", "green-book/academic/curriculum.md"),
+            ("SupportDraft", "复制报修描述", "tools/support.md"),
         ):
             with self.subTest(component):
                 path = f"ui/src/components/{component}.vue"
@@ -123,6 +130,12 @@ class RenderTests(unittest.TestCase):
                 self.assertNotIn('href=', render("修复：键盘操作", path, links))
                 self.assertNotIn('href=', render(topic, path, {}))
                 self.assertNotIn('<img', render(topic + '<img src="/private">', path, links))
+
+    def test_every_feature_declares_a_live_page_and_component(self) -> None:
+        links = changelog.published_links(changelog.nav_titles())
+        for name, _, destination in changelog.FEATURE_PAGES:
+            self.assertIn(destination, links)
+            self.assertTrue((changelog.PROJECT_ROOT / "ui/src/components" / (name + ".vue")).is_file(), name)
 
     def test_live_destinations_avoid_retired_pages_and_choose_the_tool_first(self) -> None:
         titles = changelog.nav_titles()
