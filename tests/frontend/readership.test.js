@@ -98,7 +98,7 @@ describe('公开阅读统计', () => {
   });
 
   it('榜单仅链接到站内公开内容，忽略重复或异常记录，反馈与浏览量独立判断', () => {
-    const place = { path: 'site-guide/main-campus/library/', views: 43, title: '图书馆' };
+    const place = { path: 'site-guide/main-campus/library/', kind: 'place', views: 43, title: '图书馆' };
     const guide = { path: 'green-book/example/', views: 25, title: '指南' };
     const [a, b] = stats.ranking([place, guide], false);
     expect(a.href).toBe(location.origin + '/campus/' + place.path);
@@ -108,8 +108,37 @@ describe('公开阅读统计', () => {
       expect(stats.ranking([place, { ...guide, path }], false)).toEqual([]);
     }
     const info = row => stats.articleInfo({ articles: { [page]: row } }, page);
-    expect(info({ views: 9, helpful: 3, votes: 4 })).toEqual({ views: null, percent: null, votes: 0 });
+    expect(info({ views: 0 })).toEqual({ views: null, percent: null, votes: 0 });
+    expect(info({ views: 1, helpful: 3, votes: 4 })).toEqual({ views: 1, percent: null, votes: 0 });
     expect(info({ views: 10, helpful: 6, votes: 5 })).toEqual({ views: 10, percent: null, votes: 0 });
     expect(info({ helpful: 4, votes: 5 })).toEqual({ views: null, percent: 80, votes: 5 });
+    const other = { ...place, title: '教学楼', path: 'site-guide/main-campus/teaching/' };
+    expect(stats.ranking([place, { ...other, kind: 'guide' }], true)).toEqual([]);
+    expect(stats.ranking([place, { ...guide, views: 2 }], false)).toEqual([]);
+    expect(stats.ranking([{ ...other, views: 3 }, place], true).map(r => r.views)).toEqual([43, 3]);
+    expect(stats.ranking([place, { ...guide, views: 3 }], false)).toHaveLength(2);
+  });
+
+  it('两个标签页同时打开一篇指南时，共享浏览与反馈冷却', async () => {
+    const tab = stats;
+    await init();
+    let queue = Promise.resolve();
+    vi.stubGlobal('navigator', { onLine: true, locks: {
+      request: (_key, callback) => (queue = queue.then(callback)),
+    } });
+    for (const action of ['view', 'helpful']) {
+      await Promise.all([tab, stats].map(client => client.record(page, action, controller.signal)));
+    }
+    expect(reply).toHaveBeenCalledTimes(2);
+  });
+
+  it('同一页面三十天内只反馈一次，期满后可重新提交', async () => {
+    await stats.record(page, 'helpful', controller.signal);
+    vi.advanceTimersByTime(30 * 86400000 - 1);
+    await stats.record(page, 'unclear', controller.signal);
+    expect(reply).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    await stats.record(page, 'unclear', controller.signal);
+    expect(reply).toHaveBeenCalledTimes(2);
   });
 });

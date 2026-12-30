@@ -71,10 +71,13 @@ function unavailable(request) {
 }
 
 async function respond(request, url) {
-  if (self.navigator.onLine === false) {
-    return await cached(url) || unavailable(request);
-  }
   const page = request.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);
+  if (self.navigator.onLine === false) {
+    const copy = await cached(url);
+    // 窗口与 Service Worker 的联网状态可能不同步，重开页面时也要告知副本状态。
+    if (copy && page) await updateStatus(true);
+    return copy || unavailable(request);
+  }
   // 页面始终尝试拿新内容。站点刚刚断开时，脚本、样式与索引短期复用同版离线资源。
   if (!page && fallbackActive()) {
     const copy = await cached(url);

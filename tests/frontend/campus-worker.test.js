@@ -86,6 +86,18 @@ describe('校园通离线服务', () => {
     expect(worker.fetch).not.toHaveBeenCalled();
   });
 
+  it('离线重开指南时通知新页面正在使用副本，即便窗口仍认为设备在线', async () => {
+    const worker = setup();
+    worker.self.navigator.onLine = false;
+    const page = await worker.request('green-book/', { mode: 'navigate' });
+    expect(await page.text()).toBe('copy');
+    worker.message('ujn-cache-status');
+    expect(worker.client.postMessage).toHaveBeenLastCalledWith({ type: 'ujn-cache-status', active: true });
+    worker.self.navigator.onLine = true;
+    worker.message('ujn-online');
+    expect(worker.client.postMessage).toHaveBeenLastCalledWith({ type: 'ujn-cache-status', active: false });
+  });
+
   it('临时故障后暂停重复请求，仍尝试刷新正文并向页面通知网络恢复', async () => {
     const worker = setup();
     worker.fetch.mockRejectedValueOnce(new Error('down'));

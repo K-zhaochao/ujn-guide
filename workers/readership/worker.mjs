@@ -1,9 +1,6 @@
 // 单独部署到 Cloudflare，无需用户身份或前端令牌。所有日期按北京时间自然日计。
-const DAY = 86_400_000;
-const dayAt = time => Math.floor((time + 8 * 3_600_000) / DAY);
+import { ARTICLE_VIEWS, TOTAL_VIEWS, RANK_VIEWS, RANK_MIN, RANK_MAX, MIN_VOTES, TTL, DAY, dayAt } from './policy.mjs';
 const isoDay = day => new Date(day * DAY).toISOString().slice(0, 10);
-const MIN_VIEWS = 10;
-const MIN_VOTES = 5;
 const HUBS = new Set(['home', 'places']);
 
 const VIEW = `INSERT INTO reading_slots (page, slot, day, views, started, total)
@@ -25,21 +22,21 @@ function summary(now, pages, counts, ratings) {
   for (const row of counts) {
     total += row.total;
     first = Math.min(first, row.started);
-    if (row.views < MIN_VIEWS || !Object.hasOwn(pages, row.page)) continue;
+    if (!Object.hasOwn(pages, row.page)) continue;
     const { path, title, kind } = pages[row.page];
-    articles[row.page] = { views: row.views };
-    ranked.push({ title, path, kind, views: row.views });
+    if (row.views >= ARTICLE_VIEWS) articles[row.page] = { views: row.views };
+    if (row.views >= RANK_VIEWS) ranked.push({ title, path, kind, views: row.views });
   }
   for (const { page, helpful, votes } of ratings) {
     if (votes < MIN_VOTES || !Object.hasOwn(pages, page)) continue;
     articles[page] = { ...articles[page], helpful, votes };
   }
   ranked.sort((a, b) => b.views - a.views || a.path.localeCompare(b.path));
-  const top = list => list.length >= 2 ? list.slice(0, 3) : [];
+  const top = list => list.length >= RANK_MIN ? list.slice(0, RANK_MAX) : [];
   return {
     version: 1, generatedAt: now, articles,
     home: top(ranked), places: top(ranked.filter(row => row.kind === 'place')),
-    ...(total >= 30 && { total, since: isoDay(first) }),
+    ...(total >= TOTAL_VIEWS && { total, since: isoDay(first) }),
   };
 }
 
@@ -49,14 +46,14 @@ async function getPages(site, now) {
   if (catalogue?.site === site && catalogue.expires > now) return catalogue.pages;
   const response = await fetch(new URL('readership.json', site), {
     redirect: 'manual', signal: AbortSignal.timeout(4500),
-    cf: { cacheEverything: true, cacheTtl: 300 },
+    cf: { cacheEverything: true, cacheTtl: TTL / 1000 },
   });
   if (!response.ok) throw new Error('Catalogue unavailable ' + response.status);
   const pages = await response.json();
   if (!pages || !Object.keys(pages).length || !Object.entries(pages).every(([key, row]) =>
     /^[a-f0-9]{20}$/.test(key) && ['guide', 'place'].includes(row?.kind) &&
     typeof row.title === 'string' && typeof row.path === 'string')) throw new Error('Invalid catalogue');
-  catalogue = { site, pages, expires: now + 300_000 };
+  catalogue = { site, pages, expires: now + TTL };
   return pages;
 }
 
@@ -64,7 +61,7 @@ async function snapshot(request, env, ctx, now) {
   const day = dayAt(now);
   // 每个边缘节点约五分钟汇总一次。跨天换键，不把昨天的榜单带到今天。
   const cache = globalThis.caches?.default;
-  const key = new URL('/v1/snapshot/' + day, request.url).href;
+  const key = new URL('/v1/snapshot/2/' + day, request.url).href;
   const cached = await cache?.match(key);
   if (cached) return cached;
   const pages = await getPages(env.SITE_URL, now);
@@ -73,7 +70,7 @@ async function snapshot(request, env, ctx, now) {
     env.DB.prepare(RATINGS).bind(MIN_VOTES),
   ]);
   const result = Response.json(summary(now, pages, counts.results, ratings.results), {
-    headers: { 'Cache-Control': 'public, max-age=300' },
+    headers: { 'Cache-Control': 'public, max-age=' + TTL / 1000 },
   });
   if (cache) ctx.waitUntil(cache.put(key, result.clone()).catch(() => {}));
   return result;

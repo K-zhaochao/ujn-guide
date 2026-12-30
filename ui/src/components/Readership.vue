@@ -3,8 +3,9 @@ import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { ElButton, ElIcon } from 'element-plus';
 import { ArrowRight, Check, View } from '@element-plus/icons-vue';
 import { listen, siteURL } from '../runtime.js';
+import { TOTAL_VIEWS, TTL, nextMidnight } from '../../../workers/readership/policy.mjs';
 import { readingEnabled } from '../reading-preference.js';
-import { articleInfo, available, clearHistory, fresh, ranking, record, snapshot, voted } from '../readership.js';
+import { articleInfo, available, fresh, ranking, record, snapshot, voted, writeSignal } from '../readership.js';
 
 const { page, id } = defineProps({ page: HTMLElement, id: String });
 const top = page.querySelector('[data-reading-top]');
@@ -19,57 +20,66 @@ const failed = ref(false);
 const rows = computed(() => top ? ranking(stats.value?.[id], places) : []);
 const info = computed(() => articleInfo(stats.value, id));
 const format = n => n.toLocaleString('zh-CN');
-const hasTotal = computed(() => Number.isSafeInteger(stats.value?.total) && stats.value.total >= 30 &&
+const hasTotal = computed(() => Number.isSafeInteger(stats.value?.total) && stats.value.total >= TOTAL_VIEWS &&
   /^\d{4}-\d\d-\d\d$/.test(stats.value.since));
 let controller, timer, expiry;
 let counted = false;
 
-function stop() {
+function pause() {
   clearTimeout(timer);
   clearTimeout(expiry);
   controller?.abort();
-  sending.value = '';
+}
+
+function stop() {
+  pause();
   ready.value = false;
   stats.value = null;
+  sending.value = '';
 }
 
 function active() {
-  return available() && page.isConnected && document.visibilityState !== 'hidden';
+  return available() && page.isConnected && document.visibilityState === 'visible';
 }
 
-async function load() {
-  clearTimeout(timer);
-  if (!available()) return stop();
+async function refresh() {
   if (!active()) return;
-  const start = Date.now();
-  if (!controller || controller.signal.aborted) controller = new AbortController();
+  controller?.abort();
+  controller = new AbortController();
   const { signal } = controller;
-  if (count && voted(id) && !answers.value) answers.value = 'previous';
+  if (!fresh(stats.value, Date.now())) stats.value = null;
   const data = await snapshot(signal);
   if (!active() || signal.aborted) return;
   stats.value = data;
   ready.value = Boolean(data);
-  if (!data) return;
-  // 离开当前页、切到后台或只快速掠过时不计入。停留时间从可见时开始计算。
+  // 仅在前台按快照生成时间刷新。跨北京时间午夜换日，失败则等下一周期。
+  const now = Date.now();
+  // 本机时钟可能快于边缘节点。若拿到的摘要已经超过缓存期，等下一周期再取。
+  const remaining = data ? data.generatedAt + TTL - now : 0;
+  const delay = remaining > 0 && remaining < TTL ? remaining : TTL;
+  expiry = setTimeout(refresh, Math.min(delay, nextMidnight(now) - now) + 50);
+}
+
+function load() {
+  pause();
+  if (!available()) return stop();
+  if (!active()) return;
+  if (count && voted(id) && !answers.value) answers.value = 'previous';
+  // 独立计时，避免慢汇总阻塞上报。后台或切页取消未达标的计时，
+  // 已达标的事件则允许完成，只有主动退出统计才中止写入。
   if (!counted) {
-    clearTimeout(timer);
     timer = setTimeout(async () => {
-      if (active() && !counted) counted = await record(id, 'view', signal);
-    }, Math.max(0, 1500 - (Date.now() - start)));
+      if (active() && !counted) counted = await record(id, 'view', writeSignal());
+    }, 1500);
   }
-  // 长时间停留不轮询。快照过期后收起数字，回到前台时按需刷新。
-  clearTimeout(expiry);
-  const midnight = Math.floor((start + 8 * 3600000) / 86400000 + 1) * 86400000 - 8 * 3600000;
-  expiry = setTimeout(() => {
-    if (!fresh(data, Date.now())) stats.value = null;
-  }, Math.min(midnight, data.generatedAt + 600000) - Date.now() + 50);
+  refresh();
 }
 
 async function vote(action) {
   if (answers.value || sending.value || !active()) return;
   failed.value = false;
   sending.value = action;
-  const { signal } = controller;
+  const signal = writeSignal();
   const ok = await record(id, action, signal);
   if (signal.aborted) return;
   sending.value = '';
@@ -82,7 +92,6 @@ watch(readingEnabled, enabled => {
   if (enabled) load();
   else {
     stop();
-    clearHistory();
     failed.value = false;
   }
 });
@@ -100,20 +109,21 @@ onUnmounted(stop);
     <section class="reading-top" :aria-label="places ? '热门地点' : '大家在看'">
       <div class="ujn-home-heading">
         <h2>{{ places ? '热门地点' : '大家在看' }}</h2>
-        <span>近 7 天浏览量</span>
+        <span>近 7 天</span>
       </div>
       <nav class="reading-ranks" :aria-label="places ? '热门地点排行' : '热门指南排行'">
         <a v-for="(row, index) in rows" :key="row.href" :href="row.href">
           <span class="reading-rank" :aria-label="'第' + (index + 1) + '名'">0{{ index + 1 }}</span>
-          <span>{{ row.title }}</span>
-          <span class="reading-hits"><ElIcon><View /></ElIcon>{{ format(row.views) }} 次</span>
+          <span class="reading-title">{{ row.title }}</span>
+          <span class="reading-hits">{{ format(row.views) }} 次</span>
           <ElIcon><ArrowRight /></ElIcon>
         </a>
       </nav>
     </section>
   </Teleport>
   <Teleport v-if="total && hasTotal" :to="total">
-    <span title="统计首页、地点通入口与公开指南的浏览次数">自 {{ stats.since.replaceAll('-', '.') }} 起累计浏览 <b>{{ format(stats.total) }}</b> 次</span>
+    <span class="reading-sum" title="统计首页、地点通入口与公开指南的浏览次数">累计浏览 <b>{{ format(stats.total) }}</b> 次</span>
+    <span class="reading-since">自 {{ stats.since.replaceAll('-', '.') }} 起统计</span>
   </Teleport>
   <Teleport v-if="count && info.views" :to="count">
     <span title="含今天在内的七个自然日，同一浏览器半小时内重复打开只计一次">

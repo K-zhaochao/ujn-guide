@@ -79,10 +79,28 @@ describe('校园通阅读统计 Worker', () => {
     expect(db.prepare('SELECT * FROM reading_slots LIMIT 1').get()).not.toHaveProperty('ip');
   });
 
-  it('隐藏小样本，首页最多三项，地点只排地图条目，入口自身不参与排行', async () => {
-    await send(quiet, 9);
+  it('零次隐藏，一次公开浏览，至少两个页面各达三次才上榜', async () => {
+    expect(await read()).toEqual({ version: 1, generatedAt: start, home: [], places: [], articles: {} });
+    await send(page, 1);
+    expect(await read()).toMatchObject({ total: 1, since: '2026-10-01', articles: { [page]: { views: 1 } }, home: [] });
+    await send(page, 1);
+    await send(place, 3);
+    expect(await read()).toMatchObject({ articles: { [page]: { views: 2 } }, home: [], places: [] });
+    await send(page, 1);
+    const summary = await read();
+    expect(summary.home.map(r => r.views)).toEqual([3, 3]);
+    expect(summary.places).toEqual([]);
+    await send(second, 3);
+    expect((await read()).places.map(r => r.views)).toEqual([3, 3]);
+    vi.setSystemTime(start + 6 * 24 * hour + 1000);
+    expect(await read()).toMatchObject({ articles: {}, total: 9, home: [], places: [] });
+    expect(Object.keys((await read()).articles)).toHaveLength(0);
+  });
+
+  it('首页最多三项，地点只排地图条目，入口自身不参与排行', async () => {
+    await send(quiet, 2);
     await send(place, 12);
-    expect(await read()).toEqual({ version: 1, generatedAt: start, home: [], places: [], articles: { [place]: { views: 12 } } });
+    expect(await read()).toMatchObject({ total: 14, home: [], places: [], articles: { [place]: { views: 12 }, [quiet]: { views: 2 } } });
     await send(page, 20);
     await send('home', 22);
     await send('places', 1);
@@ -92,7 +110,7 @@ describe('校园通阅读统计 Worker', () => {
     const stats = await read();
     expect(stats.home.map(r => r.title)).toEqual(['成绩规则', '图书馆', '快递站']);
     expect(stats.places.map(r => r.title)).toEqual(['图书馆', '快递站', '食堂']);
-    expect(stats.total).toBe(84);
+    expect(stats.total).toBe(77);
   });
 
   it('达到五条才公开反馈，正负两项分别计数，失败和限流不计入', async () => {

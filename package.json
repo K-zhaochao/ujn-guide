@@ -19,6 +19,7 @@
     "verify:ui": "node scripts/verify/fingerprint.mjs",
     "verify:ui:compare": "python scripts/verify/compare_fingerprint.py",
     "verify:responsive": "node scripts/verify/responsive-sweep.mjs",
+    "verify:readership": "node scripts/verify/readership.mjs",
     "verify:mobile": "node scripts/verify/mobile-pages.mjs",
     "verify:endfield": "node scripts/verify/endfield.mjs",
     "verify:themes": "node scripts/verify/themes-and-import.mjs",
